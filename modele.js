@@ -1,24 +1,24 @@
-// Modele 3D postaci, wrogów i sprzętu, składane w kodzie z prostych brył. Bez plików z modelami.
+// Modele 3D postaci, wrogów i sprzętu, składane w kodzie z gładkich brył. Bez plików z modelami. Materiały są w tekstury.js.
 // Wygląd bierzemy z wyglady.js. Postać ma około 1,8 metra i patrzy w stronę +z.
 
-const MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-const MATERIAL_TRAFIENIA = new THREE.MeshBasicMaterial({ color: "#ffffff" });
-const MATERIAL_SWIATLA = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 const barwa = (kolor, z = null, ile = 0) => { const k = new THREE.Color(kolor); return z ? k.lerp(new THREE.Color(z), ile) : k; };
 
 // Zbiera wiele brył w jedną siatkę z kolorami, żeby karta graficzna rysowała je za jednym razem.
 class Bryla {
-  constructor() { this.punkty = []; this.kolory = []; }
+  constructor() { this.punkty = []; this.normalne = []; this.kolory = []; }
   dodaj(ksztalt, kolor, [x = 0, y = 0, z = 0] = [], [rx = 0, ry = 0, rz = 0] = [], skala = 1) {
-    const g = ksztalt.index ? ksztalt.toNonIndexed() : ksztalt, p = g.attributes.position, k = barwa(kolor), v = new THREE.Vector3();
+    const g = ksztalt.index ? ksztalt.toNonIndexed() : ksztalt, p = g.attributes.position, n = g.attributes.normal, k = barwa(kolor), v = new THREE.Vector3();
     const s = Array.isArray(skala) ? new THREE.Vector3(...skala) : new THREE.Vector3(skala, skala, skala);
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), s);
+    const mn = new THREE.Matrix3().getNormalMatrix(m);
     let dol = Infinity, gora = -Infinity;
     const od = this.punkty.length;
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i).applyMatrix4(m);
       this.punkty.push(v.x, v.y, v.z);
       dol = Math.min(dol, v.y); gora = Math.max(gora, v.y);
+      v.fromBufferAttribute(n, i).applyMatrix3(mn).normalize();
+      this.normalne.push(v.x, v.y, v.z);
     }
     // Dół każdej bryły jest trochę ciemniejszy, co daje wrażenie cienia.
     for (let i = od; i < this.punkty.length; i += 3) {
@@ -32,17 +32,54 @@ class Bryla {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.punkty, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(this.kolory, 3));
-    g.computeVertexNormals();
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(this.normalne, 3));
     g.computeBoundingSphere();
     return g;
   }
 }
-const kostka = (s, w, g = s) => new THREE.BoxGeometry(s, w, g);
-const kula = (r, d = 1) => new THREE.IcosahedronGeometry(r, d);
-const walec = (gora, dol, w, n = 7) => new THREE.CylinderGeometry(gora, dol, w, n);
-const stozek = (r, w, n = 6) => new THREE.ConeGeometry(r, w, n);
-const polkula = (r) => new THREE.SphereGeometry(r, 9, 5, 0, Math.PI * 2, 0, Math.PI * 0.55);
-const kolko = (r, g, luk = Math.PI * 2, n = 10) => new THREE.TorusGeometry(r, g, 4, n, luk);
+// Kostka z zaokrąglonymi krawędziami. deska to zwykła, tania kostka do drobnych i licznych części.
+const deska = (s, w, g = s) => new THREE.BoxGeometry(s, w, g);
+function kostka(s, w, g = s) {
+  const r = Math.min(s, w, g) * 0.22, k = new THREE.BoxGeometry(1, 1, 1, 3, 3, 3), p = k.attributes.position, n = k.attributes.normal, v = new THREE.Vector3(), srodek = new THREE.Vector3(), pol = [s / 2, w / 2, g / 2];
+  const miejsceNaOsi = (x, h) => Math.sign(x) * (Math.abs(x) > 0.4 ? h : h - r);
+  for (let i = 0; i < p.count; i++) {
+    v.set(miejsceNaOsi(p.getX(i), pol[0]), miejsceNaOsi(p.getY(i), pol[1]), miejsceNaOsi(p.getZ(i), pol[2]));
+    srodek.set(ogranicz(v.x, r - pol[0], pol[0] - r), ogranicz(v.y, r - pol[1], pol[1] - r), ogranicz(v.z, r - pol[2], pol[2] - r));
+    v.sub(srodek).normalize();
+    n.setXYZ(i, v.x, v.y, v.z);
+    p.setXYZ(i, srodek.x + v.x * r, srodek.y + v.y * r, srodek.z + v.z * r);
+  }
+  return k;
+}
+const kula = (r, d = 1) => new THREE.IcosahedronGeometry(r, d ? 2 : 1);
+// Bryła toczona jak na kole garncarskim: gładka linia przez punkty [promień, wysokość]. faldy: głębokość fałd materiału u dołu.
+function toczony(punkty, n = 12, faldy = 0) {
+  const lista = [...punkty].sort((a, b2) => a[1] - b2[1]), linia = new THREE.SplineCurve(lista.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(lista.length + 3), g = new THREE.LatheGeometry(linia.map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), n);
+  if (faldy) {
+    const p = g.attributes.position, dol = lista[0][1], h = lista.at(-1)[1] - dol;
+    for (let i = 0; i < p.count; i++) { const f = 1 + faldy * Math.sin(Math.atan2(p.getX(i), p.getZ(i)) * 8) * (1 - (p.getY(i) - dol) / h); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); }
+    g.computeVertexNormals();
+  }
+  return g;
+}
+function walec(gora, dol, w, n = 10) {
+  const r = Math.min(Math.max(gora, dol) * 0.3, w * 0.25), h = w / 2;
+  if (r < 0.012) return new THREE.CylinderGeometry(gora, dol, w, Math.max(n, 7));
+  const p = [[0, -h], [Math.max(0, dol - r), -h], [dol, -h + r], [gora, h - r], [Math.max(0, gora - r), h], [0, h]];
+  return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), Math.max(n, 10));
+}
+const stozek = (r, w, n = 10) => new THREE.ConeGeometry(r, w, Math.max(n, 8), 1);
+const polkula = (r) => new THREE.SphereGeometry(r, 18, 9, 0, Math.PI * 2, 0, Math.PI * 0.55);
+const kolko = (r, g, luk = Math.PI * 2, n = 10) => new THREE.TorusGeometry(r, g, 6, Math.round(n * 1.6), luk);
+// Zwisający kawałek materiału, widoczny z obu stron.
+function tkanina(b2, gora, dol, dl, kolor) {
+  for (const strona of [1, -1]) {
+    const g = new THREE.PlaneGeometry(1, 1, 10, 8), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 2, t = 0.5 - p.getY(i), szer = gora + (dol - gora) * t ** 0.8; p.setXYZ(i, x * szer * strona, -dl * t - 0.05 * t * Math.cos(x * 5), -0.02 * strona + 0.1 * x * x * (1 - t * 0.4) + Math.sin(x * 8) * 0.035 * t - 0.1 * Math.sin(t * 2.4)); }
+    g.computeVertexNormals();
+    b2.dodaj(g, kolor);
+  }
+}
 const plyta = (punkty, grubosc = 0.03) => {
   const k = new THREE.Shape(punkty.map(([x, y]) => new THREE.Vector2(x, y)));
   return new THREE.ExtrudeGeometry(k, { depth: grubosc, bevelEnabled: false }).translate(0, 0, -grubosc / 2);
@@ -121,11 +158,22 @@ const BUDOWY = {
     const S = (w.szer || 5) / 5, G = (w.glowaR || 5.2) / 5.2 * 0.235, skora = w.kosci ? KOSC : w.skora || "#e8b88a", tunika = w.tunika || "#5a4f6a", spodnie = w.kosci ? KOSC : w.spodnie || barwa(tunika, "#17111d", 0.35).getStyle();
     const metal = w.metal || STAL, magia = w.magia || "#6cc9ff", rekaw = w.kosci ? KOSC : w.rekaw || tunika, buty = w.buty || "#4a3426", chudosc = w.kosci ? 0.5 : 1;
     const zbroja = w.pancerz || (w.zbroja && !["plaszczGwiazd"].includes(w.zbroja) ? metal : null), szeroko = 0.27 * S;
-    const noga = (strona) => (b2) => { b2.dodaj(walec(0.1 * S * chudosc, 0.085 * S * chudosc, 0.44), spodnie, [0, -0.2, 0]).dodaj(walec(0.1 * S, 0.11 * S, 0.3), w.kosci ? KOSC : buty, [0, -0.56, 0], [], w.kosci ? [0.5, 1, 0.5] : 1).dodaj(kostka(0.17 * S, 0.12, 0.3), w.kosci ? KOSC : buty, [0, -0.7, 0.05]); };
-    const reka = (strona) => (b2, s) => {
-      b2.dodaj(walec(0.085 * S * chudosc, 0.07 * S * chudosc, 0.5), rekaw, [0, -0.24, 0]).dodaj(walec(0.075 * S, 0.075 * S, 0.14), w.rekawice || (w.kosci ? KOSC : barwa(rekaw, "#17111d", 0.3).getStyle()), [0, -0.42, 0], [], w.kosci ? [0.6, 1, 0.6] : 1).dodaj(kula(0.085 * S, 0), w.rekawice || skora, [0, -0.54, 0]);
+    const kosc = !!w.kosci, dlon = w.rekawice || (kosc ? KOSC : skora), mankiet = w.rekawice || (kosc ? KOSC : barwa(rekaw, "#17111d", 0.3).getStyle());
+    const noga = (b2) => { if (kosc) b2.dodaj(walec(0.045, 0.035, 0.38), KOSC, [0, -0.18, 0]).dodaj(kula(0.055, 0), KOSC, [0, -0.37, 0]); else b2.dodaj(toczony([[0, 0.05], [0.09 * S, 0.03], [0.112 * S, -0.08], [0.092 * S, -0.26], [0.078 * S, -0.38], [0, -0.42]]), spodnie); };
+    const lydka = (b2) => {
+      if (kosc) return b2.dodaj(walec(0.035, 0.03, 0.34), KOSC, [0, -0.17, 0]).dodaj(kula(0.07, 0), KOSC, [0, -0.35, 0.05], [], [0.8, 0.5, 1.7]);
+      b2.dodaj(toczony([[0, 0.02], [0.092 * S, 0], [0.1 * S, -0.03], [0.09 * S, -0.12], [0.07 * S, -0.28], [0.075 * S, -0.35], [0, -0.38]]), buty).dodaj(kula(0.09 * S), buty, [0, -0.345, 0.06], [], [0.92, 0.6, 1.65]).dodaj(walec(0.105 * S, 0.1 * S, 0.05), barwa(buty, "#ffffff", 0.18).getStyle(), [0, -0.02, 0]);
+    };
+    const reka = (strona) => (b2) => {
+      if (kosc) b2.dodaj(walec(0.04, 0.032, 0.28), KOSC, [0, -0.13, 0]).dodaj(kula(0.05, 0), KOSC, [0, -0.27, 0]);
+      else b2.dodaj(toczony([[0, 0.09], [0.07 * S, 0.06], [0.1 * S, -0.02], [0.085 * S, -0.14], [0.068 * S, -0.26], [0, -0.31]]), rekaw);
       const barki = w.naramienniki || (zbroja && w.zbroja !== "kurta" ? metal : null);
-      if (barki) b2.dodaj(polkula(0.16 * S), barki, [strona * 0.02, 0.02, 0], [0, 0, -strona * 0.25]);
+      if (barki) b2.dodaj(polkula(0.15 * S), barki, [strona * 0.02, 0.01, 0], [0, 0, -strona * 0.25], [1, 1, 1.05]).dodaj(polkula(0.125 * S), barki, [strona * 0.03, -0.07, 0], [0, 0, -strona * 0.3]);
+    };
+    const przedramie = (b2) => {
+      if (kosc) return b2.dodaj(walec(0.032, 0.026, 0.26), KOSC, [0, -0.13, 0]).dodaj(kula(0.05, 0), KOSC, [0, -0.28, 0], [], [0.8, 1.2, 1]);
+      b2.dodaj(toczony([[0, 0.05], [0.068 * S, 0.01], [0.072 * S, -0.06], [0.055 * S, -0.22], [0, -0.25]]), rekaw).dodaj(walec(0.062 * S, 0.056 * S, 0.1), mankiet, [0, -0.19, 0]);
+      b2.dodaj(kula(0.062 * S), dlon, [0, -0.285, 0.005], [], [0.8, 1.15, 1]).dodaj(kula(0.026 * S, 0), dlon, [0, -0.26, 0.055 * S], [], [1, 1.5, 1]);
     };
     const czesci = [
       ["korpus", "", [0, 0.78 + (w.wzrost || 0) * 0.01, 0], (b2, s) => {
@@ -133,40 +181,49 @@ const BUDOWY = {
           b2.dodaj(walec(0.05, 0.05, 0.6), KOSC, [0, 0.3, -0.03]).dodaj(kostka(0.3 * S, 0.1, 0.18), KOSC, [0, 0.02, 0]);
           for (const y of [0.24, 0.36, 0.48]) b2.dodaj(kolko(0.18 * S, 0.028, Math.PI * 2, 8), KOSC, [0, y, 0], LEZY, [1, 0.75, 1]);
         } else {
-          b2.dodaj(walec(0.27 * S, 0.21 * S, 0.62, 8), tunika, [0, 0.31, 0], [], [1, 1, 0.68]).dodaj(walec(0.225 * S, 0.24 * S, 0.12, 8), "#3a2a20", [0, 0.06, 0], [], [1, 1, 0.72]).dodaj(kostka(0.1, 0.1, 0.04), ZLOTO, [0, 0.06, 0.17 * S]);
-          if (w.brzuch) b2.dodaj(kostka(0.26 * S, 0.42, 0.05), w.brzuch, [0, 0.2, 0.185 * S]);
+          b2.dodaj(toczony([[0, -0.06], [0.17 * S, -0.04], [0.225 * S, 0.04], [0.2 * S, 0.16], [0.235 * S, 0.34], [0.262 * S, 0.46], [0.2 * S, 0.57], [0.08 * S, 0.64], [0, 0.66]], 18), tunika, [], [], [1, 1, 0.7]).dodaj(walec(0.222 * S, 0.23 * S, 0.08, 18), "#3a2a20", [0, 0.07, 0], [], [1, 1, 0.75]).dodaj(kostka(0.09, 0.09, 0.04), ZLOTO, [0, 0.07, 0.172 * S]).dodaj(walec(0.065 * S, 0.075 * S, 0.16), skora, [0, 0.67, 0.01]).dodaj(kolko(0.09 * S, 0.028, Math.PI * 2, 9), w.obszycie || barwa(tunika, "#17111d", 0.25).getStyle(), [0, 0.61, 0], LEZY);
+          if (w.brzuch) b2.dodaj(toczony([[0, -0.3], [0.2 * S, -0.28], [0.225 * S, 0], [0.215 * S, 0.2], [0.23 * S, 0.4], [0, 0.44]]), w.brzuch, [0, 0, 0.035], [], [0.72, 1, 0.68]);
         }
-        if (zbroja) b2.dodaj(walec(0.29 * S, 0.25 * S, 0.42, 8), zbroja, [0, 0.4, 0], [], [1, 1, 0.74]).dodaj(kostka(0.05, 0.36, 0.04), ZLOTO, [0, 0.4, 0.215 * S]);
-        if (w.szata) b2.dodaj(walec(0.23 * S, 0.4 * S, 0.76, 9), tunika, [0, -0.36, 0], [], [1, 1, 0.85]).dodaj(walec(0.4 * S, 0.42 * S, 0.08, 9), w.obszycie || ZLOTO, [0, -0.71, 0], [], [1, 1, 0.85]);
-        else if (!w.kosci) b2.dodaj(walec(0.23 * S, 0.29 * S, 0.24, 8), tunika, [0, -0.08, 0], [], [1, 1, 0.75]);
-        if (w.obszycie && !zbroja) b2.dodaj(kostka(0.07, 0.56, 0.03), w.obszycie, [0, 0.33, 0.185 * S]);
+        if (zbroja) b2.dodaj(toczony([[0, 0.12], [0.215 * S, 0.13], [0.24 * S, 0.24], [0.275 * S, 0.42], [0.25 * S, 0.54], [0.12 * S, 0.62], [0, 0.63]], 18), zbroja, [], [], [1, 1, 0.76]).dodaj(kostka(0.04, 0.32, 0.03), ZLOTO, [0, 0.36, 0.2 * S], [-0.12, 0, 0]);
+        if (w.szata) b2.dodaj(toczony([[0, -0.74], [0.38 * S, -0.735], [0.4 * S, -0.7], [0.33 * S, -0.4], [0.25 * S, -0.1], [0.215 * S, 0.06], [0, 0.1]], 32, 0.09), tunika, [], [], [1, 1, 0.88]).dodaj(kolko(0.385 * S, 0.028, Math.PI * 2, 16), w.obszycie || ZLOTO, [0, -0.7, 0], LEZY, [1, 0.88, 1]);
+        else if (!w.kosci) b2.dodaj(toczony([[0, -0.24], [0.27 * S, -0.23], [0.28 * S, -0.2], [0.235 * S, -0.02], [0.215 * S, 0.06], [0, 0.08]], 24, 0.06), tunika, [], [], [1, 1, 0.8]);
+        if (w.obszycie && !zbroja) b2.dodaj(kostka(0.06, 0.46, 0.03), w.obszycie, [0, 0.34, 0.172 * S], [-0.07, 0, 0]);
         if (w.symbol) s.dodaj(kula(0.05, 0), w.symbol, [0, 0.42, 0.23 * S]);
         if (w.druga === "kolczan") { b2.dodaj(walec(0.1, 0.08, 0.55), DREWNO, [0.08, 0.36, -0.26], [0, 0, -0.35]); for (const x of [-0.04, 0.02, 0.07]) b2.dodaj(kostka(0.02, 0.2, 0.05), "#f4efe2", [0.2 + x, 0.7, -0.26], [0, 0, -0.35]); }
         if (w.czteroreki) for (const k of [-1, 1]) b2.dodaj(walec(0.1, 0.08, 0.5), rekaw, [k * 0.36 * S, 0.18, 0.1], [0.6, 0, k * 0.7]).dodaj(kula(0.1, 0), skora, [k * 0.5 * S, -0.02, 0.25]);
       }],
       ["glowa", "korpus", [0, 0.66 + G * 0.75, 0.02], (b2, s) => {
-        b2.dodaj(kula(G, 2), skora, [0, 0, 0], [], [0.94, 1, 0.96]);
+        b2.dodaj(kula(G), skora, [0, G * 0.06, 0], [], [0.9, 0.98, 0.95]);
+        if (!w.kosci) { b2.dodaj(kula(G * 0.66), skora, [0, -G * 0.45, G * 0.16], [], [0.92, 0.85, 0.95]); if (!w.nos) b2.dodaj(kula(G * 0.13), skora, [0, -G * 0.12, G * 0.95], [], [0.8, 1.2, 1.1]); if (!w.uszy) for (const k of [-1, 1]) b2.dodaj(kula(G * 0.2, 0), skora, [k * G * 0.9, -G * 0.05, 0], [], [0.5, 1.1, 0.8]); b2.dodaj(kostka(G * 0.34, G * 0.05, G * 0.05), barwa(skora, "#7a2a2a", 0.45).getStyle(), [0, -G * 0.52, G * 0.79]); }
         if (w.kosci) b2.dodaj(kostka(G, G * 0.5, G * 0.8), KOSC, [0, -G * 0.75, G * 0.25]);
-        const oczy = w.oczy, cel = oczy ? s : b2;
-        for (const k of [-1, 1]) cel.dodaj(kula(G * (oczy ? 0.16 : 0.13), 0), oczy || "#1d1826", [k * G * 0.36, G * 0.06, G * 0.86], [], [1, 1.35, 0.6]);
+        const oczy = w.oczy;
+        for (const k of [-1, 1]) {
+          if (oczy) s.dodaj(kula(G * 0.15, 0), oczy, [k * G * 0.35, G * 0.08, G * 0.86], [], [1, 1.25, 0.6]);
+          else b2.dodaj(kula(G * 0.15), "#f6f2ea", [k * G * 0.34, G * 0.08, G * 0.82], [], [1.1, 0.85, 0.55]).dodaj(kula(G * 0.09, 0), "#2a1c18", [k * G * 0.33, G * 0.08, G * 0.89], [], [1, 1.1, 0.5]).dodaj(kostka(G * 0.3, G * 0.07, G * 0.08), barwa(w.wlosy || w.broda || "#3a2a20", "#17111d", 0.25).getStyle(), [k * G * 0.35, G * 0.3, G * 0.86], [0, k * 0.25, -k * 0.12]);
+        }
         if (w.kosci) for (const k of [-1, 1]) b2.dodaj(kula(G * 0.25, 0), "#17111d", [k * G * 0.36, G * 0.06, G * 0.76]);
-        if (w.wlosy && !w.lysy && !["helm", "rogaty", "kaptur"].includes(w.glowa)) b2.dodaj(polkula(G * 1.09), w.wlosy, [0, G * 0.1, -G * 0.06], [-0.3, 0, 0]).dodaj(kula(G * 0.8), w.wlosy, [0, -G * 0.15, -G * 0.42]);
-        if (w.broda) b2.dodaj(stozek(G * 0.7, w.dlugaBroda ? 0.62 : 0.36, 6), w.broda, [0, -G * (w.dlugaBroda ? 1.4 : 1), G * 0.55], [Math.PI + 0.2, 0, 0]);
+        if (w.wlosy && !w.lysy && !["helm", "rogaty", "kaptur"].includes(w.glowa)) {
+          b2.dodaj(polkula(G * 1.06), w.wlosy, [0, G * 0.14, -G * 0.08], [-0.42, 0, 0]).dodaj(kula(G * 0.85), w.wlosy, [0, -G * 0.08, -G * 0.36], [], [1.02, 1.1, 0.85]);
+          for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.32; b2.dodaj(kula(G * 0.27, 0), w.wlosy, [Math.sin(a) * G * 0.8, G * (0.82 - Math.abs(a) * 0.3), Math.cos(a) * G * 0.62], [0.5, a, 0], [1, 0.6, 1.3]); }
+          if (w.szata || w.warkocz) b2.dodaj(toczony([[0, -0.4], [G * 0.35, -0.3], [G * 0.7, -0.05], [G * 0.6, 0.1], [0, 0.14]]), w.wlosy, [0, -G * 0.4, -G * 0.55], [0.12, 0, 0], [1.1, 0.85, 0.6]);
+        }
+        if (w.broda) b2.dodaj(toczony(w.dlugaBroda ? [[0, -0.58], [G * 0.22, -0.45], [G * 0.6, -0.12], [G * 0.66, 0.02], [0, 0.1]] : [[0, -0.2], [G * 0.42, -0.13], [G * 0.7, 0], [G * 0.6, 0.07], [0, 0.09]]), w.broda, [0, -G * 0.62, G * 0.42], [-0.12, 0, 0], [1, 1, 0.72]).dodaj(kostka(G * 0.62, G * 0.14, G * 0.14), w.broda, [0, -G * 0.36, G * 0.88]);
         if (w.uszy) for (const k of [-1, 1]) b2.dodaj(stozek(G * 0.3, G * 1.3, 4), skora, [k * G * 1.3, G * 0.15, 0], [0, 0, -k * 1.25]);
         if (w.nos) b2.dodaj(stozek(G * 0.22, G * 0.7, 4), skora, [0, -G * 0.1, G * 1.15], LEZY);
         if (w.kly) for (const k of [-1, 1]) b2.dodaj(stozek(G * 0.12, G * 0.45, 4), KOSC, [k * G * 0.35, -G * 0.4, G * 0.85]);
         if (w.chusta) b2.dodaj(walec(G * 0.98, G * 0.8, G * 0.75, 8), w.chusta, [0, -G * 0.45, G * 0.04]);
         if (w.glowa) KSZTALT_GLOWY[w.glowa]?.(b2, s, w.czapka || metal, magia, G);
       }],
-      ["nogaL", "", [0.13 * S, 0.78, 0], noga(1)], ["nogaP", "", [-0.13 * S, 0.78, 0], noga(-1)],
-      ["rekaL", "korpus", [szeroko + 0.07, 0.54, 0], reka(1)], ["rekaP", "korpus", [-szeroko - 0.07, 0.54, 0], reka(-1)],
+      ["nogaL", "", [0.115 * S, 0.78, 0], noga], ["nogaP", "", [-0.115 * S, 0.78, 0], noga], ["lydkaL", "nogaL", [0, -0.38, 0], lydka], ["lydkaP", "nogaP", [0, -0.38, 0], lydka],
+      ["rekaL", "korpus", [szeroko + 0.03, 0.52, 0], reka(1)], ["rekaP", "korpus", [-szeroko - 0.03, 0.52, 0], reka(-1)],
+      ["przedramieL", "rekaL", [0, -0.27, 0], przedramie], ["przedramieP", "rekaP", [0, -0.27, 0], przedramie],
     ];
     const lukowa = ["luk", "krotkiLuk"].includes(w.bron);
-    if (w.bron) czesci.push([lukowa ? "luk" : "bron", lukowa ? "rekaL" : "rekaP", [0, -0.56, 0.02], (b2, s) => KSZTALT_BRONI[w.bron](b2, s, w.metal || (lukowa ? "#a8703c" : STAL), magia)]);
+    if (w.bron) czesci.push([lukowa ? "luk" : "bron", lukowa ? "przedramieL" : "przedramieP", [0, -0.29, 0.02], (b2, s) => KSZTALT_BRONI[w.bron](b2, s, w.metal || (lukowa ? "#a8703c" : STAL), magia)]);
     const dwieSztuki = ["piesci", "szpon"].includes(w.bron) ? w.bron : KSZTALT_BRONI[w.druga] ? w.druga : null;
-    if (dwieSztuki) czesci.push(["druga", "rekaL", [0, -0.56, 0.02], (b2, s) => KSZTALT_BRONI[dwieSztuki](b2, s, w.metalDrugiej || w.metal || STAL, magia)]);
-    else if (w.druga && !NA_PLECACH[w.druga] && KSZTALT_DRUGIEJ[w.druga]) czesci.push(["druga", "rekaL", [0, -0.5, 0.04], (b2, s) => KSZTALT_DRUGIEJ[w.druga](b2, s, w.metalDrugiej || metal, magia)]);
-    if (w.plaszcz) czesci.push(["plaszcz", "korpus", [0, 0.6, -0.17 * S], (b2) => b2.dodaj(plyta([[-0.24 * S, 0], [0.24 * S, 0], [0.36 * S, -1.05], [0.12 * S, -1.15], [-0.12 * S, -1.05], [-0.36 * S, -1.15]], 0.04), w.plaszcz)]);
+    if (dwieSztuki) czesci.push(["druga", "przedramieL", [0, -0.29, 0.02], (b2, s) => KSZTALT_BRONI[dwieSztuki](b2, s, w.metalDrugiej || w.metal || STAL, magia)]);
+    else if (w.druga && !NA_PLECACH[w.druga] && KSZTALT_DRUGIEJ[w.druga]) czesci.push(["druga", "przedramieL", [0, -0.23, 0.04], (b2, s) => KSZTALT_DRUGIEJ[w.druga](b2, s, w.metalDrugiej || metal, magia)]);
+    if (w.plaszcz) czesci.push(["plaszcz", "korpus", [0, 0.6, -0.17 * S], (b2) => tkanina(b2, 0.25 * S, 0.4 * S, 1.12, w.plaszcz)]);
     if (w.skrzydla) czesci.push(...skrzydla(w.skrzydla, 0.9, [0, 0.48, -0.18]));
     return czesci;
   },
@@ -296,7 +353,7 @@ function zbudujModel(klucz, wyglad, skala = 1) {
     const w = new THREE.Group();
     w.position.set(...miejsce);
     w.userData.baza = w.position.clone();
-    if (siatka) { const m = new THREE.Mesh(siatka, MATERIAL); m.castShadow = true; m.receiveShadow = true; w.add(m); bryly.push(m); }
+    if (siatka) { const m = new THREE.Mesh(siatka, MATERIAL_POSTACI); m.castShadow = true; m.receiveShadow = true; w.add(m); bryly.push(m); }
     if (swiatlo) w.add(new THREE.Mesh(swiatlo, MATERIAL_SWIATLA));
     (czesci[nad] || srodek).add(w);
     czesci[nazwa] = w;
@@ -304,7 +361,7 @@ function zbudujModel(klucz, wyglad, skala = 1) {
   grupa.scale.setScalar(skala * (1 + (wyglad[1].wzrost || 0) * 0.045));
   return { grupa, srodek, czesci, bryly, rodzaj: wyglad[0], wyglad: wyglad[1], faza: Math.random() * 6 };
 }
-const blysnij = (model, biale) => { for (const m of model.bryly) m.material = biale ? MATERIAL_TRAFIENIA : MATERIAL; };
+const blysnij = (model, biale) => { for (const m of model.bryly) m.material = biale ? MATERIAL_TRAFIENIA : MATERIAL_POSTACI; };
 
 // ruch: { t: czas, idzie: 0..1, atak: 0..1 albo -1, rodzaj: "ciecie" | "strzal" | "czar", ktory, zamach: 0..1, ogluszony, pada: 0..1, przewrot: 0..1 albo -1 }
 function ruszModel(model, r) {
@@ -329,9 +386,17 @@ function ruszModel(model, r) {
     c1.rekaL.rotation.set(-krok * 0.7 - 0.12, 0, 0.1);
     c1.rekaP.rotation.set(krok * 0.7 - 0.12, 0, -0.1);
   }
-  if (c1.bron) c1.bron.rotation.set(0.35, 0, 0);
+  if (c1.lydkaL) {
+    const f = Math.cos(t * 10) * r.idzie;
+    c1.lydkaL.rotation.x = 0.06 + Math.max(0, -f) * 1.15 + r.idzie * 0.12;
+    c1.lydkaP.rotation.x = 0.06 + Math.max(0, f) * 1.15 + r.idzie * 0.12;
+    c1.przedramieL.rotation.x = -0.28 - r.idzie * 0.65;
+    c1.przedramieP.rotation.x = -0.28 - r.idzie * 0.5;
+  }
+  if (c1.bron) c1.bron.rotation.set(0.6 + r.idzie * 0.4, 0, 0);
   if (c1.luk) c1.luk.rotation.set(0.6, 0, 0);
   const a = r.atak;
+  if (c1.przedramieP && (r.zamach > 0 || a >= 0)) { c1.przedramieP.rotation.x = r.rodzaj === "strzal" && a >= 0 ? -0.9 + a * 0.6 : -0.35 * (1 - Math.max(0, a)); c1.przedramieL.rotation.x = r.rodzaj === "strzal" && a >= 0 ? 0 : -0.35; if (c1.bron) c1.bron.rotation.x = 0.35; }
   if (r.zamach > 0) {
     // Wróg zbiera się do ciosu.
     c1.korpus.rotation.x -= r.zamach * 0.3;

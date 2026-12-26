@@ -50,6 +50,7 @@ function rysujWarstwe(dt) {
     const znak = n.id === "soltys" && obecneZadanie() && krainaLochu(obecneZadanie().strefa) === miejsce.kraina ? (zadanieGotowe() ? "?" : zadaniePrzyjete() ? "" : "!") : n.id === "tropicielka" && postac.zlecenie?.ile >= postac.zlecenie?.cel.ile ? "?" : "";
     if (znak) podpis(p, znak, e[0], e[1] - 18 + Math.sin(czasGry * 4) * 3, "#ffd24a", 32, 800);
   }
+  for (const n of miejsce.mieszkancy || []) if (n.dymek && odleglosc(n, bohater) < 14) { const e = naEkran(n.x, n.y + 2.3 * n.skala, n.z); if (e) podpis(p, n.dymek.tekst, e[0], e[1], "#fff8e4", 13, 500); }
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 42) { const e = naEkran(b2.x, miejsce.wysokosc(b2.x, b2.z) + 6.6, b2.z); if (e) { podpis(p, LOCHY[b2.loch].nazwa, e[0], e[1], "#ffe08a", 16); podpis(p, `loch, poziom ${poziomLochu(b2.loch)}`, e[0], e[1] + 16, "#d8d4e4", 12, 400); } }
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 26) { const e = naEkran(w.x, w.y + 2.5, w.z); if (e) podpis(p, "?", e[0], e[1] + Math.sin(czasGry * 4) * 3, "#8fe0ff", 28, 800); }
   for (const l of lupy) if (l.sprzet && l.t > 0.4 && odleglosc(l, bohater) < 16) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }

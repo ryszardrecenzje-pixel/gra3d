@@ -11,12 +11,20 @@ const ILE_CZASTEK = 1400;
 let czastki = null, wstrzas = 0;
 const znikajace = []; // { m, t, czas, krok(ulamek) }
 
+// Miękka, okrągła plamka zamiast kwadracika.
+let plamka = null;
+function okragla() {
+  if (plamka) return plamka;
+  const N = 32, dane = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x - 15.5, y - 15.5) / 15.5; dane.set([255, 255, 255, 255 * smukle(1, 0.35, d)], (y * N + x) * 4); }
+  return (plamka = gotowaFaktura(dane, N, false));
+}
 function przygotujEfekty() {
   const g = new THREE.BufferGeometry();
   czastki = { g, i: 0, p: new Float32Array(ILE_CZASTEK * 3).fill(-999), v: new Float32Array(ILE_CZASTEK * 3), k: new Float32Array(ILE_CZASTEK * 3), k0: new Float32Array(ILE_CZASTEK * 3), t: new Float32Array(ILE_CZASTEK), czas: new Float32Array(ILE_CZASTEK).fill(1), waga: new Float32Array(ILE_CZASTEK) };
   g.setAttribute("position", new THREE.BufferAttribute(czastki.p, 3));
   g.setAttribute("color", new THREE.BufferAttribute(czastki.k, 3));
-  const o = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.26, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  const o = new THREE.Points(g, new THREE.PointsMaterial({ map: okragla(),  size: 0.34, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   o.frustumCulled = false;
   scena.add(o);
 }
@@ -109,7 +117,7 @@ function ustawDrobinki([kolor, wiatr, opadanie] = []) {
   for (let i = 0; i < n; i++) p.set([(Math.random() - 0.5) * 50, Math.random() * 14, (Math.random() - 0.5) * 50], i * 3);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(p, 3));
-  const o = new THREE.Points(g, new THREE.PointsMaterial({ color: kolor, size: 0.13, transparent: true, opacity: 0.75, depthWrite: false }));
+  const o = new THREE.Points(g, new THREE.PointsMaterial({ map: okragla(),  color: kolor, size: 0.13, transparent: true, opacity: 0.75, depthWrite: false }));
   o.frustumCulled = false;
   scena.add(o);
   drobinkiNieba = { o, p, wiatr, opadanie };

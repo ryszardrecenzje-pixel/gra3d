@@ -27,14 +27,17 @@ function postawNpc() {
     dodajPrzeszkode(x, z, 0.5);
     return { id, ...n, x, z, y: miejsce.wysokosc(x, z), model, obrot: kat + Math.PI };
   });
+  postawMieszkancow();
 }
 function ruszNpc(dt) {
   if (miejsce.rodzaj !== "kraina" || Math.hypot(bohater.x, bohater.z) > 60) return;
   for (const n of miejsce.npc) {
     const blisko = odleglosc(n, bohater) < 7, g = n.model.grupa;
     g.rotation.y += roznicaKatow(blisko ? katDo(n, bohater) : n.obrot, g.rotation.y) * Math.min(1, dt * 5);
-    ruszModel(n.model, { t: czasGry, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
+    g.visible = odleglosc(n, bohater) < 50;
+    if (g.visible) ruszModel(n.model, { t: czasGry, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
   }
+  ruszMieszkancow(dt);
 }
 
 // To, z czym można teraz wejść w interakcję klawiszem E.

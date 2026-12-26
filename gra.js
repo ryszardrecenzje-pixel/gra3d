@@ -1,16 +1,28 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 2;
+const WERSJA = 3;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 19, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
 let myszAtakuje = false, drazek = null;
 
 function ustawJakosc() {
-  rysownik.setPixelRatio(ustawienia.prosto ? 1 : Math.min(2, devicePixelRatio || 1));
+  ostrosc = ustawienia.prosto ? 1 : Math.min(1.5, devicePixelRatio || 1);
+  rysownik.setPixelRatio(ostrosc);
   rysownik.shadowMap.enabled = !ustawienia.prosto;
   slonce.castShadow = !ustawienia.prosto;
+  WSPOLNE.zasiegTrawy.value = ustawienia.prosto ? 20 : 34;
   scena.traverse((o) => { if (o.material) for (const m of [o.material].flat()) m.needsUpdate = true; });
+}
+// Gdy komputer nie nadąża, obraz robi się odrobinę mniej ostry, za to gra zostaje płynna.
+let ostrosc = 1, plynnosc = { czas: 0, klatki: 0 }, parzysta = false;
+function pilnujPlynnosci(dt) {
+  if (dt > 0.25 || document.hidden) return void (plynnosc = { czas: 0, klatki: 0 });
+  plynnosc.czas += dt;
+  if (++plynnosc.klatki < 60) return;
+  const srednio = plynnosc.czas / plynnosc.klatki;
+  plynnosc = { czas: 0, klatki: 0 };
+  if (srednio > 0.023 && ostrosc > 0.6) rysownik.setPixelRatio(ostrosc = Math.max(0.6, ostrosc * 0.85));
 }
 function dopasujEkran() {
   rysownik.setSize(innerWidth, innerHeight);
@@ -51,6 +63,8 @@ function ustawKamere(dt) {
   slonce.position.set(w.x - 14, w.y + 34, w.z + 16);
   slonce.target.position.set(w.x, w.y, w.z);
   lampaBohatera.position.set(bohater.x, bohater.y + 3.4, bohater.z);
+  WSPOLNE.bohater.value.set(bohater.x, bohater.y, bohater.z);
+  ruszTrawe(w.x, w.z);
 }
 
 // ---------- Sterowanie ----------
@@ -150,13 +164,18 @@ function petla(teraz) {
   requestAnimationFrame(petla);
   if (!wGrze) return;
   const dt = ogranicz((teraz - ostatniCzas) / 1000 || 0, 0, 0.05);
+  pilnujPlynnosci((teraz - ostatniCzas) / 1000 || 0);
   ostatniCzas = teraz;
   krokGry(dt);
   narysujKlatke(dt);
 }
 function narysujKlatke(dt) {
+  WSPOLNE.czas.value += dt;
   if (!okno) ruszEfekty(dt, bohater.x, bohater.z);
   ustawKamere(dt);
+  // Cienie liczymy co drugą klatkę: różnicy nie widać, a to połowa ich kosztu.
+  parzysta = !parzysta;
+  if (parzysta) rysownik.shadowMap.needsUpdate = true;
   rysownik.render(scena, kamera);
   rysujWarstwe(okno ? 0 : dt);
   zegarHud -= dt; zegarZapisu += dt;
@@ -208,7 +227,8 @@ function uruchom() {
   }
   rysownik.toneMapping = THREE.ACESFilmicToneMapping;
   rysownik.toneMappingExposure = 1.05;
-  rysownik.shadowMap.type = THREE.PCFSoftShadowMap;
+  rysownik.shadowMap.type = THREE.PCFShadowMap;
+  rysownik.shadowMap.autoUpdate = false;
   kamera = new THREE.PerspectiveCamera(42, 1, 0.5, 420);
   przygotujScene();
   przygotujEfekty();
@@ -227,6 +247,8 @@ function uruchom() {
     const szeroki = innerWidth > 900, bok = szeroki ? -2.6 : 0;
     kamera.position.set(bok, 2.6, 14.2); kamera.lookAt(bok, szeroki ? 1.1 : -0.6, 8);
     slonce.position.set(-8, 24, 26); slonce.target.position.set(0, 0, 8);
+    WSPOLNE.czas.value = t / 1000; WSPOLNE.bohater.value.set(0, 999, 8); ruszTrawe(0, 8);
+    rysownik.shadowMap.needsUpdate = true;
     rysownik.render(scena, kamera);
   };
   requestAnimationFrame(tlo);
