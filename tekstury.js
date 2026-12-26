@@ -70,10 +70,13 @@ function fakturaLisci(iglasta) {
 const SZUM_GLSL = `
 float los3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float szum3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(los3(i),los3(i+vec3(1,0,0)),f.x),mix(los3(i+vec3(0,1,0)),los3(i+vec3(1,1,0)),f.x),f.y),mix(mix(los3(i+vec3(0,0,1)),los3(i+vec3(1,0,1)),f.x),mix(los3(i+vec3(0,1,1)),los3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+// Wypukłość powierzchni z samej jej wysokości, bez dodatkowych faktur.
+const WYPUKLOSC_GLSL = `
+vec3 wypukla(vec3 n, vec3 poz, float h) { vec3 sx = dFdx(poz), sy = dFdy(poz), r1 = cross(sy, n), r2 = cross(n, sx); float w = dot(sx, r1); return normalize(abs(w) * n - sign(w) * (dFdx(h) * r1 + dFdy(h) * r2)); }`;
 // Rozrzedza to, co wysokie i stoi między kamerą a bohaterem, żeby nigdy go nie zasłaniało.
 const ODSLON_GLSL = `
 if (vSwiat.y > bohaterGry.y + 2.1) { vec3 os = bohaterGry + vec3(0., 1., 0.) - cameraPosition; float dl = length(os); os /= dl; float t = dot(vSwiat - cameraPosition, os); float d = length(vSwiat - cameraPosition - os * t);
-  if (t > 0. && t < dl && d < 3.4) { float prog = smoothstep(3.4, 1.8, d) * .86; if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) < prog) discard; } }`;
+  if (t > 0. && t < dl && d < 3.4) { float prog = smoothstep(3.4, 1.8, d) * .94; if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) < prog) discard; } }`;
 const SWIAT_WIERZCHOLKA = `
 vec4 wSwiecie = vec4(transformed, 1.);
 #ifdef USE_INSTANCING
@@ -86,11 +89,27 @@ function dopisz(material, nazwa, zmien) {
   return material;
 }
 
+// Wzory powierzchni: 0 kamień, 1 tkanina, 2 skóra, 3 skóra garbowana, 4 metal, 5 włosy i futro, 6 łuska, 7 drewno.
+const WZORY_GLSL = `
+int wz = int(vCecha.z + .5); vec3 L = vLokalnie; float szum = szum3(L * 9.), wys = 0., jasno = .84 + .32 * szum, blisko = smoothstep(13., 4., length(vViewPosition));
+if (wz == 0) { wys = szum * .022; jasno = .74 + .5 * szum; }
+else if (wz == 1) { float fald = szum3(L * vec3(15., 5.5, 15.)); wys = fald * .02; jasno = .76 + .4 * fald; if (blisko > 0.) { float splot = sin((L.x + L.z) * 700.) * sin(L.y * 700.); jasno += splot * .07 * blisko; } }
+else if (wz == 2) { wys = szum3(L * 60.) * .0012 * blisko; jasno = .93 + .12 * szum; }
+else if (wz == 3) { float z = szum3(L * 34.); wys = z * .005; jasno = .68 + .34 * szum + .24 * z; }
+else if (wz == 4) { float rysy = szum3(L * vec3(130., 12., 130.)); jasno = .72 + .26 * szum + .16 * rysy; wys = szum * .003; }
+else if (wz == 5) { float pasma = szum3(L * vec3(75., 11., 75.)); wys = pasma * .008; jasno = .76 + .36 * pasma; }
+else if (wz == 6) { vec2 q = vec2(atan(L.x, L.y + .25) * 5., L.z * 15. + L.y * 5.); q.x += step(1., mod(q.y, 2.)) * .5; vec2 f = fract(q) - vec2(.5, .15); float l = 1. - smoothstep(.2, .75, length(f)); wys = l * .01; jasno = .72 + .3 * l + .2 * szum; }
+else { float slo = szum3(L * vec3(26., 3.5, 26.)); wys = slo * .007; jasno = .66 + .55 * slo; }
+diffuseColor.rgb *= jasno;`;
+
 // Wspólny materiał postaci, budynków i skał: gładki, z delikatną nierówną fakturą.
 const materialBryl = (znika) => dopisz(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }), "model" + znika, (s) => {
-  s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSwiat; varying vec3 vLokalnie;").replace("#include <project_vertex>", `#include <project_vertex>${SWIAT_WIERZCHOLKA}\nvLokalnie = position;`);
-  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vSwiat; varying vec3 vLokalnie; uniform vec3 bohaterGry;${SZUM_GLSL}`)
-    .replace("#include <color_fragment>", `#include <color_fragment>${znika ? ODSLON_GLSL : ""}\ndiffuseColor.rgb *= .81 + .38 * szum3(vLokalnie * 9.);`);
+  s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 cecha; varying vec3 vCecha; varying vec3 vSwiat; varying vec3 vLokalnie;").replace("#include <project_vertex>", `#include <project_vertex>${SWIAT_WIERZCHOLKA}\nvLokalnie = position; vCecha = cecha;`);
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vCecha; varying vec3 vSwiat; varying vec3 vLokalnie; uniform vec3 bohaterGry;${SZUM_GLSL}${WYPUKLOSC_GLSL}`)
+    .replace("#include <color_fragment>", `#include <color_fragment>${znika ? ODSLON_GLSL : ""}\n${WZORY_GLSL}`)
+    .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(vCecha.y + (szum - .5) * .25, .12, 1.);")
+    .replace("#include <metalnessmap_fragment>", "float metalnessFactor = vCecha.x;")
+    .replace("#include <normal_fragment_maps>", "normal = wypukla(normal, -vViewPosition, wys);");
 });
 // Budynki i skały rozrzedzają się, gdy zasłaniają bohatera. Postacie i wrogowie nigdy.
 const MATERIAL = materialBryl(true), MATERIAL_POSTACI = materialBryl(false);
@@ -101,15 +120,16 @@ const MATERIAL_SWIATLA = new THREE.MeshBasicMaterial({ vertexColors: true, toneM
 const MATERIAL_TERENU = dopisz(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }), "teren", (s) => {
   Object.assign(s.uniforms, { wzor: { value: MATERIAL_TERENU.wzor ||= fakturaPodloza() }, barwaDrogi: WSPOLNE.droga, barwaBruku: WSPOLNE.bruk, konceDrog: WSPOLNE.konceDrog });
   s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float naga; varying float vNaga; varying vec2 vXZ;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvNaga = naga; vXZ = position.xz;");
-  s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vNaga; varying vec2 vXZ; uniform vec2 konceDrog[5]; uniform sampler2D wzor; uniform vec3 barwaDrogi, barwaBruku;").replace("#include <color_fragment>", `#include <color_fragment>
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vNaga; varying vec2 vXZ; uniform vec2 konceDrog[5];${WYPUKLOSC_GLSL} float wysTeren; uniform sampler2D wzor; uniform vec3 barwaDrogi, barwaBruku;`).replace("#include <color_fragment>", `#include <color_fragment>
   vec4 a = texture2D(wzor, vXZ / ${POWTORZENIE.toFixed(1)}), d = texture2D(wzor, vXZ.yx / 31.7 + .3);
-  vec3 baza = diffuseColor.rgb, kol = mix(baza * (.35 + 1.25 * a.r) * (.72 + .6 * d.a), baza * (.45 + 1.05 * a.g) * (.75 + .5 * d.a), vNaga);
+  vec3 baza = diffuseColor.rgb, kol = mix(mix(baza, baza * vec3(1.22, 1.02, .72), smoothstep(.45, .75, d.a)) * (.3 + 1.2 * a.r) * (.66 + .6 * d.a), baza * (.45 + 1.05 * a.g) * (.75 + .5 * d.a), vNaga);
   float odDrogi = 99.;
   for (int i = 0; i < 5; i++) { vec2 q = konceDrog[i]; odDrogi = min(odDrogi, length(vXZ - q * clamp(dot(vXZ, q) / max(dot(q, q), .01), 0., 1.))); }
   odDrogi += sin(vXZ.x * .35) * cos(vXZ.y * .41) * .7;
   float dr = smoothstep(.3, .62, 1. - smoothstep(.9, 3.7, odDrogi) + (d.a - .5) * .7 + (a.g - .5) * .5), br = smoothstep(.4, .56, 1. - smoothstep(15.5, 21., length(vXZ)) + (d.a - .5) * .35 + (a.b - .4) * .25);
   kol = mix(kol, barwaDrogi * (.42 + 1.05 * a.g) * (1. - .22 * smoothstep(.45, 0., abs(abs(odDrogi) - .95))) * (.8 + .4 * d.a), dr);
-  diffuseColor.rgb = mix(kol, barwaBruku * (.12 + 1.15 * a.b) * (.78 + .45 * d.a), br);`);
+  diffuseColor.rgb = mix(kol, barwaBruku * (.12 + 1.15 * a.b) * (.78 + .45 * d.a), br);
+  wysTeren = mix(mix(a.r * .02, a.g * .045, max(vNaga, dr)), a.b * .07, br);`).replace("#include <normal_fragment_maps>", "normal = wypukla(normal, -vViewPosition, wysTeren);");
 });
 
 const WIATR = (sila) => `
@@ -140,3 +160,23 @@ const MATERIAL_WODY = dopisz(new THREE.MeshStandardMaterial({ vertexColors: true
   normal = normalize(normal + (viewMatrix * vec4(f1 - .5, 0., f2 - .5, 0.)).xyz * .5);
   diffuseColor.rgb *= .75 + .5 * f1; diffuseColor.rgb += smoothstep(.72, .95, f1 * .6 + f2 * .5) * .16;`);
 });
+
+// ---------- Odbicia ----------
+
+// Małe niebo z ziemią i słońcem, które odbija się w stali, wodzie i mokrym kamieniu.
+const odbiciaNieba = {};
+function ustawOdbicia(niebo, ziemia, slonce) {
+  const klucz = niebo + ziemia + slonce;
+  if (!odbiciaNieba[klucz]) {
+    const s = new THREE.Scene(), g = new THREE.SphereGeometry(10, 32, 24), p = g.attributes.position, kolory = [], n = barwa(niebo), z = barwa(ziemia).multiplyScalar(0.45), h = barwa(niebo, "#ffffff", 0.55), c1 = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; if (y > 0) c1.copy(h).lerp(n, Math.min(1, y * 2.2)); else c1.copy(h).lerp(z, Math.min(1, -y * 7)); kolory.push(c1.r, c1.g, c1.b); }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(kolory, 3));
+    s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    const tarcza = new THREE.Mesh(new THREE.SphereGeometry(1.5, 12, 8), new THREE.MeshBasicMaterial({ color: barwa(slonce).multiplyScalar(9) }));
+    tarcza.position.set(-4, 7, 4.5); s.add(tarcza);
+    const pmrem = new THREE.PMREMGenerator(rysownik);
+    odbiciaNieba[klucz] = pmrem.fromScene(s, 0.03).texture;
+    pmrem.dispose();
+  }
+  for (const m of [MATERIAL_POSTACI, MATERIAL_WODY]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
+}

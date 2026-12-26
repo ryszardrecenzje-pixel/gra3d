@@ -1,8 +1,8 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 3;
+const WERSJA = 4;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
-const widok = { kat: 0, odleglosc: 19, x: 0, y: 0, z: 0 };
+const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
 let myszAtakuje = false, drazek = null;
 
@@ -55,12 +55,13 @@ function ustawKamere(dt) {
   const w = widok, m = Math.min(1, dt * 9);
   w.x += (bohater.x - w.x) * m; w.z += (bohater.z - w.z) * m; w.y += (bohater.y - w.y) * m;
   const d = w.odleglosc, drgania = wstrzas * wstrzas * 0.9, r = () => (Math.random() - 0.5) * drgania;
-  // Widok z góry, pod skosem.
-  kamera.position.set(w.x + Math.sin(w.kat) * d * 0.68 + r(), w.y + d * 0.8 + r(), w.z + Math.cos(w.kat) * d * 0.68 + r());
+  // Widok z góry, pod skosem. Im bliżej, tym niżej schodzi kamera.
+  const wysoko = smukle(4, 21, d), bok = d * (0.93 - 0.2 * wysoko), gora = d * (0.36 + 0.4 * wysoko);
+  kamera.position.set(w.x + Math.sin(w.kat) * bok + r(), w.y + 0.6 + gora + r(), w.z + Math.cos(w.kat) * bok + r());
   const teren = miejsce.wysokosc(kamera.position.x, kamera.position.z) + 2;
   if (kamera.position.y < teren) kamera.position.y = teren;
   kamera.lookAt(w.x, w.y + 1, w.z);
-  slonce.position.set(w.x - 14, w.y + 34, w.z + 16);
+  slonce.position.set(w.x - 22, w.y + 30, w.z + 15);
   slonce.target.position.set(w.x, w.y, w.z);
   lampaBohatera.position.set(bohater.x, bohater.y + 3.4, bohater.z);
   WSPOLNE.bohater.value.set(bohater.x, bohater.y, bohater.z);
@@ -117,7 +118,7 @@ function przygotujSterowanie() {
   });
   pole.addEventListener("pointermove", (z) => { if (obracam !== null) { widok.kat -= (z.clientX - obracam) * 0.006; obracam = z.clientX; } });
   addEventListener("pointerup", () => { obracam = null; myszAtakuje = false; });
-  pole.addEventListener("wheel", (z) => { widok.odleglosc = ogranicz(widok.odleglosc + Math.sign(z.deltaY) * 1.6, 9, 30); }, { passive: true });
+  pole.addEventListener("wheel", (z) => { widok.odleglosc = ogranicz(widok.odleglosc + Math.sign(z.deltaY) * 1.3, 4.5, 30); }, { passive: true });
 
   // Telefon: drążek po lewej, przyciski po prawej.
   const d = element("drazek"), galka = element("galka");
@@ -226,7 +227,7 @@ function uruchom() {
     return;
   }
   rysownik.toneMapping = THREE.ACESFilmicToneMapping;
-  rysownik.toneMappingExposure = 1.05;
+  rysownik.toneMappingExposure = 1.08;
   rysownik.shadowMap.type = THREE.PCFShadowMap;
   rysownik.shadowMap.autoUpdate = false;
   kamera = new THREE.PerspectiveCamera(42, 1, 0.5, 420);
@@ -244,8 +245,8 @@ function uruchom() {
     requestAnimationFrame(tlo);
     const a = t / 9000 + 0.5;
     if (podgladPostaci) { podgladPostaci.grupa.position.set(0, miejsce.wysokosc(0, 8), 8); podgladPostaci.grupa.rotation.y = a * 2; ruszModel(podgladPostaci, { t: t / 1000, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 }); }
-    const szeroki = innerWidth > 900, bok = szeroki ? -2.6 : 0;
-    kamera.position.set(bok, 2.6, 14.2); kamera.lookAt(bok, szeroki ? 1.1 : -0.6, 8);
+    const szeroki = innerWidth > 900, bok = szeroki ? -1.8 : 0;
+    kamera.position.set(bok, 1.9, 12.3); kamera.lookAt(bok, szeroki ? 0.95 : -0.2, 8);
     slonce.position.set(-8, 24, 26); slonce.target.position.set(0, 0, 8);
     WSPOLNE.czas.value = t / 1000; WSPOLNE.bohater.value.set(0, 999, 8); ruszTrawe(0, 8);
     rysownik.shadowMap.needsUpdate = true;

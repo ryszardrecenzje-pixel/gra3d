@@ -56,7 +56,7 @@ const drzewoLisciaste = (ziarno, wysoko, r, kora, barwy, szer) => ({
   buduj: (b2) => { pienZGaleziami(b2, losowanie(ziarno), wysoko, r, kora, 6); },
   liscie: (l) => {
     const konce = pienZGaleziami(new Bryla(), losowanie(ziarno), wysoko, r, kora, 6), los = losowanie(ziarno + 99), srodek = [0, wysoko * 0.95, 0];
-    konce.forEach(([x, y, z], i) => l.klab(los, x, y + (i ? 0.2 : 0.5), z, szer * (i ? 0.62 : 0.85), i ? 13 : 20, szer * 0.95, barwy[i % barwy.length], srodek));
+    konce.forEach(([x, y, z], i) => l.klab(los, x, y + (i ? 0.2 : 0.5), z, szer * (i ? 0.62 : 0.85), i ? 22 : 34, szer * 0.7, barwy[i % barwy.length], srodek));
   },
 });
 const swierkowy = (ziarno, wysoko, barwy) => ({
@@ -70,7 +70,7 @@ const swierkowy = (ziarno, wysoko, barwy) => ({
     l.platek(0, wysoko - 0.5, 0, 0.7, [Math.PI, 0.4, 0], barwy[0], [0, wysoko - 1, 0], 1, 1);
   },
 });
-const krzewiasty = (ziarno, r, barwy, ile = 26) => ({ liscie: (l) => { const los = losowanie(ziarno); for (const [x, z, q] of [[0, 0, 1], [0.55, 0.2, 0.75], [-0.5, -0.15, 0.8]]) l.klab(los, x * r, r * 0.62 * q, z * r, r * 0.7 * q, Math.round(ile / 3), r * 1.05, losowyZ(los, barwy), [0, 0, 0]); } });
+const krzewiasty = (ziarno, r, barwy, ile = 26) => ({ liscie: (l) => { const los = losowanie(ziarno); for (const [x, z, q] of [[0, 0, 1], [0.55, 0.2, 0.75], [-0.5, -0.15, 0.8]]) l.klab(los, x * r, r * 0.62 * q, z * r, r * 0.7 * q, Math.round(ile / 1.8), r * 0.78, losowyZ(los, barwy), [0, 0, 0]); } });
 const losowyZ = (los, lista) => lista[Math.floor(los() * lista.length)];
 
 // ---------- Trawa wokół bohatera ----------

@@ -2,7 +2,7 @@
 
 const POWIEDZONKA = ["Dzień dobry!", "Ładna dziś pogoda.", "Uważaj na siebie za bramą.", "Podobno wilki znów wyły.", "Świeży chleb! Jeszcze ciepły!", "Widziałeś mojego kota?", "Kowal znów hałasował całą noc.", "Mój dziadek też był bohaterem.", "Oby plony dopisały.", "Zapraszam, zapraszam!", "Ale masz sprzęt!", "Szkoda gadać.", "Karczma dziś pełna.", "Dobrze, że tu jesteś.", "Byle do święta."];
 const POWIEDZONKA_DZIECI = ["Goń mnie!", "Też będę bohaterem!", "Berek!", "Pokaż miecz!", "Złapałem żabę!"];
-const UBRANIA = ["#8a4a3a", "#4a6a7a", "#6a7a3a", "#a8803a", "#7a4a6a", "#4a5a8a", "#9a6a4a", "#5a7a6a", "#b0563a", "#c8a878"], WLOSY = ["#3a2a20", "#6a4426", "#a8703c", "#d8b06a", "#8a3f1c", "#8a8488", "#241c20"], SKORY = ["#e8b88a", "#d8a070", "#f0c8a0", "#b07a50", "#8a5a3a"];
+const UBRANIA = ["#6e4034", "#4a5c66", "#5c6238", "#8a6c3c", "#5e4456", "#44506e", "#7e5c44", "#50645a", "#8a4a36", "#a08c6c"], WLOSY = ["#3a2a20", "#6a4426", "#a8703c", "#d8b06a", "#8a3f1c", "#8a8488", "#241c20"], SKORY = ["#e8b88a", "#d8a070", "#f0c8a0", "#b07a50", "#8a5a3a"];
 function wygladMieszkanca(nr) {
   const los = losowanie(nr * 131 + 7), z = (lista) => losowyZ(los, lista), w = { szer: 4.6 + los() * 1.3, skora: z(SKORY), wlosy: z(WLOSY), tunika: z(UBRANIA), spodnie: z(["#4a3a30", "#5a5040", "#3a4450"]), buty: z(["#4a3426", "#5e4632"]), wzrost: los() * 2 - 1 };
   if (nr % 2) Object.assign(w, { szata: true, warkocz: true, obszycie: z(["#f0e4cc", "#d8c090", w.tunika]) }, los() < 0.6 ? { brzuch: "#efe6d4" } : {});
@@ -19,9 +19,9 @@ BUDOWY.kura = (w) => {
   ];
 };
 const ZWIERZETA = {
-  pies: { ile: 3, skala: 0.72, tempo: 2.4, wyglady: [["czworonog", { wilk: true, kolor: "#a8703c", brzuch: "#e8d0a8", oczy: "#2a1c18", ogon: "#a8703c" }], ["czworonog", { wilk: true, kolor: "#4a4244", brzuch: "#c8b8a8", oczy: "#2a1c18", ogon: "#4a4244" }]] },
-  kot: { ile: 3, skala: 0.42, tempo: 1.5, wyglady: [["czworonog", { wilk: true, kolor: "#d8883c", brzuch: "#f4e4cc", oczy: "#6a9a3a", ogon: "#d8883c" }], ["czworonog", { wilk: true, kolor: "#3a3640", brzuch: "#f0ecea", oczy: "#d8b83a", ogon: "#3a3640" }]] },
-  kura: { ile: 8, skala: 1, tempo: 0.8, wyglady: [["kura", { kolor: "#f0e8dc", kolor2: "#d8c8b4" }], ["kura", { kolor: "#a8602c", kolor2: "#7a4020" }]] },
+  pies: { ile: 3, skala: 0.95, tempo: 2.4, wyglady: [["czworonog", { wilk: true, kolor: "#a8703c", brzuch: "#e8d0a8", oczy: "#2a1c18", ogon: "#a8703c" }], ["czworonog", { wilk: true, kolor: "#4a4244", brzuch: "#c8b8a8", oczy: "#2a1c18", ogon: "#4a4244" }]] },
+  kot: { ile: 3, skala: 0.5, tempo: 1.5, wyglady: [["czworonog", { wilk: true, kolor: "#d8883c", brzuch: "#f4e4cc", oczy: "#6a9a3a", ogon: "#d8883c" }], ["czworonog", { wilk: true, kolor: "#3a3640", brzuch: "#f0ecea", oczy: "#d8b83a", ogon: "#3a3640" }]] },
+  kura: { ile: 8, skala: 1.15, tempo: 0.8, wyglady: [["kura", { kolor: "#f0e8dc", kolor2: "#d8c8b4" }], ["kura", { kolor: "#a8602c", kolor2: "#7a4020" }]] },
 };
 const HANDEL = { dorosli: 20, dzieci: 5, promien: 19.2 };
 
@@ -41,7 +41,7 @@ function postawMieszkancow() {
   let nr = miejsce.kraina.length * 3;
   for (const p of miejsce.postoje) if (p.sprzedawca || (p.lawka && los() < 0.7)) { dodaj(p.lawka ? "siedzi" : "sprzedawca", "mieszkaniec-" + nr, wygladMieszkanca(nr), 1.02, 0, p.x, p.z, { kat: p.kat, stoi: true }); p.zajete = true; nr = (nr + 1) % 24; }
   for (let i = 0; i < HANDEL.dorosli * polowa; i++) { nr = (nr + 1) % 24; dodaj("dorosly", "mieszkaniec-" + nr, wygladMieszkanca(nr), 1 + los() * 0.08, 1.1 + los() * 0.7, ...gdzies(4, HANDEL.promien)); }
-  for (let i = 0; i < HANDEL.dzieci * polowa; i++) { const w = wygladMieszkanca(30 + i); w[1].broda = null; w[1].lysy = false; w[1].glowaR = 6.6; dodaj("dziecko", "dziecko-" + i, w, 0.64, 2.9 + los() * 0.5, ...gdzies(5, 12)); }
+  for (let i = 0; i < HANDEL.dzieci * polowa; i++) { const w = wygladMieszkanca(30 + i); w[1].broda = null; w[1].lysy = false; w[1].glowaR = 7; dodaj("dziecko", "dziecko-" + i, w, 0.64, 2.9 + los() * 0.5, ...gdzies(5, 12)); }
   for (const [id, z] of Object.entries(ZWIERZETA)) for (let i = 0; i < z.ile * polowa; i++) dodaj(id, id + "-" + (i % 2), z.wyglady[i % 2], z.skala, z.tempo, ...gdzies(6, HANDEL.promien));
   miejsce.mieszkancy = lista;
   miejsce.ptaki = postawPtaki(los);
@@ -113,7 +113,7 @@ function ruszMieszkancow(dt) {
 function ozyw(n) {
   const c1 = n.model.czesci, t = czasGry + n.model.faza;
   if (n.rodzaj === "siedzi") {
-    n.model.srodek.position.y = -0.26;
+    n.model.srodek.position.y = -0.42; n.model.srodek.position.z = -0.06;
     c1.nogaL.rotation.x = c1.nogaP.rotation.x = -1.45; c1.lydkaL.rotation.x = c1.lydkaP.rotation.x = 1.4;
     c1.rekaL.rotation.x = c1.rekaP.rotation.x = -0.55; c1.przedramieL.rotation.x = c1.przedramieP.rotation.x = -0.7;
   } else if (n.rodzaj === "kura" && n.predkosc < 0.1) c1.korpus.rotation.x = Math.max(0, Math.sin(t * 1.7)) * (0.5 + 0.25 * Math.sin(t * 14));

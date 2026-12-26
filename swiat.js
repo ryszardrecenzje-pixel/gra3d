@@ -9,7 +9,7 @@ function losowanie(ziarno) {
 }
 
 const KLIMATY = {
-  poludnie: { niebo: "#a9d4ea", mgla: [48, 130], trawa: ["#56803a", "#7fa24c"], swiatlo: ["#dcecff", "#7a6a48", 1.5], slonce: ["#fff0cc", 2.7], drzewa: [["drzewo", 1.5], ["brzoza", 0.6], ["swierk", 0.8], ["krzak", 2.2], ["paproc", 1.8], ["krzakKwitnacy", 0.7], ["skala", 0.6], ["pniak", 0.3], ["grzyb", 0.2]], barwa: "#ffffff", woda: "#3f7f94", dom: ["#e8d8b8", "#a8482c"], drobinki: ["#fff6c0", 0.2, -0.1] },
+  poludnie: { niebo: "#a9d4ea", mgla: [48, 130], trawa: ["#4c6630", "#6f8240"], swiatlo: ["#c4d8ee", "#5e5238", 1.15], slonce: ["#ffe6b8", 3.3], drzewa: [["drzewo", 1.5], ["brzoza", 0.6], ["swierk", 0.8], ["krzak", 2.2], ["paproc", 1.8], ["krzakKwitnacy", 0.7], ["skala", 0.6], ["pniak", 0.3], ["grzyb", 0.2]], barwa: "#ffffff", woda: "#3f7f94", dom: ["#d8c8a8", "#8a4630"], drobinki: ["#fff6c0", 0.2, -0.1] },
   polnoc: { niebo: "#c4d6e4", mgla: [40, 115], trawa: ["#dfe9f0", "#f6fafd"], swiatlo: ["#e6f0ff", "#8a94a8", 1.5], slonce: ["#eaf2ff", 2.2], drzewa: [["swierkSnieg", 2.4], ["swierk", 0.6], ["martwe", 0.4], ["krzakSnieg", 1.2], ["skala", 0.9], ["pniak", 0.3]], barwa: "#dfeaf4", woda: "#8ab8d0", dom: ["#8a6a4a", "#e8f0f6"], drobinki: ["#ffffff", 1.1, 1.6] },
   zaswiaty: { niebo: "#5a4a86", mgla: [40, 120], trawa: ["#8a7a9c", "#a892ac"], swiatlo: ["#d0b8ff", "#6a4a6a", 1.5], slonce: ["#ffd8f0", 2.1], drzewa: [["drzewoDuchow", 1.5], ["martwe", 0.6], ["krzakDuchow", 1.8], ["paprocDuchow", 1.3], ["krysztal", 0.4], ["skala", 0.7], ["grzyb", 0.8]], barwa: "#c8a8e8", woda: "#5a4a9a", dom: ["#cbbcd8", "#4a3a7a"], drobinki: ["#e0b8ff", 0.3, -0.5] },
   gwiazdy: { niebo: "#141634", mgla: [46, 135], trawa: ["#3a3f74", "#4d5290"], swiatlo: ["#b8c4ff", "#3a3568", 1.7], slonce: ["#fff0c0", 2.2], drzewa: [["drzewoGwiezdne", 1.3], ["krzakGwiezdny", 1.6], ["paprocDuchow", 1.1], ["krysztal", 0.7], ["skala", 0.8]], barwa: "#aab8ff", woda: "#3a5ab0", dom: ["#d8d4f0", "#b08a3a"], drobinki: ["#fff0b0", 0.15, -0.3], gwiazdy: true },
@@ -37,10 +37,10 @@ const MOTYWY = {
 
 // Kształty ozdób. r: promień, na który nie da się wejść. swieci: bez cieniowania.
 const OZDOBY = {
-  drzewo: { r: 0.5, ...drzewoLisciaste(11, 3.6, 0.24, "#6a4c36", ["#4f7d2e", "#5f8f38", "#456f2a"], 1.75) },
-  buk: { r: 0.55, ...drzewoLisciaste(23, 4.3, 0.28, "#6e5a48", ["#5c8a34", "#6f9c3e", "#4a7430"], 1.9) },
-  klon: { r: 0.5, ...drzewoLisciaste(37, 3.4, 0.22, "#5e4632", ["#7f9a36", "#94a83c", "#688a34"], 1.65) },
-  brzoza: { r: 0.35, ...drzewoLisciaste(51, 4.6, 0.15, "#d8d4c8", ["#88ab44", "#9aba50", "#749a3c"], 1.3) },
+  drzewo: { r: 0.5, ...drzewoLisciaste(11, 3.6, 0.24, "#6a4c36", ["#40622a", "#4e7030", "#385626"], 1.75) },
+  buk: { r: 0.55, ...drzewoLisciaste(23, 4.3, 0.28, "#6e5a48", ["#4a6c2e", "#5a7a36", "#3e5e2a"], 1.9) },
+  klon: { r: 0.5, ...drzewoLisciaste(37, 3.4, 0.22, "#5e4632", ["#64782e", "#76843a", "#546c2e"], 1.65) },
+  brzoza: { r: 0.35, ...drzewoLisciaste(51, 4.6, 0.15, "#d8d4c8", ["#6c8638", "#7c9244", "#5c7632"], 1.3) },
   wisnia: { r: 0.5, ...drzewoLisciaste(67, 3.2, 0.22, "#5a3e38", ["#f4a8cc", "#ffc4de", "#e88cb8"], 1.75) },
   drzewoDuchow: { r: 0.5, ...drzewoLisciaste(83, 3.8, 0.25, "#4a3a4a", ["#7a5ab0", "#9470c4", "#5f4a94"], 1.7) },
   drzewoGwiezdne: { r: 0.5, ...drzewoLisciaste(97, 3.7, 0.22, "#4a4a72", ["#4a90b0", "#5fb0c4", "#5a70b8"], 1.65) },
@@ -48,19 +48,19 @@ const OZDOBY = {
   sosna: { r: 0.45, iglasta: true, ...swierkowy(15, 6.6, ["#446e3e", "#527c46", "#3a6038"]) },
   swierkSnieg: { r: 0.45, iglasta: true, ...swierkowy(25, 5.8, ["#dfe9ee", "#5f8272", "#f4f8fb", "#4a6e60"]) },
   martwe: { r: 0.4, buduj: (b2) => { const los = losowanie(31); for (const [x, y, z] of pienZGaleziami(b2, los, 3.2, 0.22, "#6e5c4e", 6)) for (let i = 0; i < 3; i++) rura(b2, [x, y - 0.05, z], [x * 1.25 + los() - 0.5, y + 0.3 + los() * 0.6, z * 1.25 + los() - 0.5], 0.045, 0.012, "#6e5c4e", 5); } },
-  krzak: { r: 0, ...krzewiasty(3, 0.75, ["#4c7a30", "#5f8e3a", "#6a9a42"]) },
-  krzakKwitnacy: { r: 0, liscie: (l) => { krzewiasty(7, 0.8, ["#4f7c34", "#5f8c3c"]).liscie(l); const los = losowanie(8); for (let i = 0; i < 22; i++) { const a = los() * 6.3, d = 0.3 + los() * 0.55; l.platek(Math.cos(a) * d, 0.55 + los() * 0.6, Math.sin(a) * d, 0.3, [los() * 6, los() * 6, 0], losowyZ(los, ["#ff9ac4", "#ffd0e0", "#fff0f4"]), [0, 0, 0], 1.15); } } },
+  krzak: { r: 0, ...krzewiasty(3, 0.75, ["#3f5e2a", "#4e6e32", "#5a7a3a"]) },
+  krzakKwitnacy: { r: 0, liscie: (l) => { krzewiasty(7, 0.8, ["#40602c", "#4e7034"]).liscie(l); const los = losowanie(8); for (let i = 0; i < 22; i++) { const a = los() * 6.3, d = 0.3 + los() * 0.55; l.platek(Math.cos(a) * d, 0.55 + los() * 0.6, Math.sin(a) * d, 0.3, [los() * 6, los() * 6, 0], losowyZ(los, ["#ff9ac4", "#ffd0e0", "#fff0f4"]), [0, 0, 0], 1.15); } } },
   krzakSnieg: { r: 0, ...krzewiasty(13, 0.7, ["#e8f0f4", "#7f9c90", "#ffffff"]) },
   krzakDuchow: { r: 0, ...krzewiasty(17, 0.75, ["#6a508c", "#8a6cb0", "#a884c4"]) },
   krzakGwiezdny: { r: 0, ...krzewiasty(19, 0.75, ["#3f7a98", "#5a9ab4", "#6a78c0"]) },
-  paproc: { r: 0, iglasta: true, liscie: (l) => paproc(l, ["#5a8a34", "#6c9c40"]) },
+  paproc: { r: 0, iglasta: true, liscie: (l) => paproc(l, ["#486a2c", "#587a36"]) },
   paprocDuchow: { r: 0, iglasta: true, liscie: (l) => paproc(l, ["#7a78c4", "#5f9ab0"]) },
   trzcina: { r: 0, buduj: (b2) => { const los = losowanie(6); for (let i = 0; i < 9; i++) { const x = (los() - 0.5) * 0.9, z = (los() - 0.5) * 0.9, h = 1 + los() * 0.8, gx = (los() - 0.5) * 0.3; rura(b2, [x, -0.1, z], [x + gx, h, z], 0.022, 0.008, "#7f9a48", 4); if (i % 2) b2.dodaj(walec(0.045, 0.045, 0.24, 7), "#6a4426", [x + gx * 0.92, h * 0.92, z]); } } },
   pniak: { r: 0.4, buduj: (b2) => { for (let i = 0; i < 5; i++) { const a = i * 1.26; rura(b2, [Math.cos(a) * 0.6, -0.1, Math.sin(a) * 0.6], [Math.cos(a) * 0.15, 0.35, Math.sin(a) * 0.15], 0.08, 0.16, "#6a4e38", 6); } b2.dodaj(walec(0.33, 0.4, 0.6, 14), "#6a4e38", [0, 0.25, 0]).dodaj(walec(0.28, 0.28, 0.03, 14), "#c8a070", [0, 0.555, 0]); } },
   skala: { r: 0.8, buduj: (b2) => b2.dodaj(glaz(0.9, 1, 4), "#a29f9c", [0, 0.32, 0], [0.2, 0.3, 0.1], [1.2, 0.85, 1]).dodaj(glaz(0.42, 5, 3), "#8f8c8a", [0.95, 0.12, 0.35]).dodaj(glaz(0.24, 8, 2), "#99968f", [0.6, 0.05, 0.85]) },
   skala2: { r: 0.8, buduj: (b2) => b2.dodaj(glaz(0.75, 12, 4), "#9a9896", [0, 0.6, 0], [0, 0, 0.25], [0.85, 1.5, 0.8]).dodaj(glaz(0.6, 15, 3), "#8c8a88", [-0.65, 0.2, 0.2]) },
   krysztal: { r: 0.5, krysztal: true, buduj: (b2) => { for (const [x, z, h, k] of [[0, 0, 2.1, 0.08], [0.36, 0.15, 1.3, -0.35], [-0.34, 0.1, 1.45, 0.32], [0.05, -0.32, 1.1, 0.1], [0.26, 0.38, 0.7, -0.5], [-0.3, -0.3, 0.8, 0.45]]) b2.dodaj(new THREE.LatheGeometry([[0, 0], [0.13, 0], [0.19, 0.72], [0, 1]].map(([r, y]) => new THREE.Vector2(r * h ** 0.5, y * h - 0.12)), 6), "#e8e8ee", [x, 0, z], [k * 0.5, x * 9, k]); } },
-  grzyb: { r: 0.3, buduj: (b2) => { for (const [x, z, k] of [[0, 0, 1], [0.5, 0.2, 0.5], [-0.35, 0.35, 0.35]]) { b2.dodaj(toczony([[0, -0.05], [0.2 * k, 0], [0.13 * k, 0.35 * k], [0.12 * k, 0.8 * k], [0, 0.85 * k]]), "#efe5d6", [x, 0, z]).dodaj(toczony([[0, 0.72 * k], [0.5 * k, 0.68 * k], [0.62 * k, 0.76 * k], [0.45 * k, 1.05 * k], [0, 1.2 * k]], 18), "#c8483c", [x, 0, z]); for (let i = 0; i < 6; i++) b2.dodaj(kula(0.07 * k, 0), "#fff4e4", [x + Math.cos(i * 1.1) * 0.36 * k, (1.06 - (i % 2) * 0.04) * k, z + Math.sin(i * 1.1) * 0.36 * k], [], [1, 0.4, 1]); } } },
+  grzyb: { r: 0.3, buduj: (b2) => { for (const [x, z, k] of [[0, 0, 1], [0.5, 0.2, 0.5], [-0.35, 0.35, 0.35]]) { b2.dodaj(toczony([[0, -0.05], [0.2 * k, 0], [0.13 * k, 0.35 * k], [0.12 * k, 0.8 * k], [0, 0.85 * k]]), "#efe5d6", [x, 0, z]).dodaj(toczony([[0, 0.72 * k], [0.5 * k, 0.68 * k], [0.62 * k, 0.76 * k], [0.45 * k, 1.05 * k], [0, 1.2 * k]], 18), "#9c4a30", [x, 0, z]); for (let i = 0; i < 6; i++) b2.dodaj(kula(0.07 * k, 0), "#fff4e4", [x + Math.cos(i * 1.1) * 0.36 * k, (1.06 - (i % 2) * 0.04) * k, z + Math.sin(i * 1.1) * 0.36 * k], [], [1, 0.4, 1]); } } },
   nagrobek: { r: 0.4, buduj: (b2) => b2.dodaj(kostka(0.7, 0.9, 0.2), "#a8a6b0", [0, 0.45, 0], [0.06, 0, 0.05]).dodaj(walec(0.35, 0.35, 0.2, 10), "#a8a6b0", [0, 0.9, 0], [Math.PI / 2, 0, 0]).dodaj(glaz(0.55, 3, 3), "#6e5a48", [0, 0, 0.85], [], [0.95, 0.32, 1.5]).dodaj(glaz(0.2, 5, 2), "#8f8c8a", [0.45, 0.04, 0.15]).dodaj(glaz(0.15, 6, 2), "#99968f", [-0.45, 0.03, 0.2]) },
   kolumna: { r: 0.6, buduj: (b2) => b2.dodaj(kostka(1.1, 0.3, 1.1), "#d8d6dc", [0, 0.15, 0]).dodaj(walec(0.36, 0.42, 2.7, 9), "#e8e6ec", [0, 1.6, 0]).dodaj(kostka(1, 0.28, 1), "#d8d6dc", [0, 3, 0]) },
   kokon: { r: 0.4, buduj: (b2) => b2.dodaj(kula(0.5), "#e8e4f4", [0, 0.8, 0], [0, 0, 0.15], [0.8, 1.5, 0.8]).dodaj(walec(0.02, 0.5, 0.3, 6), "#d8d4e8", [0, 0.1, 0]) },
@@ -110,6 +110,7 @@ function ustawKlimat(k, ciemno = false) {
   niebo.color.set(k.swiatlo[0]); niebo.groundColor.set(k.swiatlo[1]); niebo.intensity = k.swiatlo[2];
   slonce.color.set(k.slonce[0]); slonce.intensity = k.slonce[1];
   lampaBohatera.intensity = ciemno ? 26 : 0;
+  if (rysownik) ustawOdbicia(ciemno ? barwa(k.niebo, k.slonce[0], 0.25).getStyle() : k.niebo, k.swiatlo[1], k.slonce[0]);
 }
 
 // ---------- Przeszkody ----------
@@ -206,8 +207,8 @@ function zbudujKraine(kraina) {
   // Teren z kolorami: trawa, drogi, plac w mieście i barwa każdej strefy.
   const teren = new THREE.PlaneGeometry(430, 430, 230, 230).rotateX(-Math.PI / 2), p = teren.attributes.position, barwy = new Float32Array(p.count * 3), wagi = new Float32Array(p.count);
   const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : "#8a86a0"), c1 = new THREE.Color();
-  WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : "#a8865a");
-  WSPOLNE.bruk.value.set(kraina === "gwiazdy" ? "#a8a6c8" : "#b4aa9c");
+  WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : "#8e7450");
+  WSPOLNE.bruk.value.set(kraina === "gwiazdy" ? "#a8a6c8" : "#a89e90");
   // Barwa trawy bez faktury oraz ile gdzie bruku, drogi i gołej ziemi.
   const nagaZiemia = { kuznia: 0.95, twierdza: 0.9, huta: 0.95, wydmy: 0.95, ksiezyc: 0.95, komety: 0.8, pustka: 0.85, lodowiec: 0.8, jaskinia: 0.4, krypta: 0.25, zegar: 0.45, korona: 0.5, tron: 0.55 };
   const podloze = (x, z, kolor) => {
@@ -313,7 +314,7 @@ function zbudujStrefe(s, ozdoby, los) {
   const wolne = (x, z, r) => Math.hypot(x - brama.x, z - brama.z) > 7 && odlegloscOdDrogi(x, z, s) > 4 && wolneMiejsce(x, z, r);
   for (const [rodzaj, ile, kolor] of m.ozdoby) for (let i = 0; i < ile; i++) {
     const a = los() * 6.3, d = Math.sqrt(los()) * SWIAT.strefa, x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d;
-    if (wolne(x, z, 1.4)) ozdoby.dodaj(s.id, rodzaj, x, z, 0.8 + los() * 0.7, los() * 6.3, kolor);
+    if (wolne(x, z, 1.4)) ozdoby.dodaj(s.id, rodzaj, x, z, (rodzaj === "grzyb" ? 0.4 : 0.8) + los() * 0.6, los() * 6.3, kolor);
   }
   if (m.kaluze) for (let i = 0; i < 7; i++) { const a = los() * 6.3, d = 8 + los() * 22, x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d; if (wolne(x, z, 2)) kaluza(x, z, 1.5 + los() * 2.4, m.kaluze); }
   for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.4, x = s.x + Math.cos(a) * SWIAT.strefa * 0.8, z = s.z + Math.sin(a) * SWIAT.strefa * 0.8; if (wolne(x, z, 0.4)) pochodnia(ozdoby, s.id, x, z, m.pochodnie); }
@@ -413,7 +414,7 @@ function zbudujDom(x, z, obrot, sciany, dach, los) {
 const beczka = (b2, x, z) => b2.dodaj(toczony([[0, 0], [0.27, 0.01], [0.36, 0.42], [0.27, 0.84], [0, 0.85]]), "#8a6040", [x, 0, z]).dodaj(kolko(0.325, 0.025, Math.PI * 2, 9), "#4a4448", [x, 0.2, z], LEZY).dodaj(kolko(0.325, 0.025, Math.PI * 2, 9), "#4a4448", [x, 0.64, z], LEZY);
 // Stragany, ławki, klomby, drzewa, studnia, beczki, wóz i fontanna.
 function urzadzPlac(k, ozdoby, los, przyDrodze) {
-  const zolte = "#ffd88a", ustaw = (a, d, rysuj, r = 0) => { const b2 = new Bryla(), s = new Bryla(), l = new Listowie(); rysuj(b2, s, l); const x = Math.sin(a) * d, z = Math.cos(a) * d; dodajBryle(b2, s, x, z, a + Math.PI, l.p.length ? l : null); if (r) dodajPrzeszkode(x, z, r); };
+  const ustaw = (a, d, rysuj, r = 0) => { const b2 = new Bryla(), s = new Bryla(), l = new Listowie(); rysuj(b2, s, l); const x = Math.sin(a) * d, z = Math.cos(a) * d; dodajBryle(b2, s, x, z, a + Math.PI, l.p.length ? l : null); if (r) dodajPrzeszkode(x, z, r); };
   // Szuka przy obwodzie placu wolnego miejsca z dala od dróg.
   const zajete = [], wolnyKat = (a, ile) => { for (let i = 0; i < 80; i++, a += 0.08) if (!przyDrodze(a, 0.13 + ile) && !zajete.some(([q, w]) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q))) < w + ile)) { zajete.push([a, ile]); return a; } return null; };
   const drzewo = { poludnie: "drzewo", polnoc: "swierkSnieg", zaswiaty: "drzewoDuchow", gwiazdy: "drzewoGwiezdne" }[miejsce.kraina], krzak = { poludnie: "krzakKwitnacy", polnoc: "krzakSnieg", zaswiaty: "krzakDuchow", gwiazdy: "krzakGwiezdny" }[miejsce.kraina];
@@ -442,7 +443,7 @@ function urzadzPlac(k, ozdoby, los, przyDrodze) {
   const b2 = new Bryla(), s = new Bryla();
   for (let i = 0; i < 18; i++) { const a = i * 0.349; b2.dodaj(kostka(0.92, 0.72, 0.42), barwa("#b0aaa8").multiplyScalar(0.85 + los() * 0.25).getStyle(), [Math.sin(a) * 2.4, 0.36, Math.cos(a) * 2.4], [0, a, 0]); }
   b2.dodaj(kolko(2.4, 0.16, Math.PI * 2, 20), "#c4bebc", [0, 0.74, 0], LEZY).dodaj(toczony([[0, 0], [0.6, 0], [0.42, 0.25], [0.28, 0.9], [0.32, 1.7], [0.5, 1.95], [1.15, 2.25], [1.2, 2.36], [0.95, 2.34], [0, 2.2]], 24), "#beb8b6");
-  s.dodaj(new THREE.OctahedronGeometry(0.42), zolte, [0, 3.2, 0], [], [0.8, 1.4, 0.8]);
+  b2.dodaj(toczony([[0, 2.2], [0.2, 2.25], [0.12, 2.45], [0.22, 2.7], [0.1, 2.95], [0, 3.05]], 16), "#beb8b6");
   for (let i = 0; i < 9; i++) { const a = i * 0.698; s.dodaj(rurkaWody(), "#c8ecf8", [Math.sin(a) * 1.15, 2.3, Math.cos(a) * 1.15], [0, a, 0]); }
   dodajBryle(b2, s, 0, 0);
   woda(0, 0, 2.05, "#4f9ab4", 0.58); woda(0, 0, 0.92, "#6fb8d0", 2.3);
