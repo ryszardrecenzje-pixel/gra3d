@@ -22,6 +22,7 @@ function postawBohatera(x, z, kat = 0) {
   bohater = { x, z, y: miejsce.wysokosc(x, z), kat, r: 0.45, zycie: stary && stary.zycie > 0 ? Math.min(stary.zycie, maksZycie()) : maksZycie(), energia: stary ? Math.min(stary.energia, maksEnergia()) : maksEnergia(), tarcza: 0,
     atak: -1, atakCzas: 0.5, rodzaj: "ciecie", ktory: 0, przewrot: -1, przewrotOd: 0, nietykalny: 1, idzie: 0, spowolniony: 0, odnowienia: stary?.odnowienia || {}, miksturaOd: 0, energiaOd: 0, drugaSzansaOd: stary?.drugaSzansaOd || 0, wWalce: 0, martwy: 0, ruchX: 0, ruchZ: 0, blysk: 0, model: null };
   odswiezModel();
+  ustawDruzyne();
 }
 function odswiezModel() {
   if (bohater.model) scena.remove(bohater.model.grupa);
@@ -445,7 +446,8 @@ function zabij(w) {
   rozprysnij(w.x, w.y + 0.8, w.z, w.rodzaj === "odlamek" ? "mrok" : "krew", w.rodzaj === "boss" ? 60 : 16, w.rodzaj === "boss" ? 10 : 5);
   zagrajDzwiek("smierc");
   if (cel === w) cel = null;
-  const slabszy = postac.poziom - w.poziom, nauka = w.doswiadczenie * (slabszy > 8 ? Math.max(0.05, 1 - (slabszy - 8) * 0.12) : 1);
+  const slabszy = postac.poziom - w.poziom, nauka = w.doswiadczenie * (slabszy > 8 ? Math.max(0.05, 1 - (slabszy - 8) * 0.12) : 1) * naukaZObozu();
+  if (slabszy < 15) naukaDruzyny({ boss: 10, elita: 4 }[w.rodzaj] || 1);
   postac.licznik.zabici++;
   ulecz(maksZycie() * premia("leczenieProc"));
   dajDoswiadczenie(nauka);
@@ -471,7 +473,7 @@ function dajDoswiadczenie(ile) {
 
 function wyrzucLupy(w) {
   const loch = w.strefa || wyprawa?.loch, r = wyprawa ? ROZMIARY[wyprawa.rozmiar] : null, boss = w.rodzaj === "boss", elita = w.rodzaj === "elita", kamien = w.rodzaj === "odlamek";
-  const zloto = Math.round((3 + w.poziom * 1.3) * (0.7 + Math.random() * 0.6) * (boss ? 18 : elita ? 6 : kamien ? 9 : 1) * (r?.nagrody || 1));
+  const zloto = Math.round((3 + w.poziom * 1.3) * (0.7 + Math.random() * 0.6) * (boss ? 18 : elita ? 6 : kamien ? 9 : 1) * (r?.nagrody || 1) * zlotoZObozu());
   polozLup(w, { zloto });
   for (const [id, [od, doIlu]] of Object.entries(PRZECIWNICY[w.id].lupy || {})) if (boss || elita || kamien || Math.random() < 0.55) polozLup(w, { material: id, ile: Math.max(1, losuj(od, doIlu)) * (elita ? 2 : 1) });
   if (loch && Math.random() < (boss ? 1 : elita || kamien ? 0.8 : 0.12)) polozLup(w, { material: SUROWCE_LOCHOW[loch], ile: boss ? 3 : 1 });
@@ -557,13 +559,17 @@ function zranSluge(ile) {
 }
 function ruszSluge(dt) {
   if (!sluga) return;
-  const s = sluga, w = najblizszy(11, s), dom = { x: bohater.x - Math.sin(bohater.kat) * 1.8, z: bohater.z - Math.cos(bohater.kat) * 1.8 };
+  ruszSojusznika(sluga, dt, { x: bohater.x - Math.sin(bohater.kat) * 1.8, z: bohater.z - Math.cos(bohater.kat) * 1.8 }, 0.9, (w) => zran(w, silaAtaku() * (ZASADY.slugaAtak + premia("slugaAtak")) * 0.9, "#a8ffc0"));
+}
+// Wspólny ruch szkieletu i towarzyszy: idą za bohaterem i biją tych, którzy już walczą.
+function ruszSojusznika(s, dt, dom, coIle, uderz) {
+  const w = najblizszy(11, s);
   s.przerwa -= dt; s.blysk -= dt;
   let idzie = 0;
   if (odleglosc(s, bohater) > 25) { s.x = dom.x; s.z = dom.z; }
   if (w && (w.stan === "goni" || w.rodzaj === "odlamek") && odleglosc(s, bohater) < 15) {
     if (odleglosc(s, w) > w.r + 1.3) { idzie = 1; idzDo(s, w, 7.5 * dt); }
-    else if (s.przerwa <= 0) { s.kat = katDo(s, w); s.atak = 0; s.ktory++; s.przerwa = 0.9; zran(w, silaAtaku() * (ZASADY.slugaAtak + premia("slugaAtak")) * 0.9, "#a8ffc0"); }
+    else if (s.przerwa <= 0) { s.kat = katDo(s, w); s.atak = 0; s.ktory++; s.przerwa = coIle; uderz(w); }
   } else if (odleglosc(s, dom) > 1.4) { idzie = 1; idzDo(s, dom, Math.min(9, 4 + odleglosc(s, dom)) * dt); }
   wypchnij(s, s.r);
   s.y = miejsce.wysokosc(s.x, s.z);
@@ -646,6 +652,7 @@ function krokWalki(dt, sx, sz) {
   for (const o of [...opoznione]) if ((o.t -= dt) <= 0) { opoznione = opoznione.filter((x) => x !== o); o.zrob(); }
   ruszBohatera(dt, sx, sz);
   ruszSluge(dt);
+  ruszDruzyne(dt);
   for (const w of [...wrogowie]) ruszWroga(w, dt);
   ruszOstrzezenia(dt);
   ruszPociski(dt);

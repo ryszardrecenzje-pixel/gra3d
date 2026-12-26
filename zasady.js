@@ -10,6 +10,7 @@ const nowaPostac = (klasa) => ({
   zadanie: 0, postep: {}, zlecenie: null, ukonczone: {}, rozmiary: {}, kraina: "poludnie",
   licznik: { zabici: 0, odlamki: 0, uniki: 0, hart: 0, ekstremalne: 0, tajni: 0, smierci: 0, zlecenia: 0 },
   specjalizacja: [], bieglosci: {}, runy: {}, szkielet: {}, eliksiry: {}, bomby: {}, bomba: null, wypite: [],
+  druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: 0, decyzje: {},
 });
 
 // ---------- Drobne pomoce ----------
@@ -97,7 +98,7 @@ function opisPochodnych() {
 
 const doswiadczenieZa = (poziom) => 10 + poziom * 6;
 const progPoziomu = (poziom = postac.poziom) => Math.round(doswiadczenieZa(poziom) * (6 + poziom * 1));
-const MAKS_POZIOM = 200;
+const MAKS_POZIOM = 500;
 
 function dodajDoswiadczenie(ile) {
   if (postac.poziom >= MAKS_POZIOM) return 0;
@@ -140,15 +141,16 @@ function statystykiOdNowa() {
   przeliczPostac();
 }
 function umiejetnosciOdNowa() {
-  const premieZaLochy = Object.values(postac.rozmiary).reduce((s, r) => s + PUNKTY_ZA_ROZMIAR.slice(0, r).reduce((x, y) => x + y, 0), 0);
+
   postac.umiejetnosci = {};
   postac.mistrzostwo = {};
   postac.specjalizacja = [];
   postac.pasek = ["klasowy"];
-  postac.punktyUmiejetnosci = 1 + (postac.poziom - 1) * ZASADY.punktyDrzewka + premieZaLochy;
+  postac.punktyUmiejetnosci = 1 + (postac.poziom - 1) * ZASADY.punktyDrzewka + postac.dawnePunkty + punktyZLochow();
   przeliczPostac();
 }
 const PUNKTY_ZA_ROZMIAR = [0, 1, 2];
+const punktyZLochow = () => Object.values(postac.rozmiary).reduce((s, r) => s + PUNKTY_ZA_ROZMIAR.slice(0, r).reduce((x, y) => x + y, 0), 0);
 
 // ---------- Drzewko ----------
 
@@ -260,7 +262,7 @@ const talentDostepny = (id) => wolneTalenty() > 0 && wymaganiaTalentu(id).every(
 
 // ---------- Sprzęt ----------
 
-const MIEJSCA_W_PLECAKU = 40;
+
 const wzor = (p) => SPRZET[postac.klasa][p.typ];
 // Ranga sprzętu zależy od poziomu wroga tak samo jak w lochach.
 const TABELA_RANG = Object.values(LOCHY).map((l) => [l.poziom, l.ranga]).concat([[200, 95]]);
@@ -305,7 +307,7 @@ const tytulPrzedmiotu = (p) => ({ legendarny: "★ ", mityczny: "✹ " }[p.jakos
 const opisPremii = (premie) => Object.entries(premie).map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} ${ile > 0 ? "+" : "−"}${Math.abs(ile)}`).join(", ");
 const opisEfektow = (p) => Object.entries(p.efekty).map(([id, ile]) => `✦ ${EFEKTY[id].nazwa}: ${id === "zastraszenie" ? "szansa, że wróg się zawaha" : EFEKTY[id].opis} +${procent(ile)}`).join(", ");
 
-const plecakPelny = () => postac.plecak.length >= MIEJSCA_W_PLECAKU;
+const plecakPelny = () => postac.plecak.length >= miejscaWPlecaku();
 function zaloz(p) {
   const { miejsce } = wzor(p), stary = postac.ekwipunek[miejsce];
   postac.plecak = postac.plecak.filter((x) => x !== p);
@@ -337,7 +339,7 @@ function zalozNajlepsze() {
   }
   return ile;
 }
-const cenaSprzedazy = (p) => Math.round((6 + p.stopien * 5) * JAKOSCI[p.jakosc].mnoznik ** 3 * (1 + (p.hart || 0) * 0.3));
+const cenaRzeczy = (p) => Math.round((6 + p.stopien * 5) * JAKOSCI[p.jakosc].mnoznik ** 3 * (1 + (p.hart || 0) * 0.3));
 const dodajMaterial = (id, ile) => { if (ile > 0) postac.materialy[id] = (postac.materialy[id] || 0) + ile; };
 const maMaterialy = (koszt) => Object.entries(koszt).every(([id, ile]) => (id === "zloto" ? postac.zloto : postac.materialy[id] || 0) >= ile);
 const zaplac = (koszt) => { for (const [id, ile] of Object.entries(koszt)) if (id === "zloto") postac.zloto -= ile; else postac.materialy[id] -= ile; };
@@ -424,6 +426,6 @@ const RODZAJE_WROGOW = { // czas: ile sekund zwykłej walki wytrzyma wróg. cios
 const rodzajWroga = (id) => (PRZECIWNICY[id].boss ? "boss" : PRZECIWNICY[id].doswiadczenie <= 10 ? "slaby" : PRZECIWNICY[id].doswiadczenie <= 20 ? "sredni" : "silny");
 function liczbyWroga(id, poziom, rodzaj = rodzajWroga(id), sila = 1) {
   const r = RODZAJE_WROGOW[rodzaj];
-  const opor = 1 + ogranicz((poziom - 40) * 0.01, 0, 1.2); // po 40. poziomie postać rośnie szybciej niż tabela
+  const opor = 1 + Math.max(0, (poziom - 40) * 0.01); // po 40. poziomie postać rośnie szybciej niż tabela
   return { zycie: Math.round(zTabeli(ODNIESIENIE_ATAKU, poziom) * r.czas * sila * opor), atak: opor * zTabeli(ODNIESIENIE_ZYCIA, poziom) * r.cios * Math.min(1.35, 0.65 + poziom * 0.1) * Math.sqrt(sila), doswiadczenie: doswiadczenieZa(poziom) * r.nauka * Math.sqrt(sila) };
 }

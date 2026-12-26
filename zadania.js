@@ -4,7 +4,7 @@ const KRAINY = { poludnie: "☀️ Południe", polnoc: "❄️ Północ", zaswia
 const KLUCZ_KRAINY = { polnoc: "twierdza", zaswiaty: "tron", gwiazdy: "pustka" }; // loch, którego ukończenie otwiera krainę
 const MIASTA = { poludnie: "Rozdroże", polnoc: "Ostatni Ogień", zaswiaty: "Przystań Dusz", gwiazdy: "Latarnia" };
 const krainaLochu = (id) => LOCHY[id].kraina || "poludnie";
-const krainaOtwarta = (kraina) => !KLUCZ_KRAINY[kraina] || Boolean(postac.ukonczone[KLUCZ_KRAINY[kraina]]);
+const krainaOtwarta = (kraina) => !KLUCZ_KRAINY[kraina] || przeszedl(KLUCZ_KRAINY[kraina]);
 const strefyKrainy = (kraina) => Object.keys(LOCHY).filter((id) => krainaLochu(id) === kraina);
 // Zwykli mieszkańcy strefy, od najsłabszego.
 const mieszkancy = (id) => [...new Set(LOCHY[id].pokoje.slice(0, -1).flat().filter((x) => x !== "skarb"))].sort((x, y) => PRZECIWNICY[x].doswiadczenie - PRZECIWNICY[y].doswiadczenie);
@@ -26,14 +26,14 @@ const zadanieGotowe = () => zadaniePrzyjete() && obecneZadanie().cele.every((c2,
 const przyjmijZadanie = () => { const z = obecneZadanie(); postac.postep = { id: z.id, ile: z.cele.map((c2) => (c2.typ === "loch" && postac.ukonczone[c2.co] ? 1 : 0)) }; };
 
 function nagrodaZadania(z) {
-  const p = LOCHY[z.strefa].poziom;
+  const p = poziomLochu(z.strefa);
   return { doswiadczenie: Math.round(progPoziomu(p) * (z.rzadkie ? 1.2 : 0.6)), zloto: Math.round(40 + p * 14) * (z.rzadkie ? 2 : 1) };
 }
 function oddajZadanie() {
   const z = obecneZadanie(), n = nagrodaZadania(z);
   postac.zloto += n.zloto;
   postac.mikstury += 2;
-  const p = losowyLup(LOCHY[z.strefa].poziom, z.strefa, z.rzadkie ? "rzadki" : "solidny");
+  const p = losowyLup(poziomLochu(z.strefa), z.strefa, z.rzadkie ? "rzadki" : "solidny");
   postac.plecak.push(p);
   postac.zadanie++;
   postac.postep = {};
@@ -42,11 +42,12 @@ function oddajZadanie() {
 
 // Zlecenia tropicielki można robić bez końca.
 function noweZlecenie() {
-  const mozliwe = Object.keys(LOCHY).filter((id) => krainaOtwarta(krainaLochu(id)) && LOCHY[id].poziom <= postac.poziom + 3);
+  const mozliwe = Object.keys(LOCHY).filter((id) => krainaOtwarta(krainaLochu(id)) && poziomLochu(id) <= postac.poziom + 3);
+  if (!mozliwe.length) mozliwe.push("krypta");
   const id = mozliwe.slice(-2)[losuj(0, Math.min(1, mozliwe.length - 1))];
   postac.zlecenie = { cel: { typ: "dowolny", co: id, ile: 20 }, ile: 0 };
 }
-const nagrodaZlecenia = () => ({ doswiadczenie: Math.round(progPoziomu(Math.max(LOCHY[postac.zlecenie.cel.co].poziom, postac.poziom - 6)) * 0.35), zloto: 60 + postac.poziom * 16 });
+const nagrodaZlecenia = () => ({ doswiadczenie: Math.round(progPoziomu(Math.max(poziomLochu(postac.zlecenie.cel.co), postac.poziom - 6)) * 0.35), zloto: 60 + postac.poziom * 16 });
 
 // Wywoływane po zabiciu wroga, rozbiciu odłamka i ukończeniu lochu.
 function odnotuj(typ, co, strefa) {

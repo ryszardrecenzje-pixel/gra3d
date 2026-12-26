@@ -22,7 +22,7 @@ function trescKomnaty() {
   return { ids: [[slaby, slaby, slaby, slaby, sredni], [sredni, sredni, slaby, slaby], [], [silny, sredni, sredni, slaby]][komnata % 5] };
 }
 function wejdzDoKomnaty() {
-  const { loch, rozmiar, komnata } = wyprawa, r = ROZMIARY[rozmiar], t = trescKomnaty(), sila = r.sila[0] + (r.sila[1] - r.sila[0]) * komnata / (r.komnaty - 1), poziom = LOCHY[loch].poziom + r.poziom;
+  const { loch, rozmiar, komnata } = wyprawa, r = ROZMIARY[rozmiar], t = trescKomnaty(), sila = r.sila[0] + (r.sila[1] - r.sila[0]) * komnata / (r.komnaty - 1), poziom = poziomLochu(loch) + r.poziom;
   posprzatajWalke();
   zbudujKomnate(loch, wyprawa.tajny ? 99 : komnata);
   ustawDrobinki([MOTYWY[loch].pochodnie, 0.2, -0.5]);
@@ -33,6 +33,7 @@ function wejdzDoKomnaty() {
   if (t.elita) { const w = dodaj(t.elita, 0, 1, { rodzaj: "elita" }); w.nazwa = "Strażnik: " + PRZECIWNICY[t.elita].nazwa; w.straznik = true; }
   if (t.boss) { const w = dodaj(t.boss, 0, 1, { rodzaj: "boss", sila: sila * (wyprawa.tajny ? 1.15 : 1) }); oglos(w.nazwa, wyprawa.tajny ? LOCHY[loch].tajny.plotka : "Boss lochu"); }
   if (t.skrzynia) { const model = zbudujModel("skrzynia", ["skrzynia", {}], 1.2); model.grupa.position.set(0, 0, -15); scena.add(model.grupa); miejsce.skrzynia = { x: 0, z: -15, model }; miejsce.grupa.add(model.grupa); dodajPrzeszkode(0, -15, 0.9); }
+  if (!wyprawa.tajny && komnata % 5 === 1) postawWydarzenie(12, 2, poziom, loch);
   wyprawa.stan = "walka";
   odswiezZadania();
 }
@@ -49,6 +50,7 @@ function ruszWyprawe(dt) {
 function komnataCzysta() {
   const { loch, rozmiar, komnata } = wyprawa, r = ROZMIARY[rozmiar], ostatnia = komnata >= r.komnaty - 1;
   wyprawa.stan = "portal";
+  if (miejsce.portal) return; // po zasadzce z wydarzenia portal już stoi
   if (komnata % 5 === 4 && !ostatnia) { ulecz(maksZycie() * 0.6); bohater.energia = maksEnergia(); postac.mikstury++; oglos("Strażnik pokonany", "Chwila odpoczynku: odzyskujesz siły i znajdujesz miksturę."); }
   if (ostatnia && !wyprawa.tajny) {
     ukonczLoch();
@@ -68,12 +70,13 @@ function ukonczLoch() {
   const { loch, rozmiar } = wyprawa, l = LOCHY[loch], r = ROZMIARY[rozmiar], pierwszy = !postac.ukonczone[loch];
   postac.ukonczone[loch] = (postac.ukonczone[loch] || 0) + 1;
   if (rozmiar === 2) postac.licznik.ekstremalne++;
-  dajDoswiadczenie(progPoziomu(Math.min(postac.poziom, l.poziom + r.poziom + 4)) * [0.3, 0.7, 1.5][rozmiar]);
+  dajDoswiadczenie(progPoziomu(Math.min(postac.poziom, poziomLochu(loch) + r.poziom + 4)) * [0.3, 0.7, 1.5][rozmiar]);
   if (ukonczoneRozmiary(loch) === rozmiar) {
     postac.rozmiary[loch] = rozmiar + 1;
     postac.punktyUmiejetnosci += PUNKTY_ZA_ROZMIAR[rozmiar];
     if (rozmiar < 2) dziennik(`Otwarty wariant: ${ROZMIARY[rozmiar + 1].ikona} ${ROZMIARY[rozmiar + 1].nazwa}`, "#ffd86a");
   }
+  plonyObozu();
   odnotuj("loch", loch, loch);
   oglos(`${r.ikona} Loch ukończony!`, pierwszy ? Object.entries(KLUCZ_KRAINY).filter(([, k]) => k === loch).map(([k]) => `Otwiera się nowa kraina: ${KRAINY[k]}. Zapytaj przewoźnika.`)[0] || "Wróć do miasta po nagrodę." : "Droga stoi otworem.");
   zagrajDzwiek("zwyciestwo");
@@ -84,7 +87,7 @@ function otworzSkrzynie() {
   const s = miejsce.skrzynia;
   if (!s || s.otwarta) return;
   s.otwarta = true; s.kat = 0;
-  const w = { x: s.x, z: s.z + 1.6, id: "kamienGlosu", rodzaj: "elita", poziom: LOCHY[wyprawa.loch].poziom + ROZMIARY[wyprawa.rozmiar].poziom, strefa: wyprawa.loch };
+  const w = { x: s.x, z: s.z + 1.6, id: "kamienGlosu", rodzaj: "elita", poziom: poziomLochu(wyprawa.loch) + ROZMIARY[wyprawa.rozmiar].poziom, strefa: wyprawa.loch };
   wyrzucLupy(w);
   rozprysnij(s.x, 1, s.z, "swiatlo", 30);
   zagrajDzwiek("skrzynia");

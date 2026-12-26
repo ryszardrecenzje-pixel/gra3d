@@ -50,7 +50,8 @@ function rysujWarstwe(dt) {
     const znak = n.id === "soltys" && obecneZadanie() && krainaLochu(obecneZadanie().strefa) === miejsce.kraina ? (zadanieGotowe() ? "?" : zadaniePrzyjete() ? "" : "!") : n.id === "tropicielka" && postac.zlecenie?.ile >= postac.zlecenie?.cel.ile ? "?" : "";
     if (znak) podpis(p, znak, e[0], e[1] - 18 + Math.sin(czasGry * 4) * 3, "#ffd24a", 32, 800);
   }
-  for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 42) { const e = naEkran(b2.x, miejsce.wysokosc(b2.x, b2.z) + 6.6, b2.z); if (e) { podpis(p, LOCHY[b2.loch].nazwa, e[0], e[1], "#ffe08a", 16); podpis(p, `loch, poziom ${LOCHY[b2.loch].poziom}`, e[0], e[1] + 16, "#d8d4e4", 12, 400); } }
+  for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 42) { const e = naEkran(b2.x, miejsce.wysokosc(b2.x, b2.z) + 6.6, b2.z); if (e) { podpis(p, LOCHY[b2.loch].nazwa, e[0], e[1], "#ffe08a", 16); podpis(p, `loch, poziom ${poziomLochu(b2.loch)}`, e[0], e[1] + 16, "#d8d4e4", 12, 400); } }
+  for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 26) { const e = naEkran(w.x, w.y + 2.5, w.z); if (e) podpis(p, "?", e[0], e[1] + Math.sin(czasGry * 4) * 3, "#8fe0ff", 28, 800); }
   for (const l of lupy) if (l.sprzet && l.t > 0.4 && odleglosc(l, bohater) < 16) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }
   for (const w of wrogowie) {
     if (w.martwy || w.rodzaj === "boss" || !w.model.grupa.visible || (w !== cel && w.stan !== "goni" && odleglosc(w, bohater) > 17)) continue;
@@ -136,6 +137,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   if (!wyprawa) kolo(0, 0, SWIAT.miasto * skala * 0.75, "#b0a89c");
   p.textAlign = "center"; p.lineJoin = "round";
   for (const b2 of miejsce.bramy) kolo(b2.x, b2.z, opisy ? 5 : 3.5, "#ffe08a");
+  for (const w of miejsce.wydarzenia || []) kolo(w.x, w.z, opisy ? 4 : 3, "#8fe0ff");
   for (const n of miejsce.npc) if (n.id) kolo(n.x, n.z, opisy ? 3 : 2.5, "#7dff9a");
   for (const w of wrogowie) if (!w.martwy && !opisy) kolo(w.x, w.z, ["boss", "elita", "odlamek"].includes(w.rodzaj) ? 3.5 : 2, w.rodzaj === "odlamek" ? "#c08aff" : "#ff5a4a");
   if (opisy) for (const s of miejsce.strefy) { podpis(p, LOCHY[s.id].nazwa, X(s.x), Z(s.z) - 6, "#ffffff", 13); podpis(p, `poziom ${s.poziom}`, X(s.x), Z(s.z) + 10, s.poziom > postac.poziom + 3 ? "#ff9a8a" : "#a8ffb8", 12, 400); if (postac.ukonczone[s.id]) podpis(p, "✔", X(s.x), Z(s.z) + 27, "#ffe08a", 14); }
@@ -310,7 +312,7 @@ function rysujEkwipunek() {
     wybrana = el("div", "", "wybrana", [kartaRzeczy(p), porownanie(p), el("div", "", "rzad", zalozona ? [guzik("Zdejmij", zmiana(() => zdejmij(wzor(p).miejsce)), plecakPelny())] : [guzik("Załóż", zmiana(() => zaloz(p)), false, "glowny"), guzik(p.blokada ? "🔒 Odblokuj" : "🔓 Zablokuj", () => { p.blokada = !p.blokada; poZmianie(); }), guzik("Rozbierz", zmiana(() => rozbierz(p)), p.blokada)])]);
   }
   const materialy = Object.entries(postac.materialy).filter(([, ile]) => ile > 0);
-  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${MIEJSCA_W_PLECAKU}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny")]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"), ...rysujTorbe(),
+  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny")]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"), ...rysujTorbe(),
     el("h3", "Materiały"), materialy.length ? el("div", "", "materialy", materialy.map(([id, ile]) => { const e = el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} ${ile}`)]); e.title = MATERIALY[id].skad; return e; })) : el("p", "Jeszcze nic. Wypadają z wrogów.", "ciche")];
 }
 
@@ -319,7 +321,7 @@ function rysujOknoMapy() {
   m.style.width = m.style.height = r + "px";
   rysujMape(m, r, r / (miejsce.granica * 2.1), { x: 0, z: 0 }, true);
   const w = !bohater.wWalce;
-  return [el("p", nazwaMiejsca()), m, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]), el("p", "Żółte kropki to bramy lochów, zielone to mieszkańcy, fioletowe na minimapie to Odłamki Głosu.", "ciche")];
+  return [el("p", nazwaMiejsca()), m, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]), el("p", "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
 }
 function rysujOsiagniecia() {
   return [el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];

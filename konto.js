@@ -14,6 +14,8 @@ const OSIAGNIECIA = {
   kowalskaDlon: { ikona: "🔨", nazwa: "Kowalska dłoń", opis: "Ulepsz przedmiot do +9", warunek: (p) => p.licznik.hart >= 9 },
   ekstremalny: { ikona: "🔴", nazwa: "Do samego końca", opis: "Ukończ dowolny loch w wariancie ekstremalnym", warunek: (p) => p.licznik.ekstremalne >= 1 },
   tajemnica: { ikona: "🗝️", nazwa: "Ktoś tu był", opis: "Pokonaj ukrytego bossa", warunek: (p) => p.licznik.tajni >= 1 },
+  wDrodze: { ikona: "🐺", nazwa: "Nie w pojedynkę", opis: "Najmij towarzysza w karczmie", warunek: (p) => p.druzyna.length >= 1 },
+  odNowa: { ikona: "🔁", nazwa: "Jeszcze raz", opis: "Zacznij Nową grę plus", warunek: (p) => p.obieg >= 1 },
   gwiazdy: { ikona: "🌠", nazwa: "Ktoś patrzy w górę", opis: "Pokonaj Królową Gwiazd", warunek: (p) => p.ukonczone.korona },
 };
 

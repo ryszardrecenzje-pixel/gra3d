@@ -5,6 +5,8 @@ const NPC = {
   zielarka: { nazwa: "Zielarka Mira", rola: "Alchemia", kat: 0.92, wyglad: ["czlowiek", { szer: 4.6, szata: true, wlosy: "#6a4a2a", tunika: "#5a8a4a", obszycie: "#e0b8f0", glowa: "kapelusz", czapka: "#4a6a3a", bron: "rozga", magia: "#a8f05a", druga: "fiolki" }], otworz: () => rozmowaZielarka() },
   kupiec: { nazwa: "Kupiec Jarema", rola: "Handel", kat: 1.5, wyglad: ["czlowiek", { szer: 6, wlosy: "#5a3722", broda: "#5a3722", tunika: "#3f7a5a", brzuch: "#e8d8b8", glowa: "turban", czapka: "#e0b040" }], otworz: () => rozmowaKupiec() },
   kowal: { nazwa: "Kowal Dobromir", rola: "Kuźnia", kat: 2.45, wyglad: ["czlowiek", { szer: 6.8, reka: 2.6, lysy: true, broda: "#8a3f1c", tunika: "#5a4a40", rekaw: "#e0a878", brzuch: "#3a2a20", bron: "mlot" }], otworz: () => rozmowaKowal() },
+  karczmarka: { nazwa: "Karczmarka Jagna", rola: "Karczma i towarzysze", kat: 2, wyglad: ["czlowiek", { szer: 5.4, szata: true, wlosy: "#c05a2a", tunika: "#b0563a", obszycie: "#f4e8d0", brzuch: "#f4ead8" }], otworz: () => rozmowaKarczma() },
+  budowniczy: { nazwa: "Budowniczy Gniewko", rola: "Obóz i Nowa gra plus", kat: 2.98, wyglad: ["czlowiek", { szer: 6, wlosy: "#3a2a20", broda: "#3a2a20", tunika: "#c9a040", brzuch: "#6a4a2a", bron: "topor" }], otworz: () => { pewnyObieg = false; rozmowaOboz(); } },
   tropicielka: { nazwa: "Tropicielka Sawa", rola: "Zlecenia", kat: 3.5, wyglad: ["czlowiek", { szer: 4.6, wlosy: "#8d2230", tunika: "#4a6a3a", plaszcz: "#2f4a2a", bron: "luk", druga: "kolczan" }], otworz: () => rozmowaTropicielka() },
   mistrz: { nazwa: "Mistrz Ciszko", rola: "Zmiana rozwoju", kat: 4.45, wyglad: ["czlowiek", { szer: 4.8, szata: true, wlosy: "#e8e2f0", broda: "#f4f0ff", dlugaBroda: true, tunika: "#4a4fa0", obszycie: "#f0c04a", glowa: "kapelusz", czapka: "#3d3a8a", bron: "kostur" }], otworz: () => rozmowaMistrz() },
   przewoznik: { nazwa: "Przewoźnik Milan", rola: "Podróże", kat: 5.4, wyglad: ["czlowiek", { szer: 5.2, tunika: "#33465a", plaszcz: "#26314d", glowa: "kaptur", czapka: "#26314d", bron: "kij", druga: "lampion", magia: "#8fdcff" }], otworz: () => rozmowaPrzewoznik() },
@@ -39,6 +41,7 @@ function rzeczObok() {
   if (bohater.martwy) return null;
   for (const n of miejsce.npc) if (n.id && odleglosc(n, bohater) < 3.2) return { opis: `Porozmawiaj: ${n.nazwa}`, zrob: () => { zagrajDzwiek("moneta"); n.otworz(); } };
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
+  for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni")) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
   const s = miejsce.skrzynia;
   if (s && !s.otwarta && odleglosc(s, bohater) < 3 && !wrogowie.some((w) => !w.martwy)) return { opis: "Otwórz skrzynię", zrob: otworzSkrzynie };
   return null;
@@ -56,10 +59,10 @@ function rozmowaSoltys() {
   }
   const n = nagrodaZadania(z), lista = el("ul", "", "cele");
   z.cele.forEach((c2, i) => lista.append(el("li", `${nazwaCelu(c2)}: ${zadaniePrzyjete() ? postac.postep.ile[i] : 0} / ${c2.ile}`, zadaniePrzyjete() && postac.postep.ile[i] >= c2.ile ? "gotowe" : "")));
-  const uwaga = LOCHY[z.strefa].poziom > postac.poziom + 2 ? el("p", `Ta strefa jest dla poziomu ${LOCHY[z.strefa].poziom}. Zrób najpierw kilka zleceń tropicielki.`, "ostrzezenie") : null;
+  const uwaga = poziomLochu(z.strefa) > postac.poziom + 2 ? el("p", `Ta strefa jest dla poziomu ${poziomLochu(z.strefa)}. Zrób najpierw kilka zleceń tropicielki.`, "ostrzezenie") : null;
   if (!zadaniePrzyjete()) return pokazRozmowe("Sołtys Bogna", [el("h3", z.nazwa), `„${z.tekst}”`, lista, el("p", `Nagroda: ${opisNagrody(n)}, przedmiot i 2 mikstury`, "nagroda"), uwaga], [["Przyjmuję", () => { przyjmijZadanie(); zapiszGre(); odswiezZadania(); zamknijOkno(); oglos("Nowe zadanie", z.nazwa); }]]);
   if (!zadanieGotowe()) return pokazRozmowe("Sołtys Bogna", [el("h3", z.nazwa), "„Jeszcze nie skończone. Uważaj na siebie: czerwone pole na ziemi to znak, że trzeba uciekać.”", lista], []);
-  pokazRozmowe("Sołtys Bogna", [el("h3", z.nazwa), z.koniec || "„Dobra robota. Ludzie znów wychodzą przed domy.”", lista, el("p", `Nagroda: ${opisNagrody(n)}, przedmiot i 2 mikstury`, "nagroda")], [["Odbierz nagrodę", () => {
+  pokazRozmowe("Sołtys Bogna", [el("h3", z.nazwa), z.id === "tron-3" ? zakonczenie() : z.koniec || "„Dobra robota. Ludzie znów wychodzą przed domy.”", lista, el("p", `Nagroda: ${opisNagrody(n)}, przedmiot i 2 mikstury`, "nagroda")], [["Odbierz nagrodę", () => {
     if (plecakPelny()) return dziennik("Najpierw zrób miejsce w plecaku.", "#ff9a8a");
     const w = oddajZadanie();
     zagrajDzwiek("zwyciestwo");
@@ -85,7 +88,7 @@ function rozmowaMistrz() {
 
 function rozmowaPrzewoznik() {
   pokazRozmowe("Przewoźnik Milan", ["„Znam wszystkie drogi. Do niektórych trzeba tylko najpierw znaleźć klucz.”"], Object.keys(KRAINY).map((k) => {
-    const otwarta = krainaOtwarta(k), poziom = Math.min(...strefyKrainy(k).map((id) => LOCHY[id].poziom));
+    const otwarta = krainaOtwarta(k), poziom = Math.min(...strefyKrainy(k).map(poziomLochu));
     return [otwarta ? `${KRAINY[k]}: ${MIASTA[k]} (od ${poziom}. poziomu)` : `🔒 ${KRAINY[k]}: ukończ loch „${LOCHY[KLUCZ_KRAINY[k]].nazwa}”`, () => { zamknijOkno(); wejdzDoKrainy(k); }, !otwarta || k === miejsce.kraina];
   }));
 }
@@ -94,14 +97,14 @@ function rozmowaBrama(id) {
   const l = LOCHY[id], lista = el("div", "", "warianty");
   ROZMIARY.forEach((r, i) => {
     const otwarty = rozmiarOtwarty(id, i), b2 = guzik(`${r.ikona} ${r.nazwa}`, () => { zamknijOkno(); ruszNaWyprawe(id, i); }, !otwarty);
-    b2.append(el("small", `${r.opis}. Wrogowie: poziom ${l.poziom + r.poziom}`), el("small", otwarty ? (ukonczoneRozmiary(id) > i ? "✔ ukończony" : PUNKTY_ZA_ROZMIAR[i] ? `Za pierwsze ukończenie: +${PUNKTY_ZA_ROZMIAR[i]} pkt umiejętności` : "nieukończony") : `🔒 ukończ: ${ROZMIARY[i - 1].nazwa}`));
+    b2.append(el("small", `${r.opis}. Wrogowie: poziom ${poziomLochu(id) + r.poziom}`), el("small", otwarty ? (ukonczoneRozmiary(id) > i ? "✔ ukończony" : PUNKTY_ZA_ROZMIAR[i] ? `Za pierwsze ukończenie: +${PUNKTY_ZA_ROZMIAR[i]} pkt umiejętności` : "nieukończony") : `🔒 ukończ: ${ROZMIARY[i - 1].nazwa}`));
     lista.append(b2);
   });
-  pokazRozmowe(l.nazwa, [l.wstep, el("p", `Sugerowany poziom: ${l.poziom}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, l.poziom > postac.poziom + 2 ? "ostrzezenie" : ""), lista], []);
+  pokazRozmowe(l.nazwa, [l.wstep, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), lista], []);
 }
 
 function rozmowaKupiec() {
-  const p = postac, cenaM = 12 + p.poziom * 3, cenaE = 9 + p.poziom * 2, cenaS = Math.round((60 + rangaPoziomu(p.poziom) * 45));
+  const p = postac, cenaM = Math.round((12 + p.poziom * 3) * mnoznikCen()), cenaE = Math.round((9 + p.poziom * 2) * mnoznikCen()), cenaS = Math.round((60 + rangaPoziomu(p.poziom) * 45) * mnoznikCen()), cenaSprzedazy = (x) => Math.round(cenaRzeczy(x) * mnoznikPasera());
   const kup = (tekst, cena, zrob) => [`${tekst} · ${liczba(cena)} zł`, () => { if (p.zloto < cena) return dziennik("Za mało złota.", "#ff9a8a"); p.zloto -= cena; zrob(); zagrajDzwiek("moneta"); zapiszGre(); rozmowaKupiec(); }];
   const zwykle = p.plecak.filter((x) => !x.blokada && ["zwykly", "solidny"].includes(x.jakosc)), suma = zwykle.reduce((s, x) => s + cenaSprzedazy(x), 0);
   const lista = el("div", "", "siatka-rzeczy");

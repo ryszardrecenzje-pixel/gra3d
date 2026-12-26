@@ -153,7 +153,7 @@ function usunMiejsce() {
 function zbudujKraine(kraina) {
   usunMiejsce();
   const k = KLIMATY[kraina], los = losowanie(kraina.length * 977 + 5), grupa = new THREE.Group();
-  const strefy = strefyKrainy(kraina).map((id) => ({ id, ...polozenieStrefy(id), poziom: LOCHY[id].poziom, kolor: new THREE.Color(LOCHY[id].podloga) }));
+  const strefy = strefyKrainy(kraina).map((id) => ({ id, ...polozenieStrefy(id), poziom: poziomLochu(id), kolor: new THREE.Color(LOCHY[id].podloga) }));
   const wysokosc = (x, z) => {
     const d = Math.hypot(x, z);
     let h = (Math.sin(x * 0.045 + 1) * Math.cos(z * 0.05) + Math.sin(x * 0.021 - z * 0.03 + 2) * 1.3) * 1.5 * smukle(26, 52, d);

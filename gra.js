@@ -31,6 +31,7 @@ function wejdzDoKrainy(kraina, odLochu = null) {
   if (b2) { const d = Math.hypot(b2.x, b2.z); postawBohatera(b2.x - b2.x / d * 5, b2.z - b2.z / d * 5, katDo(b2, { x: 0, z: 0 })); } else postawBohatera(0, 6, 0);
   postac.kraina = kraina;
   Object.assign(widok, { x: bohater.x, z: bohater.z, y: bohater.y });
+  rozstawWydarzenia();
   odswiezZadania();
   zapiszGre();
 }
