@@ -7,6 +7,7 @@ const NPC = {
   kowal: { nazwa: "Kowal Dobromir", rola: "Kuźnia", kat: 2.45, wyglad: ["czlowiek", { szer: 6.8, reka: 2.6, lysy: true, broda: "#8a3f1c", tunika: "#5a4a40", rekaw: "#e0a878", brzuch: "#3a2a20", bron: "mlot" }], otworz: () => rozmowaKowal() },
   karczmarka: { nazwa: "Karczmarka Jagna", rola: "Karczma i towarzysze", kat: 2, wyglad: ["czlowiek", { szer: 5.4, szata: true, wlosy: "#c05a2a", tunika: "#b0563a", obszycie: "#f4e8d0", brzuch: "#f4ead8" }], otworz: () => rozmowaKarczma() },
   budowniczy: { nazwa: "Budowniczy Gniewko", rola: "Obóz i Nowa gra plus", kat: 2.98, wyglad: ["czlowiek", { szer: 6, wlosy: "#3a2a20", broda: "#3a2a20", tunika: "#c9a040", brzuch: "#6a4a2a", bron: "topor" }], otworz: () => { pewnyObieg = false; rozmowaOboz(); } },
+  wrozbita: { nazwa: "Wróżbita Ziemowit", rola: "Otchłań, tytani, wyzwanie dnia", kat: 3.96, wyglad: ["czlowiek", { szer: 4.8, szata: true, wlosy: "#d8d4e4", broda: "#d8d4e4", tunika: "#3a2a5a", obszycie: "#b070ff", glowa: "kaptur", czapka: "#2a1f44", magia: "#b070ff", bron: "laskaMroku", druga: "orb" }], otworz: () => rozmowaWrozbita() },
   tropicielka: { nazwa: "Tropicielka Sawa", rola: "Zlecenia", kat: 3.5, wyglad: ["czlowiek", { szer: 4.6, wlosy: "#8d2230", tunika: "#4a6a3a", plaszcz: "#2f4a2a", bron: "luk", druga: "kolczan" }], otworz: () => rozmowaTropicielka() },
   mistrz: { nazwa: "Mistrz Ciszko", rola: "Zmiana rozwoju", kat: 4.45, wyglad: ["czlowiek", { szer: 4.8, szata: true, wlosy: "#e8e2f0", broda: "#f4f0ff", dlugaBroda: true, tunika: "#4a4fa0", obszycie: "#f0c04a", glowa: "kapelusz", czapka: "#3d3a8a", bron: "kostur" }], otworz: () => rozmowaMistrz() },
   przewoznik: { nazwa: "Przewoźnik Milan", rola: "Podróże", kat: 5.4, wyglad: ["czlowiek", { szer: 5.2, tunika: "#33465a", plaszcz: "#26314d", glowa: "kaptur", czapka: "#26314d", bron: "kij", druga: "lampion", magia: "#8fdcff" }], otworz: () => rozmowaPrzewoznik() },
@@ -97,10 +98,10 @@ function rozmowaBrama(id) {
   const l = LOCHY[id], lista = el("div", "", "warianty");
   ROZMIARY.forEach((r, i) => {
     const otwarty = rozmiarOtwarty(id, i), b2 = guzik(`${r.ikona} ${r.nazwa}`, () => { zamknijOkno(); ruszNaWyprawe(id, i); }, !otwarty);
-    b2.append(el("small", `${r.opis}. Wrogowie: poziom ${poziomLochu(id) + r.poziom}`), el("small", otwarty ? (ukonczoneRozmiary(id) > i ? "✔ ukończony" : PUNKTY_ZA_ROZMIAR[i] ? `Za pierwsze ukończenie: +${PUNKTY_ZA_ROZMIAR[i]} pkt umiejętności` : "nieukończony") : `🔒 ukończ: ${ROZMIARY[i - 1].nazwa}`));
+    b2.append(el("small", `${r.opis}. Wrogowie: poziom ${(postac.wybranyKoszmar ? poziomKoszmaru(Math.min(postac.wybranyKoszmar, maksKoszmar())) : poziomLochu(id)) + r.poziom}`), el("small", otwarty ? (ukonczoneRozmiary(id) > i ? "✔ ukończony" : PUNKTY_ZA_ROZMIAR[i] ? `Za pierwsze ukończenie: +${PUNKTY_ZA_ROZMIAR[i]} pkt umiejętności` : "nieukończony") : `🔒 ukończ: ${ROZMIARY[i - 1].nazwa}`));
     lista.append(b2);
   });
-  pokazRozmowe(l.nazwa, [l.wstep, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), lista], []);
+  pokazRozmowe(l.nazwa, [l.wstep, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), wyborKoszmaru(id), lista], []);
 }
 
 function rozmowaKupiec() {

@@ -89,6 +89,7 @@ small { color: var(--cichy); display: block; }
 .wybrana { background: #2a2338; border-radius: 10px; padding: 11px; margin: 10px 0; }
 .materialy, .koszt { display: flex; flex-wrap: wrap; gap: 6px 14px; } .materialy span { display: inline-flex; align-items: center; gap: 5px; } .materialy .ikona { width: 26px; height: 26px; } .materialy b { font-weight: 400; }
 .drobny { font-size: 12px; gap: 2px 9px; } .kafel .rzad { margin-top: auto; padding-top: 5px; justify-content: flex-start; } .kafel button { padding: 4px 10px; font-size: 14px; } .z-ikona { display: flex; align-items: center; gap: 6px; } .z-ikona .ikona { width: 28px; height: 28px; } .kafel .miernik { width: 100%; height: 8px; } .kafel select { width: 100%; }
+.kalendarz { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; max-width: 480px; } .dzien { background: #2a2338; border-radius: 6px; min-height: 40px; font-size: 12px; } .dzien strong { display: block; color: var(--zloty); } .dzien.calosc { background: #2f5a3a; } .dzien.proba { background: #4a3a6a; } .dzien.dzisiaj { outline: 2px solid var(--zloty); }
 .duza-mapa { display: block; margin: 8px auto; border-radius: 12px; max-width: 100%; } .cele { margin: 0 0 9px; padding-left: 20px; } .przelacznik { display: flex; gap: 9px; align-items: center; margin: 7px 0; }
 #podpowiedz { position: fixed; z-index: 9; max-width: 340px; background: #120e18f5; border: 1px solid var(--krawedz); border-radius: 10px; padding: 10px 12px; pointer-events: none; font-size: 14px; } #podpowiedz p:last-child { margin: 4px 0 0; }
 

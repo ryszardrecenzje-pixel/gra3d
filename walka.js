@@ -217,6 +217,8 @@ function zadaj(w, ile, cios) {
   d *= premiaBieglosci(zywiolCiosu(cios));
   cwicz(zywiolCiosu(cios));
   if (krytyk) d *= ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka");
+  if (sk <= 1 && maCeche(w, "kamienny")) d *= 0.65;
+  if (maCeche(w, "kolczasty")) ranaOdCechy(0.006);
   if (cios?.egzekucja && w.zycie < w.maks * ZASADY.progEgzekucji) d *= 2;
   zran(w, d, krytyk ? "#ffd24a" : sk > 1 ? "#ff9a5a" : sk < 1 ? "#a8a4b8" : "#ffffff", krytyk);
   const wampiryzm = premia("wampiryzm");
@@ -262,6 +264,7 @@ function zranBohatera(ile, w, opis = "") {
   if (w && !w.martwy && premia("kolce") > 0) zran(w, d * premia("kolce") + 1, "#d8a0ff");
   if (d < 1) return;
   b2.zycie -= d; b2.blysk = 0.1;
+  if (w && !w.martwy && maCeche(w, "krwiopijca")) w.zycie = Math.min(w.maks, w.zycie + w.maks * (w.rodzaj === "boss" ? 0.01 : 0.04));
   cwicz("hart");
   napisNad(b2, "−" + liczba(d), "#ff6a5a", 19);
   zagrajDzwiek("bol");
@@ -283,6 +286,8 @@ function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo
   const skala = (wz.rozmiar || 1) * (r0 === "elita" ? 1.35 : r0 === "boss" ? 1.3 : 1) * 1.05, model = zbudujModel(id, WYGLADY[id], skala);
   const w = { id, x, z, y: miejsce.wysokosc(x, z), kat: Math.random() * 6, poziom, rodzaj: r0, nazwa: (r0 === "elita" ? "Herszt: " : "") + wz.nazwa, zycie: l.zycie, maks: l.zycie, sila: l.atak, doswiadczenie: l.doswiadczenie, r: 0.5 * skala * (["pajak", "smok", "golem", "skorpion"].includes(WYGLADY[id][0]) ? 1.35 : 1), skala, model, strefa, gniazdo, straznik,
     domX: x, domZ: z, stan: "stoi", przerwa: 0.5 + Math.random(), wedruje: Math.random() * 4, idzie: 0, zamach: 0, ogluszony: 0, blysk: 0, trucizna: 0, kruchosc: 0, odporny: 0, atak: -1, ktory: 0, zDystansu: wz.zDystansu, martwy: 0, pchX: 0, pchZ: 0, nastepnaSztuczka: 4, faza: 0, fale: 3, wsciekly: 1 };
+  if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie")); w.sila *= mnoznikWrogow("atak"); }
+  w.cechy = losujCechy(id, r0 === "boss");
   scena.add(model.grupa);
   if (r0 === "boss") w.sztuczki = ["kolo", "krag", "szarza", "deszcz", "fala"].filter((_, i) => (id.length * 7 + id.charCodeAt(1) + i * 3) % 5 < 3);
   wrogowie.push(w);
@@ -345,7 +350,7 @@ function zmienFaze(w) {
   zagrajDzwiek("sztuczka");
   if (faza === "regeneracja") w.zycie = Math.min(w.maks, w.zycie + w.maks * 0.15);
   else if (Array.isArray(faza)) for (const [i, id] of [...faza, ...faza].slice(0, 3).entries()) rozzlosc(dodajWroga(id, w.x + Math.cos(i * 2) * 3, w.z + Math.sin(i * 2) * 3, Math.max(1, w.poziom - 1), { strefa: w.strefa }), bohater);
-  else w.wsciekly = 1.2;
+  else w.wsciekly = Math.max(1.2, w.wsciekly * 1.2);
 }
 function obroncyOdlamka(w) {
   const m = mieszkancy(w.strefa), ile = 4;
@@ -365,6 +370,7 @@ function ruszWroga(w, dt) {
   w.model.grupa.visible = true;
   w.blysk -= dt; w.kruchosc -= dt; w.odporny -= dt;
   blysnij(w.model, w.blysk > 0);
+  if (w.stan === "goni") { if (maCeche(w, "wsciekly")) w.wsciekly = Math.min(2.2, w.wsciekly + 0.02 * dt); if (maCeche(w, "zywotny")) w.zycie = Math.min(w.maks, w.zycie + w.maks * 0.01 * dt); }
   if (w.trucizna > 0) { w.trucizna -= dt; w.jadOd = (w.jadOd || 0) + dt; if (w.jadOd > 0.75) { w.jadOd = 0; rozzlosc(w, bohater); zran(w, w.truciznaIle * 0.75, "#b8f07a"); if (w.martwy) return; } }
   w.x += w.pchX * dt; w.z += w.pchZ * dt; w.pchX *= 0.86; w.pchZ *= 0.86;
   let idzie = 0;
@@ -442,6 +448,7 @@ function uderzenieWroga(w) {
 function zabij(w) {
   w.martwy = 0.01; w.zycie = 0;
   przerwijZamach(w);
+  if (maCeche(w, "msciwy")) ostrzez(w, { ksztalt: "kolo", x: w.x, z: w.z, r: 4, czas: 1.1, sila: 2.2 });
   blysnij(w.model, false);
   rozprysnij(w.x, w.y + 0.8, w.z, w.rodzaj === "odlamek" ? "mrok" : "krew", w.rodzaj === "boss" ? 60 : 16, w.rodzaj === "boss" ? 10 : 5);
   zagrajDzwiek("smierc");

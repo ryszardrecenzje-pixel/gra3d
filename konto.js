@@ -16,6 +16,9 @@ const OSIAGNIECIA = {
   tajemnica: { ikona: "🗝️", nazwa: "Ktoś tu był", opis: "Pokonaj ukrytego bossa", warunek: (p) => p.licznik.tajni >= 1 },
   wDrodze: { ikona: "🐺", nazwa: "Nie w pojedynkę", opis: "Najmij towarzysza w karczmie", warunek: (p) => p.druzyna.length >= 1 },
   odNowa: { ikona: "🔁", nazwa: "Jeszcze raz", opis: "Zacznij Nową grę plus", warunek: (p) => p.obieg >= 1 },
+  gleboko: { ikona: "🕳️", nazwa: "Bez dna", opis: "Zejdź na 25. piętro Otchłani", warunek: (p) => p.rekordOtchlani >= 25 },
+  koszmar: { ikona: "😈", nazwa: "Nie budź mnie", opis: "Ukończ loch w Koszmarze 5", warunek: (p) => Object.values(p.koszmary).some((n) => n >= 5) },
+  tytan: { ikona: "👣", nazwa: "Większy pada głośniej", opis: "Pokonaj tytana", warunek: (p) => Object.keys(p.tytani).length >= 1 },
   gwiazdy: { ikona: "🌠", nazwa: "Ktoś patrzy w górę", opis: "Pokonaj Królową Gwiazd", warunek: (p) => p.ukonczone.korona },
 };
 
@@ -29,6 +32,7 @@ function zapiszKonto() {
 const klasaOtwarta = (id) => !KLASY[id].premium || Boolean(konto.osiagniecia[KLASY[id].premium]);
 
 function sprawdzOsiagniecia() {
+  if (odlozonaPostac) return; // bohater dnia nie zdobywa osiągnięć
   for (const [id, o] of Object.entries(OSIAGNIECIA)) {
     if (konto.osiagniecia[id] || !o.warunek(postac)) continue;
     konto.osiagniecia[id] = Date.now();

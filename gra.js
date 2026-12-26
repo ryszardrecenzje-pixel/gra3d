@@ -23,6 +23,7 @@ function dopasujEkran() {
 function wejdzDoKrainy(kraina, odLochu = null) {
   posprzatajWalke();
   wyprawa = null;
+  przeliczPostac();
   zbudujKraine(kraina);
   ustawDrobinki(KLIMATY[kraina].drobinki);
   postawNpc();

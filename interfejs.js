@@ -58,7 +58,7 @@ function rysujWarstwe(dt) {
     const e = naEkran(w.x, w.y + (w.rodzaj === "odlamek" ? 3.7 : 2.05) * w.skala, w.z);
     if (!e) continue;
     const s = w.rodzaj === "elita" ? 74 : 50, r = w.poziom - postac.poziom;
-    if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
+    if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom} ${ikonyCech(w)}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
     pasek(p, e[0], e[1], s, 5, w.zycie / w.maks, w.trucizna > 0 ? "#8fd84a" : w.rodzaj === "elita" ? "#ff9a3a" : "#e0483c");
   }
   if (sluga) { const e = naEkran(sluga.x, sluga.y + 2.1, sluga.z); if (e) pasek(p, e[0], e[1], 46, 4, sluga.zycie / sluga.maks, "#5fe08a"); }
@@ -105,7 +105,7 @@ function odswiezHud() {
   });
   const boss = wrogowie.find((w) => w.rodzaj === "boss" && !w.martwy);
   ustaw(element("boss"), "ukryte", !boss);
-  if (boss) { ustaw(element("boss-nazwa"), "tekst", `${boss.nazwa}, poziom ${boss.poziom}`); ustaw(element("boss-zycie"), "--u", (boss.zycie / boss.maks).toFixed(3)); }
+  if (boss) { ustaw(element("boss-nazwa"), "tekst", `${boss.nazwa}, poziom ${boss.poziom} ${ikonyCech(boss)}`); ustaw(element("boss-zycie"), "--u", (boss.zycie / boss.maks).toFixed(3)); }
   const obok = okno ? null : rzeczObok();
   ustaw(element("obok"), "ukryte", !obok);
   if (obok) ustaw(element("obok-tekst"), "tekst", obok.opis);
@@ -117,7 +117,10 @@ function odswiezHud() {
   ustaw(element("bomba"), "ukryte", !bomba); if (bomba) { ustaw(element("bomba-znak"), "tekst", BOMBY[bomba].ikona); ustaw(element("m-bomba"), "tekst", oB > 0 ? String(Math.ceil(oB)) : String(postac.bomby[bomba])); } ustaw(element("kropka-umiejetnosci"), "ukryte", !postac.punktyUmiejetnosci);
 }
 function nazwaMiejsca() {
-  if (wyprawa) return `${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `komnata ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
+  if (wyprawa?.otchlan) return `Otchłań, piętro ${pietro()} ${wyprawa.otchlan.utrudnienia.map((id) => UTRUDNIENIA[id].ikona).join("")}`;
+  if (wyprawa?.tytan) return `Legowisko: ${PRZECIWNICY[wyprawa.tytan].nazwa}`;
+  if (wyprawa?.wyzwanie) return `Wyzwanie dnia: komnata ${wyprawa.komnata + 1} z ${WYZWANIE.komnaty}`;
+  if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `komnata ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
   if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
   const s = miejsce.strefy.find((x) => odleglosc(x, bohater) < SWIAT.strefa + 4);
   return s ? `${LOCHY[s.id].nazwa}, poziom ${s.poziom}–${s.poziom + 4}` : `${KRAINY[miejsce.kraina]}: dzicz`;
@@ -147,7 +150,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
 }
 
 function odswiezZadania() {
-  const lista = [], z = obecneZadanie();
+  const lista = [], z = odlozonaPostac ? null : obecneZadanie();
   if (z) {
     lista.push(el("strong", z.nazwa));
     if (!zadaniePrzyjete()) lista.push(el("span", krainaLochu(z.strefa) === postac.kraina ? "Porozmawiaj z sołtys Bogną (!)" : `Popłyń z przewoźnikiem: ${MIASTA[krainaLochu(z.strefa)]}`));
@@ -338,6 +341,6 @@ function rysujUstawienia() {
 function pokazPorazke(kto, strata) {
   setTimeout(() => {
     pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, el("p", "Wskazówka: patrz na czerwone pola i używaj przewrotu (Shift). Miksturę pijesz klawiszem R.", "ciche")], []);
-    element("okno-akcje").replaceChildren(guzik("Wstań w mieście", () => { const k = miejsce.kraina; bohater = (scena.remove(bohater.model.grupa), null); okno = null; element("zaslona").hidden = true; wyprawa = null; wejdzDoKrainy(k); }, false, "glowny"));
+    element("okno-akcje").replaceChildren(guzik("Wstań w mieście", () => { const k = miejsce.kraina; okno = null; element("zaslona").hidden = true; if (wyprawa?.wyzwanie) return zakonczWyzwanie(); bohater = (scena.remove(bohater.model.grupa), null); wyprawa = null; wejdzDoKrainy(k || postac.kraina); }, false, "glowny"));
   }, 1100);
 }

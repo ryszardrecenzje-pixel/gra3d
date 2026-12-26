@@ -11,6 +11,7 @@ const nowaPostac = (klasa) => ({
   licznik: { zabici: 0, odlamki: 0, uniki: 0, hart: 0, ekstremalne: 0, tajni: 0, smierci: 0, zlecenia: 0 },
   specjalizacja: [], bieglosci: {}, runy: {}, szkielet: {}, eliksiry: {}, bomby: {}, bomba: null, wypite: [],
   druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: 0, decyzje: {},
+  koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tropy: 0, tytani: {}, relikwie: [], rekordOtchlani: 0,
 });
 
 // ---------- Drobne pomoce ----------
@@ -402,8 +403,9 @@ function wykuj(miejsce, jakosc, loch) {
 
 const kluczZapisu = (id) => "rpg3d-" + id;
 function zapiszGre() {
-  if (!postac) return;
-  try { localStorage.setItem(kluczZapisu(postac.klasa), JSON.stringify({ wersja: WERSJA_ZAPISU, postac })); } catch { /* przeglądarka blokuje zapis */ }
+  const prawdziwa = odlozonaPostac || postac; // bohatera dnia nigdy nie zapisujemy
+  if (!prawdziwa) return;
+  try { localStorage.setItem(kluczZapisu(prawdziwa.klasa), JSON.stringify({ wersja: WERSJA_ZAPISU, postac: prawdziwa })); } catch { /* przeglądarka blokuje zapis */ }
 }
 function odczytajZapis(id) {
   try {
