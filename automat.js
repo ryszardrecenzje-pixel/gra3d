@@ -51,6 +51,7 @@ function myslAutomat(dt) {
     });
     const wartosc = (c1) => (c1.przywolanie && !sluga ? 99 : 0) + c1.mnoznik * c1.uderzenia * (1 + (wielu - 1) * (c1.rozprysk || 0)) + (c1.mnoznik ? 0 : 5) + (c1.kruchosc ? 1 : 0);
     gotowe.sort((x, y) => wartosc(y) - wartosc(x));
+    if ((["boss", "elita"].includes(w.rodzaj) || wielu > 3) && rzucBombe()) return;
     if (gotowe[0] && b2.atak < 0.6) { uzyjCiosu(gotowe[0]); return; }
   }
   if (d <= zasieg) atakuj();

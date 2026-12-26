@@ -9,6 +9,7 @@ const nowaPostac = (klasa) => ({
   ekwipunek: {}, plecak: [], materialy: {}, warsztat: { poziom: 1, wprawa: 0 },
   zadanie: 0, postep: {}, zlecenie: null, ukonczone: {}, rozmiary: {}, kraina: "poludnie",
   licznik: { zabici: 0, odlamki: 0, uniki: 0, hart: 0, ekstremalne: 0, tajni: 0, smierci: 0, zlecenia: 0 },
+  specjalizacja: [], bieglosci: {}, runy: {}, szkielet: {}, eliksiry: {}, bomby: {}, bomba: null, wypite: [],
 });
 
 // ---------- Drobne pomoce ----------
@@ -48,6 +49,7 @@ const klasa = () => KLASY[postac.klasa];
 let wzmocnieniaPostaci = []; // { premie, doKiedy } z umiejętności, czas z walka.js
 
 // Premie z drzewka, sprzętu, zestawów, talentów i mistrzostwa liczymy raz i pamiętamy do najbliższej zmiany postaci.
+const ZRODLA_PREMII = []; // inne pliki dopisują tu funkcje (dodaj) => …, np. specjalizacje, eliksiry i obóz
 let pamiecPremii = null;
 const przeliczPostac = () => { pamiecPremii = null; };
 function stalePremie() {
@@ -57,8 +59,9 @@ function stalePremie() {
   for (const u of UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)) if (u.premie && postac.umiejetnosci[u.id]) dodaj(u.premie, postac.umiejetnosci[u.id]);
   for (const [i, ile] of Object.entries(postac.mistrzostwo)) dodaj(premiaMistrzostwa(i), ile);
   for (const [id, ile] of Object.entries(postac.talenty)) dodaj(TALENTY[id].premie, ile);
-  for (const p of Object.values(postac.ekwipunek)) { dodaj(premieRazem(p)); dodaj(p.efekty); }
+  for (const p of Object.values(postac.ekwipunek)) { dodaj(premieRazem(p)); dodaj(p.efekty); for (const id of p.runy || []) dodaj({ [RUNY[id].statystyka || RUNY[id].efekt]: wartoscRuny(RUNY[id], p.stopien) }); }
   for (const { premie } of aktywneProgi()) dodaj(premie);
+  for (const zrodlo of ZRODLA_PREMII) zrodlo(dodaj);
   return (pamiecPremii = suma);
 }
 const premia = (id) => (stalePremie()[id] || 0) + wzmocnieniaPostaci.reduce((s, w) => s + (w.premie[id] || 0), 0);
@@ -140,6 +143,7 @@ function umiejetnosciOdNowa() {
   const premieZaLochy = Object.values(postac.rozmiary).reduce((s, r) => s + PUNKTY_ZA_ROZMIAR.slice(0, r).reduce((x, y) => x + y, 0), 0);
   postac.umiejetnosci = {};
   postac.mistrzostwo = {};
+  postac.specjalizacja = [];
   postac.pasek = ["klasowy"];
   postac.punktyUmiejetnosci = 1 + (postac.poziom - 1) * ZASADY.punktyDrzewka + premieZaLochy;
   przeliczPostac();
@@ -271,19 +275,22 @@ function czesciZestawu() {
 }
 const aktywneProgi = () => Object.entries(czesciZestawu()).flatMap(([id, ile]) => Object.entries(ZESTAWY[id].progi).filter(([prog]) => ile >= prog).map(([, p]) => p));
 
-function stworzPrzedmiot(typ, stopien, jakosc, zestaw) {
-  const { mnoznik, dodatki, efekty: ileEfektow } = JAKOSCI[jakosc], wzrost = 1 + (stopien - 1) * ZASADY.przyrostPremii, premie = {}, efekty = {};
-  for (const [id, ile] of Object.entries(SPRZET[postac.klasa][typ].premie)) premie[id] = ile < 0 ? Math.round(ile * wzrost) : Math.max(1, Math.round(ile * wzrost * mnoznik));
+function dodajLosowe({ stopien, premie, efekty }, dodatki, ileEfektow) {
   for (let i = 0; i < dodatki; i++) {
     const id = losowy(Object.keys(OPISY_STATYSTYK));
-    premie[id] = (premie[id] || 0) + Math.max(1, Math.round(wzrost * ZASADY.silaDodatku));
+    premie[id] = (premie[id] || 0) + Math.max(1, Math.round((1 + (stopien - 1) * ZASADY.przyrostPremii) * ZASADY.silaDodatku));
   }
   for (let i = 0; i < ileEfektow; i++) {
     const id = losowy(Object.keys(EFEKTY).filter((e) => !(e in efekty)));
     efekty[id] = EFEKTY[id].wartosc;
   }
   for (const id of Object.keys(premie)) if (!premie[id]) delete premie[id];
+}
+function stworzPrzedmiot(typ, stopien, jakosc, zestaw) {
+  const { mnoznik, dodatki, efekty: ileEfektow } = JAKOSCI[jakosc], wzrost = 1 + (stopien - 1) * ZASADY.przyrostPremii, premie = {}, efekty = {};
+  for (const [id, ile] of Object.entries(SPRZET[postac.klasa][typ].premie)) premie[id] = ile < 0 ? Math.round(ile * wzrost) : Math.max(1, Math.round(ile * wzrost * mnoznik));
   const p = { typ, stopien, jakosc, premie, efekty };
+  dodajLosowe(p, dodatki, ileEfektow);
   if (zestaw && !["zwykly", "solidny"].includes(jakosc)) p.zestaw = zestaw;
   return p;
 }
@@ -339,6 +346,7 @@ function rozbierz(p) {
   postac.plecak = postac.plecak.filter((x) => x !== p);
   for (const [id, ile] of Object.entries(wzor(p).koszt)) dodajMaterial(id, Math.ceil(ile / 2));
   dodajMaterial("esencja", JAKOSCI[p.jakosc].esencja);
+  wyjmijRuny(p);
   zdobadzWprawe(1);
 }
 

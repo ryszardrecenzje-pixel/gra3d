@@ -2,6 +2,7 @@
 
 const NPC = {
   soltys: { nazwa: "Sołtys Bogna", rola: "Zadania", kat: 0.35, wyglad: ["czlowiek", { szer: 5, szata: true, wlosy: "#a8a4b0", tunika: "#7a3a4a", obszycie: "#f0c04a", bron: "kij" }], otworz: () => rozmowaSoltys() },
+  zielarka: { nazwa: "Zielarka Mira", rola: "Alchemia", kat: 0.92, wyglad: ["czlowiek", { szer: 4.6, szata: true, wlosy: "#6a4a2a", tunika: "#5a8a4a", obszycie: "#e0b8f0", glowa: "kapelusz", czapka: "#4a6a3a", bron: "rozga", magia: "#a8f05a", druga: "fiolki" }], otworz: () => rozmowaZielarka() },
   kupiec: { nazwa: "Kupiec Jarema", rola: "Handel", kat: 1.5, wyglad: ["czlowiek", { szer: 6, wlosy: "#5a3722", broda: "#5a3722", tunika: "#3f7a5a", brzuch: "#e8d8b8", glowa: "turban", czapka: "#e0b040" }], otworz: () => rozmowaKupiec() },
   kowal: { nazwa: "Kowal Dobromir", rola: "Kuźnia", kat: 2.45, wyglad: ["czlowiek", { szer: 6.8, reka: 2.6, lysy: true, broda: "#8a3f1c", tunika: "#5a4a40", rekaw: "#e0a878", brzuch: "#3a2a20", bron: "mlot" }], otworz: () => rozmowaKowal() },
   tropicielka: { nazwa: "Tropicielka Sawa", rola: "Zlecenia", kat: 3.5, wyglad: ["czlowiek", { szer: 4.6, wlosy: "#8d2230", tunika: "#4a6a3a", plaszcz: "#2f4a2a", bron: "luk", druga: "kolczan" }], otworz: () => rozmowaTropicielka() },
@@ -10,10 +11,12 @@ const NPC = {
 };
 
 function postawNpc() {
+  const zajete = [];
   miejsce.npc = Object.entries(NPC).map(([id, n]) => {
     // Nie stoją na drodze: przesuwają się obok niej.
     let kat = n.kat;
-    for (let i = 0; i < 8 && miejsce.strefy.some((s) => Math.abs(roznicaKatow(kat, katStrefy(s))) < 0.24); i++) kat += 0.09;
+    for (let i = 0; i < 60 && (miejsce.strefy.some((s) => Math.abs(roznicaKatow(kat, katStrefy(s))) < 0.22) || zajete.some((k) => Math.abs(roznicaKatow(kat, k)) < 0.3)); i++) kat += 0.06;
+    zajete.push(kat);
     const x = Math.sin(kat) * 11, z = Math.cos(kat) * 11, model = zbudujModel("npc-" + id, n.wyglad, 1.1);
     model.grupa.position.set(x, miejsce.wysokosc(x, z), z);
     model.grupa.rotation.y = kat + Math.PI;
@@ -102,7 +105,7 @@ function rozmowaKupiec() {
   const kup = (tekst, cena, zrob) => [`${tekst} · ${liczba(cena)} zł`, () => { if (p.zloto < cena) return dziennik("Za mało złota.", "#ff9a8a"); p.zloto -= cena; zrob(); zagrajDzwiek("moneta"); zapiszGre(); rozmowaKupiec(); }];
   const zwykle = p.plecak.filter((x) => !x.blokada && ["zwykly", "solidny"].includes(x.jakosc)), suma = zwykle.reduce((s, x) => s + cenaSprzedazy(x), 0);
   const lista = el("div", "", "siatka-rzeczy");
-  p.plecak.forEach((x) => { const k = kafelek(x, `Sprzedaj za ${cenaSprzedazy(x)} zł`, () => { if (x.blokada) return; p.plecak = p.plecak.filter((y) => y !== x); p.zloto += cenaSprzedazy(x); zagrajDzwiek("moneta"); zapiszGre(); rozmowaKupiec(); }); lista.append(k); });
+  p.plecak.forEach((x) => { const k = kafelek(x, `Sprzedaj za ${cenaSprzedazy(x)} zł`, () => { if (x.blokada) return; p.plecak = p.plecak.filter((y) => y !== x); wyjmijRuny(x); p.zloto += cenaSprzedazy(x); zagrajDzwiek("moneta"); zapiszGre(); rozmowaKupiec(); }); lista.append(k); });
   pokazRozmowe("Kupiec Jarema", ["„Mam wszystko, czego potrzebuje ktoś, kto chce wrócić żywy.”", el("p", `Masz ${liczba(p.zloto)} zł, mikstury życia: ${p.mikstury}, mikstury energii: ${p.miksturyEnergii}.`), el("h3", "Twój plecak (kliknij, żeby sprzedać)"), p.plecak.length ? lista : el("p", "Plecak jest pusty.", "ciche")],
     [kup("Mikstura życia", cenaM, () => p.mikstury++), kup("5 mikstur życia", cenaM * 5, () => { p.mikstury += 5; }), kup("Mikstura energii", cenaE, () => p.miksturyEnergii++),
       [`Losowy solidny przedmiot · ${liczba(cenaS)} zł`, () => { if (p.zloto < cenaS || plecakPelny()) return dziennik(plecakPelny() ? "Plecak jest pełny." : "Za mało złota.", "#ff9a8a"); p.zloto -= cenaS; const x = losowyLup(p.poziom, null, "solidny"); p.plecak.push(x); dziennik(`Kupujesz: ${tytulPrzedmiotu(x)}`, BARWY_JAKOSCI[x.jakosc]); zapiszGre(); rozmowaKupiec(); }],
@@ -113,7 +116,7 @@ const wyborKowala = { dzial: "ulepsz", miejsce: "bron", jakosc: "zwykly", zestaw
 const opisKosztu = (koszt) => Object.entries(koszt).map(([id, ile]) => { const mam = id === "zloto" ? postac.zloto : postac.materialy[id] || 0; return el("span", id === "zloto" ? `🪙 ${liczba(mam)}/${liczba(ile)}` : `${MATERIALY[id].ikona} ${MATERIALY[id].nazwa} ${mam}/${ile}`, mam >= ile ? "stac" : "brak"); });
 function rozmowaKowal() {
   const w = wyborKowala, tresc = [], rzad = (lista, pole) => el("div", "", "wybor", lista.map(([id, nazwa]) => { const b2 = guzik(nazwa, () => { w[pole] = id; rozmowaKowal(); }); b2.setAttribute("aria-pressed", w[pole] === id); return b2; }));
-  tresc.push(el("p", `Poziom rzemiosła ${poziomRzemiosla()} (wprawa ${postac.warsztat.wprawa}/${postac.warsztat.poziom * 6})`), rzad([["ulepsz", "⬆️ Ulepszanie"], ["wykuj", "🔨 Wykuwanie"], ["rozbierz", "♻️ Rozbieranie"]], "dzial"));
+  tresc.push(el("p", `Poziom rzemiosła ${poziomRzemiosla()} (wprawa ${postac.warsztat.wprawa}/${postac.warsztat.poziom * 6})`), rzad([["ulepsz", "⬆️ Ulepszanie"], ["wykuj", "🔨 Wykuwanie"], ["polprodukty", "🧱 Półprodukty"], ["runy", "◆ Runy"], ...(postac.klasa === "nekromanta" ? [["szkielet", "🦴 Szkielet"]] : []), ["rozbierz", "♻️ Rozbieranie"]], "dzial"));
   const przyciski = [];
   if (w.dzial === "ulepsz") {
     const p = postac.ekwipunek[w.miejsce];
@@ -127,6 +130,7 @@ function rozmowaKowal() {
         tresc.push(el("p", "", "koszt", opisKosztu(koszt)));
         przyciski.push([`Ulepsz do +${(p.hart || 0) + 1} · szansa ${procent(szansaHartu(p))}`, () => { const udane = hartuj(p); zagrajDzwiek(udane ? "awans" : "mocny"); dziennik(udane ? `Udało się: ${tytulPrzedmiotu(p)}` : "Tym razem się nie udało.", udane ? "#ffd86a" : "#ff9a8a"); odswiezModel(); sprawdzOsiagniecia(); zapiszGre(); rozmowaKowal(); }, !maMaterialy(koszt)]);
       }
+      tresc.push(ulepszeniaPrzedmiotu(p));
     }
   } else if (w.dzial === "wykuj") {
     const lochy = Object.keys(LOCHY).filter((id) => postac.ukonczone[id] && (postac.materialy[SUROWCE_LOCHOW[id]] || 0) >= 3), zZestawem = KOLEJNOSC_JAKOSCI.indexOf(w.jakosc) >= 2;
@@ -142,7 +146,10 @@ function rozmowaKowal() {
       if (zestaw) postac.materialy[SUROWCE_LOCHOW[zestaw]] -= 3;
       zagrajDzwiek("mocny"); dziennik(`Powstaje: ${tytulPrzedmiotu(p)}`, BARWY_JAKOSCI[p.jakosc]); zapiszGre(); rozmowaKowal();
     }, brak || !maMaterialy(koszt)]);
-  } else {
+  } else if (w.dzial === "polprodukty") tresc.push(...kaflePolproduktow());
+  else if (w.dzial === "runy") tresc.push(...kafleRun());
+  else if (w.dzial === "szkielet") tresc.push(...kafleSzkieletu());
+  else {
     const lista = el("div", "", "siatka-rzeczy");
     postac.plecak.forEach((p) => lista.append(kafelek(p, "Rozbierz na materiały", () => { rozbierz(p); zagrajDzwiek("mocny"); zapiszGre(); rozmowaKowal(); })));
     tresc.push(postac.plecak.length ? lista : el("p", "Plecak jest pusty.", "ciche"));

@@ -77,66 +77,102 @@ const NOWE_DRZEWKA = {
       ["👊", "Twarde kłykcie", { obrazenia: 0.08 }, 3], ["🥊", "Seria pięści", { efekt: "podwojne", forma: "luk", mnoznik: 0.7, uderzenia: 5, rozprysk: 0.4, odnowienie: 4, energia: 18 }],
       ["🎯", "Punkty nacisku", { krytyk: 0.04 }, 3], ["💢", "Cios splotu", { efekt: "gwiazdy", forma: "luk", mnoznik: 1.6, ogluszenie: 1, odnowienie: 5, energia: 16 }],
       ["💪", "Hart pięści", { mnoznikKrytyka: 0.2, obrazenia: 0.03 }, 3], ["☄️", "Pięść meteoru", { efekt: "wybuch", forma: "skok", mnoznik: 3, rozprysk: 0.8, odnowienie: 7, energia: 26 }],
-      ["🔁", "Bez przerwy", { obrazenia: 0.05, energia: 5 }, 3], ["🐉", "Sto pięści", { efekt: "podwojne", forma: "luk", mnoznik: 0.6, uderzenia: 10, rozprysk: 0.5, odnowienie: 9, energia: 34 }]]],
+      ["🔁", "Bez przerwy", { obrazenia: 0.05, energia: 5 }, 3], ["🐉", "Sto pięści", { efekt: "podwojne", forma: "luk", mnoznik: 0.6, uderzenia: 10, rozprysk: 0.5, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🥇", "Żelazne kłykcie", { obrazenia: 0.06 }], ["🫵", "Czuły splot", { krytyk: 0.04, celnosc: 0.01 }], ["🔥", "Dziesięć tysięcy ciosów", { obrazenia: 0.03, krytyk: 0.004 }],
+      ["🌠", "Pięść, która rusza gwiazdy", { efekt: "wybuch", forma: "skok", mnoznik: 5.4, rozprysk: 1, odnowienie: 9, energia: 34 }], ["🩹", "Bez gardy", { obrazenia: 0.3, pancerz: -0.08 }]]],
     ["Wiatr", "Ruch i uniki", [
       ["🍃", "Lekkie stopy", { unik: 0.05 }, 3], ["🌀", "Kopnięcie z obrotu", { efekt: "wir", forma: "wokol", mnoznik: 1.5, rozprysk: 1, odnowienie: 4, energia: 20 }],
       ["↩️", "Oddany cios", { kontra: 0.25 }, 3], ["💨", "Krok przez wiatr", { efekt: "dym", forma: "skok", mnoznik: 1.4, rozprysk: 0.6, nietykalnosc: true, odnowienie: 5, energia: 16 }],
       ["🦗", "Skoczek", { unik: 0.02, obrazenia: 0.03 }, 3], ["🌪️", "Trąba powietrzna", { efekt: "fala", forma: "wokol", mnoznik: 2, rozprysk: 1, odepchniecie: 1, odnowienie: 7, energia: 26 }],
-      ["🪶", "Jak piórko", { unik: 0.02, energia: 6 }, 3], ["🌬️", "Taniec burzy", { efekt: "wir", forma: "wokol", mnoznik: 1.1, uderzenia: 4, rozprysk: 1, nietykalnosc: true, odnowienie: 9, energia: 34 }]]],
+      ["🪶", "Jak piórko", { unik: 0.02, energia: 6 }, 3], ["🌬️", "Taniec burzy", { efekt: "wir", forma: "wokol", mnoznik: 1.1, uderzenia: 4, rozprysk: 1, nietykalnosc: true, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🎐", "Szelest", { unik: 0.03 }], ["🥋", "Ostry kontratak", { kontra: 0.2, obrazenia: 0.02 }], ["🍃", "Liść na wietrze", { unik: 0.003, obrazenia: 0.02 }],
+      ["🌀", "Oko huraganu", { efekt: "wir", forma: "wokol", mnoznik: 1.5, uderzenia: 4, rozprysk: 1, nietykalnosc: true, odnowienie: 10, energia: 38 }], ["💨", "Nieuchwytny", { unik: 0.1, zycieProc: -0.12 }]]],
     ["Spokój", "Leczenie i wytrwałość", [
       ["🧘", "Medytacja", { zycieProc: 0.07 }, 3], ["💚", "Głęboki oddech", { efekt: "leczenie", mnoznik: 0, leczenie: 0.3, odnowienie: 6, energia: 18 }],
       ["🍵", "Zielona herbata", { energia: 15 }, 3], ["🗿", "Ciało ze skały", { efekt: "tarcza", mnoznik: 0, wzmocnienie: { premie: { pancerz: 0.3 }, tury: 5 }, odnowienie: 9, energia: 20 }],
       ["🌿", "Równowaga", { leczenieProc: 0.02, pancerz: 0.015 }, 3], ["☯️", "Harmonia", { efekt: "swiatlo", forma: "wokol", mnoznik: 1.6, rozprysk: 1, leczenie: 0.2, odnowienie: 7, energia: 24 }],
-      ["⛩️", "Klasztorny rygor", { zycieProc: 0.04, obrazenia: 0.03 }, 3], ["🪷", "Oświecenie", { efekt: "tarcza", mnoznik: 0, leczenie: 0.4, wzmocnienie: { premie: { obrazenia: 0.35, unik: 0.15 }, tury: 6 }, odnowienie: 13, energia: 34 }]]],
+      ["⛩️", "Klasztorny rygor", { zycieProc: 0.04, obrazenia: 0.03 }, 3], ["🪷", "Oświecenie", { efekt: "tarcza", mnoznik: 0, leczenie: 0.4, wzmocnienie: { premie: { obrazenia: 0.35, unik: 0.15 }, tury: 6 }, odnowienie: 13, energia: 34 }],
+    ], [
+      ["🏯", "Mury klasztoru", { zycieProc: 0.06 }], ["🕯️", "Tysiąc dni ciszy", { pancerz: 0.025 }], ["📿", "Codzienna modlitwa", { zycieProc: 0.025, leczenieProc: 0.002 }],
+      ["🌸", "Kwitnący lotos", { efekt: "swiatlo", forma: "wokol", mnoznik: 3, rozprysk: 1, leczenie: 0.35, odnowienie: 10, energia: 36 }], ["⛰️", "Nieruchomy jak góra", { zycieProc: 0.3, obrazenia: -0.1 }]]],
     ["Duch", "Energia, która razi z daleka", [
       ["🔵", "Wewnętrzna siła", { mnoznikCiosu: 0.25 }, 3], ["🌊", "Fala ducha", { efekt: "fala", forma: "linia", mnoznik: 1.8, rozprysk: 1, odnowienie: 4, energia: 20 }],
       ["🔥", "Płonący duch", { obrazenia: 0.05, zatrucie: 0.03 }, 3], ["🟠", "Kula ducha", { efekt: "wybuch", forma: "pocisk", mnoznik: 2.4, rozprysk: 0.8, odnowienie: 5, energia: 22 }],
       ["🩸", "Krew i duch", { wampiryzm: 0.025 }, 3], ["🐯", "Zew tygrysa", { efekt: "fala", forma: "stozek", mnoznik: 1.8, rozprysk: 1, ogluszenie: 1, odnowienie: 7, energia: 25 }],
-      ["🌌", "Bezkres", { obrazenia: 0.05, zycieProc: 0.02 }, 3], ["🐲", "Duch smoka", { efekt: "ogien", forma: "linia", mnoznik: 4.4, rozprysk: 1, odnowienie: 9, energia: 34 }]]],
+      ["🌌", "Bezkres", { obrazenia: 0.05, zycieProc: 0.02 }, 3], ["🐲", "Duch smoka", { efekt: "ogien", forma: "linia", mnoznik: 4.4, rozprysk: 1, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🔷", "Czysta energia", { obrazenia: 0.05, energia: 4 }], ["🫁", "Oddech ducha", { mnoznikCiosu: 0.2 }], ["♾️", "Strumień ducha", { obrazenia: 0.03, energia: 1 }],
+      ["🐉", "Dwa smoki", { efekt: "ogien", forma: "linia", mnoznik: 3, uderzenia: 2, rozprysk: 1, odnowienie: 9, energia: 38 }], ["🌌", "Duch bez ciała", { obrazenia: 0.32, zycieProc: -0.12 }]]],
   ],
   szaman: [
     ["Burza", "Błyskawice", [
       ["⚡", "Naelektryzowany", { obrazenia: 0.08 }, 3], ["🌩️", "Piorun", { efekt: "blyskawica", forma: "obszar", mnoznik: 2.4, rozprysk: 0.6, odnowienie: 4, energia: 20 }],
       ["🔋", "Ładunek", { energia: 15 }, 3], ["🔗", "Długi łańcuch", { efekt: "blyskawica", forma: "lancuch", mnoznik: 1.8, rozprysk: 1, odnowienie: 5, energia: 24 }],
       ["💡", "Przepięcie", { krytyk: 0.04, mnoznikKrytyka: 0.1 }, 3], ["🌐", "Pole burzowe", { efekt: "blyskawica", forma: "wokol", mnoznik: 1.8, rozprysk: 1, ogluszenie: 1, odnowienie: 7, energia: 28 }],
-      ["🌧️", "Czoło burzy", { obrazenia: 0.06 }, 3], ["⛈️", "Gniew nieba", { efekt: "blyskawica", forma: "obszar", mnoznik: 1.5, uderzenia: 4, rozprysk: 1, odnowienie: 9, energia: 36 }]]],
+      ["🌧️", "Czoło burzy", { obrazenia: 0.06 }, 3], ["⛈️", "Gniew nieba", { efekt: "blyskawica", forma: "obszar", mnoznik: 1.5, uderzenia: 4, rozprysk: 1, odnowienie: 9, energia: 36 }],
+    ], [
+      ["🌩️", "Wysokie napięcie", { obrazenia: 0.06 }], ["🎆", "Iskrzenie", { krytyk: 0.04 }], ["🌪️", "Wieczna burza", { obrazenia: 0.035 }],
+      ["⚡", "Drzewo błyskawic", { efekt: "blyskawica", forma: "lancuch", mnoznik: 5, rozprysk: 1, odnowienie: 9, energia: 38 }], ["☢️", "Żywy piorun", { obrazenia: 0.34, zycieProc: -0.13 }]]],
     ["Ziemia", "Kamień i osłona", [
       ["🪨", "Kamienna skóra", { pancerz: 0.04 }, 3], ["⛰️", "Trzęsienie", { efekt: "fala", forma: "wokol", mnoznik: 1.4, rozprysk: 1, ogluszenie: 1, odnowienie: 6, energia: 22 }],
       ["🌳", "Korzenie", { zycieProc: 0.07 }, 3], ["🧱", "Tarcza ziemi", { efekt: "tarcza", mnoznik: 0, tarcza: 0.35, odnowienie: 8, energia: 20 }],
       ["🌵", "Ostre skały", { kolce: 0.15 }, 3], ["🌋", "Wyłom", { efekt: "ogien", forma: "linia", mnoznik: 2.8, rozprysk: 1, odnowienie: 7, energia: 26 }],
-      ["🏔️", "Góra", { pancerz: 0.02, zycieProc: 0.03 }, 3], ["🗿", "Gniew ziemi", { efekt: "gwiazdy", forma: "obszar", mnoznik: 3.8, rozprysk: 1, ogluszenie: 1, odnowienie: 9, energia: 34 }]]],
+      ["🏔️", "Góra", { pancerz: 0.02, zycieProc: 0.03 }, 3], ["🗿", "Gniew ziemi", { efekt: "gwiazdy", forma: "obszar", mnoznik: 3.8, rozprysk: 1, ogluszenie: 1, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🧱", "Skała macierzysta", { pancerz: 0.025 }], ["🌲", "Głębokie korzenie", { zycieProc: 0.06 }], ["🗻", "Wypiętrzanie", { zycieProc: 0.025, kolce: 0.01 }],
+      ["🌍", "Rozstąpienie ziemi", { efekt: "gwiazdy", forma: "wokol", mnoznik: 4.6, rozprysk: 1, ogluszenie: 1, odnowienie: 10, energia: 38 }], ["🏔️", "Serce góry", { zycieProc: 0.25, pancerz: 0.04, obrazenia: -0.1 }]]],
     ["Woda", "Leczenie i mróz", [
       ["💧", "Krople życia", { leczenieProc: 0.02 }, 3], ["🌊", "Kojąca fala", { efekt: "leczenie", mnoznik: 0, leczenie: 0.3, odnowienie: 6, energia: 20 }],
       ["🧊", "Chłód", { oslabienie: 0.05, zatrucie: 0.03 }, 3], ["❄️", "Lodowy deszcz", { efekt: "lod", forma: "obszar", mnoznik: 1.6, rozprysk: 1, kruchosc: { ile: 0.2, tury: 3 }, odnowienie: 5, energia: 22 }],
       ["🐚", "Przypływ", { wampiryzm: 0.02, energia: 4 }, 3], ["🌀", "Wir głębin", { efekt: "lod", forma: "wokol", mnoznik: 2, rozprysk: 1, leczenie: 0.12, odnowienie: 7, energia: 28 }],
-      ["🐋", "Pieśń wielorybów", { zycieProc: 0.05 }, 3], ["🌧️", "Wielka ulewa", { efekt: "lod", forma: "obszar", mnoznik: 1.4, uderzenia: 3, rozprysk: 1, ogluszenie: 1, odnowienie: 9, energia: 34 }]]],
+      ["🐋", "Pieśń wielorybów", { zycieProc: 0.05 }, 3], ["🌧️", "Wielka ulewa", { efekt: "lod", forma: "obszar", mnoznik: 1.4, uderzenia: 3, rozprysk: 1, ogluszenie: 1, odnowienie: 9, energia: 34 }],
+    ], [
+      ["💦", "Rosa życia", { leczenieProc: 0.01, zycieProc: 0.02 }], ["🧊", "Przenikliwy mróz", { oslabienie: 0.04, obrazenia: 0.03 }], ["🌊", "Wieczny przypływ", { zycieProc: 0.02, obrazenia: 0.012 }],
+      ["🌀", "Wielki potop", { efekt: "lod", forma: "obszar", mnoznik: 2.2, uderzenia: 3, rozprysk: 1, leczenie: 0.2, odnowienie: 10, energia: 38 }], ["🩸", "Czerwona rzeka", { wampiryzm: 0.07, energia: -15 }]]],
     ["Duchy", "Przodkowie walczą z tobą", [
       ["🪶", "Szept przodków", { mnoznikCiosu: 0.25 }, 3], ["🐺", "Duch wilka", { efekt: "dusze", forma: "pocisk", mnoznik: 2.2, rozprysk: 0.5, odnowienie: 4, energia: 18 }],
       ["🪘", "Rytm bębna", { obrazenia: 0.04, energia: 5 }, 3], ["🥁", "Bęben wojny", { efekt: "tarcza", mnoznik: 0, wzmocnienie: { premie: { obrazenia: 0.35 }, tury: 5 }, odnowienie: 9, energia: 22 }],
       ["🦅", "Oko orła", { krytyk: 0.03, celnosc: 0.03 }, 3], ["🐻", "Duch niedźwiedzia", { efekt: "dusze", forma: "wokol", mnoznik: 2.2, rozprysk: 1, tarcza: 0.15, odnowienie: 7, energia: 28 }],
-      ["🌙", "Nocne czuwanie", { zycieProc: 0.03, obrazenia: 0.03 }, 3], ["🦌", "Wielki łów", { efekt: "dusze", forma: "lancuch", mnoznik: 3.2, rozprysk: 1, odnowienie: 9, energia: 34 }]]],
+      ["🌙", "Nocne czuwanie", { zycieProc: 0.03, obrazenia: 0.03 }, 3], ["🦌", "Wielki łów", { efekt: "dusze", forma: "lancuch", mnoznik: 3.2, rozprysk: 1, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🪵", "Rzeźbiony totem", { mnoznikCiosu: 0.2, obrazenia: 0.02 }], ["🦉", "Oczy sowy", { krytyk: 0.035, celnosc: 0.01 }], ["🕊️", "Chór przodków", { obrazenia: 0.03, zycieProc: 0.006 }],
+      ["🐘", "Pochód przodków", { efekt: "dusze", forma: "linia", mnoznik: 2.8, uderzenia: 2, rozprysk: 1, odnowienie: 9, energia: 38 }], ["👻", "Pożyczone ciało", { obrazenia: 0.28, pancerz: -0.08 }]]],
   ],
   smoczy: [
     ["Ogień", "Smocze płomienie", [
       ["🔥", "Gorąca krew", { obrazenia: 0.08 }, 3], ["🐲", "Fala ognia", { efekt: "ogien", forma: "stozek", mnoznik: 2.2, rozprysk: 1, trucizna: 0.4, odnowienie: 5, energia: 22 }],
       ["🌶️", "Żar w żyłach", { zatrucie: 0.05, obrazenia: 0.02 }, 3], ["💥", "Wybuch żaru", { efekt: "wybuch", forma: "wokol", mnoznik: 1.8, rozprysk: 1, odnowienie: 5, energia: 24 }],
       ["🕯️", "Wieczny płomień", { mocTrucizny: 0.2, obrazenia: 0.03 }, 3], ["☄️", "Ognista kula", { efekt: "ogien", forma: "obszar", mnoznik: 3, rozprysk: 1, trucizna: 0.6, odnowienie: 7, energia: 28 }],
-      ["🌋", "Serce wulkanu", { obrazenia: 0.06 }, 3], ["🐉", "Prawdziwy smok", { efekt: "ogien", forma: "stozek", mnoznik: 1.6, uderzenia: 3, rozprysk: 1, trucizna: 0.8, odnowienie: 9, energia: 36 }]]],
+      ["🌋", "Serce wulkanu", { obrazenia: 0.06 }, 3], ["🐉", "Prawdziwy smok", { efekt: "ogien", forma: "stozek", mnoznik: 1.6, uderzenia: 3, rozprysk: 1, trucizna: 0.8, odnowienie: 9, energia: 36 }],
+    ], [
+      ["🧨", "Biały żar", { obrazenia: 0.06 }], ["🫠", "Topniejąca stal", { zatrucie: 0.05, mocTrucizny: 0.1 }], ["🌡️", "Bez dna", { obrazenia: 0.03, zatrucie: 0.006 }],
+      ["🌞", "Drugie słońce", { efekt: "ogien", forma: "obszar", mnoznik: 5.4, rozprysk: 1, trucizna: 1.2, odnowienie: 10, energia: 38 }], ["🔥", "Płoną wszyscy", { obrazenia: 0.32, zycieProc: -0.12 }]]],
     ["Łuska", "Pancerz smoka", [
       ["🐢", "Pierwsza łuska", { pancerz: 0.04 }, 3], ["🧿", "Smocza osłona", { efekt: "tarcza", mnoznik: 0, tarcza: 0.35, odnowienie: 8, energia: 20 }],
       ["❤️", "Smocze serce", { zycieProc: 0.08 }, 3], ["🦔", "Ostre łuski", { kolce: 0.2 }, 3],
       ["🩸", "Smocza krew", { leczenieProc: 0.02, wampiryzm: 0.01 }, 3], ["🛡️", "Twarde jak łuska", { efekt: "tarcza", mnoznik: 0, wzmocnienie: { premie: { pancerz: 0.25, kolce: 0.5 }, tury: 6 }, odnowienie: 10, energia: 24 }],
-      ["🏔️", "Stary smok", { zycieProc: 0.04, pancerz: 0.02 }, 3], ["🥚", "Odrodzenie", { drugaSzansa: 1, zycieProc: 0.08 }, 1]]],
+      ["🏔️", "Stary smok", { zycieProc: 0.04, pancerz: 0.02 }, 3], ["🥚", "Odrodzenie", { drugaSzansa: 1, zycieProc: 0.08 }, 1],
+    ], [
+      ["🐚", "Podwójna łuska", { pancerz: 0.025 }], ["❤️‍🔥", "Drugie serce", { zycieProc: 0.06 }], ["🗿", "Wiek smoka", { zycieProc: 0.025, pancerz: 0.001 }],
+      ["🐲", "Pancerz cesarza", { efekt: "tarcza", mnoznik: 0, tarcza: 0.5, wzmocnienie: { premie: { pancerz: 0.2, kolce: 0.8 }, tury: 6 }, odnowienie: 13, energia: 34 }], ["🏰", "Śpiący smok", { zycieProc: 0.3, obrazenia: -0.1 }]]],
     ["Glewia", "Szerokie cięcia", [
       ["🔱", "Długie drzewce", { obrazenia: 0.06, celnosc: 0.02 }, 3], ["🌪️", "Szeroki zamach", { efekt: "wir", forma: "wokol", mnoznik: 1.7, rozprysk: 1, odnowienie: 4, energia: 20 }],
       ["🎯", "Celne pchnięcie", { krytyk: 0.04 }, 3], ["🗡️", "Pchnięcie", { efekt: "uderzenie", forma: "linia", mnoznik: 2.6, rozprysk: 0.8, odnowienie: 5, energia: 20 }],
       ["💢", "Siła rozpędu", { mnoznikKrytyka: 0.25 }, 3], ["🦘", "Skok smoka", { efekt: "wybuch", forma: "skok", mnoznik: 2.8, rozprysk: 1, ogluszenie: 1, odnowienie: 7, energia: 26 }],
-      ["⚔️", "Zaprawiony", { obrazenia: 0.05, zycieProc: 0.02 }, 3], ["🌀", "Smoczy młyn", { efekt: "wir", forma: "wokol", mnoznik: 1.2, uderzenia: 4, rozprysk: 1, odnowienie: 9, energia: 34 }]]],
+      ["⚔️", "Zaprawiony", { obrazenia: 0.05, zycieProc: 0.02 }, 3], ["🌀", "Smoczy młyn", { efekt: "wir", forma: "wokol", mnoznik: 1.2, uderzenia: 4, rozprysk: 1, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🪓", "Ostrzona nocą", { obrazenia: 0.06 }], ["🎯", "Szczelina w zbroi", { krytyk: 0.035, mnoznikKrytyka: 0.1 }], ["⚔️", "Sto bitew", { obrazenia: 0.03, krytyk: 0.004 }],
+      ["🌪️", "Taniec glewii", { efekt: "wir", forma: "wokol", mnoznik: 1.7, uderzenia: 4, rozprysk: 1, odnowienie: 9, energia: 38 }], ["💥", "Wszystko na jeden cios", { mnoznikKrytyka: 1, krytyk: -0.05 }]]],
     ["Majestat", "Strach i chwała", [
       ["👁️", "Smocze oczy", { zastraszenie: 0.04 }, 3], ["📣", "Ryk", { efekt: "fala", forma: "wokol", mnoznik: 0.8, rozprysk: 1, ogluszenie: 1, odnowienie: 6, energia: 20 }],
       ["🪙", "Skarbiec", { zdobycz: 0.12 }, 3], ["👑", "Królewska furia", { efekt: "tarcza", mnoznik: 0, wzmocnienie: { premie: { obrazenia: 0.35, zastraszenie: 0.1 }, tury: 5 }, odnowienie: 9, energia: 22 }],
       ["🔋", "Niewyczerpany", { energia: 15 }, 3], ["😱", "Zgroza", { efekt: "mrok", forma: "stozek", mnoznik: 2, rozprysk: 1, kruchosc: { ile: 0.3, tury: 4 }, odnowienie: 7, energia: 26 }],
-      ["🏆", "Legenda", { obrazenia: 0.04, zdobycz: 0.05 }, 3], ["🌠", "Lot smoka", { efekt: "wybuch", forma: "skok", mnoznik: 4, rozprysk: 1, nietykalnosc: true, odnowienie: 10, energia: 36 }]]],
+      ["🏆", "Legenda", { obrazenia: 0.04, zdobycz: 0.05 }, 3], ["🌠", "Lot smoka", { efekt: "wybuch", forma: "skok", mnoznik: 4, rozprysk: 1, nietykalnosc: true, odnowienie: 10, energia: 36 }],
+    ], [
+      ["📯", "Fanfary", { zastraszenie: 0.03, obrazenia: 0.03 }], ["💰", "Dziesięcina", { zdobycz: 0.15 }], ["👑", "Panowanie", { obrazenia: 0.025, zdobycz: 0.02 }],
+      ["🐉", "Zstąpienie króla", { efekt: "wybuch", forma: "skok", mnoznik: 5.6, rozprysk: 1, ogluszenie: 1, odnowienie: 11, energia: 40 }], ["⛓️", "Zimny tyran", { zastraszenie: 0.12, zycieProc: -0.1 }]]],
   ],
 };
 

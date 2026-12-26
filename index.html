@@ -6,9 +6,9 @@
 <meta name="description" content="RPG Rozwój 3D: walka w czasie rzeczywistym, dziewięć klas, cztery krainy i siedemnaście lochów.">
 <title>RPG Rozwój 3D</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐲</text></svg>">
-<link rel="stylesheet" href="styl.css?v=1">
+<link rel="stylesheet" href="styl.css?v=2">
 </head>
-<body data-wersja="1">
+<body data-wersja="2">
 <canvas id="swiat" aria-label="Świat gry"></canvas>
 <canvas id="warstwa" aria-hidden="true"></canvas>
 
@@ -33,6 +33,7 @@
   </section>
   <nav id="menu" aria-label="Okna gry">
     <button type="button" data-okno="postac" title="Postać (C)">👤<span>Postać</span><i id="kropka-postac" hidden></i></button>
+    <button type="button" data-okno="rozwoj" title="Rozwój (L)">⭐<span>Rozwój</span><i id="kropka-rozwoj" hidden></i></button>
     <button type="button" data-okno="ekwipunek" title="Ekwipunek (I)">🎒<span>Ekwipunek</span></button>
     <button type="button" data-okno="umiejetnosci" title="Umiejętności (K)">🌳<span>Umiejętności</span><i id="kropka-umiejetnosci" hidden></i></button>
     <button type="button" data-okno="mapa" title="Mapa (M)">🗺️<span>Mapa</span></button>
@@ -46,6 +47,7 @@
       <button type="button" class="miejsce" id="mikstura" title="Mikstura życia (R)"><kbd>R</kbd><span class="znak">❤️</span><em id="m-zycie"></em></button>
       <div id="pasek"></div>
       <button type="button" class="miejsce" id="mikstura-energii" title="Mikstura energii (T)"><kbd>T</kbd><span class="znak">⚡</span><em id="m-energia"></em></button>
+      <button type="button" class="miejsce" id="bomba" title="Rzuć bombę (F). Rodzaj wybierasz w Ekwipunku" hidden><kbd>F</kbd><span class="znak" id="bomba-znak"></span><em id="m-bomba"></em></button>
     </div>
     <div class="miernik nauka" id="nauka"><i></i><span id="nauka-tekst"></span></div>
   </div>
@@ -66,29 +68,31 @@
 <div id="podpowiedz" hidden></div>
 
 <script src="biblioteki/three.min.js"></script>
-<script src="dzwieki.js?v=1"></script>
-<script src="rysik.js?v=1"></script>
-<script src="bron.js?v=1"></script>
-<script src="ikony.js?v=1"></script>
-<script src="wyglady.js?v=1"></script>
-<script src="klasy.js?v=1"></script>
-<script src="zywioly.js?v=1"></script>
-<script src="lochy.js?v=1"></script>
-<script src="przedmioty.js?v=1"></script>
-<script src="umiejetnosci.js?v=1"></script>
-<script src="szczyty.js?v=1"></script>
-<script src="nowe-klasy.js?v=1"></script>
-<script src="zasady.js?v=1"></script>
-<script src="konto.js?v=1"></script>
-<script src="zadania.js?v=1"></script>
-<script src="modele.js?v=1"></script>
-<script src="swiat.js?v=1"></script>
-<script src="efekty.js?v=1"></script>
-<script src="walka.js?v=1"></script>
-<script src="lochy3d.js?v=1"></script>
-<script src="automat.js?v=1"></script>
-<script src="npc.js?v=1"></script>
-<script src="interfejs.js?v=1"></script>
-<script src="gra.js?v=1"></script>
+<script src="dzwieki.js?v=2"></script>
+<script src="rysik.js?v=2"></script>
+<script src="bron.js?v=2"></script>
+<script src="ikony.js?v=2"></script>
+<script src="wyglady.js?v=2"></script>
+<script src="klasy.js?v=2"></script>
+<script src="zywioly.js?v=2"></script>
+<script src="lochy.js?v=2"></script>
+<script src="przedmioty.js?v=2"></script>
+<script src="umiejetnosci.js?v=2"></script>
+<script src="szczyty.js?v=2"></script>
+<script src="nowe-klasy.js?v=2"></script>
+<script src="zasady.js?v=2"></script>
+<script src="rozwoj.js?v=2"></script>
+<script src="alchemia.js?v=2"></script>
+<script src="konto.js?v=2"></script>
+<script src="zadania.js?v=2"></script>
+<script src="modele.js?v=2"></script>
+<script src="swiat.js?v=2"></script>
+<script src="efekty.js?v=2"></script>
+<script src="walka.js?v=2"></script>
+<script src="lochy3d.js?v=2"></script>
+<script src="automat.js?v=2"></script>
+<script src="npc.js?v=2"></script>
+<script src="interfejs.js?v=2"></script>
+<script src="gra.js?v=2"></script>
 </body>
 </html>

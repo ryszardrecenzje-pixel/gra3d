@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 1;
+const WERSJA = 2;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 19, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -69,7 +69,7 @@ function nastepnyCel() {
 }
 const przelaczAutomat = () => { automat = !automat; dziennik(automat ? "Walka automatyczna włączona (G)" : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
-  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, Tab: nastepnyCel,
+  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
   KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyO: () => otworzOkno("osiagniecia"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 function przygotujSterowanie() {
@@ -77,7 +77,7 @@ function przygotujSterowanie() {
   document.addEventListener("keydown", (z) => {
     if (!wGrze || z.ctrlKey || z.altKey || z.metaKey || ["SELECT", "INPUT"].includes(z.target.tagName) && z.code !== "Escape") return;
     const numer = /^(Digit|Numpad)(\d)$/.exec(z.code);
-    if (okno && (!AKCJE[z.code] || !/^(Key[CIKMOE]|Escape)$/.test(z.code))) return;
+    if (okno && (!AKCJE[z.code] || !/^(Key[CIKLMOE]|Escape)$/.test(z.code))) return;
     if (okno && z.code === "KeyE") return zamknijOkno();
     if (AKCJE[z.code] || KIERUNKI[z.code] || z.code === "Space" || numer) z.preventDefault();
     if (z.repeat) return;
@@ -116,6 +116,7 @@ function przygotujSterowanie() {
   element("obok").onclick = () => rzeczObok()?.zrob();
   element("mikstura").onclick = () => wypijMiksture();
   element("mikstura-energii").onclick = () => wypijEnergie();
+  element("bomba").onclick = () => rzucBombe();
   element("przycisk-auto").onclick = przelaczAutomat;
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
   element("okno-zamknij").onclick = zamknijOkno;

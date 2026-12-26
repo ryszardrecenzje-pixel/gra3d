@@ -213,6 +213,8 @@ function zadaj(w, ile, cios) {
   if (Math.random() > szansaTrafienia()) { napisNad(w, "pudło", "#c8c4d8", 14); return; }
   const krytyk = Math.random() < szansaKrytyka(), sk = skutecznosc(cios, w.id);
   let d = ile * (0.92 + Math.random() * 0.16) * sk * (w.kruchosc > 0 ? 1 + w.kruchoscIle : 1);
+  d *= premiaBieglosci(zywiolCiosu(cios));
+  cwicz(zywiolCiosu(cios));
   if (krytyk) d *= ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka");
   if (cios?.egzekucja && w.zycie < w.maks * ZASADY.progEgzekucji) d *= 2;
   zran(w, d, krytyk ? "#ffd24a" : sk > 1 ? "#ff9a5a" : sk < 1 ? "#a8a4b8" : "#ffffff", krytyk);
@@ -244,12 +246,13 @@ function zranBohatera(ile, w, opis = "") {
   if (b2.martwy) return;
   b2.wWalce = 6;
   if (b2.nietykalny > 0) {
-    if (b2.przewrot >= 0) { postac.licznik.uniki++; b2.energia = Math.min(maksEnergia(), b2.energia + 10); sprawdzOsiagniecia(); }
+    if (b2.przewrot >= 0) { postac.licznik.uniki++; b2.energia = Math.min(maksEnergia(), b2.energia + 10); cwicz("garda"); sprawdzOsiagniecia(); }
     napisNad(b2, "unik!", "#a8e4ff", 17);
     return;
   }
   if (Math.random() < szansaUniku()) {
     napisNad(b2, "unik", "#a8e4ff", 15);
+    cwicz("zwinnosc");
     if (w && !w.martwy && Math.random() < premia("kontra") && odleglosc(b2, w) < klasa().zasieg + 3) { napisNad(b2, "riposta!", "#ffe08a", 15); zran(w, silaAtaku() * 0.9, "#ffe08a"); }
     return;
   }
@@ -258,6 +261,7 @@ function zranBohatera(ile, w, opis = "") {
   if (w && !w.martwy && premia("kolce") > 0) zran(w, d * premia("kolce") + 1, "#d8a0ff");
   if (d < 1) return;
   b2.zycie -= d; b2.blysk = 0.1;
+  cwicz("hart");
   napisNad(b2, "−" + liczba(d), "#ff6a5a", 19);
   zagrajDzwiek("bol");
   if (d > maksZycie() * 0.12) wstrzasnij(0.45);
@@ -638,6 +642,7 @@ function ruszBohatera(dt, sx, sz) {
 
 function krokWalki(dt, sx, sz) {
   czasGry += dt;
+  ruszWypite(dt);
   for (const o of [...opoznione]) if ((o.t -= dt) <= 0) { opoznione = opoznione.filter((x) => x !== o); o.zrob(); }
   ruszBohatera(dt, sx, sz);
   ruszSluge(dt);

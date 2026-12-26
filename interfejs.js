@@ -93,7 +93,7 @@ function odswiezHud() {
   ustaw(element("tarcza"), "--u", Math.min(1, b2.tarcza / mz).toFixed(3));
   ustaw(element("energia"), "--u", (b2.energia / me).toFixed(3)); ustaw(element("energia-tekst"), "tekst", `${Math.floor(b2.energia)} / ${Math.round(me)}`);
   ustaw(element("nauka"), "--u", (postac.doswiadczenie / progPoziomu()).toFixed(3)); ustaw(element("nauka-tekst"), "tekst", `Poziom ${postac.poziom} · ${Math.floor(postac.doswiadczenie / progPoziomu() * 100)}%`);
-  ustaw(element("kim"), "tekst", `${klasa().nazwa}, poziom ${postac.poziom}`); ustaw(element("zloto"), "tekst", `🪙 ${liczba(postac.zloto)}`);
+  ustaw(element("kim"), "tekst", `${nazwaSpecjalizacji()}, poziom ${postac.poziom}`); ustaw(element("zloto"), "tekst", `🪙 ${liczba(postac.zloto)}`);
   ustaw(element("m-zycie"), "tekst", b2.miksturaOd > 0 ? String(Math.ceil(b2.miksturaOd)) : `${postac.mikstury}`); ustaw(element("m-energia"), "tekst", b2.energiaOd > 0 ? String(Math.ceil(b2.energiaOd)) : `${postac.miksturyEnergii}`);
   [...element("pasek").children].forEach((e, i) => {
     const c1 = pasekCiosow[i];
@@ -108,10 +108,12 @@ function odswiezHud() {
   const obok = okno ? null : rzeczObok();
   ustaw(element("obok"), "ukryte", !obok);
   if (obok) ustaw(element("obok-tekst"), "tekst", obok.opis);
-  ustaw(element("wzmocnienia"), "tekst", wzmocnieniaPostaci.map((w) => `${w.ikona} ${Math.ceil(w.zostalo)} s`).join("   "));
+  ustaw(element("wzmocnienia"), "tekst", [...wzmocnieniaPostaci.map((w) => `${w.ikona} ${Math.ceil(w.zostalo)} s`), ...postac.wypite.map((w) => `${w.id === "posilek" ? "🍲" : "🧪"} ${Math.ceil(w.zostalo / 60)} min`)].join("   "));
   ustaw(element("strefa"), "tekst", nazwaMiejsca());
   element("przycisk-auto").setAttribute("aria-pressed", automat);
-  ustaw(element("kropka-postac"), "ukryte", !(postac.punkty || wolneTalenty() > 0)); ustaw(element("kropka-umiejetnosci"), "ukryte", !postac.punktyUmiejetnosci);
+  ustaw(element("kropka-postac"), "ukryte", !postac.punkty); ustaw(element("kropka-rozwoj"), "ukryte", !(UMIEJETNOSCI[postac.klasa].slice(0, 4).some((_, i) => mozliwaSpecjalizacja(i)) || wolneTalenty() > 0 && Object.keys(TALENTY).some(talentDostepny)));
+  const bomba = wybranaBomba(), oB = b2.odnowienia.bomba || 0;
+  ustaw(element("bomba"), "ukryte", !bomba); if (bomba) { ustaw(element("bomba-znak"), "tekst", BOMBY[bomba].ikona); ustaw(element("m-bomba"), "tekst", oB > 0 ? String(Math.ceil(oB)) : String(postac.bomby[bomba])); } ustaw(element("kropka-umiejetnosci"), "ukryte", !postac.punktyUmiejetnosci);
 }
 function nazwaMiejsca() {
   if (wyprawa) return `${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `komnata ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
@@ -188,7 +190,7 @@ function podpowiedz(e, tresc) {
 
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
-  postac: ["Postać", "C", rysujPostac], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
+  postac: ["Postać", "C", rysujPostac], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
   mapa: ["Mapa", "M", rysujOknoMapy], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], ustawienia: ["Pomoc i ustawienia", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
@@ -233,18 +235,14 @@ function rzadKrokow() {
 }
 
 function rysujPostac() {
-  const p = postac, staty = el("div", "", "statystyki"), poch = el("dl", "", "pochodne"), talenty = el("div", "", "kafle");
+  const p = postac, staty = el("div", "", "statystyki"), poch = el("dl", "", "pochodne");
   for (const [id, o] of Object.entries(OPISY_STATYSTYK)) {
     const premie = statystyka(id) - p.statystyki[id];
     staty.append(el("div", "", "statystyka", [el("strong", o.nazwa), el("span", `${p.statystyki[id]}${premie ? ` + ${Math.round(premie)}` : ""}`), el("small", o.opis), guzik(`+${ileNaraz(p.punkty) || 1}`, () => { const n = ileNaraz(p.punkty); p.statystyki[id] += n; p.punkty -= n; poZmianie(); }, !p.punkty)]));
   }
   for (const [n, w] of opisPochodnych()) poch.append(el("dt", n), el("dd", w));
-  const wolne = wolneTalenty();
-  for (const [id, t] of Object.entries(TALENTY)) {
-    const ma = p.talenty[id] || 0, wym = wymaganiaTalentu(id);
-    talenty.append(el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `${t.ikona} ${t.nazwa}${ma ? " " + ma : ""}`), el("small", opisRodzajow(t.premie)), el("small", "Wymaga: " + wym.map(([s, ile]) => `${OPISY_STATYSTYK[s].nazwa} ${ile}`).join(", "), wym.every(([s, ile]) => p.statystyki[s] >= ile) ? "stac" : "brak"), talentDostepny(id) ? guzik("Wybierz", () => { p.talenty[id] = ma + 1; poZmianie(); }) : null]));
-  }
-  return [el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), staty, el("h3", "Z czego to wynika"), poch, el("h3", `Talenty (do wyboru: ${Math.max(0, wolne)}, jeden co 5 poziomów)`), talenty];
+
+  return [el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), staty, el("h3", "Z czego to wynika"), poch];
 }
 
 let otwartaDroga = 0;
@@ -279,7 +277,7 @@ function rysujUmiejetnosci() {
 
 function kartaRzeczy(p) {
   const w = el("div", "", "karta-rzeczy j-" + p.jakosc), zestaw = p.zestaw ? ZESTAWY[p.zestaw] : null, ile = zestaw ? czesciZestawu()[p.zestaw] || 0 : 0;
-  w.append(ikonaSprzetu(p.typ === "krotkiLuk" ? "luk" : p.typ, wzor(p).miejsce, p.jakosc), el("div", "", "", [el("strong", tytulPrzedmiotu(p)), el("small", `${JAKOSCI[p.jakosc].nazwa}, ${MIEJSCA[wzor(p).miejsce].toLowerCase()}, ranga ${p.stopien}`), el("span", opisPremii(premieRazem(p))), Object.keys(p.efekty).length ? el("span", opisEfektow(p), "efekt") : null,
+  w.append(ikonaSprzetu(p.typ === "krotkiLuk" ? "luk" : p.typ, wzor(p).miejsce, p.jakosc), el("div", "", "", [el("strong", tytulPrzedmiotu(p)), el("small", `${JAKOSCI[p.jakosc].nazwa}, ${MIEJSCA[wzor(p).miejsce].toLowerCase()}, ranga ${p.stopien}`), el("span", opisPremii(premieRazem(p))), Object.keys(p.efekty).length ? el("span", opisEfektow(p), "efekt") : null, p.runy?.length ? el("span", "◆ " + p.runy.map((id) => opisRuny(id, p.stopien)).join(", "), "efekt") : null,
     zestaw ? el("small", `◈ ${zestaw.nazwa} (${ile} cz.): ` + Object.entries(zestaw.progi).map(([n, x]) => `${ile >= n ? "✔" : ""}${n} cz. ${x.opis}`).join("; ")) : null]));
   return w;
 }
@@ -312,7 +310,7 @@ function rysujEkwipunek() {
     wybrana = el("div", "", "wybrana", [kartaRzeczy(p), porownanie(p), el("div", "", "rzad", zalozona ? [guzik("Zdejmij", zmiana(() => zdejmij(wzor(p).miejsce)), plecakPelny())] : [guzik("Załóż", zmiana(() => zaloz(p)), false, "glowny"), guzik(p.blokada ? "🔒 Odblokuj" : "🔓 Zablokuj", () => { p.blokada = !p.blokada; poZmianie(); }), guzik("Rozbierz", zmiana(() => rozbierz(p)), p.blokada)])]);
   }
   const materialy = Object.entries(postac.materialy).filter(([, ile]) => ile > 0);
-  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${MIEJSCA_W_PLECAKU}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny")]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"),
+  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${MIEJSCA_W_PLECAKU}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny")]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"), ...rysujTorbe(),
     el("h3", "Materiały"), materialy.length ? el("div", "", "materialy", materialy.map(([id, ile]) => { const e = el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} ${ile}`)]); e.title = MATERIALY[id].skad; return e; })) : el("p", "Jeszcze nic. Wypadają z wrogów.", "ciche")];
 }
 
@@ -327,7 +325,7 @@ function rysujOsiagniecia() {
   return [el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];
 }
 function rysujUstawienia() {
-  const klawisze = [["W S A D albo strzałki", "ruch"], ["Spacja albo lewy przycisk myszy", "atak (można przytrzymać)"], ["1–9, 0", "umiejętności"], ["Shift", "przewrót: w jego trakcie nic cię nie trafi"], ["E", "rozmowa, wejście, skrzynia"], ["R / T", "mikstura życia / energii"], ["Tab", "następny cel"], ["G", "walka automatyczna"], ["Q / X albo prawy przycisk myszy", "obrót kamery"], ["Kółko myszy", "przybliżenie"], ["C I K M O", "okna: postać, ekwipunek, umiejętności, mapa, osiągnięcia"]];
+  const klawisze = [["W S A D albo strzałki", "ruch"], ["Spacja albo lewy przycisk myszy", "atak (można przytrzymać)"], ["1–9, 0", "umiejętności"], ["Shift", "przewrót: w jego trakcie nic cię nie trafi"], ["E", "rozmowa, wejście, skrzynia"], ["R / T", "mikstura życia / energii"], ["F", "rzut bombą"], ["Tab", "następny cel"], ["G", "walka automatyczna"], ["Q / X albo prawy przycisk myszy", "obrót kamery"], ["Kółko myszy", "przybliżenie"], ["C L I K M O", "okna: postać, rozwój, ekwipunek, umiejętności, mapa, osiągnięcia"]];
   const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = glos.value === "0"; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");
   const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
   return [el("h3", "Sterowanie"), el("dl", "", "klawisze", klawisze.flatMap(([k, o]) => [el("dt", k), el("dd", o)])), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno."].map((t) => el("li", t))),
