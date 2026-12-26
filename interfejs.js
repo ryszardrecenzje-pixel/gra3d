@@ -1,0 +1,343 @@
+// Ekran gry: paski, pasek umiejętności, napisy nad głowami, minimapa i okna.
+
+const element = (id) => document.getElementById(id);
+function el(znacznik, tekst = "", klasaCss = "", dzieci = []) {
+  const e = document.createElement(znacznik);
+  if (tekst) e.textContent = tekst;
+  if (klasaCss) e.className = klasaCss;
+  e.append(...dzieci.filter(Boolean));
+  return e;
+}
+function guzik(tekst, zrob, wylaczony = false, klasaCss = "") {
+  const b2 = el("button", tekst, klasaCss);
+  b2.type = "button"; b2.disabled = wylaczony; b2.onclick = zrob;
+  return b2;
+}
+
+// ---------- Napisy w świecie gry ----------
+
+let napisy = [];
+const rzut = new THREE.Vector3();
+// Zamienia miejsce w świecie na punkt ekranu.
+function naEkran(x, y, z) {
+  rzut.set(x, y, z).project(kamera);
+  return rzut.z > 1 ? null : [(rzut.x + 1) / 2 * innerWidth, (1 - rzut.y) / 2 * innerHeight];
+}
+function napisNad(o, tekst, kolor, rozmiar) {
+  if (napisy.length > 70) napisy.shift();
+  napisy.push({ x: o.x + (Math.random() - 0.5) * 0.7, y: o.y + 1.9 * (o.skala || 1), z: o.z, tekst, kolor, rozmiar, t: 0 });
+}
+function podpis(p, tekst, x, y, kolor, rozmiar, gruby = 600) {
+  p.font = `${gruby} ${rozmiar}px "Segoe UI", system-ui, sans-serif`;
+  p.lineWidth = 3.5; p.strokeStyle = "#120e18d0"; p.strokeText(tekst, x, y);
+  p.fillStyle = kolor; p.fillText(tekst, x, y);
+}
+function pasek(p, x, y, s, w, u, kolor) {
+  p.fillStyle = "#120e18c8"; p.fillRect(x - s / 2 - 1, y - 1, s + 2, w + 2);
+  p.fillStyle = kolor; p.fillRect(x - s / 2, y, s * ogranicz(u, 0, 1), w);
+}
+function rysujWarstwe(dt) {
+  const plotno = element("warstwa"), g = Math.min(2, devicePixelRatio || 1);
+  if (plotno.width !== Math.round(innerWidth * g) || plotno.height !== Math.round(innerHeight * g)) { plotno.width = Math.round(innerWidth * g); plotno.height = Math.round(innerHeight * g); }
+  const p = plotno.getContext("2d");
+  p.setTransform(g, 0, 0, g, 0, 0);
+  p.clearRect(0, 0, innerWidth, innerHeight);
+  p.textAlign = "center"; p.lineJoin = "round";
+  for (const n of miejsce.npc) if (n.id && odleglosc(n, bohater) < 32) {
+    const e = naEkran(n.x, n.y + 2.5, n.z);
+    if (!e) continue;
+    podpis(p, n.nazwa, e[0], e[1], "#a8ffb8", 14); podpis(p, n.rola, e[0], e[1] + 15, "#d8d4e4", 12, 400);
+    const znak = n.id === "soltys" && obecneZadanie() && krainaLochu(obecneZadanie().strefa) === miejsce.kraina ? (zadanieGotowe() ? "?" : zadaniePrzyjete() ? "" : "!") : n.id === "tropicielka" && postac.zlecenie?.ile >= postac.zlecenie?.cel.ile ? "?" : "";
+    if (znak) podpis(p, znak, e[0], e[1] - 18 + Math.sin(czasGry * 4) * 3, "#ffd24a", 32, 800);
+  }
+  for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 42) { const e = naEkran(b2.x, miejsce.wysokosc(b2.x, b2.z) + 6.6, b2.z); if (e) { podpis(p, LOCHY[b2.loch].nazwa, e[0], e[1], "#ffe08a", 16); podpis(p, `loch, poziom ${LOCHY[b2.loch].poziom}`, e[0], e[1] + 16, "#d8d4e4", 12, 400); } }
+  for (const l of lupy) if (l.sprzet && l.t > 0.4 && odleglosc(l, bohater) < 16) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }
+  for (const w of wrogowie) {
+    if (w.martwy || w.rodzaj === "boss" || !w.model.grupa.visible || (w !== cel && w.stan !== "goni" && odleglosc(w, bohater) > 17)) continue;
+    const e = naEkran(w.x, w.y + (w.rodzaj === "odlamek" ? 3.7 : 2.05) * w.skala, w.z);
+    if (!e) continue;
+    const s = w.rodzaj === "elita" ? 74 : 50, r = w.poziom - postac.poziom;
+    if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
+    pasek(p, e[0], e[1], s, 5, w.zycie / w.maks, w.trucizna > 0 ? "#8fd84a" : w.rodzaj === "elita" ? "#ff9a3a" : "#e0483c");
+  }
+  if (sluga) { const e = naEkran(sluga.x, sluga.y + 2.1, sluga.z); if (e) pasek(p, e[0], e[1], 46, 4, sluga.zycie / sluga.maks, "#5fe08a"); }
+  for (const n of napisy) {
+    n.t += dt;
+    const e = naEkran(n.x, n.y + n.t * 1.5, n.z);
+    if (!e) continue;
+    p.globalAlpha = ogranicz(2.6 - n.t * 2.6, 0, 1);
+    podpis(p, n.tekst, e[0], e[1], n.kolor, n.rozmiar * (n.t < 0.12 ? 1.35 - n.t * 2.9 : 1), 700);
+  }
+  p.globalAlpha = 1;
+  napisy = napisy.filter((n) => n.t < 1);
+}
+
+// ---------- Paski i przyciski ----------
+
+const ustaw = (e, wlasnosc, wartosc) => { if (e["_" + wlasnosc] !== wartosc) { e["_" + wlasnosc] = wartosc; if (wlasnosc === "tekst") e.textContent = wartosc; else if (wlasnosc === "ukryte") e.hidden = wartosc; else e.style.setProperty(wlasnosc, wartosc); } };
+let pasekCiosow = [];
+function odswiezPasek() {
+  const ciosy = listaCiosow();
+  pasekCiosow = Array.from({ length: 10 }, (_, i) => ciosy.find((c1) => c1.id === postac.pasek[i]) || null);
+  element("pasek").replaceChildren(...pasekCiosow.map((c1, i) => {
+    const b2 = guzik("", () => c1 && uzyjCiosu(c1), false, "miejsce" + (c1 ? "" : " puste"));
+    b2.append(el("kbd", String((i + 1) % 10)), el("span", c1?.ikona || "", "znak"), el("i"), el("em"));
+    b2.setAttribute("aria-label", c1 ? c1.nazwa : "Puste miejsce");
+    if (c1) podpowiedz(b2, () => [el("strong", `${c1.ikona} ${c1.nazwa}`), el("p", opisCiosu(c1))]);
+    return b2;
+  }));
+}
+function odswiezHud() {
+  const b2 = bohater, mz = maksZycie(), me = maksEnergia();
+  ustaw(element("zycie"), "--u", (b2.zycie / mz).toFixed(3)); ustaw(element("zycie-tekst"), "tekst", `${liczba(Math.max(0, b2.zycie))} / ${liczba(mz)}`);
+  ustaw(element("tarcza"), "--u", Math.min(1, b2.tarcza / mz).toFixed(3));
+  ustaw(element("energia"), "--u", (b2.energia / me).toFixed(3)); ustaw(element("energia-tekst"), "tekst", `${Math.floor(b2.energia)} / ${Math.round(me)}`);
+  ustaw(element("nauka"), "--u", (postac.doswiadczenie / progPoziomu()).toFixed(3)); ustaw(element("nauka-tekst"), "tekst", `Poziom ${postac.poziom} · ${Math.floor(postac.doswiadczenie / progPoziomu() * 100)}%`);
+  ustaw(element("kim"), "tekst", `${klasa().nazwa}, poziom ${postac.poziom}`); ustaw(element("zloto"), "tekst", `🪙 ${liczba(postac.zloto)}`);
+  ustaw(element("m-zycie"), "tekst", b2.miksturaOd > 0 ? String(Math.ceil(b2.miksturaOd)) : `${postac.mikstury}`); ustaw(element("m-energia"), "tekst", b2.energiaOd > 0 ? String(Math.ceil(b2.energiaOd)) : `${postac.miksturyEnergii}`);
+  [...element("pasek").children].forEach((e, i) => {
+    const c1 = pasekCiosow[i];
+    if (!c1) return;
+    const od = b2.odnowienia[c1.id] || 0;
+    ustaw(e, "--u", (od / (c1.odnowienie * TURA)).toFixed(2)); ustaw(e.lastChild, "tekst", od > 0 ? (od < 1 ? od.toFixed(1).replace(".", ",") : String(Math.ceil(od))) : "");
+    e.classList.toggle("brak", b2.energia < c1.energia);
+  });
+  const boss = wrogowie.find((w) => w.rodzaj === "boss" && !w.martwy);
+  ustaw(element("boss"), "ukryte", !boss);
+  if (boss) { ustaw(element("boss-nazwa"), "tekst", `${boss.nazwa}, poziom ${boss.poziom}`); ustaw(element("boss-zycie"), "--u", (boss.zycie / boss.maks).toFixed(3)); }
+  const obok = okno ? null : rzeczObok();
+  ustaw(element("obok"), "ukryte", !obok);
+  if (obok) ustaw(element("obok-tekst"), "tekst", obok.opis);
+  ustaw(element("wzmocnienia"), "tekst", wzmocnieniaPostaci.map((w) => `${w.ikona} ${Math.ceil(w.zostalo)} s`).join("   "));
+  ustaw(element("strefa"), "tekst", nazwaMiejsca());
+  element("przycisk-auto").setAttribute("aria-pressed", automat);
+  ustaw(element("kropka-postac"), "ukryte", !(postac.punkty || wolneTalenty() > 0)); ustaw(element("kropka-umiejetnosci"), "ukryte", !postac.punktyUmiejetnosci);
+}
+function nazwaMiejsca() {
+  if (wyprawa) return `${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `komnata ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
+  if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
+  const s = miejsce.strefy.find((x) => odleglosc(x, bohater) < SWIAT.strefa + 4);
+  return s ? `${LOCHY[s.id].nazwa}, poziom ${s.poziom}–${s.poziom + 4}` : `${KRAINY[miejsce.kraina]}: dzicz`;
+}
+
+const BARWY_MAPY = { poludnie: "#5f8a42", polnoc: "#c8d6e0", zaswiaty: "#7a6a90", gwiazdy: "#30346a" };
+function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
+  const p = plotno.getContext("2d"), g = 2, X = (x) => rozmiar / 2 + (x - srodek.x) * skala, Z = (z) => rozmiar / 2 + (z - srodek.z) * skala;
+  if (plotno.width !== rozmiar * g) plotno.width = plotno.height = rozmiar * g;
+  p.setTransform(g, 0, 0, g, 0, 0);
+  const kolo = (x, z, r, kolor) => { p.fillStyle = kolor; p.beginPath(); p.arc(X(x), Z(z), r, 0, 7); p.fill(); };
+  p.fillStyle = "#17131f"; p.fillRect(0, 0, rozmiar, rozmiar);
+  kolo(0, 0, miejsce.granica * skala, wyprawa ? LOCHY[wyprawa.loch].podloga : BARWY_MAPY[miejsce.kraina]);
+  p.strokeStyle = "#b89a6a"; p.lineWidth = Math.max(2, 4 * skala);
+  for (const s of miejsce.strefy) { p.beginPath(); p.moveTo(X(0), Z(0)); p.lineTo(X(s.x), Z(s.z)); p.stroke(); }
+  for (const s of miejsce.strefy) kolo(s.x, s.z, SWIAT.strefa * skala, LOCHY[s.id].podloga);
+  if (!wyprawa) kolo(0, 0, SWIAT.miasto * skala * 0.75, "#b0a89c");
+  p.textAlign = "center"; p.lineJoin = "round";
+  for (const b2 of miejsce.bramy) kolo(b2.x, b2.z, opisy ? 5 : 3.5, "#ffe08a");
+  for (const n of miejsce.npc) if (n.id) kolo(n.x, n.z, opisy ? 3 : 2.5, "#7dff9a");
+  for (const w of wrogowie) if (!w.martwy && !opisy) kolo(w.x, w.z, ["boss", "elita", "odlamek"].includes(w.rodzaj) ? 3.5 : 2, w.rodzaj === "odlamek" ? "#c08aff" : "#ff5a4a");
+  if (opisy) for (const s of miejsce.strefy) { podpis(p, LOCHY[s.id].nazwa, X(s.x), Z(s.z) - 6, "#ffffff", 13); podpis(p, `poziom ${s.poziom}`, X(s.x), Z(s.z) + 10, s.poziom > postac.poziom + 3 ? "#ff9a8a" : "#a8ffb8", 12, 400); if (postac.ukonczone[s.id]) podpis(p, "✔", X(s.x), Z(s.z) + 27, "#ffe08a", 14); }
+  if (opisy) podpis(p, MIASTA[miejsce.kraina], X(0), Z(0) + 4, "#ffffff", 13);
+  if (miejsce.portal) kolo(miejsce.portal.x, miejsce.portal.z, 4, "#ffffff");
+  p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-bohater.kat + Math.PI); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
+}
+
+function odswiezZadania() {
+  const lista = [], z = obecneZadanie();
+  if (z) {
+    lista.push(el("strong", z.nazwa));
+    if (!zadaniePrzyjete()) lista.push(el("span", krainaLochu(z.strefa) === postac.kraina ? "Porozmawiaj z sołtys Bogną (!)" : `Popłyń z przewoźnikiem: ${MIASTA[krainaLochu(z.strefa)]}`));
+    else if (zadanieGotowe()) lista.push(el("span", "Gotowe! Wróć do sołtys Bogny", "gotowe"));
+    else z.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.postep.ile[i]} / ${c2.ile}`, postac.postep.ile[i] >= c2.ile ? "gotowe" : "")));
+  }
+  const q = postac.zlecenie;
+  if (q) lista.push(el("strong", "Zlecenie Sawy"), el("span", q.ile >= q.cel.ile ? "Gotowe! Odbierz nagrodę" : `${nazwaCelu(q.cel)}: ${q.ile} / ${q.cel.ile}`, q.ile >= q.cel.ile ? "gotowe" : ""));
+  element("sledzone").replaceChildren(...lista);
+}
+
+function dziennik(tekst, kolor = "#e8e4f0") {
+  const w = el("p", tekst), d = element("dziennik");
+  w.style.color = kolor || "#e8e4f0";
+  d.append(w);
+  while (d.children.length > 6) d.firstChild.remove();
+  setTimeout(() => w.remove(), 7000);
+}
+let zegarOgloszenia = 0;
+function oglos(tytul, opis) {
+  const o = element("ogloszenie");
+  o.replaceChildren(el("strong", tytul), el("span", opis));
+  o.classList.remove("widac"); void o.offsetWidth; o.classList.add("widac");
+  clearTimeout(zegarOgloszenia);
+  zegarOgloszenia = setTimeout(() => o.classList.remove("widac"), 3600);
+}
+
+// ---------- Podpowiedzi ----------
+
+function podpowiedz(e, tresc) {
+  const pokaz = () => {
+    const d = element("podpowiedz"), r = e.getBoundingClientRect();
+    d.replaceChildren(...tresc().filter(Boolean)); d.hidden = false;
+    d.style.left = ogranicz(r.left + r.width / 2 - d.offsetWidth / 2, 8, innerWidth - d.offsetWidth - 8) + "px";
+    d.style.top = (r.top - d.offsetHeight - 8 > 4 ? r.top - d.offsetHeight - 8 : Math.min(innerHeight - d.offsetHeight - 6, r.bottom + 8)) + "px";
+  };
+  e.onmouseenter = e.onfocus = pokaz;
+  e.onmouseleave = e.onblur = () => { element("podpowiedz").hidden = true; };
+}
+
+// ---------- Okna ----------
+
+let okno = null; // nazwa otwartego okna; wtedy gra stoi
+const OKNA = {
+  postac: ["Postać", "C", rysujPostac], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
+  mapa: ["Mapa", "M", rysujOknoMapy], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], ustawienia: ["Pomoc i ustawienia", "Esc", rysujUstawienia],
+};
+function otworzOkno(nazwa) {
+  if (okno === nazwa) return zamknijOkno();
+  okno = nazwa;
+  odswiezOkno();
+  element("okno").focus();
+}
+function odswiezOkno(przewin = false) {
+  const [tytul, , rysuj] = OKNA[okno], tresc = element("okno-tresc"), y = tresc.scrollTop;
+  element("okno-tytul").textContent = tytul;
+  element("okno-karty").replaceChildren(...Object.entries(OKNA).map(([id, [t]]) => { const b2 = guzik(t, () => { okno = id; odswiezOkno(true); }); b2.setAttribute("aria-pressed", id === okno); return b2; }));
+  tresc.replaceChildren(...rysuj().filter(Boolean));
+  tresc.scrollTop = przewin ? 0 : y;
+  element("okno-akcje").replaceChildren();
+  element("zaslona").hidden = false; element("podpowiedz").hidden = true;
+}
+function pokazRozmowe(tytul, tresc, przyciski) {
+  const ta_sama = okno === "rozmowa" && element("okno-tytul").textContent === tytul, y = element("okno-tresc").scrollTop;
+  okno = "rozmowa";
+  element("okno-tytul").textContent = tytul;
+  element("okno-karty").replaceChildren();
+  element("okno-tresc").replaceChildren(...tresc.filter(Boolean).map((t) => (typeof t === "string" ? el("p", t) : t)));
+  element("okno-akcje").replaceChildren(...przyciski.map(([t, zrob, wyl]) => guzik(t, zrob, wyl, "glowny")), guzik("Zamknij", zamknijOkno));
+  element("zaslona").hidden = false; element("podpowiedz").hidden = true;
+  if (ta_sama) element("okno-tresc").scrollTop = y; else { element("okno-tresc").scrollTop = 0; element("okno").focus(); }
+}
+function zamknijOkno() {
+  if (bohater?.martwy) return;
+  okno = null;
+  element("zaslona").hidden = true; element("podpowiedz").hidden = true;
+  zapiszGre();
+}
+const poZmianie = () => { przeliczPostac(); bohater.zycie = Math.min(bohater.zycie, maksZycie()); odswiezPasek(); sprawdzOsiagniecia(); zapiszGre(); if (OKNA[okno]) odswiezOkno(); };
+
+// ---------- Ile punktów naraz ----------
+
+const KROKI = [1, 5, 10, 50, "maks"];
+const ileNaraz = (wolne) => (ustawienia.krok === "maks" ? wolne : Math.min(wolne, ustawienia.krok || 1));
+function rzadKrokow() {
+  return el("div", "", "wybor", [el("span", "Naraz:"), ...KROKI.map((k) => { const b2 = guzik(k === "maks" ? "Wszystkie" : "×" + k, () => { ustawienia.krok = k; zapiszKonto(); odswiezOkno(); }); b2.setAttribute("aria-pressed", (ustawienia.krok || 1) === k); return b2; })]);
+}
+
+function rysujPostac() {
+  const p = postac, staty = el("div", "", "statystyki"), poch = el("dl", "", "pochodne"), talenty = el("div", "", "kafle");
+  for (const [id, o] of Object.entries(OPISY_STATYSTYK)) {
+    const premie = statystyka(id) - p.statystyki[id];
+    staty.append(el("div", "", "statystyka", [el("strong", o.nazwa), el("span", `${p.statystyki[id]}${premie ? ` + ${Math.round(premie)}` : ""}`), el("small", o.opis), guzik(`+${ileNaraz(p.punkty) || 1}`, () => { const n = ileNaraz(p.punkty); p.statystyki[id] += n; p.punkty -= n; poZmianie(); }, !p.punkty)]));
+  }
+  for (const [n, w] of opisPochodnych()) poch.append(el("dt", n), el("dd", w));
+  const wolne = wolneTalenty();
+  for (const [id, t] of Object.entries(TALENTY)) {
+    const ma = p.talenty[id] || 0, wym = wymaganiaTalentu(id);
+    talenty.append(el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `${t.ikona} ${t.nazwa}${ma ? " " + ma : ""}`), el("small", opisRodzajow(t.premie)), el("small", "Wymaga: " + wym.map(([s, ile]) => `${OPISY_STATYSTYK[s].nazwa} ${ile}`).join(", "), wym.every(([s, ile]) => p.statystyki[s] >= ile) ? "stac" : "brak"), talentDostepny(id) ? guzik("Wybierz", () => { p.talenty[id] = ma + 1; poZmianie(); }) : null]));
+  }
+  return [el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), staty, el("h3", "Z czego to wynika"), poch, el("h3", `Talenty (do wyboru: ${Math.max(0, wolne)}, jeden co 5 poziomów)`), talenty];
+}
+
+let otwartaDroga = 0;
+function rysujUmiejetnosci() {
+  const drogi = UMIEJETNOSCI[postac.klasa], g = drogi[otwartaDroga], dzialy = {};
+  const karty = el("div", "", "wybor", drogi.map((d, i) => { const b2 = guzik(`${d.galaz} ${punktyWDrodze(i)}`, () => { otwartaDroga = i; odswiezOkno(true); }); b2.setAttribute("aria-pressed", i === otwartaDroga); return b2; }));
+  g.lista.forEach((u, i) => {
+    const ma = mamUmiejetnosc(u), blokada = blokadaUmiejetnosci(otwartaDroga, i);
+    const k = el("button", "", "kafel umiejetnosc" + (ma ? " mam" : "") + (blokada ? " zamkniety" : ""), [el("strong", `${u.ikona} ${u.nazwa} ${ma}/${u.maks}`), el("small", u.cios ? opisCiosu(u.cios) : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : "")), blokada && ma < u.maks ? el("small", blokada, "brak") : null]);
+    k.type = "button"; k.setAttribute("aria-disabled", Boolean(blokada));
+    k.onclick = () => { if (!blokada && rozwinUmiejetnosc(otwartaDroga, i, ileNaraz(postac.punktyUmiejetnosci))) { zagrajDzwiek("moneta"); poZmianie(); } };
+    (dzialy[dzialUmiejetnosci(u)] ||= []).push(k);
+  });
+  const tresc = [el("p", `Punkty umiejętności: ${postac.punktyUmiejetnosci}. Każdy poziom daje ${ZASADY.punktyDrzewka}.`, postac.punktyUmiejetnosci ? "nagroda" : "ciche"), rzadKrokow(), karty, el("p", g.opis, "ciche"), el("div", "", "dzialy", Object.entries(dzialy).map(([n, l]) => el("section", "", "", [el("h3", n), ...l])))];
+  if (otwartaDroga < 4) {
+    const ma = postac.mistrzostwo[otwartaDroga] || 0, pelna = drogaPelna(otwartaDroga), ile = ileNaraz(postac.punktyUmiejetnosci) || 1;
+    tresc.push(el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `♾️ Mistrzostwo drogi: ${ma}`), el("small", `Każdy poziom: ${opisRodzajow(premiaMistrzostwa(otwartaDroga))}. Bez końca.`), pelna ? guzik(`+${ile}`, () => { postac.mistrzostwo[otwartaDroga] = ma + ile; postac.punktyUmiejetnosci -= ile; poZmianie(); }, !postac.punktyUmiejetnosci) : el("small", "Najpierw rozwiń w pełni 8 pierwszych umiejętności tej drogi", "brak")]));
+  }
+  // Układanie ciosów pod cyframi.
+  const ciosy = listaCiosow(), uklad = el("div", "", "uklad");
+  for (let i = 0; i < 10; i++) {
+    const s = el("select");
+    s.append(new Option("(puste)", ""), ...ciosy.map((c1) => new Option(`${c1.ikona} ${c1.nazwa}`, c1.id)));
+    s.value = postac.pasek[i] || ""; s.setAttribute("aria-label", `Cios pod klawiszem ${(i + 1) % 10}`);
+    s.onchange = () => { const inny = postac.pasek.indexOf(s.value); if (s.value && inny >= 0) postac.pasek[inny] = postac.pasek[i] || null; postac.pasek[i] = s.value || null; poZmianie(); };
+    uklad.append(el("label", "", "", [el("kbd", String((i + 1) % 10)), s]));
+  }
+  return [...tresc, el("h3", "Ciosy pod cyframi"), uklad];
+}
+
+// ---------- Sprzęt ----------
+
+function kartaRzeczy(p) {
+  const w = el("div", "", "karta-rzeczy j-" + p.jakosc), zestaw = p.zestaw ? ZESTAWY[p.zestaw] : null, ile = zestaw ? czesciZestawu()[p.zestaw] || 0 : 0;
+  w.append(ikonaSprzetu(p.typ === "krotkiLuk" ? "luk" : p.typ, wzor(p).miejsce, p.jakosc), el("div", "", "", [el("strong", tytulPrzedmiotu(p)), el("small", `${JAKOSCI[p.jakosc].nazwa}, ${MIEJSCA[wzor(p).miejsce].toLowerCase()}, ranga ${p.stopien}`), el("span", opisPremii(premieRazem(p))), Object.keys(p.efekty).length ? el("span", opisEfektow(p), "efekt") : null,
+    zestaw ? el("small", `◈ ${zestaw.nazwa} (${ile} cz.): ` + Object.entries(zestaw.progi).map(([n, x]) => `${ile >= n ? "✔" : ""}${n} cz. ${x.opis}`).join("; ")) : null]));
+  return w;
+}
+function porownanie(p) {
+  if (postac.ekwipunek[wzor(p).miejsce] === p) return null;
+  const x = ocenaZamiany(p), s = (Math.abs(x) * 100).toFixed(1).replace(".", ",") + "%";
+  return x > 0.004 ? el("p", `▲ Lepszy o ${s}`, "stac") : x < -0.004 ? el("p", `▼ Słabszy o ${s}`, "brak") : el("p", "= Podobny", "ciche");
+}
+function kafelek(p, akcja, zrob) {
+  const b2 = el("button", "", "rzecz j-" + p.jakosc, [ikonaSprzetu(p.typ, wzor(p).miejsce, p.jakosc)]);
+  b2.type = "button"; b2.onclick = zrob; b2.setAttribute("aria-label", `${tytulPrzedmiotu(p)}. ${akcja}`);
+  if (p.hart) b2.append(el("em", "+" + p.hart));
+  if (p.blokada) b2.append(el("i", "🔒"));
+  if (postac.plecak.includes(p) && ocenaZamiany(p) > 0.004) b2.append(el("b", "▲"));
+  podpowiedz(b2, () => [kartaRzeczy(p), porownanie(p), el("p", p.blokada ? "Zablokowany" : akcja, "ciche")]);
+  return b2;
+}
+let wybranaRzecz = null;
+function rysujEkwipunek() {
+  const lalka = el("div", "", "siatka-rzeczy zalozone"), plecak = el("div", "", "siatka-rzeczy"), p = wybranaRzecz;
+  for (const [m, nazwa] of Object.entries(MIEJSCA)) {
+    const x = postac.ekwipunek[m];
+    lalka.append(el("div", "", "gniazdo", [x ? kafelek(x, "Kliknij, żeby wybrać", () => { wybranaRzecz = x; odswiezOkno(); }) : el("span", "–", "rzecz pusta"), el("small", nazwa)]));
+  }
+  postac.plecak.slice().sort((x, y) => y.stopien - x.stopien || KOLEJNOSC_JAKOSCI.indexOf(y.jakosc) - KOLEJNOSC_JAKOSCI.indexOf(x.jakosc)).forEach((x) => plecak.append(kafelek(x, "Kliknij, żeby wybrać", () => { wybranaRzecz = x; odswiezOkno(); })));
+  const zmiana = (f) => () => { f(); wybranaRzecz = null; odswiezModel(); zagrajDzwiek("tarcza"); poZmianie(); };
+  let wybrana = el("p", "Wybierz przedmiot, żeby zobaczyć opis.", "ciche");
+  if (p && (postac.plecak.includes(p) || postac.ekwipunek[wzor(p).miejsce] === p)) {
+    const zalozona = postac.ekwipunek[wzor(p).miejsce] === p;
+    wybrana = el("div", "", "wybrana", [kartaRzeczy(p), porownanie(p), el("div", "", "rzad", zalozona ? [guzik("Zdejmij", zmiana(() => zdejmij(wzor(p).miejsce)), plecakPelny())] : [guzik("Załóż", zmiana(() => zaloz(p)), false, "glowny"), guzik(p.blokada ? "🔒 Odblokuj" : "🔓 Zablokuj", () => { p.blokada = !p.blokada; poZmianie(); }), guzik("Rozbierz", zmiana(() => rozbierz(p)), p.blokada)])]);
+  }
+  const materialy = Object.entries(postac.materialy).filter(([, ile]) => ile > 0);
+  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${MIEJSCA_W_PLECAKU}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny")]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"),
+    el("h3", "Materiały"), materialy.length ? el("div", "", "materialy", materialy.map(([id, ile]) => { const e = el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} ${ile}`)]); e.title = MATERIALY[id].skad; return e; })) : el("p", "Jeszcze nic. Wypadają z wrogów.", "ciche")];
+}
+
+function rysujOknoMapy() {
+  const m = el("canvas", "", "duza-mapa"), r = Math.min(560, innerWidth - 60);
+  m.style.width = m.style.height = r + "px";
+  rysujMape(m, r, r / (miejsce.granica * 2.1), { x: 0, z: 0 }, true);
+  const w = !bohater.wWalce;
+  return [el("p", nazwaMiejsca()), m, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]), el("p", "Żółte kropki to bramy lochów, zielone to mieszkańcy, fioletowe na minimapie to Odłamki Głosu.", "ciche")];
+}
+function rysujOsiagniecia() {
+  return [el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];
+}
+function rysujUstawienia() {
+  const klawisze = [["W S A D albo strzałki", "ruch"], ["Spacja albo lewy przycisk myszy", "atak (można przytrzymać)"], ["1–9, 0", "umiejętności"], ["Shift", "przewrót: w jego trakcie nic cię nie trafi"], ["E", "rozmowa, wejście, skrzynia"], ["R / T", "mikstura życia / energii"], ["Tab", "następny cel"], ["G", "walka automatyczna"], ["Q / X albo prawy przycisk myszy", "obrót kamery"], ["Kółko myszy", "przybliżenie"], ["C I K M O", "okna: postać, ekwipunek, umiejętności, mapa, osiągnięcia"]];
+  const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = glos.value === "0"; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");
+  const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
+  return [el("h3", "Sterowanie"), el("dl", "", "klawisze", klawisze.flatMap(([k, o]) => [el("dt", k), el("dd", o)])), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno."].map((t) => el("li", t))),
+    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Głośność"), glos]), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
+    el("div", "", "rzad", [guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("p", "Gra zapisuje się sama w tej przeglądarce.", "ciche")];
+}
+
+function pokazPorazke(kto, strata) {
+  setTimeout(() => {
+    pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, el("p", "Wskazówka: patrz na czerwone pola i używaj przewrotu (Shift). Miksturę pijesz klawiszem R.", "ciche")], []);
+    element("okno-akcje").replaceChildren(guzik("Wstań w mieście", () => { const k = miejsce.kraina; bohater = (scena.remove(bohater.model.grupa), null); okno = null; element("zaslona").hidden = true; wyprawa = null; wejdzDoKrainy(k); }, false, "glowny"));
+  }, 1100);
+}

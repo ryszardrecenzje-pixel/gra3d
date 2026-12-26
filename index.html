@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="RPG Rozwój 3D: walka w czasie rzeczywistym, dziewięć klas, cztery krainy i siedemnaście lochów.">
+<title>RPG Rozwój 3D</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐲</text></svg>">
+<link rel="stylesheet" href="styl.css?v=1">
+</head>
+<body data-wersja="1">
+<canvas id="swiat" aria-label="Świat gry"></canvas>
+<canvas id="warstwa" aria-hidden="true"></canvas>
+
+<main id="start">
+  <h1>RPG Rozwój 3D</h1>
+  <p>Wybierz postać. Każda ma osobny zapis i własne drzewko umiejętności.</p>
+  <div id="klasy"></div>
+</main>
+
+<div id="hud" hidden>
+  <section id="hud-postac" aria-label="Postać">
+    <div class="rzad"><strong id="kim"></strong><span id="zloto"></span></div>
+    <div class="miernik zycie" id="zycie"><i></i><b id="tarcza"></b><span id="zycie-tekst"></span></div>
+    <div class="miernik energia" id="energia"><i></i><span id="energia-tekst"></span></div>
+    <div id="wzmocnienia"></div>
+  </section>
+  <section id="boss" hidden aria-label="Boss"><strong id="boss-nazwa"></strong><div class="miernik zycie" id="boss-zycie"><i></i></div></section>
+  <section id="prawy">
+    <canvas id="mapka" width="150" height="150" aria-label="Minimapa"></canvas>
+    <div id="strefa"></div>
+    <div id="sledzone"></div>
+  </section>
+  <nav id="menu" aria-label="Okna gry">
+    <button type="button" data-okno="postac" title="Postać (C)">👤<span>Postać</span><i id="kropka-postac" hidden></i></button>
+    <button type="button" data-okno="ekwipunek" title="Ekwipunek (I)">🎒<span>Ekwipunek</span></button>
+    <button type="button" data-okno="umiejetnosci" title="Umiejętności (K)">🌳<span>Umiejętności</span><i id="kropka-umiejetnosci" hidden></i></button>
+    <button type="button" data-okno="mapa" title="Mapa (M)">🗺️<span>Mapa</span></button>
+    <button type="button" data-okno="ustawienia" title="Pomoc i ustawienia (Esc)">⚙️<span>Pomoc</span></button>
+    <button type="button" id="przycisk-auto" title="Walka automatyczna (G)" aria-pressed="false">🤖<span>Auto</span></button>
+  </nav>
+  <div id="dziennik" role="log"></div>
+  <div id="dol">
+    <button type="button" id="obok" hidden><kbd>E</kbd> <span id="obok-tekst"></span></button>
+    <div id="ciosy">
+      <button type="button" class="miejsce" id="mikstura" title="Mikstura życia (R)"><kbd>R</kbd><span class="znak">❤️</span><em id="m-zycie"></em></button>
+      <div id="pasek"></div>
+      <button type="button" class="miejsce" id="mikstura-energii" title="Mikstura energii (T)"><kbd>T</kbd><span class="znak">⚡</span><em id="m-energia"></em></button>
+    </div>
+    <div class="miernik nauka" id="nauka"><i></i><span id="nauka-tekst"></span></div>
+  </div>
+  <div id="drazek"><div id="galka"></div></div>
+  <button type="button" id="dotyk-atak" aria-label="Atak">⚔️</button>
+  <button type="button" id="dotyk-unik" aria-label="Przewrót">💨</button>
+</div>
+<div id="ogloszenie" role="status"></div>
+
+<div id="zaslona" hidden>
+  <section id="okno" role="dialog" aria-modal="true" aria-labelledby="okno-tytul" tabindex="-1">
+    <header><h2 id="okno-tytul"></h2><button type="button" id="okno-zamknij" aria-label="Zamknij">✕</button></header>
+    <div id="okno-karty" class="wybor"></div>
+    <div id="okno-tresc"></div>
+    <footer id="okno-akcje"></footer>
+  </section>
+</div>
+<div id="podpowiedz" hidden></div>
+
+<script src="biblioteki/three.min.js"></script>
+<script src="dzwieki.js?v=1"></script>
+<script src="rysik.js?v=1"></script>
+<script src="bron.js?v=1"></script>
+<script src="ikony.js?v=1"></script>
+<script src="wyglady.js?v=1"></script>
+<script src="klasy.js?v=1"></script>
+<script src="zywioly.js?v=1"></script>
+<script src="lochy.js?v=1"></script>
+<script src="przedmioty.js?v=1"></script>
+<script src="umiejetnosci.js?v=1"></script>
+<script src="szczyty.js?v=1"></script>
+<script src="nowe-klasy.js?v=1"></script>
+<script src="zasady.js?v=1"></script>
+<script src="konto.js?v=1"></script>
+<script src="zadania.js?v=1"></script>
+<script src="modele.js?v=1"></script>
+<script src="swiat.js?v=1"></script>
+<script src="efekty.js?v=1"></script>
+<script src="walka.js?v=1"></script>
+<script src="lochy3d.js?v=1"></script>
+<script src="automat.js?v=1"></script>
+<script src="npc.js?v=1"></script>
+<script src="interfejs.js?v=1"></script>
+<script src="gra.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+// Rzeczy wspólne dla wszystkich postaci: ustawienia, osiągnięcia i odblokowane klasy premium.
+
+const KLUCZ_KONTA = "rpg3d-konto";
+// Osiągnięcie z polem klasa otwiera klasę premium. warunek(postac) sprawdzamy po każdej ważnej zmianie.
+const OSIAGNIECIA = {
+  pierwszaKrew: { ikona: "🩸", nazwa: "Pierwsza krew", opis: "Pokonaj pierwszego wroga", warunek: (p) => p.licznik.zabici >= 1 },
+  mistrzDrogi: { ikona: "🥋", nazwa: "Mistrz drogi", opis: "Zdobądź 20. poziom dowolną postacią", klasa: "mnich", warunek: (p) => p.poziom >= 20 },
+  lamaczOdlamkow: { ikona: "⚡", nazwa: "Łamacz Odłamków", opis: "Rozbij 15 Odłamków Głosu jedną postacią", klasa: "szaman", warunek: (p) => p.licznik.odlamki >= 15 },
+  pogromcaSmoka: { ikona: "🐉", nazwa: "Pogromca smoka", opis: "Pokonaj Czerwonego smoka w Smoczej twierdzy", klasa: "nekromanta", warunek: (p) => p.ukonczone.twierdza },
+  krolCiszy: { ikona: "👑", nazwa: "Koniec Ciszy", opis: "Pokonaj Króla Ciszy na Tronie Ciszy", klasa: "smoczy", warunek: (p) => p.ukonczone.tron },
+  lowcaStu: { ikona: "⚔️", nazwa: "Sto starć", opis: "Pokonaj 100 wrogów", warunek: (p) => p.licznik.zabici >= 100 },
+  tysiac: { ikona: "💀", nazwa: "Żniwo", opis: "Pokonaj 1000 wrogów", warunek: (p) => p.licznik.zabici >= 1000 },
+  zwinny: { ikona: "💨", nazwa: "Nie trafisz mnie", opis: "Unik w ostatniej chwili: 50 razy", warunek: (p) => p.licznik.uniki >= 50 },
+  kowalskaDlon: { ikona: "🔨", nazwa: "Kowalska dłoń", opis: "Ulepsz przedmiot do +9", warunek: (p) => p.licznik.hart >= 9 },
+  ekstremalny: { ikona: "🔴", nazwa: "Do samego końca", opis: "Ukończ dowolny loch w wariancie ekstremalnym", warunek: (p) => p.licznik.ekstremalne >= 1 },
+  tajemnica: { ikona: "🗝️", nazwa: "Ktoś tu był", opis: "Pokonaj ukrytego bossa", warunek: (p) => p.licznik.tajni >= 1 },
+  gwiazdy: { ikona: "🌠", nazwa: "Ktoś patrzy w górę", opis: "Pokonaj Królową Gwiazd", warunek: (p) => p.ukonczone.korona },
+};
+
+let konto = { osiagniecia: {}, ustawienia: {} };
+try { konto = { ...konto, ...JSON.parse(localStorage.getItem(KLUCZ_KONTA) || "{}") }; } catch { /* zapis uszkodzony albo zablokowany: zaczynamy od nowa */ }
+const ustawienia = konto.ustawienia;
+
+function zapiszKonto() {
+  try { localStorage.setItem(KLUCZ_KONTA, JSON.stringify(konto)); } catch { /* przeglądarka blokuje zapis */ }
+}
+const klasaOtwarta = (id) => !KLASY[id].premium || Boolean(konto.osiagniecia[KLASY[id].premium]);
+
+function sprawdzOsiagniecia() {
+  for (const [id, o] of Object.entries(OSIAGNIECIA)) {
+    if (konto.osiagniecia[id] || !o.warunek(postac)) continue;
+    konto.osiagniecia[id] = Date.now();
+    zapiszKonto();
+    oglos(`${o.ikona} Osiągnięcie: ${o.nazwa}`, o.klasa ? `Odblokowana klasa premium: ${KLASY[o.klasa].nazwa}` : o.opis);
+    zagrajDzwiek("zwyciestwo");
+  }
+}

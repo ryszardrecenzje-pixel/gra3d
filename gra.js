@@ -1,0 +1,232 @@
+// Pętla gry, kamera, sterowanie i ekran wyboru postaci.
+
+const WERSJA = 1;
+let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
+const widok = { kat: 0, odleglosc: 19, x: 0, y: 0, z: 0 };
+const klawisze = new Set();
+let myszAtakuje = false, drazek = null;
+
+function ustawJakosc() {
+  rysownik.setPixelRatio(ustawienia.prosto ? 1 : Math.min(2, devicePixelRatio || 1));
+  rysownik.shadowMap.enabled = !ustawienia.prosto;
+  slonce.castShadow = !ustawienia.prosto;
+  scena.traverse((o) => { if (o.material) for (const m of [o.material].flat()) m.needsUpdate = true; });
+}
+function dopasujEkran() {
+  rysownik.setSize(innerWidth, innerHeight);
+  kamera.aspect = innerWidth / innerHeight;
+  kamera.updateProjectionMatrix();
+}
+
+// ---------- Przechodzenie między miejscami ----------
+
+function wejdzDoKrainy(kraina, odLochu = null) {
+  posprzatajWalke();
+  wyprawa = null;
+  zbudujKraine(kraina);
+  ustawDrobinki(KLIMATY[kraina].drobinki);
+  postawNpc();
+  rozstawGniazda();
+  const b2 = odLochu && miejsce.bramy.find((x) => x.loch === odLochu);
+  if (b2) { const d = Math.hypot(b2.x, b2.z); postawBohatera(b2.x - b2.x / d * 5, b2.z - b2.z / d * 5, katDo(b2, { x: 0, z: 0 })); } else postawBohatera(0, 6, 0);
+  postac.kraina = kraina;
+  Object.assign(widok, { x: bohater.x, z: bohater.z, y: bohater.y });
+  odswiezZadania();
+  zapiszGre();
+}
+
+// ---------- Kamera ----------
+
+function ustawKamere(dt) {
+  const w = widok, m = Math.min(1, dt * 9);
+  w.x += (bohater.x - w.x) * m; w.z += (bohater.z - w.z) * m; w.y += (bohater.y - w.y) * m;
+  const d = w.odleglosc, drgania = wstrzas * wstrzas * 0.9, r = () => (Math.random() - 0.5) * drgania;
+  // Widok z góry, pod skosem.
+  kamera.position.set(w.x + Math.sin(w.kat) * d * 0.68 + r(), w.y + d * 0.8 + r(), w.z + Math.cos(w.kat) * d * 0.68 + r());
+  const teren = miejsce.wysokosc(kamera.position.x, kamera.position.z) + 2;
+  if (kamera.position.y < teren) kamera.position.y = teren;
+  kamera.lookAt(w.x, w.y + 1, w.z);
+  slonce.position.set(w.x - 14, w.y + 34, w.z + 16);
+  slonce.target.position.set(w.x, w.y, w.z);
+  lampaBohatera.position.set(bohater.x, bohater.y + 3.4, bohater.z);
+}
+
+// ---------- Sterowanie ----------
+
+const KIERUNKI = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+function kierunekRuchu() {
+  let x = 0, z = 0;
+  for (const [k, [kx, kz]] of Object.entries(KIERUNKI)) if (klawisze.has(k)) { x += kx; z += kz; }
+  if (drazek) { x += drazek.x; z += drazek.z; }
+  const dl = Math.hypot(x, z);
+  if (!dl) return [0, 0];
+  const s = Math.min(1, dl) / dl, c1 = Math.cos(widok.kat), s1 = Math.sin(widok.kat);
+  return [(x * c1 + z * s1) * s, (-x * s1 + z * c1) * s];
+}
+function nastepnyCel() {
+  const lista = wrogowie.filter((w) => !w.martwy && odleglosc(w, bohater) < 20).sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater));
+  if (lista.length) cel = lista[(lista.indexOf(cel) + 1) % lista.length];
+}
+const przelaczAutomat = () => { automat = !automat; dziennik(automat ? "Walka automatyczna włączona (G)" : "Walka automatyczna wyłączona", "#a8d8ff"); };
+const AKCJE = {
+  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, Tab: nastepnyCel,
+  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyO: () => otworzOkno("osiagniecia"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
+};
+function przygotujSterowanie() {
+  for (const z of ["pointerup", "keydown"]) document.addEventListener(z, obudzDzwiek);
+  document.addEventListener("keydown", (z) => {
+    if (!wGrze || z.ctrlKey || z.altKey || z.metaKey || ["SELECT", "INPUT"].includes(z.target.tagName) && z.code !== "Escape") return;
+    const numer = /^(Digit|Numpad)(\d)$/.exec(z.code);
+    if (okno && (!AKCJE[z.code] || !/^(Key[CIKMOE]|Escape)$/.test(z.code))) return;
+    if (okno && z.code === "KeyE") return zamknijOkno();
+    if (AKCJE[z.code] || KIERUNKI[z.code] || z.code === "Space" || numer) z.preventDefault();
+    if (z.repeat) return;
+    klawisze.add(z.code);
+    if (numer) { const c1 = pasekCiosow[(Number(numer[2]) + 9) % 10]; if (c1) uzyjCiosu(c1); } else AKCJE[z.code]?.();
+  });
+  document.addEventListener("keyup", (z) => klawisze.delete(z.code));
+  addEventListener("blur", () => { klawisze.clear(); myszAtakuje = false; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) zapiszGre(); });
+  addEventListener("resize", dopasujEkran);
+
+  const pole = element("swiat");
+  let obracam = null;
+  pole.addEventListener("contextmenu", (z) => z.preventDefault());
+  pole.addEventListener("pointerdown", (z) => {
+    if (z.pointerType === "touch") return;
+    if (z.button === 2) { obracam = z.clientX; pole.setPointerCapture(z.pointerId); return; }
+    if (z.button !== 0) return;
+    myszAtakuje = true;
+    wskazCel(z);
+  });
+  pole.addEventListener("pointermove", (z) => { if (obracam !== null) { widok.kat -= (z.clientX - obracam) * 0.006; obracam = z.clientX; } });
+  addEventListener("pointerup", () => { obracam = null; myszAtakuje = false; });
+  pole.addEventListener("wheel", (z) => { widok.odleglosc = ogranicz(widok.odleglosc + Math.sign(z.deltaY) * 1.6, 9, 30); }, { passive: true });
+
+  // Telefon: drążek po lewej, przyciski po prawej.
+  const d = element("drazek"), galka = element("galka");
+  const przesun = (z) => { const r = d.getBoundingClientRect(), x = z.clientX - r.left - r.width / 2, y = z.clientY - r.top - r.height / 2, dl = Math.max(1, Math.hypot(x, y) / (r.width / 2)); drazek = { x: x / dl / (r.width / 2), z: y / dl / (r.width / 2) }; galka.style.transform = `translate(${x / dl}px, ${y / dl}px)`; };
+  d.addEventListener("pointerdown", (z) => { d.setPointerCapture(z.pointerId); przesun(z); });
+  d.addEventListener("pointermove", (z) => { if (drazek) przesun(z); });
+  for (const n of ["pointerup", "pointercancel"]) d.addEventListener(n, () => { drazek = null; galka.style.transform = ""; });
+  const a = element("dotyk-atak");
+  a.addEventListener("pointerdown", (z) => { z.stopPropagation(); a.setPointerCapture(z.pointerId); klawisze.add("Space"); });
+  for (const n of ["pointerup", "pointercancel"]) a.addEventListener(n, () => klawisze.delete("Space"));
+  element("dotyk-unik").onclick = () => przewrot(...kierunekRuchu());
+  element("obok").onclick = () => rzeczObok()?.zrob();
+  element("mikstura").onclick = () => wypijMiksture();
+  element("mikstura-energii").onclick = () => wypijEnergie();
+  element("przycisk-auto").onclick = przelaczAutomat;
+  document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
+  element("okno-zamknij").onclick = zamknijOkno;
+  element("zaslona").onpointerdown = (z) => { if (z.target === element("zaslona")) zamknijOkno(); };
+}
+// Kliknięcie we wroga wybiera go na cel, a kliknięcie obok obraca postać.
+function wskazCel(z) {
+  let najlepszy = null, d = 46;
+  for (const w of wrogowie) { if (w.martwy) continue; const e = naEkran(w.x, w.y + w.skala * 0.9, w.z); if (e) { const q = Math.hypot(e[0] - z.clientX, e[1] - z.clientY); if (q < d) { d = q; najlepszy = w; } } }
+  if (najlepszy) cel = najlepszy;
+  const e = naEkran(bohater.x, bohater.y + 1, bohater.z);
+  if (e && !najlepszy && bohater.atak < 0) { const x = z.clientX - e[0], y = z.clientY - e[1], c1 = Math.cos(widok.kat), s1 = Math.sin(widok.kat); bohater.kat = Math.atan2(x * c1 + y * s1, -x * s1 + y * c1); }
+}
+
+// ---------- Pętla ----------
+
+function krokGry(dt) {
+  if (okno) return;
+  let [sx, sz] = kierunekRuchu();
+  if (klawisze.has("KeyQ")) widok.kat -= dt * 1.8;
+  if (klawisze.has("KeyX")) widok.kat += dt * 1.8;
+  const reka = sx || sz || klawisze.has("Space") || myszAtakuje;
+  if (automat && !reka) { myslAutomat(dt); [sx, sz] = ruchAutomatu; }
+  if (klawisze.has("Space") || myszAtakuje) atakuj();
+  krokWalki(dt, sx, sz);
+  ruszNpc(dt);
+}
+function petla(teraz) {
+  requestAnimationFrame(petla);
+  if (!wGrze) return;
+  const dt = ogranicz((teraz - ostatniCzas) / 1000 || 0, 0, 0.05);
+  ostatniCzas = teraz;
+  krokGry(dt);
+  narysujKlatke(dt);
+}
+function narysujKlatke(dt) {
+  if (!okno) ruszEfekty(dt, bohater.x, bohater.z);
+  ustawKamere(dt);
+  rysownik.render(scena, kamera);
+  rysujWarstwe(okno ? 0 : dt);
+  zegarHud -= dt; zegarZapisu += dt;
+  if (zegarHud <= 0) { zegarHud = 0.08; odswiezHud(); if (!element("mapka").hidden) rysujMape(element("mapka"), 150, wyprawa ? 2.8 : 1.15, wyprawa ? { x: 0, z: 0 } : bohater, false); }
+  if (zegarZapisu > 20) { zegarZapisu = 0; zapiszGre(); }
+}
+
+// ---------- Wybór postaci ----------
+
+let podgladPostaci = null;
+function rysujWybor() {
+  element("klasy").replaceChildren(...Object.entries(KLASY).map(([id, k]) => {
+    const zapis = odczytajZapis(id), otwarta = klasaOtwarta(id), o = OSIAGNIECIA[k.premium], b2 = guzik("", () => zacznij(id, zapis), !otwarta, "klasa" + (k.premium ? " premium" : ""));
+    b2.append(el("span", otwarta ? k.ikona : "🔒", "znak"), el("strong", k.nazwa), el("small", k.opis.replace("Premium. ", "")), el("em", !otwarta ? `Odblokuj: ${o.opis}` : zapis ? `Kontynuuj: poziom ${zapis.poziom}` : "Nowa postać"));
+    b2.onmouseenter = b2.onfocus = () => pokazPodglad(id, zapis);
+    const w = el("div", "", "wpis", [b2]);
+    if (zapis) {
+      let pewny = false;
+      const usun = guzik("Usuń postać", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Kliknij jeszcze raz"; return; } localStorage.removeItem(kluczZapisu(id)); rysujWybor(); }, false, "usun");
+      w.append(usun);
+    }
+    return w;
+  }));
+}
+function pokazPodglad(id, zapis) {
+  if (podgladPostaci) scena.remove(podgladPostaci.grupa);
+  podgladPostaci = modelBohatera(zapis || nowaPostac(id), 1);
+  scena.add(podgladPostaci.grupa);
+}
+function zacznij(id, zapis) {
+  if (podgladPostaci) scena.remove(podgladPostaci.grupa);
+  postac = zapis || nowaPostac(id);
+  przeliczPostac();
+  if (!zapis) { const bron = Object.keys(SPRZET[id]).find((t) => SPRZET[id][t].miejsce === "bron"); postac.ekwipunek.bron = stworzPrzedmiot(bron, 1, "zwykly"); postac.punktyUmiejetnosci = 1; }
+  element("start").hidden = true; element("hud").hidden = false;
+  wGrze = true; ostatniCzas = performance.now();
+  bohater = null; automat = false;
+  wejdzDoKrainy(krainaOtwarta(postac.kraina) ? postac.kraina : "poludnie");
+  odswiezPasek();
+  obudzDzwiek();
+  if (!zapis) oglos(MIASTA.poludnie, "Porozmawiaj z sołtys Bogną: podejdź i naciśnij E");
+}
+
+function uruchom() {
+  const plotno = element("swiat");
+  try { rysownik = new THREE.WebGLRenderer({ canvas: plotno, antialias: true, powerPreference: "high-performance" }); } catch {
+    element("start").replaceChildren(el("h1", "RPG Rozwój 3D"), el("p", "Ta przeglądarka nie potrafi pokazać grafiki 3D (WebGL). Włącz przyspieszenie sprzętowe w ustawieniach albo spróbuj w innej przeglądarce."));
+    return;
+  }
+  rysownik.toneMapping = THREE.ACESFilmicToneMapping;
+  rysownik.toneMappingExposure = 1.05;
+  rysownik.shadowMap.type = THREE.PCFSoftShadowMap;
+  kamera = new THREE.PerspectiveCamera(42, 1, 0.5, 420);
+  przygotujScene();
+  przygotujEfekty();
+  ustawJakosc();
+  dopasujEkran();
+  przygotujSterowanie();
+  // W tle ekranu wyboru stoi postać na placu miasta.
+  zbudujKraine("poludnie");
+  pokazPodglad("wojownik", odczytajZapis("wojownik"));
+  rysujWybor();
+  const tlo = (t) => {
+    if (wGrze) return;
+    requestAnimationFrame(tlo);
+    const a = t / 9000 + 0.5;
+    if (podgladPostaci) { podgladPostaci.grupa.position.set(0, miejsce.wysokosc(0, 8), 8); podgladPostaci.grupa.rotation.y = a * 2; ruszModel(podgladPostaci, { t: t / 1000, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 }); }
+    const szeroki = innerWidth > 900, bok = szeroki ? -2.6 : 0;
+    kamera.position.set(bok, 2.6, 14.2); kamera.lookAt(bok, szeroki ? 1.1 : -0.6, 8);
+    slonce.position.set(-8, 24, 26); slonce.target.position.set(0, 0, 8);
+    rysownik.render(scena, kamera);
+  };
+  requestAnimationFrame(tlo);
+  requestAnimationFrame(petla);
+}
+uruchom();
