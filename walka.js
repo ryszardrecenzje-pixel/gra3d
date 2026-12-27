@@ -614,27 +614,8 @@ function ruszPociski(dt) {
   }
 }
 
-// ---------- Szkielet nekromanty ----------
+// ---------- Sojusznicy ----------
 
-function przywolajSluge() {
-  const maks = maksZycie() * (ZASADY.slugaZycie + premia("slugaZycie")) * 1.6;
-  if (sluga) { sluga.maks = maks; sluga.zycie = maks; unoszace(sluga.x, sluga.y, sluga.z, "dusze", 24); return; }
-  const x = bohater.x + Math.sin(bohater.kat) * 1.6, z = bohater.z + Math.cos(bohater.kat) * 1.6;
-  sluga = { x, z, y: miejsce.wysokosc(x, z), r: 0.45, kat: bohater.kat, zycie: maks, maks, atak: -1, ktory: 0, idzie: 0, przerwa: 0, blysk: 0, model: zbudujModel("sluga", WYGLADY.sluga, 1.05) };
-  scena.add(sluga.model.grupa);
-  unoszace(x, sluga.y, z, "dusze", 30);
-  for (const w of wrogowie) if (w.stan === "goni" && Math.random() < ZASADY.slugaOslona + premia("slugaOslona")) w.cel = sluga;
-}
-function usunSluge() { if (sluga) scena.remove(sluga.model.grupa); sluga = null; }
-function zranSluge(ile) {
-  if (!sluga) return;
-  sluga.zycie -= ile * (1 - pancerz()) * (1 - Math.min(0.6, premia("slugaPancerz"))); sluga.blysk = 0.1;
-  if (sluga.zycie <= 0) { rozprysnij(sluga.x, sluga.y + 0.8, sluga.z, "dusze", 20); usunSluge(); }
-}
-function ruszSluge(dt) {
-  if (!sluga) return;
-  ruszSojusznika(sluga, dt, { x: bohater.x - Math.sin(bohater.kat) * 1.8, z: bohater.z - Math.cos(bohater.kat) * 1.8 }, 0.9, (w) => zran(w, silaAtaku() * (ZASADY.slugaAtak + premia("slugaAtak")) * 0.9, "#a8ffc0"));
-}
 // Wspólny ruch szkieletu i towarzyszy: idą za bohaterem i biją tych, którzy już walczą.
 function ruszSojusznika(s, dt, dom, coIle, uderz) {
   const w = najblizszy(11, s);
@@ -651,7 +632,7 @@ function ruszSojusznika(s, dt, dom, coIle, uderz) {
   s.idzie += (idzie - s.idzie) * Math.min(1, dt * 10);
   s.model.grupa.position.set(s.x, s.y, s.z); s.model.grupa.rotation.y += roznicaKatow(s.kat, s.model.grupa.rotation.y) * Math.min(1, dt * 12);
   blysnij(s.model, s.blysk > 0);
-  ruszModel(s.model, { t: czasGry, idzie: s.idzie, atak: s.atak, rodzaj: "ciecie", ktory: s.ktory, trafiony: s.blysk > 0, zamach: 0, pada: 0, przewrot: -1 });
+  ruszModel(s.model, { t: czasGry, idzie: s.idzie, atak: s.atak, rodzaj: "ciecie", ktory: s.ktory, trafiony: s.blysk > 0, walka: !!w && w.stan === "goni", oslona: s.oslona > 0, zamach: 0, pada: 0, przewrot: -1 });
 }
 
 // ---------- Gniazda wrogów w strefach ----------

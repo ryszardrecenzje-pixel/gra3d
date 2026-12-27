@@ -81,7 +81,7 @@ function rysujWarstwe(dt) {
   const krysztal = miejsce.komnata?.krysztal;
   if (krysztal?.zycie > 0) { const e = naEkran(krysztal.x, 3.6, krysztal.z); if (e) { podpis(p, "Kryształ", e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 70, 6, krysztal.zycie / krysztal.maks, "#5fc8ff"); } }
   for (const x of [miejsce.portal, miejsce.portal2]) if (x?.dokad) { const e = naEkran(x.x, 3.8, x.z), o = RODZAJE_KOMNAT[x.dokad]; if (e) podpis(p, `${o.ikona} ${o.nazwa}`, e[0], e[1], "#ffe8b0", 14); }
-  if (sluga) { const e = naEkran(sluga.x, sluga.y + 2.1, sluga.z); if (e) pasek(p, e[0], e[1], 46, 4, sluga.zycie / sluga.maks, "#5fe08a"); }
+  if (sluga) { const e = naEkran(sluga.x, sluga.y + 2.05 * STOPNIE_SLUGI[sluga.stopien].skala, sluga.z); if (e) pasek(p, e[0], e[1], 46, 4, sluga.zycie / sluga.maks, "#5fe08a"); }
   for (const n of napisy) {
     n.t += dt;
     const e = naEkran(n.x, n.y + n.t * 1.5, n.z);

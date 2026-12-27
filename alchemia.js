@@ -128,7 +128,11 @@ const kafleRun = () => [el("p", "Runy wkłada się w gniazda rzadkiego i lepszeg
   const koszt = kosztRuny(id), n = postac.runy[id] || 0;
   return kafelPrzepisu(el("strong", "", "z-ikona", [ikonaRuny(id), RUNY[id].nazwa]), [opisRuny(id, rangaPoziomu(postac.poziom)), `Masz: ${n}`], koszt, RUNY[id].poziom, [przyciskWytworu("Wykuj", koszt, RUNY[id].poziom, 8, () => { postac.runy[id] = n + 1; }, rozmowaKowal)], n > 0);
 }))];
-const kafleSzkieletu = () => [el("p", "Trwałe wzmocnienia szkieletu, bez limitu.", "ciche"), el("div", "", "kafle", Object.entries(CZESCI_SZKIELETU).map(([id, x]) => {
+function opisStopniaSlugi() {
+  const n = stopienSlugi(), dalej = STOPNIE_SLUGI[n + 1];
+  return el("p", `Wygląd: ${STOPNIE_SLUGI[n].nazwa} (stopień ${n + 1} z ${STOPNIE_SLUGI.length}). ${dalej ? `Do stopnia „${dalej.nazwa}”: ${Math.floor((silaSlugi() - STOPNIE_SLUGI[n].od) / (dalej.od - STOPNIE_SLUGI[n].od) * 100)}%. Liczą się ulepszenia stąd, umiejętności i specjalizacja.` : "To najwyższy stopień."} Tarcza zatrzymuje ${Math.round(SLUGA.blok * 100)}% ciosów.`);
+}
+const kafleSzkieletu = () => [opisStopniaSlugi(), el("p", "Trwałe wzmocnienia szkieletu, bez limitu.", "ciche"), el("div", "", "kafle", Object.entries(CZESCI_SZKIELETU).map(([id, x]) => {
   const n = postac.szkielet[id] || 0, koszt = kosztCzesci(id), poziom = 1 + n * 2;
   return kafelPrzepisu(`${x.ikona} ${x.nazwa}, poziom ${n}`, `Każdy poziom: ${opisRodzajow(x.premie)}`, koszt, poziom, [przyciskWytworu("Ulepsz", koszt, poziom, 3 + n * 2, () => { postac.szkielet[id] = n + 1; }, rozmowaKowal)], n > 0);
 }))];

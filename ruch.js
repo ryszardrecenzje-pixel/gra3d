@@ -56,6 +56,7 @@ function pozaCzlowieka(model, r, s) {
   if (c1.bron) c1.bron.rotation.set(0.6 + bieg * ile * 0.35 + gotow * 0.25, 0, 0);
   if (c1.luk) c1.luk.rotation.set(0.6 + gotow * 0.3, 0, 0);
   if (r.ogluszony) { c1.glowa.rotation.set(0.4, Math.sin(t * 5) * 0.5, Math.sin(t * 4) * 0.3); c1.korpus.rotation.x += 0.18; c1.korpus.rotation.z += Math.sin(t * 2.5) * 0.12; }
+  if (r.oslona) { c1.rekaL.rotation.set(-1.15, 0, -0.3); c1.przedramieL.rotation.x = -0.75; c1.korpus.rotation.y = -0.25; c1.lydkaL.rotation.x += 0.2; c1.lydkaP.rotation.x += 0.25; } // chowa się za tarczą
   if (r.zamach > 0) {
     // Wróg zbiera się do ciosu: odchyla się, skręca i drży tuż przed uderzeniem.
     const q = 1 - (1 - r.zamach) ** 2, drzy = Math.sin(t * 55) * 0.03 * Math.max(0, r.zamach - 0.6);
@@ -158,7 +159,7 @@ function wygladzPoze(model, s, tempo) {
     o.x = z[0]; o.y = z[1]; o.z = z[2];
   }
 }
-// ruch: { t: czas, idzie: 0..1, atak: 0..1 albo -1, rodzaj: "ciecie" | "strzal" | "czar", ktory, zamach: 0..1, ogluszony, trafiony, walka, patrz: kąt głowy, pada: 0..1, przewrot: 0..1 albo -1 }
+// ruch: { t: czas, idzie: 0..1, atak: 0..1 albo -1, rodzaj: "ciecie" | "strzal" | "czar", ktory, zamach: 0..1, ogluszony, trafiony, walka, oslona: czy podnosi tarczę, patrz: kąt głowy, pada: 0..1, przewrot: 0..1 albo -1 }
 function ruszModel(model, r) {
   const c1 = model.czesci, s = zmierzChod(model, r), czlowiek = !!(c1.lydkaL && c1.przedramieL && c1.glowa), srodek = model.srodek, t = r.t + model.faza, { bieg, ile } = s;
   (czlowiek ? pozaCzlowieka : pozaStwora)(model, r, s);

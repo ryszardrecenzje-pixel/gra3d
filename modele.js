@@ -514,6 +514,7 @@ function czesciModelu(klucz, [rodzaj, wyglad]) {
     b2.powierzchnie = powierzchnieModelu(rodzaj, wyglad);
     b2.nasycenie = 0.72;
     rysuj(b2, s);
+    wyglad.dodatki?.[nazwa]?.(b2, s);
     return { nazwa, nad, miejsce, siatka: b2.siatka(), swiatlo: s.siatka() };
   }));
   return gotoweSiatki.get(klucz);
