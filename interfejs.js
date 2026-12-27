@@ -128,9 +128,10 @@ function odswiezPasek() {
     const b2 = guzik("", () => c1 && uzyjCiosu(c1), false, "miejsce" + (c1 ? "" : " puste"));
     b2.append(el("kbd", nazwaKlawisza("Digit" + (i + 1) % 10)), el("span", c1?.ikona || "", "znak"), el("i"), el("em"));
     b2.setAttribute("aria-label", c1 ? c1.nazwa : "Puste miejsce");
-    if (c1) podpowiedz(b2, () => [el("strong", `${c1.ikona} ${c1.nazwa}`), el("p", opisCiosu(c1))]);
+    if (c1) podpowiedz(b2, () => [el("strong", `${c1.ikona} ${c1.nazwa}`), el("p", opisCiosu(c1))], true);
     return b2;
   }));
+  schowajOpisSieroty();
 }
 function odswiezHud() {
   const b2 = bohater, mz = maksZycie(), me = maksEnergia();
@@ -264,15 +265,31 @@ function oglos(tytul, opis) {
 
 // ---------- Podpowiedzi ----------
 
-function podpowiedz(e, tresc) {
+// Mysz: opis po najechaniu. Palec: rzeczy pokazują opis przy stuknięciu, a czary (dwa = true) dopiero przy podwójnym, żeby nie zasłaniał walki.
+let palcem = false, opisCzyj = null, opisZegar = 0, ostatnieStukniecie = { klucz: "", t: 0 };
+function schowajOpis() { element("podpowiedz").hidden = true; opisCzyj = null; clearTimeout(opisZegar); }
+// Przycisk mógł zniknąć razem z odświeżonym paskiem albo oknem. Wtedy nikt już nie zgłosi, że mysz z niego zjechała.
+const schowajOpisSieroty = () => { if (opisCzyj && !opisCzyj.isConnected) schowajOpis(); };
+document.addEventListener("pointerdown", schowajOpis, true);
+// Telefon po stuknięciu udaje też mysz, więc pamiętamy, co naprawdę dotyka ekranu.
+for (const n of ["pointerover", "pointerdown"]) document.addEventListener(n, (z) => { palcem = z.pointerType === "touch"; }, true);
+function podpowiedz(e, tresc, dwa = false) {
   const pokaz = () => {
     const d = element("podpowiedz"), r = e.getBoundingClientRect();
     d.replaceChildren(...tresc().filter(Boolean)); d.hidden = false;
     d.style.left = ogranicz(r.left + r.width / 2 - d.offsetWidth / 2, 8, innerWidth - d.offsetWidth - 8) + "px";
     d.style.top = (r.top - d.offsetHeight - 8 > 4 ? r.top - d.offsetHeight - 8 : Math.min(innerHeight - d.offsetHeight - 6, r.bottom + 8)) + "px";
+    clearTimeout(opisZegar); opisCzyj = palcem ? null : e;
+    if (palcem) opisZegar = setTimeout(schowajOpis, dwa ? 5000 : 9000);
   };
-  e.onmouseenter = e.onfocus = pokaz;
-  e.onmouseleave = e.onblur = () => { element("podpowiedz").hidden = true; };
+  e.onmouseenter = e.onfocus = () => { if (!dwa || !palcem) pokaz(); };
+  e.onmouseleave = e.onblur = () => { if (!dwa || !palcem) schowajOpis(); };
+  if (dwa) e.addEventListener("pointerdown", () => {
+    if (!palcem) return;
+    const klucz = e.getAttribute("aria-label") || "", teraz = performance.now(), drugie = ostatnieStukniecie.klucz === klucz && teraz - ostatnieStukniecie.t < 400;
+    ostatnieStukniecie = { klucz, t: drugie ? 0 : teraz };
+    if (drugie) pokaz();
+  });
 }
 
 // ---------- Okna ----------
