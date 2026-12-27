@@ -139,7 +139,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
   #pasek .miejsce, #ciosy .miejsce { width: 50px; height: 50px; } #pasek .miejsce em { line-height: 50px; font-size: 18px; } .miejsce .znak { font-size: 25px; }
 }
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
-  #pasek { right: 184px; bottom: 68px; grid-template-columns: repeat(5, 50px); } #dziennik { bottom: 226px; } #drazek { bottom: 60px; } #dotyk-atak { bottom: 66px; } #dotyk-unik { bottom: 56px; }
+  #pasek { right: 184px; bottom: 76px; grid-template-columns: repeat(5, 50px); } #dziennik { bottom: 226px; } #drazek { bottom: 60px; } #dotyk-atak { bottom: 66px; } #dotyk-unik { bottom: 56px; }
 }
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   #menu { left: 10px; top: 134px; flex-direction: row; display: flex; gap: 4px; } #menu span { display: none; } #menu button { width: 34px; height: 34px; padding: 4px; } #drazek { bottom: 40px; width: 112px; height: 112px; }
