@@ -279,7 +279,7 @@ function podpowiedz(e, tresc) {
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
   postac: ["Postać", "C", () => [...rysujPostac(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
-  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", rysujPupila], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
+  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", rysujPupila], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Ranking", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
   if (okno === nazwa) return zamknijOkno();

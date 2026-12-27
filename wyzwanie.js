@@ -116,5 +116,5 @@ function rozmowaWrozbita() {
   const tresc = dzialWrozbity === "tytani" ? kafleTytanow() : dzialWrozbity === "wyzwanie" ? kafleWyzwania() : otchlanOtwarta()
     ? [el("p", "Loch bez końca. Wrogowie rosną o 2 poziomy na każdym piętrze, co 5 pięter czeka boss, a po nim wybierasz utrudnienie."), el("p", `Twój rekord: piętro ${postac.rekordOtchlani}`, "nagroda"), el("div", "", "wybor", [guzik("Zejdź na 1. piętro", () => wejdzDoOtchlani(1), false, "glowny"), od > 1 ? guzik(`Zejdź od razu na ${od}. piętro`, () => wejdzDoOtchlani(od)) : null].filter(Boolean))]
     : [el("p", `🔒 Otchłań otworzy się po ukończeniu lochu „${LOCHY.twierdza.nazwa}”.`, "ostrzezenie")];
-  pokazRozmowe("Wróżbita Ziemowit", ["„Widzę w kuli, że jeszcze ci mało.”", karty, ...tresc], []);
+  pokazRozmowe("Wróżbita Ziemowit", ["„Widzę w kuli, że jeszcze ci mało.”", karty, ...tresc], [["🏆 Ranking tygodnia", () => otworzOkno("ranking")]]);
 }

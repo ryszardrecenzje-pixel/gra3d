@@ -4,7 +4,7 @@
 
 const FIREBASE = { apiKey: "AIzaSyDschMmG8nDiBWX74pS00lGW0jJV_PCzv4", authDomain: "rpg-game-ec1a7.firebaseapp.com", projectId: "rpg-game-ec1a7", appId: "1:864864644405:web:ad0f4611def6620552b07c" };
 const BIBLIOTEKA_KONTA = [["app", "sha384-Znt+uHtXAdOhiGTGyIwmBNXlsc5TOAuAzcCG0eAE2dulpw9KiB0JhB34uEGwuHs8"], ["auth", "sha384-A6cYBBWGHa59uc1lMxnsMCEdmpRGH6sFBcvsp5iy586ULeLLZp7CTav7jH/SrDcr"]];
-const ADRES_CHMURY = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/gracze/`;
+const ADRES_CHMURY = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/`;
 const USUNIETY = "-", CO_ILE_WYSYLAC = 120000; // znak skasowanej postaci; najwyżej jedna wysyłka na 2 minuty gry
 
 // Pamięć urządzenia: czyje to zapisy, co i w jakiej wersji jest w chmurze (znane) i co tu skasowano (usuniete).
@@ -30,9 +30,10 @@ async function rozpakuj(stan) {
   return new TextDecoder().decode(await naBajty(Uint8Array.from(atob(stan.slice(2)), (z) => z.charCodeAt(0)), new DecompressionStream("gzip")));
 }
 class BladChmury extends Error { constructor(rodzaj, tekst) { super(tekst); this.rodzaj = rodzaj; } }
-async function zapytajChmure(sciezka, opcje = {}) {
+const zapytajChmure = (sciezka, opcje) => zapytajBaze(`gracze/${chmura.gracz.uid}/zapisy${sciezka}`, opcje);
+async function zapytajBaze(sciezka, opcje = {}) {
   let odp;
-  try { const zeton = await chmura.gracz.getIdToken(); odp = await fetch(ADRES_CHMURY + chmura.gracz.uid + "/zapisy" + sciezka, { signal: AbortSignal.timeout(15000), ...opcje, headers: { Authorization: "Bearer " + zeton, "Content-Type": "application/json" } }); } catch { throw new BladChmury("siec", "Brak połączenia z chmurą. Gra zapisuje się na tym urządzeniu i spróbuje później."); }
+  try { const zeton = await chmura.gracz.getIdToken(); odp = await fetch(ADRES_CHMURY + sciezka, { signal: AbortSignal.timeout(15000), ...opcje, headers: { Authorization: "Bearer " + zeton, "Content-Type": "application/json" } }); } catch { throw new BladChmury("siec", "Brak połączenia z chmurą. Gra zapisuje się na tym urządzeniu i spróbuje później."); }
   if (odp.ok) return odp.json();
   const { status } = (await odp.json().catch(() => ({}))).error || {};
   if (["FAILED_PRECONDITION", "ALREADY_EXISTS", "NOT_FOUND", "ABORTED"].includes(status)) throw new BladChmury("spor", "W chmurze jest już nowszy zapis.");
@@ -87,6 +88,12 @@ function skasowanoPostac(klucz) {
   if (chmura.gracz) synchronizuj();
 }
 
+// O udziale i imieniu decyduje późniejszy wybór gracza, a wyniki z tego samego tygodnia się łączą.
+function polaczRanking(r1, r2) {
+  const wybor = (r1.zmiana || 0) >= (r2.zmiana || 0) ? r1 : r2, [a, b2] = r1.tydzien >= r2.tydzien ? [r1, r2] : [r2, r1], ten = a.tydzien === b2.tydzien, wyslane = { ...a.wyslane };
+  if (ten && wybor.imie === a.imie) for (const id in b2.wyslane) wyslane[id] = Math.max(wyslane[id] || 0, b2.wyslane[id]);
+  return { bierze: wybor.bierze, imie: wybor.imie, zmiana: wybor.zmiana, tydzien: a.tydzien, otchlan: ten ? Math.max(a.otchlan, b2.otchlan) : a.otchlan, wyslane, slady: [...new Set([...r1.slady, ...r2.slady])] };
+}
 // Osiągnięcia i kalendarz się sumują, a ustawienia zostają takie, jakie są na tym urządzeniu.
 function polaczKonta(tu, tam) {
   const osiagniecia = { ...tu.osiagniecia, ...tam.osiagniecia }, historia = { ...tu.historia, ...tam.historia };
@@ -98,7 +105,8 @@ function polaczKonta(tu, tam) {
   // Ten sam sezon: lepszy postęp z obu urządzeń. Różne: ten nowszy.
   const laczSezon = () => { const [a, d] = s1.tydzien >= s2.tydzien ? [s1, s2] : [s2, s1], e = s1.dzien >= s2.dzien ? [s1, s2] : [s2, s1]; return { id: a.id, punkty: Math.max(a.punkty, d.punkty), odebrane: Math.max(a.odebrane, d.odebrane), tydzien: a.tydzien, t: a.tydzien === d.tydzien ? wieksze(a.t, d.t) : a.t, dzien: e[0].dzien, d: s1.dzien === s2.dzien ? wieksze(s1.d, s2.d) : e[0].d }; };
   const sezonWspolny = s1 && s2 ? (s1.id === s2.id ? laczSezon() : s1.id > s2.id ? s1 : s2) : s1 || s2;
-  return { ...tam, ...tu, ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
+  const r1 = tu.ranking, r2 = tam.ranking, ranking = r1 && r2 ? polaczRanking(r1, r2) : r1 || r2;
+  return { ...tam, ...tu, ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
 }
 async function synchronizujKonto(tam) {
   if (tam && !tam.tekst) return;
@@ -152,7 +160,7 @@ async function synchronizuj() {
       const co = await zapytaj("Inne konto", ["Postacie na tym urządzeniu należą do innego konta. Co zrobić?"], [["Dołącz je do tego konta", "dolacz"], ["Wyloguj mnie", "wyloguj"]]);
       if (co === "wyloguj") { await firebase.auth().signOut(); pamiecChmury.wylogowany = true; zapiszPamiecChmury(); return; }
     }
-    if (pamiecChmury.uid !== chmura.gracz.uid) { pamiecChmury = { uid: chmura.gracz.uid, znane: {}, usuniete: [] }; zapiszPamiecChmury(); }
+    if (pamiecChmury.uid !== chmura.gracz.uid) { pamiecChmury = { uid: chmura.gracz.uid, znane: {}, usuniete: [] }; zapiszPamiecChmury(); delete konto.ranking; zapiszKonto(); } // zgoda na ranking dotyczy jednego konta
     chmura.spis = await pobierzZapisy();
     if (wGrze) return; // gracz nie czekał: zapis wyśle się w trakcie gry
     await synchronizujKonto(chmura.spis[KLUCZ_KONTA]);
@@ -210,6 +218,8 @@ async function usunKonto() {
     chmura.wstrzymana = true;
     const { documents = [] } = await zapytajChmure("?pageSize=100");
     for (const d of documents) await zapytajChmure("/" + d.name.split("/").pop(), { method: "DELETE" });
+    await usunWpisy(mojRanking().slady).catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
+    delete konto.ranking; zapiszKonto();
     await chmura.gracz.delete();
     pamiecChmury = { uid: null, znane: {}, usuniete: [] }; zapiszPamiecChmury();
     chmura.blad = "Konto i zapisy w chmurze są usunięte. Postacie na tym urządzeniu zostały.";
@@ -224,7 +234,7 @@ function trescChmury() {
   if (!chmura.gracz) return [
     el("p", "Zaloguj się, a swoje postacie znajdziesz na każdym urządzeniu. Bez logowania gra zapisuje się tylko w tej przeglądarce."),
     guzik(chmura.gotowa ? "Zaloguj przez Google" : chmura.wczytuje ? "Wczytuję logowanie…" : "Włącz logowanie", () => (chmura.gotowa ? zaloguj() : wczytajLogowanie()), Boolean(chmura.wczytuje) && !chmura.gotowa, "glowny"), ...uwaga,
-    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą tylko do logowania i zapisu gry. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
+    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą tylko do logowania i zapisu gry. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
   let pewny = false;
   const usun = guzik("Usuń konto", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Zapisy z chmury znikną na zawsze"; return; } usunKonto(); }, chmura.trwa, "usun");
   const stan = wGrze && pamiecChmury.uid !== chmura.gracz.uid ? "Kliknij „Zmień postać”, żeby połączyć zapisy z chmurą." : chmura.trwa ? "Łączę zapisy z chmurą…" : chmura.blad ? "" : chmura.ostatnio ? "Zapisy w chmurze są aktualne." : "";
@@ -249,5 +259,6 @@ function przygotujChmure() {
   element("klasy").before(panel);
   if (pamiecChmury.uid && !pamiecChmury.wylogowany) { chmura.czeka = true; setTimeout(() => { if (chmura.czeka) { chmura.czeka = false; rysujChmure(); } }, 10000); panel.open = true; wczytaj(); }
   setInterval(wyslijGrana, 15000);
+  setInterval(() => { if (wGrze) wyslijRanking().catch(() => { /* spróbuje za chwilę albo po otwarciu okna */ }); }, 20000);
   document.addEventListener("visibilitychange", () => { if (document.hidden) wyslijGrana(true); });
 }

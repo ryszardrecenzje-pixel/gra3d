@@ -34,6 +34,7 @@ function trescOtchlani() {
 }
 function koniecPietra() {
   const p = pietro();
+  pietroDoRankingu(p);
   if (p > postac.rekordOtchlani) { postac.rekordOtchlani = p; if (p % 5 === 0) dziennik(`Nowy rekord Otchłani: piętro ${p}!`, "#ffd86a"); sprawdzOsiagniecia(); }
   if (p % OTCHLAN.coIleBoss) return;
   ulecz(maksZycie() * 0.5);
