@@ -67,9 +67,22 @@ function myslAutomat(dt) {
   }
   if (d <= zasieg) atakuj();
 }
+let postoj = { x: 0, z: 0, od: 0, uciekaDo: 0, kat: 0 }; // wykrywa, że bohater utknął, choć idzie
+let objazd = { strona: 1, do: 0 }; // raz wybrana strona obejścia, żeby nie wahać się przed przeszkodą
 function kuCelowi(d) {
   d = naDrodze(bohater, d);
   const b2 = bohater, prosto = katDo(b2, d);
-  for (const s of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) if (wolneMiejsce(b2.x + Math.sin(prosto + s) * 1.3, b2.z + Math.cos(prosto + s) * 1.3, 0.5)) return [Math.sin(prosto + s), Math.cos(prosto + s)];
+  if (czasGry - postoj.od > 2) b2.uparty = czasGry + 5;
+  if (czasGry < postoj.uciekaDo) return [Math.sin(postoj.kat), Math.cos(postoj.kat)];
+  if (Math.hypot(b2.x - postoj.x, b2.z - postoj.z) > 5 || czasGry - postoj.od > 6) Object.assign(postoj, { x: b2.x, z: b2.z, od: czasGry });
+  else if (czasGry - postoj.od > 2) {
+    const wolne = [1.4, -1.4, 2, -2, 2.6, -2.6, 3.1].filter((k) => wolneMiejsce(b2.x + Math.sin(prosto + k) * 1.8, b2.z + Math.cos(prosto + k) * 1.8, 0.5));
+    Object.assign(postoj, { od: czasGry, uciekaDo: czasGry + 0.7, kat: prosto + (wolne[Math.floor(Math.random() * wolne.length)] ?? 3.1) }); objazd.do = 0;
+  }
+  const wolno = (k) => wolneMiejsce(b2.x + Math.sin(prosto + k) * 1.3, b2.z + Math.cos(prosto + k) * 1.3, 0.5), trwa = czasGry < objazd.do, g = objazd.strona;
+  for (const s of trwa ? [0, g * 0.5, g, g * 1.6, g * 2.2, -g * 0.5, -g, -g * 1.6] : [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.2, -2.2]) if (wolno(s)) {
+    if (s) objazd = { strona: Math.sign(s), do: czasGry + 1.2 };
+    return [Math.sin(prosto + s), Math.cos(prosto + s)];
+  }
   return [Math.sin(prosto), Math.cos(prosto)];
 }

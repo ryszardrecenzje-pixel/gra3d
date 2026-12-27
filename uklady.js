@@ -50,8 +50,9 @@ function przygotujWezly(u) {
 }
 // Najbliższy punkt pośredni na drodze do celu. Zapamiętany na chwilę, bo liczenie trasy trochę trwa.
 function naDrodze(kto, cel) {
+  const t = kto.trasa, uparty = kto.uparty > czasGry; // uparty: utknął, więc idzie pewną drogą przez środki sal i jej nie zmienia
+  if (uparty && t && t.pewna && odleglosc(kto, t.przez) > 1.2 && miejsce.wezly.includes(t.przez)) return t.przez;
   if (!miejsce.odcinki || miejsce.odcinki.length === 1 && !miejsce.duze.length || widac(kto, cel)) { kto.trasa = null; return cel; }
-  const t = kto.trasa;
   if (t && t.do > czasGry && odleglosc(kto, t.przez) > 1.2) return t.przez;
   // Dijkstra na kilku węzłach: najpierw od celu, potem wybór najlepszego widocznego węzła.
   const w = miejsce.wezly, koszt = new Map(w.map((x) => [x, widac(cel, x) ? odleglosc(cel, x) : Infinity])), czekaja = new Set(w);
@@ -62,9 +63,9 @@ function naDrodze(kto, cel) {
     for (const [y, d] of x.obok) if (koszt.get(x) + d < koszt.get(y)) koszt.set(y, koszt.get(x) + d);
   }
   let przez = null, wynik = Infinity;
-  for (const x of w) { const d = odleglosc(kto, x) + koszt.get(x); if (d < wynik && odleglosc(kto, x) > 1.2 && widac(kto, x)) { wynik = d; przez = x; } }
+  for (const x of w) { const d = odleglosc(kto, x) * (uparty ? 3 : 1) + koszt.get(x); if (d < wynik && odleglosc(kto, x) > 1.2 && widac(kto, x)) { wynik = d; przez = x; } }
   if (!przez) return cel;
-  kto.trasa = { przez, do: czasGry + 0.5 };
+  kto.trasa = { przez, do: czasGry + 0.5, pewna: uparty };
   return przez;
 }
 
@@ -134,6 +135,7 @@ function zbudujKomnate(id, ziarno, uklad = "sala") {
     const a = los() * 6.3, d = Math.sqrt(los()) * zasieg, x = Math.cos(a) * d, z = Math.sin(a) * d, w = wnetrze(x, z)[0];
     if (w > 1.2 && w < 5 && wolno(x, z, 1.4)) ozdoby.dodaj("k", rodzaj, x, z, 0.7 + los() * 0.5, los() * 6.3, kolor);
   }
+  if (!u.most) rozstawSprzety(id, ozdoby, los, zasieg, wolno);
   if (m.kaluze && !u.most) for (let i = 0; i < 4; i++) { const a = los() * 6.3, d = los() * zasieg, x = Math.cos(a) * d, z = Math.sin(a) * d; if (wolno(x, z, 2.6)) kaluza(x, z, 1 + los() * 1.4, m.kaluze); }
   ozdoby.gotowe(grupa);
   scena.add(grupa);

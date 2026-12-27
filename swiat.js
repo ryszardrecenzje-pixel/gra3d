@@ -196,14 +196,16 @@ function zbudujKraine(kraina) {
     if (strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 16 || odlegloscOdDrogi(x, z, s) < 17) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < 40)) continue;
     stawy.push({ x, z, r, poziom: pagorki(x, z) - 0.2 });
   }
+  const osady = zaplanujOsady(kraina, strefy, stawy, (x, z) => pagorki(x, z) * smukle(26, 52, Math.hypot(x, z)));
   const wysokosc = (x, z) => {
     const d = Math.hypot(x, z);
     let h = pagorki(x, z) * smukle(26, 52, d);
+    for (const o of osady) { const q = Math.hypot(x - o.x, z - o.z); if (q < o.r + 9) h += (o.poziom - h) * (1 - smukle(o.r, o.r + 9, q)); }
     for (const s of strefy) h *= 0.25 + 0.75 * smukle(SWIAT.strefa * 0.7, SWIAT.strefa * 1.3, Math.hypot(x - s.x, z - s.z));
     for (const q of stawy) { const o = Math.hypot(x - q.x, z - q.z); if (o < q.r + 11) h = h + (q.poziom + 0.25 - h) * (1 - smukle(q.r, q.r + 11, o)) - 0.95 * (1 - smukle(q.r * 0.5, q.r + 1, o)); }
     return h + smukle(SWIAT.granica + 1, SWIAT.granica + 26, d) * (15 + Math.sin(x * 0.13) * 5 + Math.cos(z * 0.17) * 5);
   };
-  miejsce = { rodzaj: "kraina", kraina, grupa, strefy, stawy, przeszkody: new Map(), wysokosc, granica: SWIAT.granica, doZwolnienia: [], bramy: [], npc: [], blaski: [] };
+  miejsce = { rodzaj: "kraina", kraina, grupa, strefy, stawy, osady, przeszkody: new Map(), wysokosc, granica: SWIAT.granica, doZwolnienia: [], bramy: [], npc: [], blaski: [] };
   ustawKlimat(k);
 
   // Teren z kolorami: trawa, drogi, plac w mieście i barwa każdej strefy.
@@ -252,11 +254,12 @@ function zbudujKraine(kraina) {
     dodajPrzeszkode(q.x, q.z, q.r * 0.62);
     for (let i = 0; i < 22; i++) { const a = los() * 6.3, d = q.r * (0.86 + los() * 0.3), x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d; ozdoby.dodaj("staw", i % 4 ? "trzcina" : "skala", x, z, i % 4 ? 0.8 + los() * 0.6 : 0.3 + los() * 0.35, los() * 6, "#ffffff"); }
   }
+  for (const o of osady) { o.ozdoby = ozdoby; OSADY[o.co].postaw(o); }
   // Dzicz między strefami. Drzewa rosną gęściej w zagajnikach, a pod nimi krzewy i paprocie.
   const zagajnik = (x, z) => Math.sin(x * 0.061 + 1.3) * Math.cos(z * 0.057 - 0.4) + 0.5 * Math.sin(x * 0.13 - z * 0.11);
   for (const [rodzaj, gestosc] of k.drzewa) for (let i = 0; i < 460 * gestosc; i++) {
     const a = los() * Math.PI * 2, d = 33 + Math.sqrt(los()) * (SWIAT.granica + 16 - 33), x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (los() > 0.66 + zagajnik(x, z) * 0.6 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 3 || odlegloscOdDrogi(x, z, s) < (OZDOBY[rodzaj]?.r ? 5 : 3.6)) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2)) continue;
+    if (los() > 0.66 + zagajnik(x, z) * 0.6 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 3 || odlegloscOdDrogi(x, z, s) < (OZDOBY[rodzaj]?.r ? 5 : 3.6)) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2) || osady.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 0.5)) continue;
     ozdoby.dodaj(`${Math.floor(x / 48)},${Math.floor(z / 48)}`, rodzaj, x, z, 0.8 + los() * 0.75, los() * 6.3, barwa(OZDOBY[rodzaj]?.liscie ? "#ffffff" : k.barwa).multiplyScalar(0.82 + los() * 0.3).getStyle());
   }
   // Pobocza dróg i zieleń w strefach.

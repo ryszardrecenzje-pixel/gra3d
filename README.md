@@ -18,3 +18,5 @@ Przeglądarkowa gra RPG z walką w czasie rzeczywistym, widziana z góry pod sko
 Sterowanie: WSAD lub strzałki – ruch, spacja lub mysz – atak, 1–0 – umiejętności, Shift – przewrót, E – rozmowa, R i T – mikstury, F – bomba, G – walka automatyczna, V – wierzchowiec, Esc – pomoc.
 
 Grafika 3D korzysta z biblioteki three.js (licencja MIT, `biblioteki/three-LICENCJA.txt`).
+
+Budowle w dziczy i sprzęty w lochach to modele [KayKit](https://github.com/KayKit-Game-Assets), których autorem jest Kay Lousberg (licencja CC0, `biblioteki/modele-LICENCJA.txt`).
