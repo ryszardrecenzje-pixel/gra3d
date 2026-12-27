@@ -7,7 +7,7 @@ const KLASY = {
   wojownik: {
     nazwa: "Wojownik", opis: "Dużo życia, a Mocny cios rani też pozostałych wrogów.",
     statystyki: { sila: 5, zrecznosc: 3, celnosc: 4, obrona: 5, wytrzymalosc: 7, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 1 }, moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.014, poKresie: 0.007 }, cechy: {},
+    obrazeniaZ: { sila: 1 }, moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.014, poKresie: 0.01 }, cechy: {},
     cios: { nazwa: "Mocny cios", ikona: "💥", mnoznik: 2, uderzenia: 1, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   zabojca: {
@@ -15,7 +15,7 @@ const KLASY = {
     statystyki: { sila: 5, zrecznosc: 9, celnosc: 6, obrona: 2, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 1 },
     obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, moc: { start: 1, naPoziom: 0, przelom: 5, poPrzelomie: 0.01, poKresie: 0.01 },
     cechy: { krytyk: 0.12, unik: 0.05 },
-    cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0, odepchniecie: 0, odnowienie: 3, energia: 16 },
+    cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   mag: {
     nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie jego moc rośnie najszybciej ze wszystkich.",
@@ -26,25 +26,25 @@ const KLASY = {
   nekromanta: {
     nazwa: "Nekromanta", opis: "Premium. Przywołuje szkielet, który walczy i przyjmuje na siebie ciosy wrogów.",
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 2, wytrzymalosc: 5, kondycja: 5, charyzma: 4, inteligencja: 5 },
-    obrazeniaZ: { inteligencja: 1 }, moc: { start: 0.56, naPoziom: 0, przelom: 14, poPrzelomie: 0.028, poKresie: 0.012 }, cechy: {},
+    obrazeniaZ: { inteligencja: 1 }, moc: { start: 0.72, naPoziom: 0, przelom: 14, poPrzelomie: 0.042, poKresie: 0.028 }, cechy: {},
     cios: { nazwa: "Przywołanie", ikona: "☠️", mnoznik: 0.8, uderzenia: 1, rozprysk: 0, odepchniecie: 0, przywolanie: true, odnowienie: 5, energia: 18 },
   },
   lowca: {
     nazwa: "Łowca", opis: "Strzela z łuku z największej odległości. Szybki, ale mało wytrzymały.",
     statystyki: { sila: 3, zrecznosc: 7, celnosc: 8, obrona: 2, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { zrecznosc: 0.6, celnosc: 0.4 }, moc: { start: 0.9, naPoziom: 0, przelom: 8, poPrzelomie: 0.012, poKresie: 0.012 }, cechy: { krytyk: 0.05 },
+    obrazeniaZ: { zrecznosc: 0.6, celnosc: 0.4 }, moc: { start: 0.9, naPoziom: 0, przelom: 8, poPrzelomie: 0.012, poKresie: 0.007 }, cechy: { krytyk: 0.05 },
     cios: { nazwa: "Przeszywająca strzała", ikona: "🏹", efekt: "strzala", forma: "linia", mnoznik: 2, uderzenia: 1, rozprysk: 1, odnowienie: 3, energia: 16 },
   },
   paladyn: {
     nazwa: "Paladyn", opis: "Wojownik i mag w jednym: miecz, tarcza i święte światło, które leczy.",
     statystyki: { sila: 5, zrecznosc: 2, celnosc: 4, obrona: 5, wytrzymalosc: 6, kondycja: 4, charyzma: 3, inteligencja: 5 },
-    obrazeniaZ: { sila: 0.5, inteligencja: 0.5 }, moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.013, poKresie: 0.018 }, cechy: { pancerz: 0.03 },
+    obrazeniaZ: { sila: 0.5, inteligencja: 0.5 }, moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.015, poKresie: 0.026 }, cechy: { pancerz: 0.03 },
     cios: { nazwa: "Osąd", ikona: "⚜️", efekt: "swiatlo", forma: "luk", mnoznik: 1.8, uderzenia: 1, rozprysk: 0.6, leczenie: 0.06, odnowienie: 4, energia: 16 },
   },
   mnich: {
     nazwa: "Mnich", opis: "Premium. Walczy pięściami szybciej niż ktokolwiek i doskakuje do wrogów.", premium: "mistrzDrogi",
     statystyki: { sila: 5, zrecznosc: 7, celnosc: 5, obrona: 3, wytrzymalosc: 5, kondycja: 6, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 0.5, zrecznosc: 0.5 }, moc: { start: 1, naPoziom: 0, przelom: 8, poPrzelomie: 0.02, poKresie: 0.03 }, cechy: { unik: 0.05 },
+    obrazeniaZ: { sila: 0.5, zrecznosc: 0.5 }, moc: { start: 1, naPoziom: 0, przelom: 8, poPrzelomie: 0.02, poKresie: 0.021 }, cechy: { unik: 0.05 },
     cios: { nazwa: "Kopnięcie z wyskoku", ikona: "🦶", efekt: "uderzenie", forma: "skok", mnoznik: 2, uderzenia: 1, rozprysk: 0.6, odnowienie: 3, energia: 14 },
   },
   szaman: {
@@ -56,7 +56,7 @@ const KLASY = {
   smoczy: {
     nazwa: "Smoczy rycerz", opis: "Premium. Walczy glewią, zieje ogniem i nosi łuski smoka.", premium: "krolCiszy",
     statystyki: { sila: 7, zrecznosc: 3, celnosc: 4, obrona: 4, wytrzymalosc: 7, kondycja: 5, charyzma: 4, inteligencja: 1 },
-    obrazeniaZ: { sila: 0.85, wytrzymalosc: 0.15 }, moc: { start: 1, naPoziom: 0, przelom: 10, poPrzelomie: 0.018, poKresie: 0.017 }, cechy: { zycieProc: 0.08 },
+    obrazeniaZ: { sila: 0.85, wytrzymalosc: 0.15 }, moc: { start: 1.12, naPoziom: 0, przelom: 10, poPrzelomie: 0.015, poKresie: 0.023 }, cechy: { zycieProc: 0.08 },
     cios: { nazwa: "Smoczy oddech", ikona: "🐲", efekt: "ogien", forma: "stozek", mnoznik: 1.8, uderzenia: 1, rozprysk: 1, trucizna: 0.3, odnowienie: 4, energia: 18 },
   },
 };
