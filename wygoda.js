@@ -7,7 +7,7 @@ const GRUPY_KLAWISZY = {
   "Ruch i kamera": { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyV: "Wierzchowiec" },
   Walka: { Space: "Atak", ShiftLeft: "Przewrót", Tab: "Następny cel", KeyR: "Mikstura życia", KeyT: "Mikstura energii", KeyF: "Bomba", KeyG: "Walka automatyczna", KeyE: "Rozmowa, wejście, skrzynia" },
   Umiejętności: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => ["Digit" + n, `${n || 10}. miejsce na pasku`])),
-  Okna: { KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyB: "Bestiariusz", KeyP: "Pupil", KeyJ: "Nagrody", KeyN: "Niebo", KeyO: "Osiągnięcia" },
+  Okna: { KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyB: "Bestiariusz", KeyP: "Pupil", KeyJ: "Nagrody", KeyN: "Niebo", KeyO: "Osiągnięcia", KeyZ: "Zestawy" },
 };
 const DO_ZMIANY = Object.assign({}, ...Object.values(GRUPY_KLAWISZY));
 const NAZWY_KLAWISZY = { Space: "Spacja", ShiftLeft: "Shift", ShiftRight: "Prawy Shift", Enter: "Enter", Tab: "Tab", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Backquote: "~", CapsLock: "Caps", Backspace: "⌫", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", IntlBackslash: "\\", Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/", Insert: "Ins", Delete: "Del", Home: "Home", End: "End", PageUp: "PgUp", PageDown: "PgDn", Mouse1: "Mysz 3", Mouse3: "Mysz 4", Mouse4: "Mysz 5" };
@@ -131,18 +131,18 @@ const SAMOUCZEK = [
   { tekst: () => `Nad sołtys Bogną wisi żółty „!”. Podejdź do niej i naciśnij ${K("KeyE")}.`, dotyk: "Nad sołtys Bogną wisi żółty „!”. Podejdź i stuknij przycisk rozmowy.", czy: () => zadaniePrzyjete() || postac.zadanie > 0 },
   { tekst: () => "Idź za złotą strzałką. Prowadzi do celu zadania, a gwiazdki widać też na mapie.", czy: () => !wBezpiecznym() },
   { tekst: () => `Atakuj: ${K("Space")} albo lewy przycisk myszy. Możesz przytrzymać. Pokonaj pierwszego wroga.`, dotyk: "Atakuj czerwonym przyciskiem. Możesz go przytrzymać. Pokonaj pierwszego wroga.", czy: () => postac.licznik.zabici > 0 },
-  { tekst: () => `Czerwone pole na ziemi to zapowiedź ciosu. Uciekaj z niego przewrotem: ${K("ShiftLeft")}.`, dotyk: "Czerwone pole na ziemi to zapowiedź ciosu. Uciekaj z niego niebieskim przyciskiem.", czy: (s) => s.przewrot },
+  { tekst: () => `Czerwone pole na ziemi to zapowiedź ciosu. Uciekaj z niego przewrotem: ${K("ShiftLeft")}.`, dotyk: "Czerwone pole na ziemi to zapowiedź ciosu. Uciekaj z niego niebieskim przyciskiem.", czy: (s) => s.przewrot || postac.widziane.poczatek },
   { tekst: () => `Umiejętności są pod klawiszami ${K("Digit1")}, ${K("Digit2")}, ${K("Digit3")} i dalej. Nowe kupisz w oknie Umiejętności (${K("KeyK")}).`, dotyk: "Umiejętności to kafle na dole. Nowe kupisz w oknie Umiejętności (drzewko po lewej).", czy: () => Object.keys(bohater.odnowienia).some((k) => bohater.odnowienia[k] > 0 && k !== "bomba") || Object.keys(postac.umiejetnosci).length > 0 },
   { tekst: () => `Po awansie rozdaj punkty w oknie Postać (${K("KeyC")}). Jest tam przycisk, który zrobi to za ciebie.`, dotyk: "Po awansie rozdaj punkty w oknie Postać. Jest tam przycisk, który zrobi to za ciebie.", czy: () => postac.poziom > 1 && !postac.punkty },
   { tekst: () => `Gdy zostanie mało życia, wypij miksturę: ${K("KeyR")}. Świat jest pełen sekretów, więc zbaczaj z drogi. Powodzenia!`, dotyk: "Gdy zostanie mało życia, stuknij serce. Świat jest pełen sekretów, więc zbaczaj z drogi. Powodzenia!", czy: (s) => s.czas > 14 },
 ];
 let stanSamouczka = null;
 function ruszSamouczek(dt) {
-  const pole = element("samouczek"), krok = SAMOUCZEK[postac.samouczek];
+  const pole = element("samouczek"), wstep = Boolean(wyprawa?.krater), lista = wstep ? KROKI_POCZATKU : SAMOUCZEK, nr = wstep ? postac.widziane.krokPoczatku || 0 : postac.samouczek, krok = lista[nr];
   if (!krok || odlozonaPostac) return ustaw(pole, "ukryte", true);
-  if (!stanSamouczka || stanSamouczka.nr !== postac.samouczek) { stanSamouczka = { nr: postac.samouczek, droga: 0, obrot: 0, czas: 0, przewrot: false, x: bohater.x, z: bohater.z, kat: widok.kat }; element("samouczek-tekst").textContent = doDotyku && krok.dotyk || krok.tekst(); element("samouczek-krok").textContent = `${postac.samouczek + 1} / ${SAMOUCZEK.length}`; }
+  if (!stanSamouczka || stanSamouczka.nr !== nr || stanSamouczka.lista !== lista) { stanSamouczka = { nr, lista, droga: 0, obrot: 0, czas: 0, przewrot: false, x: bohater.x, z: bohater.z, kat: widok.kat }; element("samouczek-tekst").textContent = doDotyku && krok.dotyk || krok.tekst(); element("samouczek-krok").textContent = `${nr + 1} / ${lista.length}`; element("samouczek-pomin").textContent = wstep ? "Pomiń wstęp" : "Pomiń samouczek"; }
   const s = stanSamouczka;
   s.droga += Math.min(1, Math.hypot(bohater.x - s.x, bohater.z - s.z)); s.x = bohater.x; s.z = bohater.z; s.obrot = widok.kat - s.kat; s.czas += dt; s.przewrot ||= bohater.przewrot >= 0;
   ustaw(pole, "ukryte", Boolean(okno));
-  if (krok.czy(s)) { postac.samouczek++; zagrajDzwiek("moneta"); }
+  if (krok.czy(s)) { if (wstep) postac.widziane.krokPoczatku = nr + 1; else postac.samouczek++; zagrajDzwiek("moneta"); }
 }

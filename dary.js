@@ -44,7 +44,7 @@ ZRODLA_PREMII.push((dodaj) => { for (const id of wyprawa?.dary || []) if (DARY[i
 
 // ---------- Wybór daru ----------
 
-const lochZDarami = () => wyprawa && !["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "tajny"].some((x) => wyprawa[x]);
+const lochZDarami = () => wyprawa && !["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "tajny", "krater"].some((x) => wyprawa[x]);
 // Wołane po pokonaniu straży piętra.
 function przygotujDary() {
   if (!lochZDarami() || wyprawa.komnata >= ileKomnat() - 1 || wyprawa.komnata % DAR.coIle[wyprawa.rozmiar]) return;

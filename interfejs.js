@@ -167,6 +167,7 @@ function nazwaMiejsca() {
   if (wyprawa?.tytan) return `Legowisko: ${PRZECIWNICY[wyprawa.tytan].nazwa}`;
   if (wyprawa?.wyzwanie) return `Wyzwanie dnia: komnata ${wyprawa.komnata + 1} z ${WYZWANIE.komnaty}`;
   if (wyprawa?.jaskinia) return "Ukryta jaskinia";
+  if (wyprawa?.krater) return "Piwnica pod kraterem";
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;
   if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `piętro ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
   if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
@@ -232,7 +233,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
 }
 
 function odswiezZadania() {
-  const lista = [], z = odlozonaPostac ? null : obecneZadanie();
+  const lista = [], z = odlozonaPostac || wyprawa?.krater ? null : obecneZadanie();
   if (z) {
     lista.push(el("strong", z.nazwa));
     if (!zadaniePrzyjete()) lista.push(el("span", krainaLochu(z.strefa) === postac.kraina ? "Porozmawiaj z sołtys Bogną (!)" : `Popłyń z przewoźnikiem: ${MIASTA[krainaLochu(z.strefa)]}`));
@@ -278,7 +279,7 @@ function podpowiedz(e, tresc) {
 
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
-  postac: ["Postać", "C", () => [...rysujPostac(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
+  postac: ["Postać", "C", () => [...rysujPostac(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci], zestawy: ["Zestawy", "Z", rysujStyle],
   mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", rysujPupila], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Ranking", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
@@ -290,7 +291,7 @@ function otworzOkno(nazwa) {
 function odswiezOkno(przewin = false) {
   const [tytul, , rysuj] = OKNA[okno], tresc = element("okno-tresc"), y = tresc.scrollTop;
   element("okno-tytul").textContent = tytul;
-  element("okno-karty").replaceChildren(...Object.entries(OKNA).map(([id, [t]]) => { const b2 = guzik(t, () => { okno = id; odswiezOkno(true); }); b2.setAttribute("aria-pressed", id === okno); return b2; }));
+  element("okno-karty").replaceChildren(...Object.entries(OKNA).filter(([id]) => id === okno || oknoOdkryte(id)).map(([id, [t]]) => { const b2 = guzik(t, () => { okno = id; odswiezOkno(true); }); b2.setAttribute("aria-pressed", id === okno); return b2; }));
   tresc.replaceChildren(...rysuj().filter(Boolean));
   tresc.scrollTop = przewin ? 0 : y;
   element("okno-akcje").replaceChildren();
@@ -490,13 +491,13 @@ function rysujUstawienia() {
     el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
     el("details", "", "kafel", [el("summary", "Pad i telefon"), el("p", "Pad: lewa gałka rusza postacią, prawa kamerą. A atak, B przewrót, X rozmowa, Y mikstura życia, LB bomba, RB następny cel. Z przytrzymanym prawym spustem A B X Y to umiejętności 1–4, z lewym 5–8. Krzyżak: energia, wierzchowiec, postać, ekwipunek. W oknach krzyżak wybiera, A zatwierdza, B zamyka."), el("p", "Telefon: drążek rusza postacią, palec na świecie obraca kamerę, dwa palce przybliżają, a stuknięcie we wroga wybiera cel.")]),
     el("p", "Budowle w dziczy i sprzęty w lochach: modele KayKit, autor Kay Lousberg (CC0). Silnik grafiki: three.js.", "ciche"),
-    el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Konto i zapis w chmurze"), panelChmury(), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
+    el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Gra jako aplikacja"), panelAplikacji(), el("h3", "Konto i zapis w chmurze"), panelChmury(), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
 }
 
 function pokazPorazke(kto, strata) {
   setTimeout(() => {
     pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, el("p", `Wskazówka: patrz na czerwone pola i używaj przewrotu (${nazwaKlawisza("ShiftLeft")}). Miksturę pijesz klawiszem ${nazwaKlawisza("KeyR")}.`, "ciche")], []);
-    const punkt = postac.trwa && !wyprawa?.wyzwanie ? guzik(`Wstań przy strażniku, komnata ${postac.trwa.komnata + 1} · ${liczba(postac.trwa.oplata)} zł`, wrocDoWyprawy, false, "glowny") : "";
+    const punkt = postac.trwa && !wyprawa?.wyzwanie ? guzik(postac.trwa.krater ? "Spróbuj jeszcze raz" : `Wstań przy strażniku, komnata ${postac.trwa.komnata + 1} · ${liczba(postac.trwa.oplata)} zł`, wrocDoWyprawy, false, "glowny") : "";
     element("okno-akcje").replaceChildren(punkt, guzik("Wstań w mieście", () => { const k = miejsce.kraina; okno = null; element("zaslona").hidden = true; if (wyprawa?.wyzwanie) return zakonczWyzwanie(); bohater = (scena.remove(bohater.model.grupa), null); wyprawa = null; wejdzDoKrainy(k || postac.kraina); }, false, "glowny"));
   }, 1100);
 }

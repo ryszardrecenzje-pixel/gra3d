@@ -161,3 +161,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 .tydzien { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 9px; } .progi { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; } .tydzien .kafel, .progi .kafel { align-items: center; text-align: center; padding: 6px 4px; } .tydzien .znak, .progi .znak { font-size: 24px; line-height: 1.2; } .kafel.dzis { border-color: var(--zloty); box-shadow: 0 0 9px #ffce5270; }
 @media (max-width: 700px) { .tydzien { grid-template-columns: repeat(4, 1fr); } .przymierzalnia { width: 120px; height: 120px; } .przebieralnia { align-items: flex-start; } }
 .ranking ol { padding: 0; margin: 8px 0; list-style: none; counter-reset: miejsce; } .ranking li { counter-increment: miejsce; display: flex; gap: 10px; align-items: baseline; padding: 5px 10px; border-radius: 7px; } .ranking li:nth-child(odd) { background: #2a233880; } .ranking li::before { content: counter(miejsce) "."; min-width: 28px; color: var(--zloty); } .ranking li strong { overflow-wrap: anywhere; } .ranking li span { margin-left: auto; } .ranking li.ja { outline: 1px solid var(--zloty); }
+
+/* Nowe okno w menu miga, żeby było je widać */
+#menu button.nowe { border-color: var(--zloty); animation: nowe-okno 1s ease-in-out 6 alternate; } @keyframes nowe-okno { to { box-shadow: 0 0 16px 2px var(--zloty); } } #instalacja { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { #menu button.nowe { animation: none; } }

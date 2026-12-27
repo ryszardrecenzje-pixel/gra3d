@@ -5,7 +5,7 @@
 const wybrano = (co, jak) => postac.decyzje[co] === jak;
 const SCENY = {
   prolog: () => [
-    ["", "Tej nocy z nieba nad Rozdrożem spadła gwiazda. Wszyscy we wsi pomyśleli życzenie i poszli spać. Tylko ty wychodzisz sprawdzić, czy nic jej się nie stało."],
+    ["", postac.widziane.poczatek ? "Wychodzisz na powierzchnię. Na dnie krateru, dwa kroki od dziury, w którą wpada się tak łatwo, leży coś małego i świeci." : "Tej nocy z nieba nad Rozdrożem spadła gwiazda. Wszyscy we wsi pomyśleli życzenie i poszli spać. Tylko ty wychodzisz sprawdzić, czy nic jej się nie stało."],
     ["Iskra", "Au. Au, au, au. Kto tu postawił tę ziemię?"],
     ["Ty", "Gwiazdy mówią?"],
     ["Iskra", "A ludzie słyszą? Dotąd nikt nie słyszał. Wołałam całą drogę w dół."],

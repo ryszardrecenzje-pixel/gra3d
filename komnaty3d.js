@@ -20,6 +20,7 @@ function rodzajKomnaty(t) {
 }
 function wybierzUklad(t) {
   if (t.boss) return "arena";
+  if (wyprawa.krater) return wyprawa.komnata ? "arena" : "korytarz";
   const los = losKomnaty(1);
   los();
   return UKLADY_WALKI[Math.floor(los() * UKLADY_WALKI.length)];

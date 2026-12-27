@@ -45,7 +45,7 @@ const kosztPowrotu = () => Math.round(postac.zloto * 0.1);
 // Po porażce zostaje tylko droga od ostatniego strażnika. oplata: zapłata przy powrocie, także po ponownym otwarciu gry.
 function wyprawaPoPorazce() {
   if (wyprawa?.wyzwanie) return;
-  postac.trwa = wyprawa?.punkt ? { ...postac.trwa, komnata: wyprawa.punkt, tajny: false, czekaTajny: false, oplata: kosztPowrotu() } : null;
+  postac.trwa = wyprawa?.krater ? { ...postac.trwa, oplata: 0 } : wyprawa?.punkt ? { ...postac.trwa, komnata: wyprawa.punkt, tajny: false, czekaTajny: false, oplata: kosztPowrotu() } : null;
   zapiszGre();
 }
 function wrocDoWyprawy() {

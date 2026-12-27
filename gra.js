@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 18;
+const WERSJA = 19;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -104,14 +104,14 @@ function nastepnyCel() {
 const przelaczAutomat = () => { automat = !automat; dziennik(automat ? `Walka automatyczna włączona (${nazwaKlawisza("KeyG")})` : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
   ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
-  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyJ: () => otworzOkno("sezon"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
+  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyJ: () => otworzOkno("sezon"), KeyZ: () => otworzOkno("zestawy"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 // Naciśnięty klawisz albo przycisk myszy. Zwraca true, gdy gra go użyła.
 function wcisnijKlawisz(fizyczny, powtorka = false) {
   if (czekaNaKlawisz) { const k = czekaNaKlawisz; czekaNaKlawisz = null; if (fizyczny !== "Escape") zmienKlawisz(k, fizyczny); odswiezOkno(); return true; }
   const kod = domyslnyKlawisz(fizyczny), numer = /^(Digit|Numpad)(\d)$/.exec(kod);
   if (okno === "rozmowa" && darPokazany && wyprawa?.doWyboru && numer) { if (!powtorka) wezDar(wyprawa.doWyboru[numer[2] - 1]); return true; }
-  if (okno && (!AKCJE[kod] || !/^(Key[BCIJKLMNOPE]|Escape)$/.test(kod))) return false;
+  if (okno && (!AKCJE[kod] || !/^(Key[BCIJKLMNOPEZ]|Escape)$/.test(kod))) return false;
   if (okno && kod === "KeyE") { zamknijOkno(); return true; }
   const znany = Boolean(AKCJE[kod] || KIERUNKI[kod] || kod === "Space" || numer);
   if (powtorka || !kod) return znany;
@@ -173,7 +173,7 @@ function przygotujSterowanie() {
   element("przycisk-auto").onclick = przelaczAutomat;
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
   przygotujDotyk(); podpiszKlawisze(); ustawWielkosc();
-  element("samouczek-pomin").onclick = () => { postac.samouczek = 99; zapiszGre(); };
+  element("samouczek-pomin").onclick = () => { postac.samouczek = 99; if (wyprawa?.krater) wrocDoKrainy(); else zapiszGre(); };
   element("okno-zamknij").onclick = zamknijOkno;
   element("scena").onclick = (z) => { if (!z.target.closest("button")) dalejScena(); };
   element("scena-dalej").onclick = dalejScena; element("scena-pomin").onclick = pominScene;
@@ -206,7 +206,7 @@ function krokGry(dt) {
   ruszNpc(dt);
   if (!bohater || okno) return;
   ruszWspomnienia(); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujDomu(); pilnujSezonu(); }
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujDomu(); pilnujSezonu(); odkryjOkna(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);
@@ -261,6 +261,7 @@ function pokazPodglad(id, zapis) {
 }
 function zacznij(id, zapis) {
   if (podgladPostaci) scena.remove(podgladPostaci.grupa);
+  const pierwsza = !zapis && pierwszaGra();
   postac = zapis || { ...nowaPostac(id), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)) };
   if (zapis) zrobKopie(zapis);
   const { trwa } = postac;
@@ -273,9 +274,11 @@ function zacznij(id, zapis) {
   wejdzDoKrainy(krainaOtwarta(postac.kraina) ? postac.kraina : "poludnie");
   odswiezPasek();
   obudzDzwiek();
-  if (!zapis) zaplanujScene("prolog"); else postac.widziane.prolog ||= 1;
+  odkryjOkna(true);
+  if (pierwsza) return zacznijPoczatek();
+  if (!zapis || postac.widziane.poczatek && !postac.widziane.prolog) zaplanujScene("prolog"); else postac.widziane.prolog ||= 1;
   if (postac.poziom > 3 || postac.obieg) postac.samouczek = 99;
-  if (trwa) { postac.trwa = trwa; zapytajOWyprawe(); }
+  if (trwa) { postac.trwa = trwa; if (trwa.krater) { postac.kolejka = postac.kolejka.filter((x) => x !== "prolog"); wrocDoWyprawy(); } else zapytajOWyprawe(); }
 }
 
 function uruchom() {
