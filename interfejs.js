@@ -67,8 +67,8 @@ function rysujWarstwe(dt) {
   }
   for (const n of miejsce.mieszkancy || []) if (n.dymek && odleglosc(n, bohater) < 14) { const e = naEkran(n.x, n.y + 2.3 * n.skala, n.z); if (e) podpis(p, n.dymek.tekst, e[0], e[1], "#fff8e4", 13, 500); }
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 42) { const e = naEkran(b2.x, miejsce.wysokosc(b2.x, b2.z) + 6.6, b2.z); if (e) { podpis(p, LOCHY[b2.loch].nazwa, e[0], e[1], "#ffe08a", 16); podpis(p, `loch, poziom ${poziomLochu(b2.loch)}`, e[0], e[1] + 16, "#d8d4e4", 12, 400); } }
-  for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 26) { const e = naEkran(w.x, w.y + 2.5, w.z); if (e) podpis(p, "?", e[0], e[1] + Math.sin(czasGry * 4) * 3, "#8fe0ff", 28, 800); }
-  for (const l of lupy) if (l.sprzet && l.t > 0.4 && odleglosc(l, bohater) < 16) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }
+  for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 26 && widoczne(w)) { const e = naEkran(w.x, w.y + 2.5, w.z); if (e) podpis(p, "?", e[0], e[1] + Math.sin(czasGry * 4) * 3, "#8fe0ff", 28, 800); }
+  for (const l of lupy) if (l.sprzet && l.t > 0.4 && odleglosc(l, bohater) < 16 && widoczne(l)) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }
   for (const w of wrogowie) {
     if (w.martwy || w.rodzaj === "boss" || !w.model.grupa.visible || (w !== cel && w.stan !== "goni" && odleglosc(w, bohater) > 17)) continue;
     const e = naEkran(w.x, w.y + (w.rodzaj === "odlamek" ? 3.7 : 2.05) * w.skala, w.z);
@@ -167,20 +167,39 @@ function nazwaMiejsca() {
   if (wyprawa?.wyzwanie) return `Wyzwanie dnia: komnata ${wyprawa.komnata + 1} z ${WYZWANIE.komnaty}`;
   if (wyprawa?.jaskinia) return "Ukryta jaskinia";
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;
-  if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `komnata ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
+  if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `piętro ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
   if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
   const s = miejsce.strefy.find((x) => odleglosc(x, bohater) < SWIAT.strefa + 4);
   return s ? `${LOCHY[s.id].nazwa}, poziom ${s.poziom}–${s.poziom + 4}` : `${KRAINY[miejsce.kraina]}: dzicz`;
 }
 
 const BARWY_MAPY = { poludnie: "#5f8a42", polnoc: "#c8d6e0", zaswiaty: "#7a6a90", gwiazdy: "#30346a" };
+// Plan piętra: jasne to, co odkryte, a z kupioną mapą także zarys reszty.
+let plotnoPlanu = null;
+function rysujPlanLabiryntu(p, rozmiar, skala, X, Z, opisy) {
+  const { plan, plotno, rozmiar: bok } = miejsce.mgla, kreski = (q, kolor, lista) => { q.strokeStyle = kolor; q.lineCap = "round"; for (const [x1, z1, x2, z2, r] of lista) { q.lineWidth = r * 2 * skala; q.beginPath(); q.moveTo(X(x1), Z(z1)); q.lineTo(X(x2) + 0.01, Z(z2)); q.stroke(); } };
+  if (wyprawa.mapa) kreski(p, "#443d55", plan.odc);
+  plotnoPlanu ||= el("canvas");
+  if (plotnoPlanu.width !== rozmiar * 2 || plotnoPlanu.height !== rozmiar * 2) plotnoPlanu.width = plotnoPlanu.height = rozmiar * 2;
+  const q = plotnoPlanu.getContext("2d");
+  q.setTransform(2, 0, 0, 2, 0, 0); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, rozmiar, rozmiar);
+  kreski(q, barwa(LOCHY[wyprawa.loch].podloga, "#ffffff", 0.12).getStyle(), miejsce.odcinki);
+  q.globalCompositeOperation = "destination-in"; q.drawImage(plotno, X(-bok / 2), Z(-bok / 2), bok * skala, bok * skala);
+  p.drawImage(plotnoPlanu, 0, 0, rozmiar, rozmiar);
+  const { koniec, start, ukryta } = plan;
+  podpis(p, "🚩", X(start.x), Z(start.z) + 5, "#ffffff", opisy ? 15 : 11);
+  if (!miejsce.portal && (wyprawa.mapa || koniec.odkryta)) podpis(p, "🚪", X(koniec.x), Z(koniec.z) + 6, "#ffffff", opisy ? 20 : 14);
+  if (ukryta?.podpowiedz && !ukryta.otwarta) podpis(p, "?", X(ukryta.sciana.x), Z(ukryta.sciana.z) + 5, "#ffd86a", opisy ? 18 : 13, 800);
+}
 function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   const p = plotno.getContext("2d"), g = 2, X = (x) => rozmiar / 2 + (x - srodek.x) * skala, Z = (z) => rozmiar / 2 + (z - srodek.z) * skala;
   if (plotno.width !== rozmiar * g) plotno.width = plotno.height = rozmiar * g;
   p.setTransform(g, 0, 0, g, 0, 0);
   const kolo = (x, z, r, kolor) => { p.fillStyle = kolor; p.beginPath(); p.arc(X(x), Z(z), r, 0, 7); p.fill(); };
   p.fillStyle = "#17131f"; p.fillRect(0, 0, rozmiar, rozmiar);
-  if (miejsce.odcinki) { p.strokeStyle = LOCHY[wyprawa.loch].podloga; p.lineCap = "round"; for (const [x1, z1, x2, z2, r] of miejsce.odcinki) { p.lineWidth = r * 2 * skala; p.beginPath(); p.moveTo(X(x1), Z(z1)); p.lineTo(X(x2) + 0.01, Z(z2)); p.stroke(); } }
+  const znane = (o) => wyprawa?.mapa || odkryte(o);
+  if (miejsce.mgla) rysujPlanLabiryntu(p, rozmiar, skala, X, Z, opisy);
+  else if (miejsce.odcinki) { p.strokeStyle = LOCHY[wyprawa.loch].podloga; p.lineCap = "round"; for (const [x1, z1, x2, z2, r] of miejsce.odcinki) { p.lineWidth = r * 2 * skala; p.beginPath(); p.moveTo(X(x1), Z(z1)); p.lineTo(X(x2) + 0.01, Z(z2)); p.stroke(); } }
   else kolo(0, 0, miejsce.granica * skala, BARWY_MAPY[miejsce.kraina]);
   p.strokeStyle = "#b89a6a"; p.lineWidth = Math.max(2, 4 * skala);
   for (const s of miejsce.strefy) { p.beginPath(); p.moveTo(X(0), Z(0)); p.lineTo(X(s.x), Z(s.z)); p.stroke(); }
@@ -188,11 +207,11 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   if (!wyprawa) kolo(0, 0, SWIAT.miasto * skala * 0.75, "#b0a89c");
   p.textAlign = "center"; p.lineJoin = "round";
   for (const b2 of miejsce.bramy) kolo(b2.x, b2.z, opisy ? 5 : 3.5, "#ffe08a");
-  for (const w of miejsce.wydarzenia || []) kolo(w.x, w.z, opisy ? 4 : 3, "#8fe0ff");
+  for (const w of miejsce.wydarzenia || []) if (znane(w)) kolo(w.x, w.z, opisy ? 4 : 3, "#8fe0ff");
   for (const n of miejsce.npc) if (n.id) kolo(n.x, n.z, opisy ? 3 : 2.5, "#7dff9a");
-  for (const w of wrogowie) if (!w.martwy && !opisy) kolo(w.x, w.z, ["boss", "elita", "odlamek"].includes(w.rodzaj) ? 3.5 : 2, w.rodzaj === "odlamek" ? "#c08aff" : "#ff5a4a");
+  for (const w of wrogowie) if (!w.martwy && !w.schowany && !opisy) kolo(w.x, w.z, ["boss", "elita", "odlamek"].includes(w.rodzaj) ? 3.5 : 2, w.rodzaj === "odlamek" ? "#c08aff" : "#ff5a4a");
   if (opisy) for (const s of miejsce.strefy) { podpis(p, LOCHY[s.id].nazwa, X(s.x), Z(s.z) - 6, "#ffffff", 13); podpis(p, `poziom ${s.poziom}`, X(s.x), Z(s.z) + 10, s.poziom > postac.poziom + 3 ? "#ff9a8a" : "#a8ffb8", 12, 400); if (postac.ukonczone[s.id]) podpis(p, "✔", X(s.x), Z(s.z) + 27, "#ffe08a", 14); }
-  if (opisy) podpis(p, MIASTA[miejsce.kraina], X(0), Z(0) + 4, "#ffffff", 13);
+  if (opisy && !wyprawa) podpis(p, MIASTA[miejsce.kraina], X(0), Z(0) + 4, "#ffffff", 13);
   for (const x of [miejsce.portal, miejsce.portal2]) if (x) kolo(x.x, x.z, 4, "#ffffff");
   // Drogowskazy: gdy cel jest poza minimapą, gwiazdka stoi na jej brzegu.
   if (!wyprawa) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
@@ -203,7 +222,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
     const m = postac.mapaSkarbu;
     if (m?.kraina === miejsce.kraina && !odlozonaPostac) { p.strokeStyle = "#ff5a4a"; p.lineWidth = 2; p.setLineDash([5, 4]); p.beginPath(); p.arc(X(m.bx), Z(m.bz), 18 * skala, 0, 7); if (!m.widziany) p.stroke(); p.setLineDash([]); const [sx, sz] = m.widziany ? [m.x, m.z] : [m.bx, m.bz]; podpis(p, m.widziany ? "✖" : "?", X(sx), Z(sz) + 6, "#ff5a4a", opisy ? 20 : 15, 800); }
   }
-  if (miejsce.skrzynia && !miejsce.skrzynia.otwarta) kolo(miejsce.skrzynia.x, miejsce.skrzynia.z, 3.5, "#ffd24a");
+  for (const s of skrzynie()) if (!s.otwarta && znane(s)) kolo(s.x, s.z, 3.5, "#ffd24a");
   p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-bohater.kat + Math.PI); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
 }
 
@@ -447,7 +466,7 @@ function rysujOknoMapy() {
   return [el("p", nazwaMiejsca()), ...mapa, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
     !wyprawa && el("h3", "Szybka podróż"), !wyprawa && el("div", "", "wybor", miejsce.strefy.map((s) => guzik(postac.odwiedzone[s.id] ? LOCHY[s.id].nazwa : "🔒 Nieodkryte", () => podrozuj(s), !postac.odwiedzone[s.id] || !w || Boolean(podopieczny)))),
     !wyprawa && el("p", `Sekrety tej krainy: ${sekretyKrainy().filter((s) => s.znaleziony).length} z ${sekretyKrainy().length}. Szukaj w dziczy i na krańcach świata: skrzyń, kamiennych kręgów i jaskiń.`),
-    el("h3", "Stajnia"), kafleStajni(), el("p", "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
+    el("h3", "Stajnia"), kafleStajni(), el("p", miejsce.mgla ? `🚩 wejście, 🚪 przejście w dół, żółte kropki to skrzynie, a błękitne to wydarzenia. ${wyprawa.mapa ? "Szary zarys pochodzi z kupionej mapy." : "Resztę planu odkryjesz, zwiedzając."} Znak „?” to miejsce, w którym coś się nie zgadza.` : "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
 }
 function rysujOsiagniecia() {
   return [el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];

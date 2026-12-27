@@ -1,6 +1,8 @@
 // Faktury i materiały tworzone w kodzie: podłoże, liście, trawa na wietrze i wspólny materiał modeli.
 
-const WSPOLNE = { czas: { value: 0 }, bohater: { value: new THREE.Vector3(0, 999, 0) }, droga: { value: new THREE.Color("#b89a6a") }, bruk: { value: new THREE.Color("#a8a29a") }, konceDrog: { value: Array.from({ length: 5 }, () => new THREE.Vector2()) }, zasiegTrawy: { value: 34 } };
+const WSPOLNE = { czas: { value: 0 }, bohater: { value: new THREE.Vector3(0, 999, 0) }, droga: { value: new THREE.Color("#b89a6a") }, bruk: { value: new THREE.Color("#a8a29a") }, konceDrog: { value: Array.from({ length: 5 }, () => new THREE.Vector2()) }, zasiegTrawy: { value: 34 }, mglaWojny: { value: null }, mglaZasieg: { value: 0 } };
+const BEZ_MGLY = WSPOLNE.mglaWojny.value = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat);
+BEZ_MGLY.needsUpdate = true;
 const POWTORZENIE = 7; // tyle metrów ma jeden kafel faktury podłoża
 
 // Gładki szum, który powtarza się co `okres` komórek, więc kafle łączą się bez szwu.
@@ -83,8 +85,15 @@ vec4 wSwiecie = vec4(transformed, 1.);
 wSwiecie = instanceMatrix * wSwiecie;
 #endif
 vSwiat = (modelMatrix * wSwiecie).xyz;`;
+// Mgła wojny z labirynt.js: nieodkryte miejsca toną w ciemnym dymie, a odkryte, ale niewidoczne teraz, są przygaszone.
+const MGLA_GLSL = `
+if (mglaZasieg > 0.) { float odk = texture2D(mglaWojny, vMgla / mglaZasieg + .5).r; vec2 q = vMgla * .16; float dym = sin(q.x + mglaCzas * .22 + sin(q.y * 1.3 - mglaCzas * .17) * 1.6) * sin(q.y * 1.1 + mglaCzas * .13 + sin(q.x * .9) * 1.4) * .5 + .5;
+  vec3 kolorM = gl_FragColor.rgb; float jasnosc = dot(kolorM, vec3(.3, .59, .11)); kolorM = mix(mix(vec3(jasnosc), kolorM, .55) * .5, kolorM, smoothstep(.46, .95, odk));
+  gl_FragColor.rgb = mix(vec3(.05, .046, .075) + dym * vec3(.03, .028, .05), kolorM, smoothstep(.03, .43, odk)); }`;
 function dopisz(material, nazwa, zmien) {
-  material.onBeforeCompile = (s) => { Object.assign(s.uniforms, { czas: WSPOLNE.czas, bohaterGry: WSPOLNE.bohater, zasiegTrawy: WSPOLNE.zasiegTrawy }); zmien(s); };
+  material.onBeforeCompile = (s) => { Object.assign(s.uniforms, { czas: WSPOLNE.czas, bohaterGry: WSPOLNE.bohater, zasiegTrawy: WSPOLNE.zasiegTrawy, mglaWojny: WSPOLNE.mglaWojny, mglaZasieg: WSPOLNE.mglaZasieg, mglaCzas: WSPOLNE.czas }); zmien(s);
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vMgla;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvec4 wMgle = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwMgle = instanceMatrix * wMgle;\n#endif\nvMgla = (modelMatrix * wMgle).xz;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vMgla; uniform sampler2D mglaWojny; uniform float mglaZasieg, mglaCzas;").replace("#include <fog_fragment>", "#include <fog_fragment>" + MGLA_GLSL); };
   material.customProgramCacheKey = () => nazwa;
   return material;
 }
@@ -116,7 +125,7 @@ const MATERIAL = materialBryl(true), MATERIAL_POSTACI = materialBryl(false);
 // Trafiona postać na chwilę się rozjaśnia, ale nadal widać jej kształt i kolory.
 const MATERIAL_TRAFIENIA = materialBryl(false);
 MATERIAL_TRAFIENIA.emissive.set("#ff9a78"); MATERIAL_TRAFIENIA.emissiveIntensity = 0.55;
-const MATERIAL_SWIATLA = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+const MATERIAL_SWIATLA = dopisz(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), "swiatla", () => {});
 
 // Posadzki lochów. Numer na liście plus 2 to wartość „naga”, a pierwsza wolna liczba za listą to skały za murami.
 const RODZAJE_POSADZEK = ["bruk", "plyty", "skala", "deski", "lod", "mech", "piasek", "blachy"];

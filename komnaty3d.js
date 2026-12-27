@@ -58,27 +58,30 @@ function zranObiekt(o, ile) {
   if (o.zycie <= 0) { o.model.visible = false; rozprysnij(o.x, 1.6, o.z, "lod", 60, 9); zagrajDzwiek("lod"); dziennik("Kryształ pękł. Nagroda przepadła.", "#ff9a8a"); }
 }
 function dolozFale() {
-  const { loch } = wyprawa, m = mieszkancy(loch), u = UKLADY[miejsce.uklad], [x, z] = u.grupy.at(-1), lista = [m[1], m[0], m[0], ...(wyprawa.rozmiar ? [m[1]] : [])];
+  const { loch } = wyprawa, m = mieszkancy(loch), u = miejsce.plan, [x, z] = u.grupy.at(-1), lista = [m[1], m[0], m[0], ...(wyprawa.rozmiar ? [m[1]] : [])];
   zagrajDzwiek("sztuczka"); oglos("Nadchodzą kolejni!", miejsce.komnata.krysztal ? "Broń kryształu." : "To była zasadzka.");
   lista.forEach((id, i) => { const w = dodajWroga(id, x + Math.cos(i * 1.7) * 3, z + Math.sin(i * 1.7) * 3, poziomWyprawy(), { sila: miejsce.silaKomnaty }); wypchnij(w, 0.7); rozprysnij(w.x, 0.7, w.z, "mrok", 16); rozzlosc(w, bohater); });
   celujWKrysztal();
 }
-function celujWKrysztal() { const o = miejsce.komnata.krysztal; if (o?.zycie > 0) wrogowie.forEach((w, i) => { if (!w.martwy && i % 3 !== 2) { w.stan = "goni"; w.cel = o; } }); }
+function celujWKrysztal() { const o = miejsce.komnata.krysztal; if (o?.zycie > 0) wrogowie.forEach((w, i) => { if (!w.martwy && !w.tlo && i % 3 !== 2) { w.stan = "goni"; w.cel = o; } }); }
 // Dodatkowa skrzynia za zagadkę albo obronę.
 function wreczSkrzynie(powod) {
   oglos("Udało się!", powod);
-  const u = UKLADY[miejsce.uklad];
-  postawSkrzynie(...u.skrzynia);
-  slup(u.skrzynia[0], u.skrzynia[1], "swiatlo", 1.4);
+  const p = miejsce.plan.nagroda || miejsce.plan.skrzynia;
+  postawSkrzynie(...p);
+  slup(p[0], p[1], "swiatlo", 1.4);
 }
 
 function ruszKomnate(dt) {
   const k = miejsce.komnata;
   if (!k) return;
   k.t += dt;
-  const walka = wyprawa.stan === "walka", o = k.krysztal;
-  if (o) { o.model.children[1].rotation.y += dt; if (walka && !k.start && k.t > 1) { k.start = true; celujWKrysztal(); } }
-  if (k.wlasciciel && walka && k.t > 1.9) {
+  const walka = wyprawa.stan === "walka", o = k.krysztal, [gx, gz] = miejsce.plan.grupy.at(-1);
+  // W labiryncie komnata zaczyna działać dopiero wtedy, gdy bohater dojdzie do sali z przejściem.
+  const naMiejscu = !miejsce.mgla || Math.hypot(bohater.x - gx, bohater.z - gz) < 11 && widac(bohater, { x: gx, z: gz });
+  if (miejsce.mgla && naMiejscu && !k.ogloszona) { k.ogloszona = true; const r = RODZAJE_KOMNAT[k.rodzaj]; if (walka && r.opis) oglos(`${r.ikona} ${r.nazwa}`, r.opis); }
+  if (o) { o.model.children[1].rotation.y += dt; if (walka && naMiejscu && !k.start && k.t > 1) { k.start = true; celujWKrysztal(); } }
+  if (k.wlasciciel && walka && naMiejscu && k.t > 1.9) {
     // Pułapki: kolce tam, gdzie bohater idzie, i smugi strzał w poprzek.
     k.t = 0; k.ktora = (k.ktora || 0) + 1;
     const w = k.wlasciciel, b2 = bohater;
@@ -114,7 +117,7 @@ function nagrodaKomnaty() {
   if (!k) return;
   if (k.krysztal?.zycie > 0) wreczSkrzynie("Kryształ ocalał i dzieli się tym, co przechował.");
   const n = RODZAJE_KOMNAT[k.rodzaj].nagroda;
-  if (n) polozLup(UKLADY[miejsce.uklad].wy.reduce((_, v, i, w) => ({ x: w[0], z: w[1] + 3 })), { zloto: Math.round((3 + poziomWyprawy() * 1.3) * 5 * n) });
+  if (n) polozLup(miejsce.plan.wy.reduce((_, v, i, w) => ({ x: w[0], z: w[1] + 3 })), { zloto: Math.round((3 + poziomWyprawy() * 1.3) * 5 * n) });
 }
 // Rozwidlenie: dwa portale i dwie różne komnaty do wyboru. Nie przed strażnikiem ani bossem.
 function rozwidlenie() {

@@ -27,6 +27,20 @@ function kierunekUcieczki() {
   return { kat: najlepszy, pilne: zostalo < 0.42 || wynik / RUCH.predkosc > zostalo };
 }
 
+// Dokąd iść we mgle: z mapą prosto do przejścia, bez mapy do najbliższej nieodwiedzonej sali, a na końcu do straży.
+function dokadZwiedzac() {
+  const { plan } = miejsce.mgla, straz = wrogowie.find((x) => !x.martwy && !x.tlo);
+  if (wyprawa.mapa && !plan.koniec.odkryta) return plan.koniec;
+  if (plan.koniec.odkryta && straz) return straz;
+  const teraz = miejsce.mgla.dokad;
+  if (teraz && !teraz.odkryta) return teraz;
+  const koszt = kosztyDrogi(bohater), blisko = (s) => Math.min(...miejsce.wezly.filter((x) => odleglosc(x, s) < 3.5).map((x) => koszt.get(x)), Infinity);
+  return (miejsce.mgla.dokad = plan.sale.filter((x) => !x.odkryta).sort((x, y) => blisko(x) - blisko(y))[0]) || straz;
+}
+
+// Strzelec cofa się tylko wtedy, gdy ma za plecami miejsce. Pod ścianą stoi i strzela.
+function maGdzieCofnac(w) { const a = katDo(w, bohater); return [1.5, 3].every((d) => wolneMiejsce(bohater.x + Math.sin(a) * d, bohater.z + Math.cos(a) * d, 0.6)); }
+
 function myslAutomat(dt) {
   const b2 = bohater;
   if (b2.martwy) { ruchAutomatu = [0, 0]; return; }
@@ -36,11 +50,12 @@ function myslAutomat(dt) {
   if (u) { ruchAutomatu = [Math.sin(u.kat), Math.cos(u.kat)]; if (u.pilne) przewrot(...ruchAutomatu); return; }
   const daleko = klasa().zasieg > 5;
   let w = cel && !cel.martwy && !(cel.ukryty > 0) ? cel : najblizszy(28);
-  if (wyprawa && !w) w = wrogowie.filter((x) => !x.martwy && !(x.ukryty > 0)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0];
-  if (wyprawa && !w && wrogowie.some((x) => !x.martwy)) { ruchAutomatu = [0, 0]; return; }
+  if (wyprawa && !w && !miejsce.mgla) w = wrogowie.filter((x) => !x.martwy && !(x.ukryty > 0)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0];
+  if (miejsce.mgla && w?.schowany) { const blizej = najblizszy(28); if (blizej || w.stan !== "goni" || odleglosc(w, b2) > 14) cel = w = blizej; }
+  if (wyprawa && !w && !miejsce.mgla && wrogowie.some((x) => !x.martwy)) { ruchAutomatu = [0, 0]; return; }
   if (wyprawa && !w) {
-    const s = miejsce.skrzynia, k = miejsce.komnata, r = k?.runy && !k.koniec ? k.runy[k.kolejnosc[k.krok]] : null, d = s && !s.otwarta ? s : r ? r : lupy.find((l) => l.sprzet && !plecakPelny()) || miejsce.portal;
-    if (s && !s.otwarta && odleglosc(b2, s) < 2.6) otworzSkrzynie();
+    const s = skrzynie().filter((x) => !x.otwarta && odkryte(x)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0], k = miejsce.komnata, r = k?.runy && !k.koniec && (!miejsce.mgla || miejsce.portal) ? k.runy[k.kolejnosc[k.krok]] : null, d = s || r || lupy.find((l) => l.sprzet && !plecakPelny() && odkryte(l)) || miejsce.portal || miejsce.mgla && dokadZwiedzac();
+    if (s && odleglosc(b2, s) < 2.6) otworzSkrzynie();
     ruchAutomatu = d && !(d === r && odleglosc(b2, r) < 0.4) ? kuCelowi(d) : [0, 0];
     return;
   }
@@ -48,8 +63,8 @@ function myslAutomat(dt) {
   if (!w || (w.stan !== "goni" && w.rodzaj !== "boss")) w = wrogowie.filter((x) => !x.martwy && x.stan === "goni" && odleglosc(x, b2) < 20).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0] || w;
   if (!w || (!wyprawa && postac.poziom + 6 < w.poziom && w.stan !== "goni")) { ruchAutomatu = [0, 0]; return; }
   cel = w;
-  const zaMurem = miejsce.odcinki && !UKLADY[miejsce.uklad].most && !widac(b2, w), d = odleglosc(b2, w) - w.r + (zaMurem ? 40 : 0), zasieg = klasa().zasieg;
-  ruchAutomatu = d > zasieg * 0.85 ? kuCelowi(w) : daleko && d < 3.5 && w.stan === "goni" && b2.atak < 0 ? kuCelowi({ x: 2 * b2.x - w.x, z: 2 * b2.z - w.z }) : [0, 0];
+  const zaMurem = miejsce.odcinki && !miejsce.plan.most && !widac(b2, w), d = odleglosc(b2, w) - w.r + (zaMurem ? 40 : 0), zasieg = klasa().zasieg;
+  ruchAutomatu = d > zasieg * 0.85 ? kuCelowi(w) : daleko && d < 3.5 && w.stan === "goni" && b2.atak < 0 && maGdzieCofnac(w) ? kuCelowi({ x: 2 * b2.x - w.x, z: 2 * b2.z - w.z }) : [0, 0];
   automatMysli -= dt;
   if (automatMysli <= 0 && d < Math.max(zasieg, 7)) {
     automatMysli = 0.25;

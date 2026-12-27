@@ -129,6 +129,7 @@ function pozaStwora(model, r, s) {
       noga(c1.nogaL, 0, 0); noga(c1.nogaP, Math.PI, 0.55); noga(c1.nogaTL, Math.PI, 2.5); noga(c1.nogaTP, 0, 2);
     }
   }
+  if (model.rodzaj === "mimik") c1.wieko.rotation.x = -0.25 - ile * 0.25 * Math.abs(Math.sin(p)) - (r.zamach > 0 ? r.zamach * 1.1 : a >= 0 ? Math.max(0, 1 - Math.abs(a - 0.2) * 4) : 0) - Math.abs(Math.sin(t * 3)) * 0.12;
   if (c1.skrzydloL) { const m = lata ? Math.sin(t * (model.rodzaj === "zywaKsiega" ? 8 : 13)) * 0.6 : Math.sin(t * 2.2) * 0.16 + 0.1; c1.skrzydloL.rotation.z = m; c1.skrzydloP.rotation.z = -m; }
   if (c1.rekaL) { c1.rekaL.rotation.set(-Math.sin(p) * A * 0.8 - 0.12, 0, 0.1); c1.rekaP.rotation.set(Math.sin(p) * A * 0.8 - 0.12, 0, -0.1); }
   if (c1.bron) c1.bron.rotation.set(0.6 + ile * 0.3, 0, 0);

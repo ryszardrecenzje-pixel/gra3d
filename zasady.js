@@ -13,7 +13,7 @@ const nowaPostac = (klasa) => ({
   druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: 0, decyzje: {},
   koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tropy: 0, tytani: {}, relikwie: [], rekordOtchlani: 0,
   samouczek: 0, rywale: [], ostatniPojedynek: "", widziane: {}, kolejka: [], wspomnienia: [], watki: {},
-  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, stajnia: [], wierzchowiec: null,
+  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, mapyLochow: {}, stajnia: [], wierzchowiec: null,
   imie: losowy(IMIONA), miejsceZapisu: 0, czasZapisu: 0, trwa: null,
 });
 
@@ -41,6 +41,7 @@ const RODZAJE_PREMII = {
   zMagii: "magia dodana do ataku", zSily: "siła dodana do ataku", mnoznikCiosu: "siła ciosu klasy", uderzenia: "uderzenia ciosu klasy", odepchniecie: "odepchnięcie ciosem klasy",
   odnowienie: "czas odnowienia ciosu klasy", drugaSzansa: "przeżywasz śmiertelny cios (raz na 3 minuty)", rzemioslo: "poziom rzemiosła", tansze: "tańsze rzemiosło", arcydzielo: "szansa na lepszą jakość",
   slugaAtak: "atak szkieletu", slugaZycie: "życie szkieletu", slugaPancerz: "pancerz szkieletu", slugaOslona: "ściąganie wrogów na szkielet",
+  rozbrajanie: "mniejsza szansa na mimika", zwiad: "zasięg wzroku w lochach", cichyKrok: "wrogowie w lochach zauważają cię później o",
 };
 const LICZBOWE = ["energia", "uderzenia", "odepchniecie", "rzemioslo"];
 const opisRodzajow = (premie) => Object.entries(premie).map(([id, ile]) => {

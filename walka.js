@@ -48,14 +48,14 @@ function najblizszy(zasieg, od = bohater, pomin = []) {
   for (const w of wrogowie) {
     if (w.martwy || w.ukryty > 0 || pomin.includes(w)) continue;
     const d = odleglosc(od, w) - w.r;
-    if (d > zasieg || miejsce.odcinki && !widac(od, w) && !UKLADY[miejsce.uklad].most) continue;
+    if (d > zasieg || miejsce.odcinki && !widac(od, w) && !miejsce.plan.most) continue;
     const o = d + (od === bohater ? Math.abs(roznicaKatow(katDo(bohater, w), bohater.kat)) * 1.2 : 0);
     if (o < wynik) { wynik = o; najlepszy = w; }
   }
   return najlepszy;
 }
 function celAtaku(zasieg) {
-  if (cel && !cel.martwy && !(cel.ukryty > 0) && odleglosc(bohater, cel) - cel.r <= zasieg && (UKLADY[miejsce.uklad]?.most || widac(bohater, cel))) return cel;
+  if (cel && !cel.martwy && !(cel.ukryty > 0) && odleglosc(bohater, cel) - cel.r <= zasieg && (miejsce.plan?.most || widac(bohater, cel))) return cel;
   const w = najblizszy(zasieg);
   if (w && (!cel || cel.martwy)) cel = w;
   return w;
@@ -415,7 +415,10 @@ function ruszWroga(w, dt) {
   }
   const doBohatera = odleglosc(w, bohater);
   if (doBohatera > 62 && w.stan === "stoi") { w.model.grupa.visible = false; return; }
-  w.model.grupa.visible = true;
+  // We mgle wojny wrogów nie widać, a daleko od bohatera stoją i nic nie liczą.
+  w.schowany = !!miejsce.mgla && !widoczne(w);
+  w.model.grupa.visible = !w.schowany;
+  if (w.schowany && w.stan === "stoi" && doBohatera > 22 && !(w.trucizna > 0)) return;
   w.blysk -= dt; w.kruchosc -= dt; w.odporny -= dt;
   blysnij(w.model, w.blysk > 0);
   if (w.stan === "goni") { if (maCeche(w, "wsciekly")) w.wsciekly = Math.min(2.2, w.wsciekly + 0.02 * dt); if (maCeche(w, "zywotny")) w.zycie = Math.min(w.maks, w.zycie + w.maks * 0.01 * dt); }
@@ -432,8 +435,8 @@ function ruszWroga(w, dt) {
     if (w.wedruje < 0) { w.wedruje = 3 + Math.random() * 6; w.dokad = { x: w.domX + (Math.random() - 0.5) * 7, z: w.domZ + (Math.random() - 0.5) * 7 }; }
     if (w.dokad && odleglosc(w, w.dokad) > 0.5) { idzie = 0.45; idzDo(w, w.dokad, 1.8 * dt); }
     // Dużo słabsi wrogowie boją się zacząć walkę.
-    const wzrok = w.rodzaj === "boss" ? 40 : miejsce.rodzaj === "loch" ? (widac(w, bohater) ? 15 : 0) : postac.poziom > w.poziom + 12 ? 0 : w.poziom <= 2 ? 5 : 9;
-    if (!bohater.martwy && doBohatera < wzrok && !wBezpiecznym()) rozzlosc(w, bohater);
+    const wzrok = miejsce.rodzaj === "loch" ? ({ boss: 15, elita: 9 }[w.rodzaj] || 7.5) * (1 - premia("cichyKrok")) : w.rodzaj === "boss" ? 40 : postac.poziom > w.poziom + 12 ? 0 : w.poziom <= 2 ? 5 : 9;
+    if (!bohater.martwy && doBohatera < wzrok && !wBezpiecznym() && widac(w, bohater)) rozzlosc(w, bohater);
   } else if (w.stan === "wraca") {
     idzie = 1; idzDo(w, { x: w.domX, z: w.domZ }, 8 * dt); w.zycie = Math.min(w.maks, w.zycie + w.maks * 0.3 * dt);
     if (Math.hypot(w.x - w.domX, w.z - w.domZ) < 1) w.stan = "stoi";
@@ -462,7 +465,8 @@ function polujWrog(w, dt) {
   if (w.zlodziej) return uciekaj(w, dt);
   if (w.cel?.obiekt ? w.cel.zycie <= 0 : w.cel === sluga ? !sluga : w.cel !== bohater) w.cel = bohater;
   const c1 = w.cel, d = odleglosc(w, c1), zDomu = Math.hypot(w.x - w.domX, w.z - w.domZ), boss = w.rodzaj === "boss";
-  if (bohater.martwy || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
+  // W labiryncie pościg kończy się, gdy ofiara zniknie za murami, więc nie ciągnie się za nią cały loch.
+  if (bohater.martwy || (miejsce.mgla && d > 24 && !widac(w, c1)) || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
   if (w.zamachCzas > 0) {
     // Zamach trwa: wróg stoi, a gracz ma czas na unik.
     w.zamach += dt / w.zamachIle; w.zamachCzas -= dt;
@@ -521,6 +525,7 @@ function zabij(w) {
   if (w.okaz) { odnotuj("elita", w.okaz, w.okaz); polozLup(w, { sprzet: losowyLup(w.poziom, w.strefa, "rzadki") }); }
   if (w.rodzaj === "boss" && iskra) iskraMowi(losowy(GADANIE_ISKRY.zwyciestwo));
   if (!w.bezLupow) wyrzucLupy(w);
+  w.poSmierci?.();
   if (w.gniazdo) { w.gniazdo.zywi--; if (w.gniazdo.zywi <= 0) w.gniazdo.czas = w.gniazdo.odnowienie; }
   if (w.rodzaj === "boss") { wstrzasnij(0.7); pierscien(w.x, w.z, 9, "swiatlo", 0.8); if (PRZECIWNICY[w.id].tajny || Object.values(LOCHY).some((l) => l.tajny?.boss === w.id)) postac.licznik.tajni++; }
   sprawdzOsiagniecia();
@@ -597,7 +602,7 @@ function ruszPociski(dt) {
     p.model.position.set(p.x, p.y, p.z); p.model.rotation.y = p.kat;
     if (p.wid?.pocisk) { const s = p.model.children[0]; if (p.wid.pocisk[3]) s.rotation.x += dt * 12; else if (p.wid.obrotPocisku) s.rotation.x = Math.PI / 2; for (let i = 0; i < 2; i++) czastka(p.x + (Math.random() - 0.5) * 0.3, p.y + (Math.random() - 0.5) * 0.3, p.z + (Math.random() - 0.5) * 0.3, 0, 0.4, 0, p.wid.pocisk[1], 0.4, 0); }
     if (Math.random() < dt * 40) czastka(p.x, p.y, p.z, 0, 0.3, 0, p.kolor, 0.3, 0);
-    let koniec = p.zasieg <= 0 || miejsce.odcinki && !UKLADY[miejsce.uklad].most && (wnetrze(p.x, p.z)[0] < -0.3 || !p.nasz && miejsce.kolumny.some((k) => Math.hypot(k.x - p.x, k.z - p.z) < k.r));
+    let koniec = p.zasieg <= 0 || miejsce.odcinki && !miejsce.plan.most && (wnetrze(p.x, p.z)[0] < -0.3 || !p.nasz && miejsce.kolumny.some((k) => Math.hypot(k.x - p.x, k.z - p.z) < k.r));
     if (p.nasz) {
       const w = wrogowie.find((x) => !x.martwy && Math.hypot(x.x - p.x, x.z - p.z) < x.r + 0.45);
       if (w) {

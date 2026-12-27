@@ -51,8 +51,9 @@ function rzeczObok() {
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni")) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
   const q = sekretObok() || plonObok();
   if (q) return q;
-  const s = miejsce.skrzynia;
-  if (s && !s.otwarta && odleglosc(s, bohater) < 3 && !wrogowie.some((w) => !w.martwy)) return { opis: "Otwórz skrzynię", zrob: otworzSkrzynie };
+  const s = skrzyniaObok(), { ukryta } = miejsce.mgla?.plan || {};
+  if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };
+  if (ukryta && !ukryta.otwarta && odleglosc(ukryta.sciana, bohater) < 3.2) return { opis: "Rozbij popękaną ścianę", zrob: rozbijSciane };
   return null;
 }
 
@@ -103,13 +104,13 @@ function rozmowaPrzewoznik() {
 }
 
 function rozmowaBrama(id) {
-  const l = LOCHY[id], lista = el("div", "", "warianty");
+  const l = LOCHY[id], lista = el("div", "", "warianty"), mamMape = postac.mapyLochow[id], cenaMapy = Math.round((25 + poziomLochu(id) * 9) * mnoznikCen());
   ROZMIARY.forEach((r, i) => {
     const otwarty = rozmiarOtwarty(id, i), b2 = guzik(`${r.ikona} ${r.nazwa}`, () => { zamknijOkno(); ruszNaWyprawe(id, i); }, !otwarty);
     b2.append(el("small", `${r.opis}. Wrogowie: poziom ${(postac.wybranyKoszmar ? poziomKoszmaru(Math.min(postac.wybranyKoszmar, maksKoszmar())) : poziomLochu(id)) + r.poziom}`), el("small", otwarty ? (ukonczoneRozmiary(id) > i ? "✔ ukończony" : PUNKTY_ZA_ROZMIAR[i] ? `Za pierwsze ukończenie: +${PUNKTY_ZA_ROZMIAR[i]} pkt umiejętności` : "nieukończony") : `🔒 ukończ: ${ROZMIARY[i - 1].nazwa}`));
     lista.append(b2);
   });
-  pokazRozmowe(l.nazwa, [l.wstep, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), wyborKoszmaru(id), lista], []);
+  pokazRozmowe(l.nazwa, [l.wstep, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), wyborKoszmaru(id), lista, el("p", mamMape ? "🗺️ Masz mapę tego lochu. Zużyje się w najbliższej wyprawie." : "🗺️ Mapa pokazuje sale, przejście, skrzynie i wydarzenia na wszystkich piętrach jednej wyprawy. Ukrytych komnat na niej nie ma, bo nikt o nich nie wie.", "ciche")], mamMape ? [] : [[`Kup mapę lochu · ${liczba(cenaMapy)} zł`, () => { if (postac.zloto < cenaMapy) return dziennik("Za mało złota.", "#ff9a8a"); postac.zloto -= cenaMapy; postac.mapyLochow[id] = 1; zagrajDzwiek("moneta"); zapiszGre(); rozmowaBrama(id); }, postac.zloto < cenaMapy]]);
 }
 
 function rozmowaKupiec() {

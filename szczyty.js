@@ -140,6 +140,7 @@ const DROGI_WSPOLNE = [
   } },
   { galaz: "🎒 Wędrówka", opis: "Bogatsze i spokojniejsze wyprawy", dzialy: {
     "🍀 Szczęście": [["nosDoLupow", "👃", "Nos do łupów", { zdobycz: 0.04 }, 5], ["szczesliwaReka", "🎲", "Szczęśliwa ręka", { krytyk: 0.006 }, 5], ["skarbiecWedrowca", "💰", "Skarby wędrowca", { zdobycz: 0.06 }, 5]],
+    "🧰 Zwiad": [["rozbrajanie", "🪤", "Rozbrajanie pułapek", { rozbrajanie: 0.1 }, 5], ["bystreOko", "🔦", "Bystre oko", { zwiad: 0.06 }, 5], ["cichyKrok", "👣", "Cichy krok", { cichyKrok: 0.07 }, 5]],
     "🏃 Kondycja": [["dlugiMarsz", "🥾", "Długi marsz", { energia: 5 }, 5], ["drugiWiatr", "🌬️", "Drugi wiatr", { leczenieProc: 0.008 }, 5], ["zapasSil", "🔋", "Zapas sił", { energia: 8 }, 5]],
     "🗣️ Postawa": [["grozneSpojrzenie", "👁️", "Groźne spojrzenie", { zastraszenie: 0.006 }, 5], ["pewnosc", "🎖️", "Pewność siebie", { obrazenia: 0.01 }, 5], ["legenda", "📯", "Żywa legenda", { zastraszenie: 0.008, zdobycz: 0.02 }, 5]],
   } },

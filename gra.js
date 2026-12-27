@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 10;
+const WERSJA = 11;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -173,7 +173,7 @@ function przygotujSterowanie() {
 // Kliknięcie we wroga wybiera go na cel, a kliknięcie obok obraca postać.
 function wskazCel(z) {
   let najlepszy = null, d = 46;
-  for (const w of wrogowie) { if (w.martwy) continue; const e = naEkran(w.x, w.y + w.skala * 0.9, w.z); if (e) { const q = Math.hypot(e[0] - z.clientX, e[1] - z.clientY); if (q < d) { d = q; najlepszy = w; } } }
+  for (const w of wrogowie) { if (w.martwy || w.schowany) continue; const e = naEkran(w.x, w.y + w.skala * 0.9, w.z); if (e) { const q = Math.hypot(e[0] - z.clientX, e[1] - z.clientY); if (q < d) { d = q; najlepszy = w; } } }
   if (najlepszy) cel = najlepszy;
   const e = naEkran(bohater.x, bohater.y + 1, bohater.z);
   if (e && !najlepszy && bohater.atak < 0) { const x = z.clientX - e[0], y = z.clientY - e[1], c1 = Math.cos(widok.kat), s1 = Math.sin(widok.kat); bohater.kat = Math.atan2(x * c1 + y * s1, -x * s1 + y * c1); }
@@ -220,7 +220,7 @@ function narysujKlatke(dt) {
   rysownik.render(scena, kamera);
   rysujWarstwe(okno ? 0 : dt);
   zegarHud -= dt; zegarZapisu += dt;
-  if (zegarHud <= 0) { zegarHud = 0.08; odswiezHud(); if (!element("mapka").hidden) rysujMape(element("mapka"), 150, wyprawa ? 2.8 : 1.15, wyprawa ? { x: 0, z: 0 } : bohater, false); }
+  if (zegarHud <= 0) { zegarHud = 0.08; odswiezHud(); if (!element("mapka").hidden) rysujMape(element("mapka"), 150, wyprawa ? (miejsce.mgla ? 1.9 : 2.8) : 1.15, wyprawa && !miejsce.mgla ? { x: 0, z: 0 } : bohater, false); }
   if (zegarZapisu > 20) { zegarZapisu = 0; zapiszGre(); }
 }
 

@@ -10,7 +10,9 @@ const rozmiarOtwarty = (id, r) => r <= ukonczoneRozmiary(id);
 
 function ruszNaWyprawe(id, r) {
   const koszmar = Math.min(postac.wybranyKoszmar, maksKoszmar());
-  zacznijWyprawe({ loch: id, rozmiar: r, koszmar });
+  const mapa = Boolean(postac.mapyLochow[id]);
+  delete postac.mapyLochow[id];
+  zacznijWyprawe({ loch: id, rozmiar: r, koszmar, mapa });
   oglos(`${ROZMIARY[r].ikona} ${LOCHY[id].nazwa}`, koszmar ? `😈 Koszmar ${koszmar}` : LOCHY[id].opis);
 }
 // opis: { loch, rozmiar } oraz koszmar, tytan, otchlan albo wyzwanie (osobne pliki).
@@ -46,11 +48,11 @@ function wejdzDoKomnaty() {
   const { loch, rozmiar, komnata, koszmar, tytan, otchlan, wyzwanie } = wyprawa, r = ROZMIARY[rozmiar], t = trescKomnaty(), poziom = poziomWyprawy();
   const sila = wyprawa.pojedynek ? silaRywala(wyprawa.pojedynek) : otchlan || wyzwanie ? 1 : tytan ? LOWY.sila : (r.sila[0] + (r.sila[1] - r.sila[0]) * komnata / (r.komnaty - 1)) * (koszmar ? KOSZMAR.sila : 1);
   posprzatajWalke();
-  const uklad = wybierzUklad(t), rodzaj = rodzajKomnaty(t), u = zbudujKomnate(loch, wyprawa.tajny ? 99 : wyprawa.ziarno + komnata, uklad), pierwsza = u.grupy[0], glowna = u.grupy.at(-1);
+  const rodzaj = rodzajKomnaty(t), labirynt = wLabiryncie(t, rodzaj), uklad = labirynt ? planPietra() : wybierzUklad(t), u = zbudujKomnate(loch, wyprawa.tajny ? 99 : wyprawa.ziarno + komnata, uklad), pierwsza = u.grupy[0], glowna = u.grupy.at(-1);
   if (rodzaj === "kapliczka") t.ids = [];
   if (rodzaj === "skarbiec") { t.skrzynia = true; t.ids = []; t.elitaSkarbu = mieszkancy(loch).at(-1); }
   ustawDrobinki([MOTYWY[loch].pochodnie, 0.2, -0.5]);
-  postawBohatera(...u.we, katDo({ x: u.we[0], z: u.we[1] }, { x: pierwsza[0], z: pierwsza[1] }));
+  postawBohatera(...u.we, katDo({ x: u.we[0], z: u.we[1] }, { x: (u.patrz || pierwsza)[0], z: (u.patrz || pierwsza)[1] }));
   Object.assign(widok, { x: bohater.x, z: bohater.z });
   if (klasa() === KLASY.nekromanta && premia("slugaZycie") >= 0.3) przywolajSluge();
   // Grupa dzieli się: pierwsza połowa czeka bliżej wejścia, reszta głębiej.
@@ -68,24 +70,27 @@ function wejdzDoKomnaty() {
   if (t.boss && !tytan && !otchlan && !wyzwanie && !wyprawa.tajny && !wyprawa.pojedynek) zaplanujScene("boss-" + loch);
   miejsce.silaKomnaty = sila;
   urzadzKomnate(rodzaj, u, poziom, sila);
-  if (RODZAJE_KOMNAT[rodzaj].opis) oglos(`${RODZAJE_KOMNAT[rodzaj].ikona} ${RODZAJE_KOMNAT[rodzaj].nazwa}`, RODZAJE_KOMNAT[rodzaj].opis);
+  if (labirynt) { zaludnijLabirynt(u, poziom, sila); przygotujMgle(u); oglos(`Piętro ${komnata + 1} z ${ileKomnat()}`, t.elita ? "Znajdź przejście w dół. Pilnuje go strażnik." : "Znajdź przejście w dół i pokonaj jego straż."); }
+  else if (RODZAJE_KOMNAT[rodzaj].opis) oglos(`${RODZAJE_KOMNAT[rodzaj].ikona} ${RODZAJE_KOMNAT[rodzaj].nazwa}`, RODZAJE_KOMNAT[rodzaj].opis);
   wyprawa.stan = "walka";
   zapamietajWyprawe();
   odswiezZadania();
 }
 
-function postawSkrzynie(x, z) {
-  if (miejsce.skrzynia && !miejsce.skrzynia.otwarta) return;
+// miejsce.skrzynie: w labiryncie może ich być kilka. opcje.ukryta: skrzynia z ukrytej komnaty, czasem mimik.
+function postawSkrzynie(x, z, opcje = {}) {
+  if (skrzynie().some((s) => !s.otwarta && Math.hypot(s.x - x, s.z - z) < 1.5)) return;
   const model = zbudujModel("skrzynia", ["skrzynia", {}], 1.2);
   model.grupa.position.set(x, 0, z); model.grupa.rotation.y = katDo({ x, z }, { x: 0, z: 0 });
   miejsce.grupa.add(model.grupa);
-  miejsce.skrzynia = { x, z, model };
+  (miejsce.skrzynie ||= []).push({ x, z, model, ...opcje });
   dodajPrzeszkode(x, z, 0.9);
 }
 function ruszWyprawe(dt) {
+  ruszMgle(dt);
   ruszKomnate(dt);
-  if (miejsce.skrzynia?.otwarta && miejsce.skrzynia.kat < 1.6) { miejsce.skrzynia.kat += dt * 4; miejsce.skrzynia.model.czesci.wieko.rotation.x = -miejsce.skrzynia.kat; }
-  if (wyprawa.stan === "walka" && !wrogowie.some((w) => !w.martwy)) komnataCzysta();
+  for (const s of skrzynie()) if (s.otwarta && s.kat < 1.6) { s.kat += dt * 4; s.model.czesci.wieko.rotation.x = -s.kat; }
+  if (wyprawa.stan === "walka" && !zyjeStraz()) komnataCzysta();
   const wPortalu = wyprawa.stan === "portal" && !bohater.martwy && [miejsce.portal, miejsce.portal2].find((p) => p && Math.hypot(bohater.x - p.x, bohater.z - p.z) < 1.6);
   if (wPortalu) {
     if (wPortalu.koniec) return wrocDoKrainy();
@@ -112,7 +117,7 @@ function komnataCzysta() {
   } else if (wyprawa.tajny) wyprawa.czekaTajny = false;
   const koniec = ostatnia && !wyprawa.czekaTajny;
   if (wyprawa.czekaTajny) { wyprawa.komnata--; oglos("Coś jeszcze oddycha w ciemności", "Portal prowadzi głębiej. Czeka tam ktoś ukryty."); }
-  const kolor = koniec ? "#8affb0" : wyprawa.czekaTajny ? "#ff6a8a" : MOTYWY[loch].pochodnie, [px, pz] = UKLADY[miejsce.uklad].wy, dwa = koniec || ostatnia ? null : rozwidlenie();
+  const kolor = koniec ? "#8affb0" : wyprawa.czekaTajny ? "#ff6a8a" : MOTYWY[loch].pochodnie, [px, pz] = miejsce.plan.wy, dwa = koniec || ostatnia ? null : rozwidlenie();
   const postaw = (x, barwa1, dane) => {
     const b2 = new Bryla(), s = new Bryla();
     b2.dodaj(walec(1.7, 1.9, 0.25, 12), "#7a7688", [0, 0.1, 0]);
@@ -144,9 +149,12 @@ function ukonczLoch() {
   sprawdzOsiagniecia();
   zapiszGre();
 }
-function otworzSkrzynie() {
-  const s = miejsce.skrzynia;
+const skrzynie = () => miejsce.skrzynie || [];
+// Skrzynia, którą można teraz otworzyć: blisko i gdy nikt nie goni bohatera.
+const skrzyniaObok = (d = 3) => skrzynie().find((s) => !s.otwarta && odleglosc(s, bohater) < d && !wrogowie.some((w) => !w.martwy && (!miejsce.mgla || w.stan === "goni")));
+function otworzSkrzynie(s = skrzyniaObok()) {
   if (!s || s.otwarta) return;
+  if (s.ukryta) return otworzUkryta(s);
   s.otwarta = true; s.kat = 0;
   const w = { x: s.x, z: s.z + 1.6, id: "kamienGlosu", rodzaj: "elita", poziom: poziomWyprawy(), strefa: wyprawa.loch };
   wyrzucLupy(w);

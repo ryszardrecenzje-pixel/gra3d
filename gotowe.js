@@ -34,14 +34,14 @@ const SPRZETY_LOCHOW = {
   pustka: ["gruz", "gruzowisko", "stolRozbity"], ksiezyc: ["gruz", "skrzynki", "poslanie"], huta: ["beczka", "beczulki", "stojakBroni", "paki"], komety: ["gruz", "gruzowisko", "skrzynki"], korona: ["filar", "stosMonet", "stolZastawiony", "swiece"],
 };
 function rozstawSprzety(loch, ozdoby, los, zasieg, wolno) {
-  const lista = SPRZETY_LOCHOW[loch], stoja = [], u = UKLADY[miejsce.uklad];
+  const lista = SPRZETY_LOCHOW[loch], stoja = [], u = miejsce.plan;
   if (!lista) return;
   // Tylko szerokie sale, z dala od linii między środkiem sali a ważnymi miejscami i sąsiednimi przejściami.
-  const sale = u.odc.filter(([a, b2, c1, d, r]) => a === c1 && b2 === d && r >= 7.5), wazne = [u.we, u.wy, u.skrzynia, u.wydarzenie, ...u.grupy, ...u.odc.flatMap(([a, b2, c1, d]) => [[a, b2], [c1, d]])];
+  const sale = u.odc.filter(([a, b2, c1, d, r]) => a === c1 && b2 === d && r >= (u.labirynt ? 5.4 : 7.5)), wazne = [u.we, u.wy, u.skrzynia, u.wydarzenie, ...u.grupy, ...u.odc.flatMap(([a, b2, c1, d]) => [[a, b2], [c1, d]])];
   const odLinii = (x, z, [a, b2], [c1, d]) => { const dx = c1 - a, dz = d - b2, t = ogranicz(((x - a) * dx + (z - b2) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - a - dx * t, z - b2 - dz * t); };
-  const zBoku = (x, z) => sale.some(([a, b2, , , r]) => Math.hypot(x - a, z - b2) < r - 1) && wazne.every((p, i) => wazne.every((q, j) => j < i || odLinii(x, z, p, q) > 2.4));
+  const zBoku = (x, z) => dalekoOdSkrytki(u, x, z) && sale.some(([a, b2, , , r]) => Math.hypot(x - a, z - b2) < r - 1) && wazne.every((p, i) => wazne.every((q, j) => j < i || odLinii(x, z, p, q) > 2.4));
   // Stoją grupkami przy ścianach, tak jak ktoś by je naprawdę zostawił.
-  for (let i = 0; i < 260 && stoja.length < 5; i++) {
+  for (let i = 0; i < (u.labirynt ? 700 : 260) && stoja.length < (u.labirynt ? 7 : 5); i++) {
     const a = los() * 6.3, d = Math.sqrt(los()) * zasieg, x = Math.sin(a) * d, z = Math.cos(a) * d, w = wnetrze(x, z)[0];
     if (w < 1.3 || w > 2.8 || !zBoku(x, z) || !wolno(x, z, 1.3) || stoja.some(([q, y]) => Math.hypot(q - x, y - z) < 7)) continue;
     stoja.push([x, z]);
