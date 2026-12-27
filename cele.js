@@ -79,7 +79,7 @@ function celObok() {
 }
 function zrobCel(c1) {
   const { c2 } = c1;
-  if (wrogowie.some((w) => !w.martwy && w.stan === "goni" && odleglosc(w, bohater) < 14)) return napisNad(bohater, "Najpierw rozpraw się z wrogami", "#ffd8a0", 15);
+  if (["eskorta", "obrona"].includes(c2.typ) && wrogowie.some((w) => !w.martwy && w.stan === "goni" && odleglosc(w, bohater) < 14)) return napisNad(bohater, "Najpierw rozpraw się z wrogami", "#ffd8a0", 15);
   if (c2.typ === "zbierz") { usunCel(c1); rozprysnij(c1.x, c1.y + 0.6, c1.z, "swiatlo", 14); zagrajDzwiek("moneta"); napisNad(bohater, `${c2.ikona} ${c2.nazwa}`, "#ffe9a0", 16); return odnotuj("zbierz", c2.co); }
   if (c2.typ === "slad") {
     const nr = c1.ile[c1.i] || 0, tekst = c2.teksty[Math.min(nr, c2.teksty.length - 1)];

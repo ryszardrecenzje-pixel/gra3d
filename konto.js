@@ -19,6 +19,7 @@ const OSIAGNIECIA = {
   gleboko: { ikona: "🕳️", nazwa: "Bez dna", opis: "Zejdź na 25. piętro Otchłani", warunek: (p) => p.rekordOtchlani >= 25 },
   koszmar: { ikona: "😈", nazwa: "Nie budź mnie", opis: "Ukończ loch w Koszmarze 5", warunek: (p) => Object.values(p.koszmary).some((n) => n >= 5) },
   tytan: { ikona: "👣", nazwa: "Większy pada głośniej", opis: "Pokonaj tytana", warunek: (p) => Object.keys(p.tytani).length >= 1 },
+  pojedynek: { ikona: "🤝", nazwa: "Bez urazy", opis: "Wygraj pojedynek z bohaterem znajomego", warunek: (p) => (p.licznik.pojedynki || 0) >= 1 },
   odkrywca: { ikona: "🧭", nazwa: "Tego nie ma na mapie", opis: "Odkryj 10 sekretów świata", warunek: (p) => Object.keys(p.sekrety).length >= 10 },
   wszystkieSekrety: { ikona: "🗺️", nazwa: "Świat bez tajemnic", opis: "Odkryj wszystkie 34 sekrety", warunek: (p) => Object.keys(p.sekrety).length >= 34 },
   wedkarz: { ikona: "🎣", nazwa: "Taaaka ryba", opis: "Złów 25 ryb", warunek: (p) => (p.licznik.ryby || 0) >= 25 },

@@ -10,6 +10,7 @@ Przeglądarkowa gra RPG z walką w czasie rzeczywistym, widziana z góry pod sko
 - dzień, noc i pogoda, łowienie ryb, zbieranie ziół i rud, 7 wierzchowców, 34 ukryte sekrety i mapy skarbów
 - muzyka tworzona na żywo w kodzie, inna w każdej krainie, w walce i przy bossach
 - samouczek, zmiana klawiszy, pad, sterowanie dotykiem i cztery wielkości interfejsu
+- pojedynki z bohaterami znajomych: wystarczy wysłać kod
 - specjalizacje, talenty i biegłości, runy, eliksiry i bomby, towarzysze, obóz, reputacja i wydarzenia z wyborem
 - po głównej opowieści: Nowa gra plus, Koszmar bez końca, Otchłań, łowy na tytanów i wyzwanie dnia
 - bujny świat rysowany w kodzie: trawa na wietrze, lasy, stawy i miasta pełne mieszkańców i zwierząt

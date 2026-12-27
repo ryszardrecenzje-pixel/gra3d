@@ -57,7 +57,7 @@ function wrocDoWyprawy() {
   oglos("Wracasz na szlak", nazwaMiejsca());
 }
 function zapytajOWyprawe() {
-  const t = postac.trwa, gdzie = t.otchlan ? `Otchłań, piętro ${t.komnata + 1}` : t.tytan ? `legowisko: ${PRZECIWNICY[t.tytan].nazwa}` : `${LOCHY[t.loch].nazwa}, komnata ${t.komnata + 1}`;
+  const t = postac.trwa, gdzie = t.pojedynek ? `pojedynek, ${t.pojedynek.imie}` : t.jaskinia ? "ukryta jaskinia" : t.otchlan ? `Otchłań, piętro ${t.komnata + 1}` : t.tytan ? `legowisko: ${PRZECIWNICY[t.tytan].nazwa}` : `${LOCHY[t.loch].nazwa}, komnata ${t.komnata + 1}`;
   pokazRozmowe("Niedokończona wyprawa", [`Ostatnio przerwano ją tutaj: ${gdzie}.`, t.oplata ? el("p", `Powrót kosztuje ${liczba(t.oplata)} złota.`, "ciche") : null], [["Wróć do lochu", wrocDoWyprawy], ["Zostań w mieście", () => { postac.trwa = null; zamknijOkno(); }]]);
 }
 
