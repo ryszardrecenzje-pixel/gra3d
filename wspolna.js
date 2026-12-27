@@ -119,6 +119,8 @@ function odGoscia(l, d) {
   else if (d.r === "znak" && typeof d.id === "string" && Object.hasOwn(ZNAKI_GRACZA, d.id)) { pokazZnak(l.nr, d.id); wyslijWszystkim("pewny", { r: "znak", nr: l.nr, id: d.id }, l); }
   else if (d.r === "wsparcie") { const x = sprawdzWsparcie(d); przyjmijWsparcie(l.nr, x); wyslijWszystkim("pewny", { ...x, nr: l.nr }, l); }
   else if (d.r === "kr") { const x = sprawdzKraine(d); if (x) { przyjmijKraine(l.nr, x); wyslijWszystkim("pewny", { ...x, nr: l.nr }, l); } }
+  else if (d.r === "sz") { const x = sprawdzSzlak(d); if (x) { przyjmijSzlak(l.nr, x); wyslijWszystkim("pewny", { ...x, nr: l.nr }, l); } }
+  else if (d.r === "bil") { const x = sprawdzBilans(d); if (x) { przyjmijBilans(l.nr, x); wyslijWszystkim("pewny", { ...x, nr: l.nr }, l); } }
   else if (d.r === "do") podajDalej(l, d);
   else lochOdGoscia(l, d);
 }
@@ -143,6 +145,8 @@ function odGospodarza(l, d) {
   else if (d.r === "znak" && dobryNumer(d.nr) && typeof d.id === "string") pokazZnak(d.nr, d.id);
   else if (d.r === "wsparcie" && dobryNumer(d.nr)) przyjmijWsparcie(d.nr, sprawdzWsparcie(d));
   else if (d.r === "kr" && dobryNumer(d.nr)) { const x = sprawdzKraine(d); if (x) przyjmijKraine(d.nr, x); }
+  else if (d.r === "sz" && dobryNumer(d.nr)) { const x = sprawdzSzlak(d); if (x) przyjmijSzlak(d.nr, x); }
+  else if (d.r === "bil" && dobryNumer(d.nr)) { const x = sprawdzBilans(d); if (x) przyjmijBilans(d.nr, x); }
   else if (d.r === "od" && dobryNumer(d.nr)) odOsoby(d.nr, d.d);
   else lochOdGospodarza(l, d);
 }
@@ -332,7 +336,7 @@ function nadajWspolna() {
   if (!wspolna || wspolna.stan !== "gra") return;
   const r = { r: "ruch", ...mojRuch() };
   wyslijWszystkim("szybki", wspolna.gospodarz ? { ...r, nr: 0 } : r);
-  nadajLoch(teraz); nadajKraine(teraz);
+  nadajLoch(teraz); nadajKraine(teraz); nadajSzlak(teraz);
   // Nowy sprzęt, strój albo poziom: znajomi muszą zobaczyć nowy wygląd.
   if (teraz - zegarKarty > 2000) { zegarKarty = teraz; const k = nazwaKarty(); if (k !== mojaKarta) { mojaKarta = k; wyslijWszystkim("pewny", wspolna.gospodarz ? { r: "osoba", nr: 0, karta: k } : { r: "ja", wersja: WSPOLNA.wersja, karta: k }); } }
 }

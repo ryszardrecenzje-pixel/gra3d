@@ -40,7 +40,7 @@ function zranOsobe(o, ile, w) { zglos("rana", o.nr, Math.round(ile), w?.nr ?? 0)
 const opisWroga = (w) => [w.nr, w.id, w.rodzaj, w.poziom, Math.round(w.maks), Math.round(w.zycie), zaokr(w.x), zaokr(w.z), zaokr(w.kat), Math.round(w.sila), w.cechy || [], (w.tlo ? 1 : 0) + (w.straznik ? 2 : 0) + (w.zlodziej ? 4 : 0), Math.round(w.doswiadczenie)];
 function opisPietra() {
   const { loch, rozmiar, koszmar, ziarno, komnata, tajny, mapa, pietro: f } = wyprawa;
-  return { r: "pietro", f, loch, rozmiar, koszmar, ziarno, komnata, tajny: tajny ? 1 : 0, mapa: mapa ? 1 : 0, druzyna: wyprawa.druzyna, poziom: poziomWyprawy(), ...opisTajemnic(), wr: wrogowie.filter((w) => !w.martwy).map(opisWroga) };
+  return { r: "pietro", f, loch, rozmiar, koszmar, ziarno, komnata, tajny: tajny ? 1 : 0, mapa: mapa ? 1 : 0, druzyna: wyprawa.druzyna, sila: wyprawa.silaDruzyny ?? 1, poziom: poziomWyprawy(), ...opisTajemnic(), wr: wrogowie.filter((w) => !w.martwy).map(opisWroga) };
 }
 const opisZaproszenia = (nowy) => ({ r: "lochInfo", loch: wyprawa.loch, rozmiar: wyprawa.rozmiar, komnata: wyprawa.komnata, poziom: poziomWyprawy(), nowy: nowy ? 1 : 0 });
 function wyslijPietro(l) { for (const w of wrogowie) w.nr ||= ++nrWroga; l.wLochu = true; wyslijDo(l, "pewny", opisPietra()); }
@@ -235,7 +235,7 @@ function wczytajPietro(d) {
   }
   wspolna.czekam = false; przerwijPowrot("");
   if (okno && !trwaScena) { okno = null; element("zaslona").hidden = true; }
-  wyprawa = { loch: d.loch, rozmiar: d.rozmiar, koszmar: ogranicz(Math.round(Number(d.koszmar)) || 0, 0, 999), ziarno: d.ziarno, komnata: d.komnata, tajny: Boolean(d.tajny), mapa: Boolean(d.mapa), stan: "walka", poczatek: stara.poczatek ?? czasGry, dary: stara.dary, doWyboru: stara.doWyboru, zOltarza: stara.zOltarza, punkt: stara.punkt, zdarzenia: stara.zdarzenia, zabrane: stara.zabrane, zagadkaGospodarza: d.zag, zdarzenieGospodarza: d.zdarz, wspolny: true, druzyna: ogranicz(Math.round(Number(d.druzyna)) || 1, 1, WSPOLNA.osob), gosc: true, pietro: d.f, poziomGospodarza: d.poziom };
+  wyprawa = { loch: d.loch, rozmiar: d.rozmiar, koszmar: ogranicz(Math.round(Number(d.koszmar)) || 0, 0, 999), ziarno: d.ziarno, komnata: d.komnata, tajny: Boolean(d.tajny), mapa: Boolean(d.mapa), stan: "walka", poczatek: stara.poczatek ?? czasGry, stat: stara.stat, silaDruzyny: SILY_DRUZYNY[d.sila] ? d.sila : 1, dary: stara.dary, doWyboru: stara.doWyboru, zOltarza: stara.zOltarza, punkt: stara.punkt, zdarzenia: stara.zdarzenia, zabrane: stara.zabrane, zagadkaGospodarza: d.zag, zdarzenieGospodarza: d.zdarz, wspolny: true, druzyna: ogranicz(Math.round(Number(d.druzyna)) || 1, 1, WSPOLNA.osob), gosc: true, pietro: d.f, poziomGospodarza: d.poziom };
   przeliczPostac();
   wejdzDoKomnaty();
   for (const e of d.wr.slice(0, 140)) dodajObcego(e);
@@ -328,7 +328,7 @@ function ruszWspolnyLoch(dt) {
     if ((o.podnoszony = (o.podnoszony || 0) + dt) < LOCH_WSPOLNY.podnoszenie) continue;
     o.podnoszony = -1.5; // chwila, zanim przyjdzie wiadomość, że już stoi
     if (wspolna.gospodarz) podniesOsobe(o.nr); else wyslijDo([...wspolna.lacza.values()][0], "pewny", { r: "podnies", f: wyprawa.pietro, nr: o.nr });
-    slup(o.x, o.z, "swiatlo", 1.1); postac.licznik.podniesieni = (postac.licznik.podniesieni || 0) + 1;
+    slup(o.x, o.z, "swiatlo", 1.1); postac.licznik.podniesieni = (postac.licznik.podniesieni || 0) + 1; policz("podniesieni");
   }
   if (goscLochu() || !bohater.martwy) return void (wyprawa.wszyscyLeza = 0);
   if (!graWspolnie()) { if (!wyprawa.przegrana) { wyprawa.przegrana = true; const s = Math.min(postac.doswiadczenie, Math.round(progPoziomu() * 0.04)); postac.doswiadczenie -= s; wyprawaPoPorazce(); pokazPorazke("", s); } return; }

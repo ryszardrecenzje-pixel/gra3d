@@ -95,7 +95,7 @@ function postawSkrzynie(x, z, opcje = {}) {
   dodajPrzeszkode(x, z, 0.9);
 }
 function ruszWyprawe(dt) {
-  ruszWspolnyLoch(dt);
+  statLochu().czas += dt; ruszWspolnyLoch(dt);
   ruszMgle(dt);
   ruszZdarzenie(dt);
   ruszZagadke(dt);
@@ -149,6 +149,7 @@ function komnataCzysta() {
   odswiezZadania();
 }
 function ukonczLoch() {
+  podsumujLoch();
   if (!lochSieLiczy()) { dajDoswiadczenie(progPoziomu() * 0.15); dziennik("Ten loch nie jest jeszcze dla ciebie otwarty, więc masz łupy i doświadczenie, ale nie liczy się do opowieści.", "#ffd8a0"); return oglos("Loch ukończony!", "Dobra robota, drużyno."); }
   const { loch, rozmiar } = wyprawa, l = LOCHY[loch], r = ROZMIARY[rozmiar], pierwszy = !postac.ukonczone[loch];
   postac.ukonczone[loch] = (postac.ukonczone[loch] || 0) + 1;

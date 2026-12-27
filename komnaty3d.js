@@ -55,9 +55,9 @@ function pochodniaSpokoju(x, z) {
   dodajBryle(b2, s, x, z);
 }
 function zranObiekt(o, ile) {
-  if (o.zycie <= 0) return;
+  if (o.zycie <= 0 || o.obcySzlak) return; // życie cudzego wozu liczy gra jego opiekuna
   o.zycie -= ile; rozprysnij(o.x, 1.6, o.z, "lod", 8);
-  if (o.zycie <= 0) { o.model.visible = false; rozprysnij(o.x, 1.6, o.z, "lod", 60, 9); zagrajDzwiek("lod"); dziennik("Kryształ pękł. Nagroda przepadła.", "#ff9a8a"); }
+  if (o.zycie <= 0) { o.model.visible = false; rozprysnij(o.x, 1.6, o.z, "lod", 60, 9); zagrajDzwiek("lod"); if (o !== podopieczny) dziennik("Kryształ pękł. Nagroda przepadła.", "#ff9a8a"); }
 }
 function dolozFale() {
   const { loch } = wyprawa, m = mieszkancy(loch), u = miejsce.plan, [x, z] = u.grupy.at(-1), lista = [m[1], m[0], m[0], ...(wyprawa.rozmiar ? [m[1]] : [])];

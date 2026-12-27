@@ -1,11 +1,11 @@
 // Wspólna walka w krainach, odwiedziny w domach i podarunki. Połączenie i osoby: wspolna.js.
 // Gniazda wrogów i bossowie świata stoją u wszystkich w tych samych miejscach, więc nikt nie musi prowadzić. Każdy ma własne kopie i wysyła tylko, jaką część życia im odebrał.
 // Kopia trafiona przez znajomego goni jego postać. Gdy wróg padnie u jednej osoby, pada u wszystkich, którzy są blisko, a łupy i doświadczenie każdy dostaje własne.
-// Chochliki, patrole, napady i cele zadań są nadal u każdego osobne.
+// Chochliki, patrole i cele zadań są nadal u każdego osobne, a karawany i obrony łączy wspolny-szlak.js.
 
 const WSPOLNA_KRAINA = { coIle: 240, zasieg: 60, nagroda: 30, bossZaOsobe: 0.8 };
 let zegarKrainy = 0, bylismyRazem = false;
-const kluczWroga = (w) => (w.gniazdo ? `${gniazda.indexOf(w.gniazdo)}-${w.wGniezdzie}` : w.swiatowy ? w.klucz : null);
+const kluczWroga = (w) => (w.gniazdo ? `${gniazda.indexOf(w.gniazdo)}-${w.wGniezdzie}` : w.swiatowy ? w.klucz : w.kluczSzlaku || null);
 const naDworzeRazem = () => miejsce?.rodzaj === "kraina" && osobyObok().length > 0;
 const rozeslij = (d) => (wspolna.gospodarz ? wyslijWszystkim("pewny", { ...d, nr: 0 }) : wyslijDo([...wspolna.lacza.values()][0], "pewny", d));
 

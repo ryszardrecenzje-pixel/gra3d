@@ -224,3 +224,16 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #czat[hidden] { display: none; }
 #czat-lista { max-height: min(190px, 26vh); overflow-y: auto; margin-bottom: 8px; font-size: 14px; } #czat-lista p { margin: 3px 0; overflow-wrap: anywhere; }
 #czat .rzad { display: flex; flex-wrap: nowrap; gap: 6px; } #czat-pole { flex: 1; min-width: 0; font-size: 16px; padding: 8px 10px; }
+
+/* Podsumowanie po lochu */
+#wynik-lochu { position: fixed; left: 50%; top: 86px; transform: translateX(-50%); z-index: 3; width: min(430px, calc(100vw - 24px)); background: #1d1830f0; border: 1px solid var(--zloty); border-radius: 12px; padding: 10px 14px; display: grid; gap: 6px; pointer-events: none; }
+#wynik-lochu[hidden] { display: none; }
+#wynik-lochu header { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--zloty); }
+#wynik-lochu button { pointer-events: auto; min-width: 40px; min-height: 36px; padding: 2px 8px; }
+#wynik-lochu .gracz { display: flex; gap: 12px; padding: 5px 8px; border-radius: 6px; font-size: 14px; background: linear-gradient(90deg, #5a3f8a80 var(--czesc), #ffffff10 0); }
+#wynik-lochu .gracz strong { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#wynik-lochu .gracz.ja strong { color: #ffe9a0; }
+#wynik-lochu p { margin: 0; font-size: 14px; }
+@media (max-width: 760px) and (orientation: portrait) { #wynik-lochu { top: 178px; } }
+@media (max-height: 520px) and (orientation: landscape) { #wynik-lochu { top: 8px; width: min(360px, 46vw); } #wynik-lochu .gracz { font-size: 13px; gap: 8px; padding: 3px 8px; } }
+#wynik-lochu:not([hidden]) ~ #samouczek { display: none; }

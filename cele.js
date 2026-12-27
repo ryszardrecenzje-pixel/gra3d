@@ -122,11 +122,12 @@ function napad(ile, daleko) {
 const napastnicy = () => wrogowie.filter((w) => w.napad && !w.martwy);
 function koniecPodopiecznego(udalo) {
   const p = podopieczny;
+  p.pomocnicy = pomocnicySzlaku();
   podopieczny = null;
   for (const w of napastnicy()) if (w.cel === p) w.cel = bohater;
   usunCel(p.c1);
   if (udalo) { zagrajDzwiek("zwyciestwo"); slup(p.x, p.z, "swiatlo", 1.4); if (!p.poKoncu) odnotuj(p.typ, p.c1.c2.co); } else { if (!p.poKoncu) oglos("Nie udało się", "Wróć na początek i spróbuj jeszcze raz."); zagrajDzwiek("porazka"); }
-  p.poKoncu?.(udalo, p);
+  p.poKoncu?.(udalo, p); koniecWspolnegoSzlaku(udalo);
   odswiezCele();
 }
 function ruszPodopiecznego(dt) {
@@ -141,14 +142,14 @@ function ruszPodopiecznego(dt) {
     if (p.fala === fale) return koniecPodopiecznego(true);
     p.fala++; p.czas = 2.5;
     oglos(`Fala ${p.fala} z ${fale}`, p.fala === fale ? "To już ostatnia!" : "Idą!");
-    return napad(2 + p.fala, 13);
+    return napad(2 + p.fala + pomocnicySzlaku(), 13);
   }
   // Eskorta idzie tylko wtedy, gdy ktoś jest obok i nie ma walki.
   const doCelu = Math.hypot(p.celX - p.x, p.celZ - p.z), zostalo = doCelu + (p.punkty?.length ? Math.hypot(p.punkty[0][0] - p.celX, p.punkty[0][1] - p.celZ) : 0), u = 1 - zostalo / p.droga, idzie = odleglosc(p, bohater) < 13 && !napastnicy().length;
   // Karawana ma jeszcze zakręt po drodze.
   if (doCelu < 2 && p.punkty?.length) { [p.celX, p.celZ] = p.punkty.shift(); return; }
   if (doCelu < 2) return koniecPodopiecznego(true);
-  if (p.zasadzki.length && u > p.zasadzki[0]) { p.zasadzki.shift(); p.dymek = { tekst: "Napadają nas!", t: 3 }; return napad(3, 9); }
+  if (p.zasadzki.length && u > p.zasadzki[0]) { p.zasadzki.shift(); p.dymek = { tekst: "Napadają nas!", t: 3 }; return napad(3 + pomocnicySzlaku() * 2, 9); }
   if (idzie) {
     p.kat = Math.atan2(p.celX - p.x, p.celZ - p.z);
     p.x += Math.sin(p.kat) * 4 * dt; p.z += Math.cos(p.kat) * 4 * dt; p.y = miejsce.wysokosc(p.x, p.z);
@@ -161,7 +162,7 @@ function ruszPodopiecznego(dt) {
 }
 function ruszCele(dt) {
   if (miejsce.rodzaj !== "kraina") { podopieczny = null; return; }
-  ruszPodopiecznego(dt);
+  ruszPodopiecznego(dt); ruszCudzySzlak(dt);
   for (const c1 of miejsce.cele || []) {
     c1.grupa.visible = odleglosc(c1, bohater) < 95; c1.slupek.material.opacity = 0.16 + Math.sin(czasGry * 2.2) * 0.06;
     if (c1.c2.typ === "elita") { if (c1.wrog && !c1.wrog.martwy) { c1.x = c1.wrog.x; c1.z = c1.wrog.z; c1.grupa.position.set(c1.x, miejsce.wysokosc(c1.x, c1.z), c1.z); } else if (!wrogowie.includes(c1.wrog)) wypuscOkaz(c1); }
@@ -172,6 +173,7 @@ function ruszCele(dt) {
 function drogowskazy() {
   const r = (miejsce.cele || []).map((c1) => ({ x: c1.x, z: c1.z }));
   if (miejsce.wolanie) r.push(miejsce.wolanie);
+  if (cudzySzlak?.miejsce === miejsce) r.push(cudzySzlak);
   for (const [cele, ile] of trwajaceCele()) cele.forEach((c2, i) => {
     if ((ile[i] || 0) >= c2.ile) return;
     if (c2.typ === "loch") { const b2 = miejsce.bramy.find((x) => x.loch === c2.co); if (b2) r.push(b2); }

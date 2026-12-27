@@ -277,6 +277,7 @@ function zran(w, d, kolor = "#ffffff", duze = false) {
   napisNad(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
   zagrajDzwiek(duze ? "krytyk" : "cios");
+  policz("zadane", Math.min(d, w.zycie));
   // Kopia wroga we wspólnym lochu: życie odejmuje gospodarz, tu tylko na próbę.
   w.mojCios = true;
   if (w.obcy) { w.zadane = (w.zadane || 0) + d; w.zycie = Math.max(1, w.zycie - d); return; }
@@ -311,7 +312,7 @@ function zranBohatera(ile, w, opis = "") {
   if (b2.tarcza > 0) { const s = Math.min(b2.tarcza, d); b2.tarcza -= s; d -= s; }
   if (w && !w.martwy && premia("kolce") > 0) zran(w, d * premia("kolce") + 1, "#d8a0ff");
   if (d < 1) return;
-  b2.zycie -= d; b2.blysk = 0.1;
+  b2.zycie -= d; b2.blysk = 0.1; policz("otrzymane", d);
   if (w && !w.martwy && maCeche(w, "krwiopijca")) w.zycie = Math.min(w.maks, w.zycie + w.maks * (w.rodzaj === "boss" ? 0.01 : 0.04));
   cwicz("hart");
   napisNad(b2, "−" + liczba(d), "#ff6a5a", 19);
@@ -319,7 +320,7 @@ function zranBohatera(ile, w, opis = "") {
   if (d > maksZycie() * 0.12) wstrzasnij(0.45);
   if (b2.zycie > 0) return;
   if (premia("drugaSzansa") && b2.drugaSzansaOd <= 0) { b2.zycie = maksZycie() * 0.4; b2.drugaSzansaOd = 180; b2.nietykalny = 2; oglos("Druga szansa", "Śmiertelny cios cię nie zatrzymał."); return; }
-  b2.zycie = 0; b2.martwy = 0.01; postac.licznik.smierci++;
+  b2.zycie = 0; b2.martwy = 0.01; postac.licznik.smierci++; policz("smierci");
   wzmocnieniaPostaci = [];
   if (powalony()) return zagrajDzwiek("porazka");
   const strata = Math.min(postac.doswiadczenie, Math.round(progPoziomu() * 0.04));
@@ -538,6 +539,7 @@ function uderzenieWroga(w) {
 function zabij(w) {
   w.martwy = 0.01; w.zycie = 0;
   zglos("smierc", w.nr);
+  if (w.mojCios) policz("pokonani");
   if (wyprawa?.wspolny) ograniczNagrode(w);
   przerwijZamach(w);
   for (const o of ostrzezenia.filter((x) => x.wrog === w)) { o.usun(); ostrzezenia = ostrzezenia.filter((x) => x !== o); }

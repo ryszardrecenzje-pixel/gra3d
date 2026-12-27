@@ -77,7 +77,7 @@ const doKarawany = () => Math.ceil(((postac.wioski?.karawana || 0) + SZLAK.karaw
 const nagrodaSzlaku = (ile) => ({ zloto: Math.round((140 + postac.poziom * 34) * ile), doswiadczenie: Math.round(progPoziomu(postac.poziom) * 0.3 * ile) });
 function rozmowaStarosta() {
   const czeka = doKarawany(), n = nagrodaSzlaku(1);
-  pokazRozmowe("Starosta Wiesława", [`„Witaj w osadzie ${WIOSKI[miejsce.kraina]}! Tu jest bezpiecznie, ale droga do miasta to inna sprawa.”`, el("h3", "Karawana do miasta"), el("p", `Poprowadź wóz do miasta ${MIASTA[miejsce.kraina]}. Jedzie tylko wtedy, gdy trzymasz się blisko, a po drodze będą zasadzki.`), el("p", `Nagroda: ${opisNagrody(n)}, rzadki przedmiot i esencja`, "nagroda"), czeka > 0 ? el("p", `Następny wóz będzie gotowy za ${czeka} min.`, "ciche") : null],
+  pokazRozmowe("Starosta Wiesława", [`„Witaj w osadzie ${WIOSKI[miejsce.kraina]}! Tu jest bezpiecznie, ale droga do miasta to inna sprawa.”`, el("h3", "Karawana do miasta"), el("p", `Poprowadź wóz do miasta ${MIASTA[miejsce.kraina]}. Jedzie tylko wtedy, gdy trzymasz się blisko, a po drodze będą zasadzki. Znajomi ze wspólnej gry mogą pomóc: napastników będzie więcej, ale nagrodę dostanie każdy.`), el("p", `Nagroda: ${opisNagrody(n)}, rzadki przedmiot i esencja`, "nagroda"), czeka > 0 ? el("p", `Następny wóz będzie gotowy za ${czeka} min.`, "ciche") : null],
     [["Ruszajmy", zacznijKarawane, czeka > 0 || Boolean(podopieczny) || Boolean(odlozonaPostac)], ["Odpocznij przy ognisku", () => { ulecz(maksZycie()); bohater.energia = maksEnergia(); zagrajDzwiek("leczenie"); zamknijOkno(); }]]);
 }
 // Strefa z poziomem dopasowanym do gracza, żeby napady nie były ani śmieszne, ani śmiertelne.
@@ -99,7 +99,7 @@ function zacznijKarawane() {
   oglos("🐎 Karawana rusza", "Trzymaj się blisko wozu i odpieraj napastników.");
 }
 function nagrodzSzlak(p, ile, tytul) {
-  const n = nagrodaSzlaku(ile);
+  const n = nagrodaSzlaku(ile * (1 + SZLAK_DRUZYNY.premia * (p.pomocnicy || 0)));
   postac.zloto += n.zloto; dajDoswiadczenie(n.doswiadczenie); postac.licznik.szlak = (postac.licznik.szlak || 0) + 1;
   oglos(tytul, `Nagroda: ${opisNagrody(n)}.`); sezonowo("zlecenie"); zapiszGre();
 }

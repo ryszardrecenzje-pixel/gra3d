@@ -78,7 +78,8 @@ function rysujWarstwe(dt) {
     if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom} ${w.rola ? ROLE[w.rola].ikona : ""}${ikonyCech(w)}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
     pasek(p, e[0], e[1], s, 5, w.zycie / w.maks, w.trucizna > 0 ? "#8fd84a" : w.rodzaj === "elita" ? "#ff9a3a" : "#e0483c");
   }
-  if (podopieczny) { const e = naEkran(podopieczny.x, podopieczny.y + (podopieczny.typ === "obrona" ? 4.3 : 2.9), podopieczny.z); if (e) { podpis(p, podopieczny.nazwa, e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 76, 6, podopieczny.zycie / podopieczny.maks, "#5fc8ff"); if (podopieczny.dymek) podpis(p, podopieczny.dymek.tekst, e[0], e[1] - 24, "#fff8e4", 14, 500); } }
+  const chroniony = obronaObok();
+  if (chroniony) { const e = naEkran(chroniony.x, chroniony.y + (chroniony.typ === "obrona" ? 4.3 : 2.9), chroniony.z); if (e) { podpis(p, chroniony.nazwa, e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 76, 6, chroniony.zycie / chroniony.maks, "#5fc8ff"); if (chroniony.dymek) podpis(p, chroniony.dymek.tekst, e[0], e[1] - 24, "#fff8e4", 14, 500); } }
   const krysztal = miejsce.komnata?.krysztal;
   if (krysztal?.zycie > 0) { const e = naEkran(krysztal.x, 3.6, krysztal.z); if (e) { podpis(p, "Kryształ", e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 70, 6, krysztal.zycie / krysztal.maks, "#5fc8ff"); } }
   for (const x of [miejsce.portal, miejsce.portal2]) if (x?.dokad) { const e = naEkran(x.x, 3.8, x.z), o = RODZAJE_KOMNAT[x.dokad]; if (e) podpis(p, `${o.ikona} ${o.nazwa}`, e[0], e[1], "#ffe8b0", 14); }
@@ -507,7 +508,7 @@ function rysujOknoMapy() {
     el("h3", "Stajnia"), kafleStajni(), el("p", miejsce.mgla ? `🚩 wejście, 🚪 przejście w dół, żółte kropki to skrzynie, a błękitne to wydarzenia. ${wyprawa.mapa ? "Szary zarys pochodzi z kupionej mapy." : "Resztę planu odkryjesz, zwiedzając."} Znak „?” to miejsce, w którym coś się nie zgadza.` : "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
 }
 function rysujOsiagniecia() {
-  return [el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];
+  return [...rysujPrzebiegi(), el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];
 }
 // Suwak ustawienia od 0 do 1.
 function suwak(pole, wartosc, po) {
