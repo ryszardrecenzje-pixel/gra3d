@@ -49,6 +49,8 @@ function rzeczObok() {
   if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni")) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
+  const q = sekretObok() || plonObok();
+  if (q) return q;
   const s = miejsce.skrzynia;
   if (s && !s.otwarta && odleglosc(s, bohater) < 3 && !wrogowie.some((w) => !w.martwy)) return { opis: "Otwórz skrzynię", zrob: otworzSkrzynie };
   return null;
@@ -117,7 +119,7 @@ function rozmowaKupiec() {
   const lista = el("div", "", "siatka-rzeczy");
   p.plecak.forEach((x) => { const k = kafelek(x, `Sprzedaj za ${cenaSprzedazy(x)} zł`, () => { if (x.blokada) return; p.plecak = p.plecak.filter((y) => y !== x); wyjmijRuny(x); p.zloto += cenaSprzedazy(x); zagrajDzwiek("moneta"); zapiszGre(); rozmowaKupiec(); }); lista.append(k); });
   pokazRozmowe("Kupiec Jarema", ["„Mam wszystko, czego potrzebuje ktoś, kto chce wrócić żywy.”", el("p", `Masz ${liczba(p.zloto)} zł, mikstury życia: ${p.mikstury}, mikstury energii: ${p.miksturyEnergii}.`), el("h3", "Twój plecak (kliknij, żeby sprzedać)"), p.plecak.length ? lista : el("p", "Plecak jest pusty.", "ciche")],
-    [kup("Mikstura życia", cenaM, () => p.mikstury++), kup("5 mikstur życia", cenaM * 5, () => { p.mikstury += 5; }), kup("Mikstura energii", cenaE, () => p.miksturyEnergii++),
+    [kup("Mikstura życia", cenaM, () => p.mikstury++), kup("5 mikstur życia", cenaM * 5, () => { p.mikstury += 5; }), kup("Mikstura energii", cenaE, () => p.miksturyEnergii++), ...konieNaSprzedaz().map(([id, w]) => kup(`${w.ikona} ${w.nazwa}`, Math.round(w.cena * mnoznikCen()), () => dajWierzchowca(id))),
       [`Losowy solidny przedmiot · ${liczba(cenaS)} zł`, () => { if (p.zloto < cenaS || plecakPelny()) return dziennik(plecakPelny() ? "Plecak jest pełny." : "Za mało złota.", "#ff9a8a"); p.zloto -= cenaS; const x = losowyLup(p.poziom, null, "solidny"); p.plecak.push(x); dziennik(`Kupujesz: ${tytulPrzedmiotu(x)}`, BARWY_JAKOSCI[x.jakosc]); zapiszGre(); rozmowaKupiec(); }],
       [`Sprzedaj zwykłe i solidne (${zwykle.length}) · ${liczba(suma)} zł`, () => { p.plecak = p.plecak.filter((x) => !zwykle.includes(x)); p.zloto += suma; zagrajDzwiek("moneta"); zapiszGre(); rozmowaKupiec(); }, !zwykle.length]]);
 }

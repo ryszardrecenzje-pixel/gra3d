@@ -37,7 +37,9 @@ function wejdzDoKrainy(kraina, odLochu = null) {
   wyprawa = null; postac.trwa = null;
   przeliczPostac();
   zbudujKraine(kraina);
-  ustawDrobinki(KLIMATY[kraina].drobinki);
+  if (kraina !== postac.kraina || !POGODY[kraina][pogoda.rodzaj]) ustawPogode("ladnie");
+  pogoda.swiatloki = null;
+  oswietlSwiat();
   postawNpc();
   rozstawGniazda();
   const b2 = odLochu && miejsce.bramy.find((x) => x.loch === odLochu);
@@ -48,6 +50,8 @@ function wejdzDoKrainy(kraina, odLochu = null) {
   postawWspomnienia();
   podopieczny = null; miejsce.cele = [];
   odswiezCele();
+  postawZbiory(); postawSekrety();
+  sprawdzStajnie();
   if (kraina !== "poludnie") zaplanujScene("kraina-" + kraina);
   odswiezZadania();
   zapiszGre();
@@ -65,7 +69,8 @@ function ustawKamere(dt) {
   const teren = miejsce.wysokosc(kamera.position.x, kamera.position.z) + 2;
   if (kamera.position.y < teren) kamera.position.y = teren;
   kamera.lookAt(w.x, w.y + 1, w.z);
-  slonce.position.set(w.x - 22, w.y + 30, w.z + 15);
+  const [px, py, pz] = miejsce.rodzaj === "kraina" && pogoda.slonce || [-22, 30, 15];
+  slonce.position.set(w.x + px, w.y + py, w.z + pz);
   slonce.target.position.set(w.x, w.y, w.z);
   lampaBohatera.position.set(bohater.x, bohater.y + 3.4, bohater.z);
   WSPOLNE.bohater.value.set(bohater.x, bohater.y, bohater.z);
@@ -90,7 +95,7 @@ function nastepnyCel() {
 }
 const przelaczAutomat = () => { automat = !automat; dziennik(automat ? "Walka automatyczna włączona (G)" : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
-  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
+  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
   KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 function przygotujSterowanie() {
@@ -140,6 +145,7 @@ function przygotujSterowanie() {
   element("mikstura").onclick = () => wypijMiksture();
   element("mikstura-energii").onclick = () => wypijEnergie();
   element("bomba").onclick = () => rzucBombe();
+  element("jazda").onclick = () => wsiadz();
   element("przycisk-auto").onclick = przelaczAutomat;
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
   element("okno-zamknij").onclick = zamknijOkno;
@@ -158,19 +164,22 @@ function wskazCel(z) {
 
 // ---------- Pętla ----------
 
+let zegarMiejsc = 0;
 function krokGry(dt) {
   if (okno) return;
   let [sx, sz] = kierunekRuchu();
   if (klawisze.has("KeyQ")) widok.kat -= dt * 1.8;
   if (klawisze.has("KeyX")) widok.kat += dt * 1.8;
   const reka = sx || sz || klawisze.has("Space") || myszAtakuje;
-  if (automat && !reka) { myslAutomat(dt); [sx, sz] = ruchAutomatu; }
-  if (klawisze.has("Space") || myszAtakuje) atakuj();
+  if (automat && !reka && !lowienie) { myslAutomat(dt); [sx, sz] = ruchAutomatu; }
+  if (lowienie) { ruszLowienie(dt, klawisze.has("Space") || myszAtakuje, sx || sz); sx = sz = 0; }
+  else if (klawisze.has("Space") || myszAtakuje) atakuj();
   krokWalki(dt, sx, sz);
   if (!miejsce) return;
   ruszNpc(dt);
   if (!bohater || okno) return;
-  ruszWspomnienia(); ruszCele(dt); ruszOpowiesc(dt);
+  ruszWspomnienia(); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt);
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);

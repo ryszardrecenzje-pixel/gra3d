@@ -13,6 +13,7 @@ const nowaPostac = (klasa) => ({
   druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: 0, decyzje: {},
   koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tropy: 0, tytani: {}, relikwie: [], rekordOtchlani: 0,
   widziane: {}, kolejka: [], wspomnienia: [], watki: {},
+  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, stajnia: [], wierzchowiec: null,
   imie: losowy(IMIONA), miejsceZapisu: 0, czasZapisu: 0, trwa: null,
 });
 

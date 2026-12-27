@@ -7,10 +7,11 @@ Przeglądarkowa gra RPG z walką w czasie rzeczywistym, widziana z góry pod sko
 - uniki, czerwone pola zapowiadające ciosy, bossowie z fazami, zadania, handel i kuźnia
 - opowieść z wyborami, które zmieniają zakończenie, towarzyszka Iskra i 17 zagubionych wspomnień do odnalezienia
 - śledztwa, eskorty, obrony i osobne wątki mieszkańców
+- dzień, noc i pogoda, łowienie ryb, zbieranie ziół i rud, 7 wierzchowców, 34 ukryte sekrety i mapy skarbów
 - specjalizacje, talenty i biegłości, runy, eliksiry i bomby, towarzysze, obóz, reputacja i wydarzenia z wyborem
 - po głównej opowieści: Nowa gra plus, Koszmar bez końca, Otchłań, łowy na tytanów i wyzwanie dnia
 - bujny świat rysowany w kodzie: trawa na wietrze, lasy, stawy i miasta pełne mieszkańców i zwierząt
 
-Sterowanie: WSAD lub strzałki – ruch, spacja lub mysz – atak, 1–0 – umiejętności, Shift – przewrót, E – rozmowa, R i T – mikstury, F – bomba, G – walka automatyczna, Esc – pomoc.
+Sterowanie: WSAD lub strzałki – ruch, spacja lub mysz – atak, 1–0 – umiejętności, Shift – przewrót, E – rozmowa, R i T – mikstury, F – bomba, G – walka automatyczna, V – wierzchowiec, Esc – pomoc.
 
 Grafika 3D korzysta z biblioteki three.js (licencja MIT, `biblioteki/three-LICENCJA.txt`).

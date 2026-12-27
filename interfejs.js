@@ -43,6 +43,8 @@ function rysujWarstwe(dt) {
   p.setTransform(g, 0, 0, g, 0, 0);
   p.clearRect(0, 0, innerWidth, innerHeight);
   p.textAlign = "center"; p.lineJoin = "round";
+  if (miejsce.rodzaj === "kraina" && !okno) rysujStrzalke(p);
+  for (const o of miejsce.sekrety || []) if (o.rodzaj === "krag" && odleglosc(o, bohater) < 16) o.kamienie.forEach((k) => { const e = naEkran(k.x, miejsce.wysokosc(k.x, k.z) + 2.5, k.z), jasny = o.znaleziony || o.kolejnosc.indexOf(k.symbol) < o.dotkniete; if (e) { p.globalAlpha = jasny ? 1 : 0.72; podpis(p, SYMBOLE[k.symbol][0], e[0], e[1], "#ffffff", jasny ? 30 : 23); p.globalAlpha = 1; } });
   for (const n of miejsce.npc) if (n.id && odleglosc(n, bohater) < 32) {
     const e = naEkran(n.x, n.y + 2.5, n.z);
     if (!e) continue;
@@ -79,6 +81,18 @@ function rysujWarstwe(dt) {
   if (iskra?.t > 0) { const g0 = iskra.model.grupa.position, e = naEkran(g0.x, g0.y + 1.1, g0.z); if (e) dymek(p, iskra.tekst, e[0], e[1] - (podopieczny ? 75 : 0)); }
 }
 
+// Strzałka przy bohaterze pokazuje najbliższy cel i odległość do niego.
+function rysujStrzalke(p) {
+  const cele = drogowskazy(), b2 = bohater;
+  if (!cele.length || b2.wWalce || lowienie) return;
+  const c1 = cele.reduce((a, x) => (odleglosc(x, b2) < odleglosc(a, b2) ? x : a)), d = odleglosc(c1, b2);
+  if (d < 14) return;
+  const kat = katDo(b2, c1), e = naEkran(b2.x + Math.sin(kat) * 2.6, b2.y + 0.15, b2.z + Math.cos(kat) * 2.6), o = naEkran(b2.x + Math.sin(kat) * 2, b2.y + 0.15, b2.z + Math.cos(kat) * 2);
+  if (!e || !o) return;
+  p.save(); p.translate(e[0], e[1]); p.rotate(Math.atan2(e[1] - o[1], e[0] - o[0])); p.globalAlpha = 0.85; p.fillStyle = "#ffd24a"; p.strokeStyle = "#17131f"; p.lineWidth = 2;
+  p.beginPath(); p.moveTo(13, 0); p.lineTo(-7, -9); p.lineTo(-3, 0); p.lineTo(-7, 9); p.closePath(); p.fill(); p.stroke(); p.restore();
+  podpis(p, `${Math.round(d)} m`, e[0], e[1] + 25, "#ffe9a0", 12, 600);
+}
 // Słowa Iskry: zawijany tekst w ramce.
 function dymek(p, tekst, x, y) {
   p.font = `500 14px "Segoe UI", system-ui, sans-serif`;
@@ -127,7 +141,8 @@ function odswiezHud() {
   ustaw(element("obok"), "ukryte", !obok);
   if (obok) ustaw(element("obok-tekst"), "tekst", obok.opis);
   ustaw(element("wzmocnienia"), "tekst", [...wzmocnieniaPostaci.map((w) => `${w.ikona} ${Math.ceil(w.zostalo)} s`), ...postac.wypite.map((w) => `${w.id === "posilek" ? "🍲" : "🧪"} ${Math.ceil(w.zostalo / 60)} min`)].join("   "));
-  ustaw(element("strefa"), "tekst", nazwaMiejsca());
+  ustaw(element("strefa"), "tekst", nazwaMiejsca() + (miejsce.rodzaj === "kraina" && !odlozonaPostac ? ` · ${opisPory()}` : ""));
+  ustaw(element("jazda"), "ukryte", !postac.stajnia.length || miejsce.rodzaj !== "kraina"); if (siedziNa || postac.stajnia.length) ustaw(element("jazda-znak"), "tekst", WIERZCHOWCE[maWierzchowca(postac.wierzchowiec) ? postac.wierzchowiec : postac.stajnia[0]].ikona);
   element("przycisk-auto").setAttribute("aria-pressed", automat);
   ustaw(element("kropka-postac"), "ukryte", !postac.punkty); ustaw(element("kropka-rozwoj"), "ukryte", !(UMIEJETNOSCI[postac.klasa].slice(0, 4).some((_, i) => mozliwaSpecjalizacja(i)) || wolneTalenty() > 0 && Object.keys(TALENTY).some(talentDostepny)));
   const bomba = wybranaBomba(), oB = b2.odnowienia.bomba || 0;
@@ -137,6 +152,7 @@ function nazwaMiejsca() {
   if (wyprawa?.otchlan) return `Otchłań, piętro ${pietro()} ${wyprawa.otchlan.utrudnienia.map((id) => UTRUDNIENIA[id].ikona).join("")}`;
   if (wyprawa?.tytan) return `Legowisko: ${PRZECIWNICY[wyprawa.tytan].nazwa}`;
   if (wyprawa?.wyzwanie) return `Wyzwanie dnia: komnata ${wyprawa.komnata + 1} z ${WYZWANIE.komnaty}`;
+  if (wyprawa?.jaskinia) return "Ukryta jaskinia";
   if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `komnata ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
   if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
   const s = miejsce.strefy.find((x) => odleglosc(x, bohater) < SWIAT.strefa + 4);
@@ -167,6 +183,12 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   // Drogowskazy: gdy cel jest poza minimapą, gwiazdka stoi na jej brzegu.
   if (!wyprawa) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
+  if (!wyprawa) {
+    for (const o of miejsce.sekrety || []) if (o.znaleziony) podpis(p, { skrzynia: "🎁", krag: "🗿", jaskinia: "🕳️" }[o.rodzaj], X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 15 : 12);
+    if (!opisy) for (const z of miejsce.zbiory || []) if (widacZbior(z) && odleglosc(z, bohater) < 60) kolo(z.x, z.z, 2, { ziele: "#a8ff7a", ruda: "#e0a070", krysztal: "#8ad8ff", kwiatNocy: "#c8a0ff" }[z.rodzaj]);
+    const m = postac.mapaSkarbu;
+    if (m?.kraina === miejsce.kraina && !odlozonaPostac) { p.strokeStyle = "#ff5a4a"; p.lineWidth = 2; p.setLineDash([5, 4]); p.beginPath(); p.arc(X(m.bx), Z(m.bz), 18 * skala, 0, 7); p.stroke(); p.setLineDash([]); podpis(p, "✖", X(m.bx), Z(m.bz) + 6, "#ff5a4a", opisy ? 20 : 15, 800); }
+  }
   if (miejsce.skrzynia && !miejsce.skrzynia.otwarta) kolo(miejsce.skrzynia.x, miejsce.skrzynia.z, 3.5, "#ffd24a");
   p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-bohater.kat + Math.PI); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
 }
@@ -348,7 +370,10 @@ function rysujOknoMapy() {
   m.style.width = m.style.height = r + "px";
   rysujMape(m, r, r / (miejsce.granica * 2.1), { x: 0, z: 0 }, true);
   const w = !bohater.wWalce;
-  return [el("p", nazwaMiejsca()), m, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]), el("p", "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
+  return [el("p", nazwaMiejsca()), m, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
+    !wyprawa && el("h3", "Szybka podróż"), !wyprawa && el("div", "", "wybor", miejsce.strefy.map((s) => guzik(postac.odwiedzone[s.id] ? LOCHY[s.id].nazwa : "🔒 Nieodkryte", () => podrozuj(s), !postac.odwiedzone[s.id] || !w || Boolean(podopieczny)))),
+    !wyprawa && el("p", `Sekrety tej krainy: ${sekretyKrainy().filter((s) => s.znaleziony).length} z ${sekretyKrainy().length}. Szukaj w dziczy i na krańcach świata: skrzyń, kamiennych kręgów i jaskiń.`),
+    el("h3", "Stajnia"), kafleStajni(), el("p", "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
 }
 function rysujOsiagniecia() {
   return [el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];

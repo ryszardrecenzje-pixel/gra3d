@@ -413,7 +413,7 @@ function ruszWroga(w, dt) {
   } else if (w.stan === "wraca") {
     idzie = 1; idzDo(w, { x: w.domX, z: w.domZ }, 8 * dt); w.zycie = Math.min(w.maks, w.zycie + w.maks * 0.3 * dt);
     if (Math.hypot(w.x - w.domX, w.z - w.domZ) < 1) w.stan = "stoi";
-  } else idzie = polujWrog(w, dt);
+  } else { idzie = polujWrog(w, dt); if (!wrogowie.includes(w)) return; }
   // Rozsuwa tłum.
   for (const x of wrogowie) if (x !== w && !x.martwy && Math.abs(x.x - w.x) < 3 && Math.abs(x.z - w.z) < 3) { const d = odleglosc(w, x) || 0.1, min = (w.r + x.r) * 0.9; if (d < min) { const s = (min - d) * 0.5; w.x += (w.x - x.x) / d * s; w.z += (w.z - x.z) / d * s; } }
   if (w.rodzaj !== "odlamek") wypchnij(w, Math.min(w.r, 0.9));
@@ -435,6 +435,7 @@ function idzDo(w, d, krok) {
   w.x += Math.sin(kat) * krok; w.z += Math.cos(kat) * krok;
 }
 function polujWrog(w, dt) {
+  if (w.zlodziej) return uciekaj(w, dt);
   if (w.cel?.obiekt ? w.cel.zycie <= 0 : w.cel === sluga ? !sluga : w.cel !== bohater) w.cel = bohater;
   const c1 = w.cel, d = odleglosc(w, c1), zDomu = Math.hypot(w.x - w.domX, w.z - w.domZ), boss = w.rodzaj === "boss";
   if (bohater.martwy || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
@@ -520,6 +521,9 @@ function wyrzucLupy(w) {
   for (const [id, [od, doIlu]] of Object.entries(PRZECIWNICY[w.id].lupy || {})) if (boss || elita || kamien || Math.random() < 0.55) polozLup(w, { material: id, ile: Math.max(1, losuj(od, doIlu)) * (elita ? 2 : 1) });
   if (loch && Math.random() < (boss ? 1 : elita || kamien ? 0.8 : 0.12)) polozLup(w, { material: SUROWCE_LOCHOW[loch], ile: boss ? 3 : 1 });
   if (Math.random() < 0.05 || boss) polozLup(w, { mikstura: 1 });
+  if (w.zlodziej) { polozLup(w, { zloto: zloto * 14 }); polozLup(w, { sprzet: losowyLup(w.poziom, null, "rzadki") }); postac.licznik.chochliki = (postac.licznik.chochliki || 0) + 1; }
+  if (w.nocny) { polozLup(w, { zloto }); if (Math.random() < 0.2) polozLup(w, { sprzet: losowyLup(w.poziom, loch, "solidny") }); if (Math.random() < 0.3) polozLup(w, { material: "kwiatNocy", ile: 1 }); }
+  if (elita && !wyprawa && Math.random() < 0.15 || w.nocny && Math.random() < 0.04) znajdzMapeSkarbu("Wróg miał przy sobie zwiniętą mapę.");
   const ile = boss ? 2 : elita ? 1 : kamien ? 2 : Math.random() < 0.09 * Math.sqrt(szczescie()) ? 1 : 0;
   for (let i = 0; i < ile; i++) polozLup(w, { sprzet: losowyLup(w.poziom, loch, boss ? "rzadki" : elita || kamien ? "solidny" : "zwykly", r?.ranga || 0) });
   if (boss && r) for (const j of r.lupy) polozLup(w, { sprzet: losowyLup(w.poziom, loch, j, r.ranga) });
@@ -627,6 +631,7 @@ function ruszSojusznika(s, dt, dom, coIle, uderz) {
 // ---------- Gniazda wrogów w strefach ----------
 
 function posprzatajWalke() {
+  zsiadz(); koniecLowienia();
   for (const w of wrogowie) scena.remove(w.model.grupa);
   for (const p of pociski) scena.remove(p.model);
   for (const o of ostrzezenia) o.usun();
@@ -650,7 +655,7 @@ function ruszGniazda(dt) {
     g.czas -= dt;
     // Nie pojawiają się tuż obok gracza.
     if (g.czas > 0 || Math.hypot(g.x - bohater.x, g.z - bohater.z) < 13) continue;
-    g.ids.forEach((id, i) => { const a = i * 2.2, d = g.ids.length > 1 ? 1.7 : 0; dodajWroga(id, g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, g.poziom, { rodzaj: g.rodzaj, strefa: g.strefa, gniazdo: g }); });
+    g.ids.forEach((id, i) => { const a = i * 2.2, d = g.ids.length > 1 ? 1.7 : 0; dodajWroga(id, g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, g.poziom, { rodzaj: g.rodzaj, strefa: g.strefa, gniazdo: g }); if (pora() === "noc" && g.poziom >= NOC.poduszka && !g.rodzaj && Math.random() < 0.3) uczynNocnym(wrogowie.at(-1)); });
     g.zywi = g.ids.length;
   }
 }
@@ -674,7 +679,7 @@ function ruszBohatera(dt, sx, sz) {
       b2.x += Math.sin(b2.kat) * RUCH.predkoscPrzewrotu * dt * (1.25 - b2.przewrot * 0.5); b2.z += Math.cos(b2.kat) * RUCH.predkoscPrzewrotu * dt * (1.25 - b2.przewrot * 0.5);
       if (b2.przewrot >= 1) b2.przewrot = -1;
     } else if (dl > 0.05) {
-      const v = RUCH.predkosc * Math.min(1, dl) * (b2.atak >= 0 ? 0.55 : 1) * (b2.spowolniony ? 0.55 : 1) * (b2.wWalce ? 1 : 1.25);
+      const v = RUCH.predkosc * Math.min(1, dl) * (b2.atak >= 0 ? 0.55 : 1) * (b2.spowolniony ? 0.55 : 1) * (b2.wWalce ? 1 : tempoJazdy());
       b2.x += sx / dl * v * dt; b2.z += sz / dl * v * dt; idzie = b2.wWalce ? 1 : 1.15;
       if (b2.atak < 0) b2.kat = Math.atan2(sx, sz);
     }
@@ -696,6 +701,7 @@ function krokWalki(dt, sx, sz) {
   ruszWypite(dt);
   for (const o of [...opoznione]) if ((o.t -= dt) <= 0) { opoznione = opoznione.filter((x) => x !== o); o.zrob(); }
   ruszBohatera(dt, sx, sz);
+  ruszWierzchowca();
   ruszSluge(dt);
   ruszDruzyne(dt);
   for (const w of [...wrogowie]) ruszWroga(w, dt);

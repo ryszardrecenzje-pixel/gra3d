@@ -178,6 +178,7 @@ function usunMiejsce() {
   scena.remove(miejsce.grupa);
   // Kształty postaci i ozdób są wspólne, więc zwalniamy tylko to, co zrobiono dla tego miejsca.
   for (const g of miejsce.doZwolnienia) g.dispose();
+  miejsce.poswiata?.material.dispose();
   miejsce.grupa.traverse((o) => { if (o.isInstancedMesh) o.dispose(); });
   zapomnijTrawe();
   miejsce = null;
@@ -202,7 +203,7 @@ function zbudujKraine(kraina) {
     for (const q of stawy) { const o = Math.hypot(x - q.x, z - q.z); if (o < q.r + 11) h = h + (q.poziom + 0.25 - h) * (1 - smukle(q.r, q.r + 11, o)) - 0.95 * (1 - smukle(q.r * 0.5, q.r + 1, o)); }
     return h + smukle(SWIAT.granica + 1, SWIAT.granica + 26, d) * (15 + Math.sin(x * 0.13) * 5 + Math.cos(z * 0.17) * 5);
   };
-  miejsce = { rodzaj: "kraina", kraina, grupa, strefy, stawy, przeszkody: new Map(), wysokosc, granica: SWIAT.granica, doZwolnienia: [], bramy: [], npc: [] };
+  miejsce = { rodzaj: "kraina", kraina, grupa, strefy, stawy, przeszkody: new Map(), wysokosc, granica: SWIAT.granica, doZwolnienia: [], bramy: [], npc: [], blaski: [] };
   ustawKlimat(k);
 
   // Teren z kolorami: trawa, drogi, plac w mieście i barwa każdej strefy.
@@ -272,6 +273,7 @@ function zbudujKraine(kraina) {
   }
   ozdoby.gotowe(grupa);
   if (k.gwiazdy) grupa.add(niebieskieGwiazdy(los));
+  dodajPoswiate(los);
   scena.add(grupa);
 }
 
@@ -323,6 +325,7 @@ function zbudujStrefe(s, ozdoby, los) {
 function pochodnia(ozdoby, kawalek, x, z, kolor) {
   ozdoby.dodaj(kawalek, "pochodnia", x, z, 1, 0, "#ffffff");
   ozdoby.dodaj(kawalek, "plomien", x, z, 1, 0, kolor);
+  miejsce.blaski?.push([x, z, 4.2, kolor]);
 }
 
 function dodajBryle(b2, s, x, z, obrot = 0, l = null) {
@@ -410,6 +413,7 @@ function zbudujDom(x, z, obrot, sciany, dach, los) {
   if (los() < 0.65) { const k = los() < 0.5 ? -1 : 1; for (let i = 0; i < 6; i++) l.klab(los, k * (2.3 + los() * 0.25), 0.3 + i * w * 0.17, 2.1 - los() * 0.5, 0.45 - i * 0.03, 9, 0.5, zielen[i % 2], [0, w * 0.4, 0]); }
   for (const q of [2.2, -2.3]) l.klab(los, q, 0.4, 2.5, 0.5, 14, 0.62, zielen[0], [q, -0.3, 2.3]);
   dodajBryle(b2, s, x, z, obrot, l);
+  for (const [q, o] of [[3.6, 0], [3.4, Math.PI / 2], [3.4, -Math.PI / 2]]) miejsce.blaski?.push([x + Math.sin(obrot + o) * q, z + Math.cos(obrot + o) * q, 2.7, "#ffb858"]);
 }
 
 const beczka = (b2, x, z) => b2.dodaj(toczony([[0, 0], [0.27, 0.01], [0.36, 0.42], [0.27, 0.84], [0, 0.85]]), "#8a6040", [x, 0, z]).dodaj(kolko(0.325, 0.025, Math.PI * 2, 9), "#4a4448", [x, 0.2, z], LEZY).dodaj(kolko(0.325, 0.025, Math.PI * 2, 9), "#4a4448", [x, 0.64, z], LEZY);
