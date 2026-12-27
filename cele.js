@@ -183,7 +183,9 @@ function znakNpc(id) {
   if (id === "soltys" && obecneZadanie() && krainaLochu(obecneZadanie().strefa) === miejsce.kraina) return zadanieGotowe() ? "?" : zadaniePrzyjete() ? "" : "!";
   if (id === "tropicielka" && postac.zlecenie?.ile >= postac.zlecenie?.cel.ile) return "?";
   if (id === "posel") return zadanieFrakcjiGotowe() ? "?" : !postac.frakcja && postac.poziom >= FRAKCJA.odPoziomu && !postac.widziane.strony ? "!" : "";
-  return WATKI[id] && watekOtwarty(id) ? (watekGotowy(id) ? "?" : watekPrzyjety(id) ? "" : "!") : "";
+  const watek = WATKI[id] && watekOtwarty(id) ? (watekGotowy(id) ? "?" : watekPrzyjety(id) ? "" : "!") : "";
+  // Sawa ma zlecenie dla każdego, kto żadnego jeszcze nie wziął.
+  return watek || (id === "tropicielka" && !postac.zlecenie?.rodzaj ? "!" : "");
 }
 // Zwraca true, gdy mieszkaniec ma coś ważniejszego do powiedzenia niż zwykłe sprawy.
 function rozmowaWatku(n) {
