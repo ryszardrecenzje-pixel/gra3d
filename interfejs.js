@@ -153,7 +153,7 @@ function odswiezHud() {
   ustaw(element("boss"), "ukryte", !boss);
   if (boss) { ustaw(element("boss-nazwa"), "tekst", `${boss.nazwa}, poziom ${boss.poziom} ${ikonyCech(boss)}`); ustaw(element("boss-zycie"), "--u", (boss.zycie / boss.maks).toFixed(3)); }
   const obok = okno ? null : rzeczObok();
-  ustaw(element("obok"), "ukryte", !obok);
+  ustaw(element("obok"), "ukryte", !obok); odswiezPrzyciskiDomu();
   if (obok) ustaw(element("obok-tekst"), "tekst", obok.opis);
   ustaw(element("wzmocnienia"), "tekst", [...wzmocnieniaPostaci.map((w) => `${w.ikona} ${Math.ceil(w.zostalo)} s`), ...mojeDary().map(([id, s]) => DARY[id].ikona + (s > 1 ? "×" + s : "")), ...postac.wypite.map((w) => `${w.id === "posilek" ? "🍲" : "🧪"} ${Math.ceil(w.zostalo / 60)} min`)].join("   "));
   ustaw(element("strefa"), "tekst", nazwaMiejsca() + (miejsce.rodzaj === "kraina" && !odlozonaPostac ? ` · ${opisPory()}` : ""));
@@ -173,6 +173,7 @@ function nazwaMiejsca() {
   if (wyprawa?.tydzien) return `Loch tygodnia ${wyprawa.tydzien.zasady.map((id) => ZASADY_TYGODNIA[id].ikona).join("")}: piętro ${wyprawa.komnata + 1} z ${ileKomnat()}`;
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;
   if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `piętro ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
+  if (miejsce.pokoje) return `Twój dom: ${pokojW(bohater.x, bohater.z)[0]}`;
   if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
   const s = miejsce.strefy.find((x) => odleglosc(x, bohater) < SWIAT.strefa + 4);
   return s ? `${LOCHY[s.id].nazwa}, poziom ${s.poziom}–${s.poziom + 4}` : `${KRAINY[miejsce.kraina]}: dzicz`;
@@ -205,27 +206,28 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   const kolo = (x, z, r, kolor) => { p.fillStyle = kolor; p.beginPath(); p.arc(X(x), Z(z), r, 0, 7); p.fill(); };
   p.fillStyle = "#17131f"; p.fillRect(0, 0, rozmiar, rozmiar);
   const znane = (o) => wyprawa?.mapa || odkryte(o);
-  if (miejsce.mgla) rysujPlanLabiryntu(p, rozmiar, skala, X, Z, opisy);
+  if (miejsce.pokoje) rysujPlanDomu(p, X, Z, skala, opisy);
+  else if (miejsce.mgla) rysujPlanLabiryntu(p, rozmiar, skala, X, Z, opisy);
   else if (miejsce.odcinki) { p.strokeStyle = LOCHY[wyprawa.loch].podloga; p.lineCap = "round"; for (const [x1, z1, x2, z2, r] of miejsce.odcinki) { p.lineWidth = r * 2 * skala; p.beginPath(); p.moveTo(X(x1), Z(z1)); p.lineTo(X(x2) + 0.01, Z(z2)); p.stroke(); } }
   else kolo(0, 0, miejsce.granica * skala, BARWY_MAPY[miejsce.kraina]);
   p.strokeStyle = "#b89a6a"; p.lineWidth = Math.max(2, 4 * skala);
   for (const s of miejsce.strefy) { p.beginPath(); p.moveTo(X(0), Z(0)); p.lineTo(X(s.x), Z(s.z)); p.stroke(); }
   for (const s of miejsce.strefy) kolo(s.x, s.z, SWIAT.strefa * skala, LOCHY[s.id].podloga);
-  if (!wyprawa) kolo(0, 0, SWIAT.miasto * skala * 0.75, "#b0a89c");
+  if (!wyprawa && !miejsce.pokoje) kolo(0, 0, SWIAT.miasto * skala * 0.75, "#b0a89c");
   p.textAlign = "center"; p.lineJoin = "round";
   for (const b2 of miejsce.bramy) kolo(b2.x, b2.z, opisy ? 5 : 3.5, "#ffe08a");
   for (const w of miejsce.wydarzenia || []) if (znane(w)) kolo(w.x, w.z, opisy ? 4 : 3, "#8fe0ff");
   for (const n of miejsce.npc) if (n.id) kolo(n.x, n.z, opisy ? 3 : 2.5, "#7dff9a");
   for (const w of wrogowie) if (!w.martwy && !w.schowany && !opisy) kolo(w.x, w.z, ["boss", "elita", "odlamek"].includes(w.rodzaj) ? 3.5 : 2, w.rodzaj === "odlamek" ? "#c08aff" : "#ff5a4a");
   if (opisy) for (const s of miejsce.strefy) { podpis(p, LOCHY[s.id].nazwa, X(s.x), Z(s.z) - 6, "#ffffff", 13); podpis(p, `poziom ${s.poziom}`, X(s.x), Z(s.z) + 10, s.poziom > postac.poziom + 3 ? "#ff9a8a" : "#a8ffb8", 12, 400); if (postac.ukonczone[s.id]) podpis(p, "✔", X(s.x), Z(s.z) + 27, "#ffe08a", 14); }
-  if (opisy && !wyprawa) podpis(p, MIASTA[miejsce.kraina], X(0), Z(0) + 4, "#ffffff", 13);
+  if (opisy && !wyprawa && !miejsce.pokoje) podpis(p, MIASTA[miejsce.kraina], X(0), Z(0) + 4, "#ffffff", 13);
   for (const o of osobyObok()) { kolo(o.x, o.z, opisy ? 6 : 4.5, "#17131f"); kolo(o.x, o.z, opisy ? 5 : 3.5, WSPOLNA.kolory[o.nr]); if (opisy) podpis(p, o.imie, X(o.x), Z(o.z) - 8, WSPOLNA.kolory[o.nr], 13); }
   for (const x of [miejsce.portal, miejsce.portal2]) if (x) kolo(x.x, x.z, 4, "#ffffff");
   // Drogowskazy: gdy cel jest poza minimapą, gwiazdka stoi na jej brzegu.
-  if (!wyprawa) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
+  if (!wyprawa && !miejsce.pokoje) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
-  if (!wyprawa) {
+  if (!wyprawa && !miejsce.pokoje) {
     const o1 = dzialka(), b1 = znakBossaSwiata();
     if (o1 && !odlozonaPostac) podpis(p, mamDom() ? "🏡" : "🪧", X(o1.x), Z(o1.z) + 5, "#ffffff", opisy ? 17 : 13);
     if (b1) { podpis(p, "👹", X(b1.x), Z(b1.z) + 6, "#ffffff", opisy ? 22 : 16); if (opisy) podpis(p, b1.opis, X(b1.x), Z(b1.z) + 21, "#ffb0a0", 12); }
@@ -235,7 +237,8 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
     if (m?.kraina === miejsce.kraina && !odlozonaPostac) { p.strokeStyle = "#ff5a4a"; p.lineWidth = 2; p.setLineDash([5, 4]); p.beginPath(); p.arc(X(m.bx), Z(m.bz), 18 * skala, 0, 7); if (!m.widziany) p.stroke(); p.setLineDash([]); const [sx, sz] = m.widziany ? [m.x, m.z] : [m.bx, m.bz]; podpis(p, m.widziany ? "✖" : "?", X(sx), Z(sz) + 6, "#ff5a4a", opisy ? 20 : 15, 800); }
   }
   for (const s of skrzynie()) if (!s.otwarta && znane(s)) kolo(s.x, s.z, 3.5, "#ffd24a");
-  p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-bohater.kat + Math.PI); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
+  // Strzałka pokazuje, w którą stronę patrzy kamera, więc obraca się razem z nią. Tak chciał użytkownik.
+  p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-widok.kat); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
 }
 
 function odswiezZadania() {
@@ -493,6 +496,7 @@ function mapaDoPrzyblizania(r) {
 function rysujOknoMapy() {
   const mapa = mapaDoPrzyblizania(Math.min(680, innerWidth - 60, Math.max(240, innerHeight - 200)));
   const w = !bohater.wWalce;
+  if (miejsce.pokoje) return [el("p", nazwaMiejsca()), ...mapa, el("div", "", "rzad", [guzik("Wyjdź na dwór", () => { zamknijOkno(); wyjdzZDomu(); }), guzik("Wróć do miasta", () => { zamknijOkno(); zacznijPowrot(); })])];
   return [el("p", nazwaMiejsca()), ...mapa, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else zacznijPowrot(); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
     !wyprawa && el("h3", "Szybka podróż"), !wyprawa && el("div", "", "wybor", miejsce.strefy.map((s) => guzik(postac.odwiedzone[s.id] ? LOCHY[s.id].nazwa : "🔒 Nieodkryte", () => podrozuj(s), !postac.odwiedzone[s.id] || !w || Boolean(podopieczny)))),
     !wyprawa && !odlozonaPostac && mamDom() && el("div", "", "rzad", [guzik("🏡 Wróć do swojego domu", () => wrocDoDomu(), !w || Boolean(podopieczny))]), !wyprawa && el("h3", "Bossowie świata"), ...(wyprawa ? [] : kafleBossowSwiata()),

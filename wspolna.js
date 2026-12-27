@@ -40,6 +40,7 @@ const gdzieJest = (o) => (!o.gdzie ? "łączy się" : o.gdzie[1] ? `w lochu: ${L
 
 function mojRuch() {
   const b2 = bohater, z = (x) => Math.round(x * 100) / 100, r = { m: [miejsce.kraina, wyprawa ? wyprawa.loch : null], x: z(b2.x), z: z(b2.z), k: z(b2.kat), i: z(b2.idzie), n: b2.ktory % 1000, w: b2.wWalce > 0 ? 1 : 0, u: b2.przewrot >= 0 ? 1 : 0, d: b2.martwy ? 1 : 0 };
+  if (miejsce.pokoje) Object.assign(r, wDrzwiachDomu()); // inni widzą, że stoi przed swoim domem
   if (wyprawa?.wspolny && wyprawa.pietro) { r.f = wyprawa.pietro; r.h = Math.round(ogranicz(b2.zycie / maksZycie(), 0, 1) * 100); }
   if (b2.atak >= 0) Object.assign(r, { a: b2.rodzaj, c: z(b2.atakCzas) });
   if (b2.pokaz) r.p = [b2.pokaz.ruch, z(b2.pokaz.czas), z(b2.pokaz.uderzenie)];

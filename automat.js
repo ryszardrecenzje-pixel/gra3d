@@ -90,7 +90,7 @@ function myslAtak(dt) {
 
 function myslAutomat(dt) {
   const b2 = bohater;
-  if (b2.martwy) { ruchAutomatu = [0, 0]; return; }
+  if (b2.martwy || miejsce.pokoje) { ruchAutomatu = [0, 0]; return; }
   if (b2.zycie < maksZycie() * 0.45) wypijMiksture();
   if (b2.energia < maksEnergia() * 0.15) wypijEnergie();
   const u = kierunekUcieczki();

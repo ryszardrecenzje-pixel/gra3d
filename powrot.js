@@ -54,7 +54,7 @@ function zacznijPowrot() {
   const b2 = bohater;
   if (powrot) return przerwijPowrot("");
   if (b2.martwy || lowienie || wyprawa?.krater) return;
-  if (!wyprawa && Math.hypot(b2.x, b2.z) < SWIAT.miasto) return dziennik("Jesteś już w mieście.", "#ffd8a0");
+  if (!wyprawa && !miejsce.pokoje && Math.hypot(b2.x, b2.z) < SWIAT.miasto) return dziennik("Jesteś już w mieście.", "#ffd8a0");
   zsiadz();
   b2.atak = -1; b2.aura = null; powrot = { t: 0, sekunda: 0, miejsce };
   if (wyprawa) dziennik(wyprawa.wyzwanie ? "Powrót zakończy wyzwanie. Rusz się, żeby go przerwać." : "Powrót porzuci tę wyprawę. Rusz się, żeby go przerwać.", "#ffd8a0");

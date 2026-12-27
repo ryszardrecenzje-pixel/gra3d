@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 33;
+const WERSJA = 34;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -172,6 +172,7 @@ function przygotujSterowanie() {
   element("bomba").onclick = () => rzucBombe();
   element("jazda").onclick = () => wsiadz();
   element("przycisk-wspolna").onclick = () => { if (okno === "ranking" && widokRankingu.dzial === "wspolna") return zamknijOkno(); widokRankingu.dzial = "wspolna"; if (okno === "ranking") odswiezOkno(); else otworzOkno("ranking"); };
+  for (const [id, zrob] of [["urzadz", rozmowaMebli], ["zarzadzaj", rozmowaDom], ["wyjdz", wyjdzZDomu], ["obroc", obrocMebel], ["odloz", odlozPrzymiarke]]) element("dom-" + id).onclick = zrob;
   element("lezysz-wyjdz").onclick = poddajSie;
   element("przycisk-powrot").onclick = () => zacznijPowrot();
   element("przycisk-auto").onclick = () => przelaczAutomat();
@@ -208,6 +209,7 @@ function krokGry(dt) {
   if (lowienie) { ruszLowienie(dt, klawisze.has("Space") || myszAtakuje, sx || sz); sx = sz = 0; }
   else if (klawisze.has("Space") || myszAtakuje) atakuj();
   krokWalki(dt, sx, sz);
+  if (bohater && miejsce) ruszWnetrze();
   if (bohater) ruszPowrot(dt, sx || sz);
   if (miejsce && bohater) ruszDary(dt);
   if (!miejsce) return;
@@ -233,13 +235,14 @@ function narysujKlatke(dt) {
   WSPOLNE.czas.value += dt;
   if (!okno || graWspolnie()) ruszEfekty(dt, bohater.x, bohater.z);
   ustawKamere(dt);
+  if (miejsce.sciany) schowajSciany();
   // Cienie liczymy co drugą klatkę: różnicy nie widać, a to połowa ich kosztu.
   parzysta = !parzysta;
   if (parzysta) rysownik.shadowMap.needsUpdate = true;
   rysownik.render(scena, kamera);
   rysujWarstwe(okno && !graWspolnie() ? 0 : dt);
   zegarHud -= dt; zegarZapisu += dt;
-  if (zegarHud <= 0) { zegarHud = 0.08; odswiezHud(); if (!element("mapka").hidden) rysujMape(element("mapka"), 150, wyprawa ? (miejsce.mgla ? 1.9 : 2.8) : 1.15, wyprawa && !miejsce.mgla ? { x: 0, z: 0 } : bohater, false); }
+  if (zegarHud <= 0) { zegarHud = 0.08; odswiezHud(); if (!element("mapka").hidden) rysujMape(element("mapka"), 190, miejsce.pokoje ? 6 : wyprawa ? (miejsce.mgla ? 1.9 : 2.8) : 1.15, wyprawa && !miejsce.mgla ? { x: 0, z: 0 } : bohater, false); }
   if (zegarZapisu > 20) { zegarZapisu = 0; zapiszGre(); }
 }
 

@@ -50,7 +50,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #boss { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: min(460px, 42vw); text-align: center; text-shadow: 0 2px 4px #000; }
 #boss strong { color: #ffb0a0; font: 700 18px Georgia, serif; } #boss .miernik { height: 16px; border: 1px solid #ffb0a060; }
 #prawy { position: absolute; right: 14px; top: 12px; width: 200px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; text-shadow: 0 1px 3px #000; }
-#mapka { width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--krawedz); cursor: pointer; }
+#mapka { width: 196px; height: 196px; border-radius: 50%; border: 2px solid var(--krawedz); cursor: pointer; }
 #strefa { font-size: 13px; }
 #sledzone { display: flex; flex-direction: column; font-size: 13px; background: #17131fb0; border-radius: 10px; padding: 7px 10px; width: 100%; } #sledzone:empty { display: none; }
 #sledzone strong { color: var(--zloty); } .gotowe { color: #8fe08a; }
@@ -124,7 +124,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #drazek, #dotyk-atak, #dotyk-unik { display: none; }
 @media (max-width: 760px) {
   #start { background: linear-gradient(#17131fc8, #17131fee 40%); padding: 16px; } #start h1 { font-size: 30px; } #klasy { grid-template-columns: 1fr; }
-  #hud-postac { width: 186px; padding: 7px 9px; font-size: 13px; left: 8px; top: 8px; } #prawy { right: 8px; top: 8px; width: 150px; } #mapka { width: 96px; height: 96px; } #sledzone, #strefa { font-size: 11px; }
+  #hud-postac { width: 186px; padding: 7px 9px; font-size: 13px; left: 8px; top: 8px; } #prawy { right: 8px; top: 8px; width: 150px; } #mapka { width: 118px; height: 118px; } #sledzone, #strefa { font-size: 11px; }
   #samouczek { top: 230px; width: 74vw; left: calc(50% + 24px); font-size: 14px; } #lowienie { bottom: 240px; }
   #menu { left: 8px; top: 146px; } #menu span { display: none; } #boss { top: 128px; width: 60vw; } #dziennik { width: 190px; font-size: 12px; }
   .miejsce { width: min(32px, calc((100vw - 42px) / 12)); height: 38px; } .miejsce .znak { font-size: 18px; } #pasek { gap: 2px; } #ciosy { gap: 4px; } #pasek .miejsce em { line-height: 38px; font-size: 15px; } .pochodne { grid-template-columns: auto 1fr; } #ogloszenie strong { font-size: 23px; }
@@ -147,7 +147,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 }
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   #menu { left: 10px; top: 134px; flex-direction: row; display: flex; gap: 4px; } #menu span { display: none; } #menu button { width: 34px; height: 34px; padding: 4px; } #drazek { bottom: 40px; width: 112px; height: 112px; }
-  #hud-postac { width: 200px; padding: 6px 10px; font-size: 13px; } #prawy { width: 170px; } #mapka { width: 84px; height: 84px; } #sledzone, #strefa { font-size: 11px; } #dziennik { bottom: 160px; } #samouczek { top: 8px; }
+  #hud-postac { width: 200px; padding: 6px 10px; font-size: 13px; } #prawy { width: 170px; } #mapka { width: 106px; height: 106px; } #sledzone, #strefa { font-size: 11px; } #dziennik { bottom: 160px; } #samouczek { top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { #ogloszenie { transition: none; } }
 
@@ -208,3 +208,12 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
   #scena-tekst { font-size: 16px; margin: 3px 0 6px; } #scena.opis #scena-pole { padding: 0 4px 48px; } #scena-pole:has(#scena-wybor > *) { padding-bottom: 4px !important; }
   #scena-wybor { grid-template-columns: 1fr 1fr; max-width: none; } #scena-wybor button { font-size: 15px; padding: 8px 12px; }
 }
+
+/* Przyciski we własnym domu stoją tam, gdzie w lochu pasek bossa. */
+#dom-przyciski { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; } #dom-przyciski[hidden] { display: none; }
+#dom-przyciski button { background: #17131fe0; border-color: var(--zloty); white-space: nowrap; }
+@media (max-width: 760px) and (orientation: portrait) { #dom-przyciski { top: 172px; left: 104px; right: 8px; transform: none; flex-wrap: wrap; justify-content: flex-end; } #dom-przyciski button { padding: 9px 11px; font-size: 14px; } #hud:has(#dom-przyciski:not([hidden])) #sledzone { display: none; } }
+@media (max-height: 520px) and (orientation: landscape) { #dom-przyciski { top: 8px; } #dom-przyciski button { padding: 7px 11px; font-size: 14px; } }
+/* Pasek bossa stoi pod większą minimapą, a na małych telefonach mapa jest mniejsza, żeby nie zasłaniała przycisku rozmowy. */
+@media (max-width: 760px) and (orientation: portrait) { #boss { top: 178px; } #ogloszenie { top: 246px; } }
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 720px) { #mapka { width: 96px; height: 96px; } #boss { top: 156px; } }

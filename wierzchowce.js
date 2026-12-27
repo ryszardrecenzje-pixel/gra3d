@@ -51,7 +51,7 @@ function dajWierzchowca(id) {
 function wsiadz() {
   if (siedziNa) return zsiadz();
   if (!postac.stajnia.length) return dziennik("Nie masz jeszcze wierzchowca. Pierwszego sprzedaje kupiec Jarema (od 8. poziomu).", "#ffd8a0");
-  if (miejsce.rodzaj !== "kraina") return dziennik("W lochu nie ma miejsca na jazdę.", "#ffd8a0");
+  if (miejsce.rodzaj !== "kraina") return dziennik("Tu nie ma miejsca na jazdę.", "#ffd8a0");
   if (bohater.wWalce || bohater.martwy || lowienie) return;
   const id = maWierzchowca(postac.wierzchowiec) ? postac.wierzchowiec : postac.stajnia[0], w = WIERZCHOWCE[id];
   siedziNa = { id, w, model: zbudujModel("wierzchowiec-" + id, w.wyglad, w.skala) };

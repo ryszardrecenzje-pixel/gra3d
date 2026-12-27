@@ -91,7 +91,7 @@ const siatkaOzdoby = (rodzaj) => (siatkiOzdob[rodzaj] ||= (() => {
 })());
 
 let scena = null, slonce = null, niebo = null, lampaBohatera = null;
-let miejsce = null; // obecny świat: { rodzaj: "kraina" | "loch", kraina, loch, grupa, strefy, przeszkody, wysokosc }
+let miejsce = null; // obecny świat: { rodzaj: "kraina" | "loch" | "dom", kraina, loch, grupa, strefy, przeszkody, wysokosc }
 
 function przygotujScene() {
   scena = new THREE.Scene();
@@ -135,11 +135,12 @@ function wypchnij(o, r) {
     const dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz) || 0.01, min = pr + r;
     if (d < min) { o.x = x + dx / d * min; o.z = z + dz / d * min; }
   }
+  if (miejsce.pokoje) return pilnujPokoi(o, r);
   if (miejsce.odcinki) return pilnujMurow(o, r);
   const d = Math.hypot(o.x, o.z), granica = miejsce.granica - r;
   if (d > granica) { o.x *= granica / d; o.z *= granica / d; }
 }
-const wolneMiejsce = (x, z, r) => (miejsce.odcinki ? wnetrze(x, z)[0] > r : Math.hypot(x, z) < miejsce.granica - r) && !(miejsce.przeszkody.get(kluczKratki(x, z)) || []).some(([a, b2, pr]) => Math.hypot(a - x, b2 - z) < pr + r);
+const wolneMiejsce = (x, z, r) => (miejsce.pokoje ? wPokojach(x, z, r) : miejsce.odcinki ? wnetrze(x, z)[0] > r : Math.hypot(x, z) < miejsce.granica - r) && !(miejsce.przeszkody.get(kluczKratki(x, z)) || []).some(([a, b2, pr]) => Math.hypot(a - x, b2 - z) < pr + r);
 
 // ---------- Kraina ----------
 
@@ -389,7 +390,7 @@ function zbudujMiasto(k, strefy, ozdoby, los) {
 }
 
 // Dom z dachem krytym rzędami dachówek, belkami, oknami i zielenią przy ścianach.
-function zbudujDom(x, z, obrot, sciany, dach, los) {
+function zbudujDom(x, z, obrot, sciany, dach, los, skala = 1) {
   const b2 = new Bryla(), s = new Bryla(), l = new Listowie(), w = 2.7 + los() * 0.9, belka = "#5c4230", barwaSciany = barwa(sciany).multiplyScalar(0.9 + los() * 0.16).getStyle();
   b2.dodaj(kostka(5, w, 4.2), barwaSciany, [0, w / 2, 0]);
   for (let i = 0; i < 20; i++) { const t = i / 20 * 18.4, [q, r] = t < 5 ? [t - 2.5, 2.12] : t < 9.2 ? [2.52, 2.1 - (t - 5)] : t < 14.2 ? [2.5 - (t - 9.2), -2.12] : [-2.52, -2.1 + (t - 14.2)]; b2.dodaj(glaz(0.42 + los() * 0.12, i, 2), barwa("#8d857a").multiplyScalar(0.8 + los() * 0.35).getStyle(), [q, 0.16, r], [0, los() * 6, 0], [1, 0.8, 0.8]); }
@@ -421,8 +422,8 @@ function zbudujDom(x, z, obrot, sciany, dach, los) {
   const zielen = miejsce.kraina === "polnoc" ? ["#dfe9ee", "#6f8f7c"] : miejsce.kraina === "zaswiaty" ? ["#6a508c", "#8a6cb0"] : miejsce.kraina === "gwiazdy" ? ["#3f7a98", "#5a9ab4"] : miejsce.kraina === "glebia" ? ["#e0708a", "#4a9478"] : ["#4c7a30", "#5f8e3a"];
   if (los() < 0.65) { const k = los() < 0.5 ? -1 : 1; for (let i = 0; i < 6; i++) l.klab(los, k * (2.3 + los() * 0.25), 0.3 + i * w * 0.17, 2.1 - los() * 0.5, 0.45 - i * 0.03, 9, 0.5, zielen[i % 2], [0, w * 0.4, 0]); }
   for (const q of [2.2, -2.3]) l.klab(los, q, 0.4, 2.5, 0.5, 14, 0.62, zielen[0], [q, -0.3, 2.3]);
-  dodajBryle(b2, s, x, z, obrot, l);
-  for (const [q, o] of [[3.6, 0], [3.4, Math.PI / 2], [3.4, -Math.PI / 2]]) miejsce.blaski?.push([x + Math.sin(obrot + o) * q, z + Math.cos(obrot + o) * q, 2.7, "#ffb858"]);
+  dodajBryle(b2, s, x, z, obrot, l).scale.setScalar(skala);
+  for (const [q, o] of [[3.6, 0], [3.4, Math.PI / 2], [3.4, -Math.PI / 2]]) miejsce.blaski?.push([x + Math.sin(obrot + o) * q * skala, z + Math.cos(obrot + o) * q * skala, 2.7, "#ffb858"]);
 }
 
 const beczka = (b2, x, z) => b2.dodaj(toczony([[0, 0], [0.27, 0.01], [0.36, 0.42], [0.27, 0.84], [0, 0.85]]), "#8a6040", [x, 0, z]).dodaj(kolko(0.325, 0.025, Math.PI * 2, 9), "#4a4448", [x, 0.2, z], LEZY).dodaj(kolko(0.325, 0.025, Math.PI * 2, 9), "#4a4448", [x, 0.64, z], LEZY);

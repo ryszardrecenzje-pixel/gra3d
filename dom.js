@@ -1,10 +1,12 @@
-// Własny dom na Południu: działka przy trakcie, trzy stopnie rozbudowy, trofea po bossach, odpoczynek i ogród.
-// postac.dom: { stopien: 0 (brak) do 3, grzadki: [null albo { co, od }], trofea: [id], wypoczety: sekundy gry }.
+// Własny dom na Południu: działka przy trakcie, pięć stopni rozbudowy, trofea po bossach, odpoczynek i ogród. Wnętrze i meble: wnetrze-domu.js.
+// postac.dom: { stopien: 0 (brak) do 5, grzadki: [null albo { co, od }], trofea: [id], wypoczety: sekundy gry }.
 
-const DOM = { r: 9.5, nauka: 0.1, stopnie: [
-  { nazwa: "Chata", poziom: 5, koszt: { zloto: 500 }, grzadki: 2, trofea: 3, wypoczynek: 600 },
-  { nazwa: "Dom z przybudówką", poziom: 18, koszt: { zloto: 4000, stal: 15, garbowana: 15 }, grzadki: 4, trofea: 5, wypoczynek: 900 },
-  { nazwa: "Dwór z wieżą", poziom: 35, koszt: { zloto: 20000, stal: 40, klejnot: 20, esencja: 25 }, grzadki: 6, trofea: 8, wypoczynek: 1200 },
+const DOM = { r: 15, nauka: 0.1, stopnie: [
+  { nazwa: "Chata", gotowe: "Chata gotowa", poziom: 5, koszt: { zloto: 500 }, grzadki: 2, trofea: 3, wypoczynek: 600 },
+  { nazwa: "Dom z przybudówką", gotowe: "Dom z przybudówką gotowy", poziom: 18, koszt: { zloto: 4000, stal: 15, garbowana: 15 }, grzadki: 4, trofea: 5, wypoczynek: 900 },
+  { nazwa: "Dwór z wieżą", gotowe: "Dwór z wieżą gotowy", poziom: 35, koszt: { zloto: 20000, stal: 40, klejnot: 20, esencja: 25 }, grzadki: 6, trofea: 8, wypoczynek: 1200 },
+  { nazwa: "Rezydencja", gotowe: "Rezydencja gotowa", poziom: 50, koszt: { zloto: 60000, stal: 80, garbowana: 60, klejnot: 40, serce: 5 }, grzadki: 8, trofea: 10, wypoczynek: 1500 },
+  { nazwa: "Zamek", gotowe: "Zamek gotowy", poziom: 75, koszt: { zloto: 200000, stal: 150, klejnot: 90, esencja: 80, serce: 15 }, grzadki: 10, trofea: 12, wypoczynek: 1800 },
 ] };
 // Rośliny rosną w prawdziwym czasie, także gdy gra jest wyłączona. minut: ile rosną, plon: co i ile dają.
 const ROSLINY = {
@@ -27,12 +29,13 @@ function trofeaDomu() {
 
 // ---------- W świecie ----------
 
-const miejsceGrzadki = (i) => [5.4 + (i % 2) * 1.75, -3.4 + Math.floor(i / 2) * 2.5];
-const miejsceTrofeum = (i, ile) => { const a = -1.15 + (ile > 1 ? i / (ile - 1) : 0.5) * 1.55; return [Math.sin(a) * 7.4 - 0.4, Math.cos(a) * 7.4]; };
+const miejsceGrzadki = (i) => [8.3 + (i % 2) * 2, -3.2 + Math.floor(i / 2) * 2.55];
+const miejsceTrofeum = (i, ile) => { const a = -1.45 + (ile > 1 ? i / (ile - 1) : 0.5) * 1.2; return [Math.sin(a) * 12.4, Math.cos(a) * 12.4]; };
+const DOM_GLOWNY = [0, -5.4], PROG_DOMU = [-1.5, -0.9]; // środek domu i miejsce przed drzwiami, w układzie działki
 OSADY.dom = { nazwa: "Twoja działka", r: DOM.r, postaw: (o) => {
   const p = odlozonaPostac || postac, { stopien } = p?.dom || { stopien: 0 }, b2 = new Bryla(), s = new Bryla(), los = losowanie(77), [sciany, dach] = ["#e8dcc4", "#8a3f34"];
   // Płot z przerwą na furtkę od strony drogi.
-  for (let i = 0; i < 26; i++) { const a = i * Math.PI * 2 / 26; if (Math.cos(a) > 0.955) continue; const [x, z] = wOsadzie(o, Math.sin(a) * DOM.r, Math.cos(a) * DOM.r); o.ozdoby.dodaj("osada", "plot", x, z, 1, a + o.kat, "#ffffff"); }
+  for (let i = 0; i < 42; i++) { const a = i * Math.PI * 2 / 42; if (Math.cos(a) > 0.98) continue; const [x, z] = wOsadzie(o, Math.sin(a) * DOM.r, Math.cos(a) * DOM.r); o.ozdoby.dodaj("osada", "plot", x, z, 1, a + o.kat, "#ffffff"); }
   if (!stopien) {
     // Tablica: działka na sprzedaż.
     b2.dodaj(walec(0.07, 0.08, 1.9), "#6a4a32", [0, 0.95, 6]).dodaj(kostka(1.7, 0.8, 0.1), "#b08a58", [0, 1.75, 6.06]).dodaj(kostka(1.3, 0.09, 0.03), "#4a3424", [0, 1.92, 6.13]).dodaj(kostka(0.9, 0.09, 0.03), "#4a3424", [0, 1.7, 6.13]);
@@ -41,15 +44,19 @@ OSADY.dom = { nazwa: "Twoja działka", r: DOM.r, postaw: (o) => {
     dodajBryle(b2, s, o.x, o.z, o.kat);
     return;
   }
-  const dodajDom = (x, z, obrot) => { const [a, c1] = wOsadzie(o, x, z); zbudujDom(a, c1, o.kat + obrot, sciany, dach, los); dodajPrzeszkode(a, c1, 2.9); };
-  dodajDom(-1, -3.6, 0);
-  if (stopien > 1) dodajDom(-5.3, -1.6, Math.PI / 2);
-  if (stopien > 2) { const [x, z] = wOsadzie(o, 3, -5.2); dodajBryle(new Bryla().gotowy("building_tower_A_red", 4.2), null, x, z, o.kat); dodajPrzeszkode(x, z, 2.1); }
+  const dodajDom = (x, z, obrot, skala) => { const [a, c1] = wOsadzie(o, x, z), dl = 1.1 * skala; zbudujDom(a, c1, o.kat + obrot, sciany, dach, los, skala); for (const k of [-1, 1]) dodajPrzeszkode(a + Math.cos(o.kat + obrot) * dl * k, c1 - Math.sin(o.kat + obrot) * dl * k, 2.3 * skala); };
+  const dodajWieze = (x, z, skala) => { const [a, c1] = wOsadzie(o, x, z); dodajBryle(new Bryla().gotowy("building_tower_A_red", skala), null, a, c1, o.kat); dodajPrzeszkode(a, c1, skala * 0.5); };
+  // Każdy stopień dokłada kolejną część: przybudówkę, wieżę, drugie skrzydło, a na końcu baszty.
+  dodajDom(...DOM_GLOWNY, 0, stopien > 3 ? 1.75 : 1.55);
+  if (stopien > 1) dodajDom(-8.4, -4.4, Math.PI / 2, 1.15);
+  if (stopien > 2) dodajWieze(-6, -10.8, 6);
+  if (stopien > 3) dodajDom(6.4, -9.2, -0.5, 1.2);
+  if (stopien > 4) { dodajWieze(1.5, -13, 7); dodajWieze(-4.6, 13.4, 3.6); dodajWieze(4.6, 13.4, 3.6); }
   // Ścieżka do drzwi, skrzynka na listy i drobiazgi.
-  for (let i = 0; i < 9; i++) b2.dodaj(glaz(0.5, i, 2), "#a89e90", [-1 + Math.sin(i * 2.1) * 0.25 + i * 0.12, 0.02, -0.8 + i * 1.05], [0, i, 0], [1, 0.16, 0.85]);
-  drobiazg(o, "beczka", 1.9, -2.2);
+  for (let i = 0; i < 12; i++) b2.dodaj(glaz(0.62, i, 2), "#a89e90", [-1.4 + Math.sin(i * 2.1) * 0.25 + i * 0.12, 0.02, -0.9 + i * 1.28], [0, i, 0], [1, 0.16, 0.85]);
+  drobiazg(o, "beczka", 4.6, -1.6);
   dodajBryle(b2, s, o.x, o.z, o.kat);
-  const [lx, lz] = wOsadzie(o, 1.4, 8.3); pochodnia(o.ozdoby, "osada", lx, lz, "#ffcf7a");
+  const [lx, lz] = wOsadzie(o, 2.2, 12.8); pochodnia(o.ozdoby, "osada", lx, lz, "#ffcf7a");
 } };
 OSADY_KRAIN.poludnie.push("dom");
 
@@ -101,6 +108,7 @@ function pilnujDomu() {
   if (o.zmienne) o.zmienne.visible = blisko;
 }
 function domObok() {
+  if (miejsce.pokoje) return wnetrzeObok();
   const o = dzialka();
   if (!o || odlozonaPostac || !wDomu(bohater.x, bohater.z, 2)) return null;
   const blisko = ([x, z], r) => { const [a, c1] = wOsadzie(o, x, z); return Math.hypot(a - bohater.x, c1 - bohater.z) < r; };
@@ -111,7 +119,7 @@ function domObok() {
     if (!g) return { opis: "Zasadź roślinę", zrob: () => rozmowaSadzenia(i) };
     return wzrostRosliny(g) >= 1 ? { opis: `Zbierz: ${ROSLINY[g.co].nazwa}`, zrob: () => zbierzGrzadke(i) } : { opis: `${ROSLINY[g.co].nazwa}: dojrzeje za ${opisCzasu(g)}`, zrob: () => {} };
   }
-  return blisko([-1, -0.6], 3) ? { opis: "Wejdź do domu", zrob: rozmowaDom } : null;
+  return blisko(PROG_DOMU, 3) ? { opis: "Wejdź do domu", zrob: () => wejdzDoDomu() } : null;
 }
 const opisCzasu = (g) => { const m = Math.ceil(ROSLINY[g.co].minut * (1 - wzrostRosliny(g))); return m > 60 ? `${Math.floor(m / 60)} godz. ${m % 60} min` : `${m} min`; };
 
@@ -139,10 +147,10 @@ function rozmowaSadzenia(i) {
 // ---------- Okno domu ----------
 
 function odpocznij(godzina) {
-  Object.assign(postac, { godzina }); postac.dom.wypoczety = stopienDomu().wypoczynek;
+  Object.assign(postac, { godzina }); postac.dom.wypoczety = czasWypoczynku();
   bohater.zycie = maksZycie(); bohater.energia = maksEnergia();
   zamknijOkno(); zapiszGre(); zagrajDzwiek("awans");
-  oglos("Wypoczęty", `Przez ${stopienDomu().wypoczynek / 60} minut gry zdobywasz o ${DOM.nauka * 100}% więcej doświadczenia.`);
+  oglos("Wypoczęty", `Przez ${czasWypoczynku() / 60} minut gry zdobywasz o ${DOM.nauka * 100}% więcej doświadczenia.`);
 }
 function przebuduj() {
   const s = DOM.stopnie[postac.dom.stopien];
@@ -150,21 +158,25 @@ function przebuduj() {
   zaplac(s.koszt); postac.dom.stopien++;
   while (postac.dom.grzadki.length < s.grzadki) postac.dom.grzadki.push(null);
   wrocDoDomu(true); zagrajDzwiek("zwyciestwo");
-  oglos(`🏡 ${s.nazwa} gotowa!`.replace("Dom z przybudówką gotowa", "Dom z przybudówką gotowy").replace("Dwór z wieżą gotowa", "Dwór z wieżą gotowy"), `Grządki: ${s.grzadki}, miejsca na trofea: ${s.trofea}.`);
+  oglos(`🏡 ${s.gotowe}!`, `Nowe pokoje: ${nowePokoje(postac.dom.stopien)}. Grządki: ${s.grzadki}, trofea: ${s.trofea}.`);
 }
 // odNowa: buduje krainę jeszcze raz, żeby pokazać rozbudowany dom.
 function wrocDoDomu(odNowa = false) {
   zamknijOkno(); zsiadz(); koniecLowienia();
   if (odNowa || miejsce.kraina !== "poludnie" || wyprawa) wejdzDoKrainy("poludnie");
-  const o = dzialka(), [x, z] = wOsadzie(o, 0.3, 4.2);
-  postawBohatera(x, z, o.kat + Math.PI); Object.assign(widok, { x, z, y: bohater.y }); pilnujDomu();
+  const o = dzialka(), [x, z] = wOsadzie(o, PROG_DOMU[0], PROG_DOMU[1] + 1.2);
+  postawBohatera(x, z, o.kat); Object.assign(widok, { x, z, y: bohater.y }); pilnujDomu();
 }
+const nowePokoje = (stopien) => POKOJE.filter((p) => p[5] === stopien).map((p) => p[0].toLowerCase()).join(" i ");
+// Gdzie widzą gracza znajomi, gdy jest w środku. Miejsca działki nie ma wtedy w pamięci, więc zapamiętuje je wejście.
+const wDrzwiachDomu = () => miejsce.przedDomem || { x: 0, z: 6 };
 function rozmowaDom() {
   const nast = DOM.stopnie[postac.dom.stopien], po = () => { zapiszGre(); urzadzDom(); rozmowaDom(); };
-  const rozbudowa = nast ? [el("h3", mamDom() ? "Rozbudowa" : "Działka na sprzedaż"), el("div", "", "kafle", [kafelPrzepisu(`🏡 ${nast.nazwa}`, [`Grządki: ${nast.grzadki}, trofea: ${nast.trofea}`, `Odpoczynek na ${nast.wypoczynek / 60} minut`, postac.poziom < nast.poziom ? `Od ${nast.poziom}. poziomu postaci` : ""].filter(Boolean), nast.koszt, 1, [guzik(mamDom() ? "Rozbuduj" : "Kup i zbuduj", przebuduj, postac.poziom < nast.poziom || !maMaterialy(nast.koszt))])])] : [];
-  if (!mamDom()) return pokazRozmowe("Twoja działka", ["Spokojne miejsce przy trakcie. W domu odpoczniesz, założysz ogród i ustawisz trofea po pokonanych bossach.", ...rozbudowa], []);
+  if (przymiarka) odlozPrzymiarke();
+  const rozbudowa = nast ? [el("h3", mamDom() ? "Rozbudowa" : "Działka na sprzedaż"), el("div", "", "kafle", [kafelPrzepisu(`🏡 ${nast.nazwa}`, [`Nowe pokoje: ${nowePokoje(postac.dom.stopien + 1)}`, `Meble: do ${MEBLI_W_DOMU[postac.dom.stopien + 1]}`, `Grządki: ${nast.grzadki}, trofea: ${nast.trofea}`, `Odpoczynek na ${nast.wypoczynek / 60} minut`, postac.poziom < nast.poziom ? `Od ${nast.poziom}. poziomu postaci` : ""].filter(Boolean), nast.koszt, 1, [guzik(mamDom() ? "Rozbuduj" : "Kup i zbuduj", przebuduj, postac.poziom < nast.poziom || !maMaterialy(nast.koszt))])])] : [];
+  if (!mamDom()) return pokazRozmowe("Twoja działka", ["Spokojne miejsce przy trakcie. Do domu można wejść i urządzić go meblami. Odpoczniesz w nim, założysz ogród i ustawisz trofea po pokonanych bossach, a z czasem rozbudujesz go do zamku.", ...rozbudowa], []);
   const lista = bossowieDomu(), stoja = trofeaDomu(), wybrane = postac.dom.trofea;
-  pokazRozmowe("Twój dom", [`${stopienDomu().nazwa}. ${postac.dom.wypoczety > 0 ? `Wypoczynek działa jeszcze ${Math.ceil(postac.dom.wypoczety / 60)} min.` : "Ogień trzaska w kominku."}`, ...rozbudowa,
+  pokazRozmowe("Twój dom", [`${stopienDomu().nazwa}. ${postac.dom.wypoczety > 0 ? `Wypoczynek działa jeszcze ${Math.ceil(postac.dom.wypoczety / 60)} min.` : "Ogień trzaska w kominku."} Urok: ${urokDomu()}, wypoczynek na ${czasWypoczynku() / 60} min.`, ...rozbudowa,
     el("h3", `Trofea: ${stoja.length} z ${stopienDomu().trofea}`), lista.length ? el("p", "Wybierz, co ma stać na cokołach. Wolne miejsca zapełniają się same.") : el("p", "Pokonaj pierwszego bossa, a jego figurka stanie przed domem."),
     el("div", "", "kafle", lista.map((id) => el("div", "", "kafel" + (stoja.includes(id) ? " mam" : ""), [el("strong", PRZECIWNICY[id].nazwa), guzik(wybrane.includes(id) ? "Zdejmij z listy" : "Wybierz", () => { postac.dom.trofea = wybrane.includes(id) ? wybrane.filter((x) => x !== id) : [...wybrane, id].slice(-stopienDomu().trofea); po(); })])))],
     [["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]]);
