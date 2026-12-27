@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "wspolne": {
+      "$kod": {
+        ".write": "auth != null && $kod.matches(/^[A-HJ-NP-Z2-9]{8}$/) && ((data.exists() && data.child('gospodarz').val() === auth.uid) || (!data.exists() && newData.child('gospodarz').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['gospodarz', 'od'])",
+        "gospodarz": { ".validate": "newData.val() === auth.uid" },
+        "od": { ".validate": "newData.val() === now" },
+        "goscie": {
+          "$uid": {
+            ".read": "auth != null && (auth.uid === $uid || root.child('wspolne').child($kod).child('gospodarz').val() === auth.uid)",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('wspolne').child($kod).child('od').val() > now - 46800000)",
+            "jest": { ".validate": "newData.val() === true" },
+            "$strona": {
+              ".validate": "$strona === 'doG' || $strona === 'odG'",
+              "p": { "$nr": { ".validate": "newData.isString() && newData.val().length < 14000" } },
+              "s": { "$kto": { ".validate": "$kto.matches(/^(ja|[0-3])$/) && newData.isString() && newData.val().length < 700" } },
+              "$inne": { ".validate": false }
+            }
+          }
+        },
+        "$inne": { ".validate": false }
+      }
+    }
+  }
+}

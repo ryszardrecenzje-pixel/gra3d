@@ -143,6 +143,7 @@ function komnataCzysta() {
 function ukonczLoch() {
   const { loch, rozmiar } = wyprawa, l = LOCHY[loch], r = ROZMIARY[rozmiar], pierwszy = !postac.ukonczone[loch];
   postac.ukonczone[loch] = (postac.ukonczone[loch] || 0) + 1;
+  if (pierwszy && !postac.obieg && rozneLochy() === PELNY_AUTOMAT) { dziennik("🤖 Otwarta automatyczna gra: bohater może sam chodzić i walczyć.", "#ffd86a"); setTimeout(() => oglos("🤖 Automatyczna gra", `To już ${PELNY_AUTOMAT} różnych lochów. Włączysz ją przyciskiem Auto (${nazwaKlawisza("KeyG")}), naciśniętym dwa razy.`), 6000); }
   if (rozmiar === 2) postac.licznik.ekstremalne++;
   if (wyprawa.koszmar) ukonczKoszmar();
   dajDoswiadczenie(progPoziomu(Math.min(postac.poziom, poziomWyprawy() + 4)) * [0.3, 0.7, 1.5][rozmiar]);

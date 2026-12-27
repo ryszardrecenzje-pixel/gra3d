@@ -81,7 +81,7 @@ function ruszPowrot(dt, rusza) {
   wrocDoMiasta();
 }
 function wrocDoMiasta() {
-  if (automat) przelaczAutomat(); // inaczej automat od razu wybiegłby z miasta
+  if (automat) { automat = false; autoAtak = true; dziennik("🎯 W mieście został sam automatyczny atak.", "#a8d8ff"); } // inaczej automat od razu wybiegłby z miasta
   if (wyprawa?.wyzwanie || wyprawa?.pojedynek) wrocDoKrainy(); else wejdzDoKrainy(postac.kraina);
   if (miejsce.rodzaj !== "kraina") return;
   wybuchPowrotu(bohater); wstrzasnij(0.5); zagrajDzwiek("piorun");

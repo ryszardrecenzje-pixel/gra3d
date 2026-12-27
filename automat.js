@@ -1,7 +1,23 @@
-// Walka automatyczna (klawisz G): sama szuka wrogów, używa ciosów, pije mikstury i ucieka z czerwonych pól.
+// Walka automatyczna (klawisz G) ma dwa poziomy.
+// Pierwszy (autoAtak): gdy gracz stoi, bohater bije najbliższego wroga w zasięgu i używa umiejętności. Nie rusza się sam, nie robi uników i nie pije mikstur.
+// Drugi (automat): komputer gra sam, także chodzi. Otwiera się po PELNY_AUTOMAT różnych lochach.
 
 let automat = false, automatMysli = 0;
 let ruchAutomatu = [0, 0];
+let autoAtak = false; // gdy działa automat, jest false
+const PELNY_AUTOMAT = 10;
+// W wyzwaniu dnia liczą się lochy prawdziwej postaci, a po Nowej grze plus poziom zostaje.
+const rozneLochy = () => { const p = odlozonaPostac || postac; return p.obieg ? PELNY_AUTOMAT : Object.keys(p.ukonczone).length; };
+const mamPelnyAutomat = () => rozneLochy() >= PELNY_AUTOMAT;
+// Klawisz i przycisk przełączają po kolei: wyłączona, atak, cała gra.
+function przelaczAutomat() {
+  const kolor = "#a8d8ff";
+  if (automat) { automat = false; return dziennik("Walka automatyczna wyłączona", kolor); }
+  if (!autoAtak) { autoAtak = true; return dziennik(`🎯 Automatyczny atak: stań, a bohater sam bije najbliższego wroga (${nazwaKlawisza("KeyG")})`, kolor); }
+  autoAtak = false;
+  if (mamPelnyAutomat()) { automat = true; return dziennik("🤖 Automatyczna gra: bohater sam chodzi i walczy", kolor); }
+  dziennik(`Walka automatyczna wyłączona. Automatyczna gra otworzy się po ${PELNY_AUTOMAT} różnych lochach (masz ${rozneLochy()}).`, kolor);
+}
 
 function kierunekUcieczki() {
   const b2 = bohater, wszystkie = [...ostrzezenia, ...pola], grozne = wszystkie.filter((o) => wPolu(o, { ...b2, r: b2.r + 0.5 }));
@@ -41,6 +57,37 @@ function dokadZwiedzac() {
 // Strzelec cofa się tylko wtedy, gdy ma za plecami miejsce. Pod ścianą stoi i strzela.
 function maGdzieCofnac(w) { const a = katDo(w, bohater); return [1.5, 3].every((d) => wolneMiejsce(bohater.x + Math.sin(a) * d, bohater.z + Math.cos(a) * d, 0.6)); }
 
+// Najlepsza gotowa umiejętność przeciw wrogowi w. Zwraca true, gdy coś zostało użyte. zMiejsca: bez ciosów, które przenoszą bohatera.
+function czarAutomatu(w, d, dt, zMiejsca = false) {
+  const b2 = bohater, daleko = klasa().zasieg > 5;
+  automatMysli -= dt;
+  if (automatMysli > 0 || d >= Math.max(klasa().zasieg, 7)) return false;
+  automatMysli = 0.25;
+  const wielu = wrogowWokol(w.x, w.z, 4.5).length;
+  const gotowe = postac.pasek.map((id) => id && ciosPoId(id)).filter((c1) => c1 && blokadaCiosu(c1) === null).filter((c1) => {
+    if (c1.przywolanie && !sluga) return true;
+    if (!c1.mnoznik) return c1.wzmocnienie ? w.rodzaj !== "slaby" || wielu > 2 : c1.leczenie ? b2.zycie < maksZycie() * 0.6 : b2.zycie < maksZycie() * 0.85 && w.stan === "goni";
+    const f = formaCiosu(c1);
+    if (zMiejsca && f === "skok") return false;
+    return d < (f === "luk" ? 3 : f === "wokol" ? (daleko ? 5 : 3.8) : f === "stozek" ? 6 : f === "skok" ? 8 : daleko ? 13 : 7);
+  });
+  const wartosc = (c1) => (c1.przywolanie && !sluga ? 99 : 0) + c1.mnoznik * c1.uderzenia * (1 + (wielu - 1) * (c1.rozprysk || 0)) + (c1.mnoznik ? 0 : 5) + (c1.kruchosc ? 1 : 0);
+  gotowe.sort((x, y) => wartosc(y) - wartosc(x));
+  if (!zMiejsca && (["boss", "elita"].includes(w.rodzaj) || wielu > 3) && rzucBombe()) return true;
+  if (!gotowe[0] || b2.atak >= 0.6) return false;
+  uzyjCiosu(gotowe[0]);
+  return true;
+}
+function myslAtak(dt) {
+  const b2 = bohater;
+  if (b2.martwy || b2.przewrot >= 0) return;
+  const w = wskazany() ? cel : najblizszyCel(14);
+  if (!w || w.swiatowy && w.stan !== "goni" && w !== celReczny) return; // bossa świata zaczepia tylko gracz
+  if (miejsce.odcinki && !miejsce.plan.most && !widac(b2, w)) return;
+  const d = odleglosc(b2, w) - w.r;
+  if (!czarAutomatu(w, d, dt, true) && d <= klasa().zasieg) atakuj();
+}
+
 function myslAutomat(dt) {
   const b2 = bohater;
   if (b2.martwy) { ruchAutomatu = [0, 0]; return; }
@@ -68,21 +115,7 @@ function myslAutomat(dt) {
   cel = w;
   const zaMurem = miejsce.odcinki && !miejsce.plan.most && !widac(b2, w), d = odleglosc(b2, w) - w.r + (zaMurem ? 40 : 0), zasieg = klasa().zasieg;
   ruchAutomatu = d > zasieg * 0.85 ? kuCelowi(w) : daleko && d < 3.5 && w.stan === "goni" && b2.atak < 0 && maGdzieCofnac(w) ? kuCelowi({ x: 2 * b2.x - w.x, z: 2 * b2.z - w.z }) : [0, 0];
-  automatMysli -= dt;
-  if (automatMysli <= 0 && d < Math.max(zasieg, 7)) {
-    automatMysli = 0.25;
-    const wielu = wrogowWokol(w.x, w.z, 4.5).length;
-    const gotowe = postac.pasek.map((id) => id && ciosPoId(id)).filter((c1) => c1 && blokadaCiosu(c1) === null).filter((c1) => {
-      if (c1.przywolanie && !sluga) return true;
-      if (!c1.mnoznik) return c1.wzmocnienie ? w.rodzaj !== "slaby" || wielu > 2 : c1.leczenie ? b2.zycie < maksZycie() * 0.6 : b2.zycie < maksZycie() * 0.85 && w.stan === "goni";
-      const f = formaCiosu(c1);
-      return d < (f === "luk" ? 3 : f === "wokol" ? (daleko ? 5 : 3.8) : f === "stozek" ? 6 : f === "skok" ? 8 : daleko ? 13 : 7);
-    });
-    const wartosc = (c1) => (c1.przywolanie && !sluga ? 99 : 0) + c1.mnoznik * c1.uderzenia * (1 + (wielu - 1) * (c1.rozprysk || 0)) + (c1.mnoznik ? 0 : 5) + (c1.kruchosc ? 1 : 0);
-    gotowe.sort((x, y) => wartosc(y) - wartosc(x));
-    if ((["boss", "elita"].includes(w.rodzaj) || wielu > 3) && rzucBombe()) return;
-    if (gotowe[0] && b2.atak < 0.6) { uzyjCiosu(gotowe[0]); return; }
-  }
+  if (czarAutomatu(w, d, dt)) return;
   if (d <= zasieg) atakuj();
 }
 let postoj = { x: 0, z: 0, od: 0, uciekaDo: 0, kat: 0 }; // wykrywa, że bohater utknął, choć idzie

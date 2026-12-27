@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 31;
+const WERSJA = 32;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -101,9 +101,8 @@ function nastepnyCel() {
   const lista = wrogowie.filter((w) => !w.martwy && odleglosc(w, bohater) < 20).sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater));
   if (lista.length) cel = celReczny = lista[(lista.indexOf(cel) + 1) % lista.length];
 }
-const przelaczAutomat = () => { automat = !automat; dziennik(automat ? `Walka automatyczna włączona (${nazwaKlawisza("KeyG")})` : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
-  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
+  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: () => przelaczAutomat(), KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
   KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyJ: () => otworzOkno("sezon"), KeyZ: () => otworzOkno("zestawy"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 // Naciśnięty klawisz albo przycisk myszy. Zwraca true, gdy gra go użyła.
@@ -172,7 +171,7 @@ function przygotujSterowanie() {
   element("jazda").onclick = () => wsiadz();
   element("przycisk-wspolna").onclick = () => { if (okno === "ranking" && widokRankingu.dzial === "wspolna") return zamknijOkno(); widokRankingu.dzial = "wspolna"; if (okno === "ranking") odswiezOkno(); else otworzOkno("ranking"); };
   element("przycisk-powrot").onclick = () => zacznijPowrot();
-  element("przycisk-auto").onclick = przelaczAutomat;
+  element("przycisk-auto").onclick = () => przelaczAutomat();
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
   przygotujDotyk(); podpiszKlawisze(); ustawWielkosc();
   element("samouczek-pomin").onclick = () => { postac.samouczek = 99; if (wyprawa?.krater) wrocDoKrainy(); else zapiszGre(); };
@@ -201,6 +200,7 @@ function krokGry(dt) {
   if (klawisze.has("KeyX")) widok.kat += dt * 1.8;
   const reka = sx || sz || klawisze.has("Space") || myszAtakuje;
   if (automat && !reka && !lowienie && !powrot) { myslAutomat(dt); [sx, sz] = ruchAutomatu = uwazajNaPily(ruchAutomatu); }
+  else if (autoAtak && !reka && !lowienie && !powrot) myslAtak(dt);
   if (lowienie) { ruszLowienie(dt, klawisze.has("Space") || myszAtakuje, sx || sz); sx = sz = 0; }
   else if (klawisze.has("Space") || myszAtakuje) atakuj();
   krokWalki(dt, sx, sz);
@@ -275,7 +275,7 @@ function zacznij(id, zapis) {
   if (!zapis) { const bron = Object.keys(SPRZET[id]).find((t) => SPRZET[id][t].miejsce === "bron"); postac.ekwipunek.bron = stworzPrzedmiot(bron, 1, "zwykly"); postac.punktyUmiejetnosci = 1; }
   element("start").hidden = true; element("hud").hidden = false;
   wGrze = true; ostatniCzas = performance.now();
-  bohater = null; automat = false;
+  bohater = null; automat = autoAtak = false;
   wejdzDoKrainy(krainaOtwarta(postac.kraina) ? postac.kraina : "poludnie");
   odswiezPasek();
   obudzDzwiek();
