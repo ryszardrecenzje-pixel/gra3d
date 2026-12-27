@@ -58,9 +58,10 @@ let wzmocnieniaPostaci = []; // { premie, doKiedy } z umiejętności, czas z wal
 const ZRODLA_PREMII = []; // inne pliki dopisują tu funkcje (dodaj) => …, np. specjalizacje, eliksiry i obóz
 let pamiecPremii = null;
 const przeliczPostac = () => { pamiecPremii = null; };
+// Celność ze sprzętu to punkty statystyki (np. −15), a z umiejętności ułamek szansy trafienia (np. 0.04). Ułamki trafiają osobno do pola trafienie.
 function stalePremie() {
   if (pamiecPremii) return pamiecPremii;
-  const suma = {}, dodaj = (premie, razy = 1) => { for (const id in premie) suma[id] = (suma[id] || 0) + premie[id] * razy; };
+  const suma = {}, dodaj = (premie, razy = 1) => { for (const id in premie) { const pole = id === "celnosc" && Math.abs(premie[id]) < 1 ? "trafienie" : id; suma[pole] = (suma[pole] || 0) + premie[id] * razy; } };
   dodaj(klasa().cechy);
   for (const u of UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)) if (u.premie && postac.umiejetnosci[u.id]) dodaj(u.premie, postac.umiejetnosci[u.id]);
   for (const [i, ile] of Object.entries(postac.mistrzostwo)) dodaj(premiaMistrzostwa(i), ile);
@@ -74,7 +75,7 @@ const premia = (id) => (stalePremie()[id] || 0) + wzmocnieniaPostaci.reduce((s, 
 
 const statystyka = (id) => Math.max(0, postac.statystyki[id] + (stalePremie()[id] || 0));
 const malejaco = (id) => ZASADY.przeliczniki[id].maks * statystyka(id) / (statystyka(id) + ZASADY.przeliczniki[id].polowa);
-const szansaTrafienia = () => Math.min(1, ZASADY.bazowaCelnosc + malejaco("celnosc") + premia("celnosc"));
+const szansaTrafienia = () => ogranicz(ZASADY.bazowaCelnosc + malejaco("celnosc") + premia("trafienie") + wzmocnieniaPostaci.reduce((s, w) => s + (w.premie.celnosc || 0), 0), 0.3, 1);
 const szansaKrytyka = () => Math.min(0.9, statystyka("celnosc") * ZASADY.krytykZaCelnosc / (1 + statystyka("celnosc") / 60) + premia("krytyk"));
 const szansaUniku = () => ogranicz(malejaco("zrecznosc") + premia("unik"), 0, 0.6);
 const pancerz = () => ogranicz(malejaco("obrona") + premia("pancerz"), -0.5, 0.75);
@@ -120,10 +121,25 @@ function dodajDoswiadczenie(ile) {
   return awanse;
 }
 
+// Ile obrażeń na sekundę zada postać (w wielokrotnościach ataku), licząc zwykłe ciosy i umiejętności z paska.
+// Umiejętności liczą się tylko w takiej części, na jaką starczy energii w dłuższej walce.
+function wydajnoscCiosow() {
+  const lista = listaCiosow(), zPaska = (postac.pasek || []).map((id) => lista.find((c1) => c1.id === id)).filter(Boolean), ciosy = zPaska.length ? zPaska : lista.slice(0, 10);
+  let zuzycie = 0, moc = 0, rzuty = 0;
+  for (const c1 of ciosy) {
+    const coIle = c1.odnowienie * TURA;
+    zuzycie += c1.energia / coIle; rzuty += 1 / coIle;
+    moc += (c1.mnoznik ? c1.mnoznik * c1.uderzenia * (1 + (c1.rozprysk || 0)) : 1.5) / coIle;
+  }
+  const zdazy = Math.min(1, 1.2 / rzuty), potrzeba = zuzycie * zdazy + 2; // 2 na sekundę zabierają uniki
+  const pokrycie = Math.min(1, (przyrostEnergii() + maksEnergia() / 25) / potrzeba);
+  // Czekanie na energię boli bardziej, niż wynika z samych obrażeń: przepadają też leczenie, tarcze i uniki.
+  return (1 / klasa().tempo + moc * zdazy * pokrycie) * pokrycie ** 0.5;
+}
 const ocenaPostaci = () => {
   const cios = 1 + szansaKrytyka() * (ZASADY.mnoznikKrytyka - 1 + premia("mnoznikKrytyka"));
   return silaAtaku() * szansaTrafienia() * cios * (1 + premia("wampiryzm") * 2 + premia("zatrucie") * 0.6)
-    * (maksZycie() / (1 - pancerz()) / (1 - szansaUniku() * 0.8)) ** 0.8 * maksEnergia() ** 0.3;
+    * (maksZycie() / (1 - pancerz()) / (1 - szansaUniku() * 0.8)) ** 0.8 * wydajnoscCiosow() * maksEnergia() ** 0.1;
 };
 // Rozdaje punkty tak, żeby postać była jak najsilniejsza. Przy wielu punktach naraz dokłada po kilka.
 function rozdajAutomatycznie() {
