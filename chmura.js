@@ -228,13 +228,16 @@ function trescChmury() {
 }
 const panelChmury = () => el("div", "", "chmura", trescChmury());
 // Dopóki zapisy się łączą, nie można wybrać postaci, żeby nie grać starszą wersją.
+const NAGLOWEK_CHMURY = "☁️ Zaloguj się i graj na każdym urządzeniu";
 function rysujChmure() {
   element("klasy").inert = chmura.trwa || chmura.czeka;
   for (const p of document.querySelectorAll(".chmura")) p.replaceChildren(...trescChmury());
+  const naglowek = document.querySelector("#konto-chmury summary");
+  if (naglowek) naglowek.textContent = chmura.gracz ? "☁️ Zalogowano: grasz na każdym urządzeniu" : NAGLOWEK_CHMURY;
 }
 // Z serwerami Google łączymy się dopiero po otwarciu panelu albo gdy ktoś był tu już zalogowany.
 function przygotujChmure() {
-  const panel = el("details", "", "", [el("summary", "☁️ Zaloguj się i graj na każdym urządzeniu"), panelChmury()]);
+  const panel = el("details", "", "", [el("summary", NAGLOWEK_CHMURY), panelChmury()]);
   panel.id = "konto-chmury";
   const wczytaj = () => { if (location.protocol !== "file:") { wczytajLogowanie(); rysujChmure(); } };
   panel.ontoggle = () => { if (panel.open) wczytaj(); };
