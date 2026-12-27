@@ -4,7 +4,7 @@
 
 // ustawienia.klawisze: { klawisz domyślny: klawisz gracza }. Reszta gry zna tylko klawisze domyślne.
 const GRUPY_KLAWISZY = {
-  "Ruch i kamera": { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyV: "Wierzchowiec", KeyH: "Powrót do miasta" },
+  "Ruch i kamera": { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyV: "Wierzchowiec", KeyH: "Powrót do miasta", Enter: "Czat we wspólnej grze" },
   Walka: { Space: "Atak", ShiftLeft: "Przewrót", Tab: "Następny cel", KeyR: "Mikstura życia", KeyT: "Mikstura energii", KeyF: "Bomba", KeyG: "Walka automatyczna", KeyE: "Rozmowa, wejście, skrzynia" },
   Umiejętności: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => ["Digit" + n, `${n || 10}. miejsce na pasku`])),
   Okna: { KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyB: "Bestiariusz", KeyP: "Pupil", KeyJ: "Nagrody", KeyN: "Niebo", KeyO: "Osiągnięcia", KeyZ: "Zestawy" },

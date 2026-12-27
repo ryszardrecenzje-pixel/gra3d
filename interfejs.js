@@ -158,6 +158,7 @@ function odswiezHud() {
   ustaw(element("wzmocnienia"), "tekst", [...wzmocnieniaPostaci.map((w) => `${w.ikona} ${Math.ceil(w.zostalo)} s`), ...mojeDary().map(([id, s]) => DARY[id].ikona + (s > 1 ? "×" + s : "")), ...postac.wypite.map((w) => `${w.id === "posilek" ? "🍲" : "🧪"} ${Math.ceil(w.zostalo / 60)} min`)].join("   "));
   ustaw(element("strefa"), "tekst", nazwaMiejsca() + (miejsce.rodzaj === "kraina" && !odlozonaPostac ? ` · ${opisPory()}` : ""));
   ustaw(element("jazda"), "ukryte", !postac.stajnia.length || miejsce.rodzaj !== "kraina"); if (siedziNa || postac.stajnia.length) ustaw(element("jazda-znak"), "tekst", WIERZCHOWCE[maWierzchowca(postac.wierzchowiec) ? postac.wierzchowiec : postac.stajnia[0]].ikona);
+  element("przycisk-czat").hidden = !wspolna;
   element("przycisk-auto").setAttribute("aria-pressed", automat || autoAtak); ustaw(element("auto-znak"), "tekst", autoAtak ? "🎯" : "🤖"); ustaw(element("auto-nazwa"), "tekst", automat ? "Auto: cała gra" : autoAtak ? "Auto: atak" : "Auto"); element("przycisk-powrot").setAttribute("aria-pressed", Boolean(powrot)); ustaw(element("przycisk-powrot"), "ukryte", Boolean(wyprawa?.krater)); ustaw(element("przycisk-wspolna"), "ukryte", Boolean(wyprawa?.krater)); element("przycisk-wspolna").setAttribute("aria-pressed", Boolean(wspolna)); // podświetlony, gdy gramy razem
   ustaw(element("kropka-sezon"), "ukryte", !czekaPowrot() && !czekaSezon());
   ustaw(element("kropka-postac"), "ukryte", !postac.punkty); ustaw(element("kropka-rozwoj"), "ukryte", !(UMIEJETNOSCI[postac.klasa].slice(0, 4).some((_, i) => mozliwaSpecjalizacja(i)) || wolneTalenty() > 0 && Object.keys(TALENTY).some(talentDostepny)));
@@ -173,7 +174,7 @@ function nazwaMiejsca() {
   if (wyprawa?.tydzien) return `Loch tygodnia ${wyprawa.tydzien.zasady.map((id) => ZASADY_TYGODNIA[id].ikona).join("")}: piętro ${wyprawa.komnata + 1} z ${ileKomnat()}`;
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;
   if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `piętro ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
-  if (miejsce.pokoje) return `Twój dom: ${pokojW(bohater.x, bohater.z)[0]}`;
+  if (miejsce.pokoje) return `${miejsce.cudzy ? `Dom gracza ${miejsce.cudzy.imie}` : "Twój dom"}: ${pokojW(bohater.x, bohater.z)[0]}`;
   if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
   const s = miejsce.strefy.find((x) => odleglosc(x, bohater) < SWIAT.strefa + 4);
   return s ? `${LOCHY[s.id].nazwa}, poziom ${s.poziom}–${s.poziom + 4}` : `${KRAINY[miejsce.kraina]}: dzicz`;

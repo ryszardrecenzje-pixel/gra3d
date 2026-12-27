@@ -103,13 +103,12 @@ const WSPOLNE_PREMIE = { obrazenia: 0.25, krytyk: 0.2, pancerz: 0.2, unik: 0.15,
 
 // Woła to każda rzucona umiejętność.
 function wesprzyjDruzyne(cios) {
-  if (!graWspolnie() || wspolna.stan !== "gra") return;
-  const rola = ROLA_KLASY[postac.klasa], m = rola === "opiekun" ? 1 : ROLA.inni, d = { r: "wsparcie", f: wyprawa.pietro, l: zaokr((cios.leczenie || 0) * m + (rola === "opiekun" ? 0.03 : 0)), t: zaokr((cios.tarcza || 0) * m), p: {}, s: 0 };
+  if (!graWspolnie() && !naDworzeRazem() || wspolna.stan !== "gra") return;
+  const rola = ROLA_KLASY[postac.klasa], m = rola === "opiekun" ? 1 : ROLA.inni, d = { r: "wsparcie", f: wyprawa?.pietro ?? 0, l: zaokr((cios.leczenie || 0) * m + (rola === "opiekun" ? 0.03 : 0)), t: zaokr((cios.tarcza || 0) * m), p: {}, s: 0 };
   if (cios.wzmocnienie) { d.s = zaokr(cios.wzmocnienie.tury * 2 * TURA); for (const k of Object.keys(WSPOLNE_PREMIE)) if (cios.wzmocnienie.premie[k] > 0) d.p[k] = zaokr(cios.wzmocnienie.premie[k] * m); }
   if (rola === "lowczy") { d.s = Math.max(5, d.s); d.p.krytyk = Math.max(0.08, d.p.krytyk || 0); }
-  const kanal = (x) => (wspolna.gospodarz ? wyslijWszystkim("pewny", { ...x, nr: 0 }) : wyslijDo([...wspolna.lacza.values()][0], "pewny", x));
-  if (d.l || d.t || Object.keys(d.p).length) kanal(d);
-  if (rola === "obronca") { if (goscLochu()) kanal({ r: "sciagam", f: wyprawa.pietro }); else sciagnijWrogow(bohater); }
+  if (d.l || d.t || Object.keys(d.p).length) rozeslij(d);
+  if (rola === "obronca") { if (goscLochu()) rozeslij({ r: "sciagam", f: wyprawa.pietro }); else sciagnijWrogow(bohater); }
 }
 function sciagnijWrogow(kto) {
   for (const w of wrogowie) if (!w.martwy && !w.zlodziej && w.rodzaj !== "odlamek" && !w.cel?.obiekt && odleglosc(w, kto) - w.r < ROLA.sciaganie && (!miejsce.mgla || widac(w, kto))) {
@@ -120,11 +119,11 @@ function sciagnijWrogow(kto) {
 function sprawdzWsparcie(d) {
   const p = {};
   if (d.p && typeof d.p === "object") for (const [k, ile] of Object.entries(WSPOLNE_PREMIE)) { const x = liczbaOd(d.p[k], 0, ile); if (x) p[k] = x; }
-  return { r: "wsparcie", f: d.f, l: liczbaOd(d.l, 0, 0.4) ?? 0, t: liczbaOd(d.t, 0, 0.4) ?? 0, p, s: liczbaOd(d.s, 0, 12) ?? 0 };
+  return { r: "wsparcie", f: Number.isInteger(d.f) ? d.f : 0, l: liczbaOd(d.l, 0, 0.4) ?? 0, t: liczbaOd(d.t, 0, 0.4) ?? 0, p, s: liczbaOd(d.s, 0, 12) ?? 0 };
 }
 function przyjmijWsparcie(nr, d) {
   const o = wspolna.osoby.get(nr);
-  if (!o || !bohater || bohater.martwy || d.f !== wyprawa?.pietro || !zywaOsoba(o) || odleglosc(o, bohater) > ROLA.zasieg) return;
+  if (!o || !bohater || bohater.martwy || d.f !== (wyprawa?.pietro ?? 0) || !widzeOsobe(o) || o.lezy || odleglosc(o, bohater) > ROLA.zasieg) return;
   if (d.l) ulecz(maksZycie() * d.l);
   if (d.t) { bohater.tarcza = Math.max(bohater.tarcza, maksZycie() * d.t); pierscien(bohater.x, bohater.z, 2, "tarcza"); }
   if (!d.s || !Object.keys(d.p).length) return;

@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 37;
+const WERSJA = 38;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -103,6 +103,7 @@ function nastepnyCel() {
 }
 const AKCJE = {
   ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: () => przelaczAutomat(), KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
+  Enter: () => otworzCzat(),
   KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyJ: () => otworzOkno("sezon"), KeyZ: () => otworzOkno("zestawy"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 // Naciśnięty klawisz albo przycisk myszy. Zwraca true, gdy gra go użyła.
@@ -123,6 +124,7 @@ function przygotujSterowanie() {
   document.addEventListener("keydown", (z) => {
     if (trwaScena) return klawiszSceny(z);
     if (!wGrze || z.ctrlKey || z.altKey || z.metaKey || ["SELECT", "INPUT"].includes(z.target.tagName) && z.code !== "Escape") return;
+    if (z.code === "Enter" && !czekaNaKlawisz && z.target.matches?.("button:focus-visible, summary")) return; // przycisk wybrany klawiaturą
     if (wcisnijKlawisz(z.code, z.repeat)) z.preventDefault();
   });
   document.addEventListener("keyup", (z) => klawisze.delete(domyslnyKlawisz(z.code)));
@@ -177,6 +179,7 @@ function przygotujSterowanie() {
   for (const [id, zrob] of [["urzadz", rozmowaMebli], ["zarzadzaj", rozmowaDom], ["wyjdz", wyjdzZDomu], ["obroc", obrocMebel], ["odloz", odlozPrzymiarke]]) element("dom-" + id).onclick = zrob;
   element("lezysz-wyjdz").onclick = poddajSie;
   element("przycisk-powrot").onclick = () => zacznijPowrot();
+  przygotujCzat();
   element("przycisk-auto").onclick = () => przelaczAutomat();
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
   przygotujDotyk(); podpiszKlawisze(); ustawWielkosc();
@@ -280,6 +283,7 @@ function zacznij(id, zapis) {
   if (zapis) zrobKopie(zapis);
   const { trwa } = postac;
   dolozMoce(postac);
+  odbierzPaczki();
   przeliczPostac();
   if (!zapis) { const bron = Object.keys(SPRZET[id]).find((t) => SPRZET[id][t].miejsce === "bron"); postac.ekwipunek.bron = stworzPrzedmiot(bron, 1, "zwykly"); postac.punktyUmiejetnosci = 1; }
   element("start").hidden = true; element("hud").hidden = false;

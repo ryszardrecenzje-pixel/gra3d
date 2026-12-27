@@ -247,7 +247,7 @@ function zadaj(w, ile, cios) {
   if (w.martwy || w.ukryty > 0) return;
   bohater.wWalce = 5;
   rozzlosc(w, bohater);
-  if (w.cel?.osoba && !(w.sciagniety > czasGry) && Math.random() < 0.12) w.cel = bohater;
+  if (w.cel?.osoba && !(w.sciagniety > czasGry) && Math.random() < (wyprawa ? 0.12 : 0.4)) w.cel = bohater;
   if (cios && graWspolnie() && ROLA_KLASY[postac.klasa] === "mistyk") { w.kruchosc = Math.max(w.kruchosc, 4); w.kruchoscIle = Math.max(w.kruchoscIle || 0, 0.12); }
   if (w.cel?.obiekt) w.cel = bohater;
   if (Math.random() > szansaTrafienia()) { napisNad(w, "pudło", "#c8c4d8", 14); return; }
@@ -278,6 +278,7 @@ function zran(w, d, kolor = "#ffffff", duze = false) {
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
   zagrajDzwiek(duze ? "krytyk" : "cios");
   // Kopia wroga we wspólnym lochu: życie odejmuje gospodarz, tu tylko na próbę.
+  w.mojCios = true;
   if (w.obcy) { w.zadane = (w.zadane || 0) + d; w.zycie = Math.max(1, w.zycie - d); return; }
   w.zycie -= d;
   ubytekZycia(w);
@@ -491,10 +492,11 @@ function polujWrog(w, dt) {
   if (w.zlodziej) return uciekaj(w, dt);
   const druzynowo = prowadze();
   if (druzynowo) { if (!dobryCel(w.cel)) w.cel = najblizszyGracz(w) || bohater; }
+  else if (goniZnajomego(w)) { if (znajomyUciekl(w.cel)) { w.cel = bohater; if (bohater.martwy || odleglosc(w, bohater) > 14) { przerwijZamach(w); w.stan = "wraca"; return 0; } } }
   else if (w.cel?.obiekt ? w.cel.zycie <= 0 : w.cel === sluga ? !sluga : w.cel !== bohater) w.cel = bohater;
   const c1 = w.cel, d = odleglosc(w, c1), zDomu = Math.hypot(w.x - w.domX, w.z - w.domZ), boss = w.rodzaj === "boss";
   // W labiryncie pościg kończy się, gdy ofiara zniknie za murami, więc nie ciągnie się za nią cały loch.
-  if ((druzynowo ? !dobryCel(c1) : bohater.martwy) || (miejsce.mgla && d > 24 && !widac(w, c1)) || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad || w.swiatowy ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
+  if ((druzynowo ? !dobryCel(c1) : bohater.martwy && !goniZnajomego(w)) || (miejsce.mgla && d > 24 && !widac(w, c1)) || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad || w.swiatowy ? 60 : 32) || wBezpiecznym() && !goniZnajomego(w)))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
   if (w.zamachCzas > 0) {
     // Zamach trwa: wróg stoi, a gracz ma czas na unik.
     w.zamach += dt / w.zamachIle; w.zamachCzas -= dt;
@@ -699,7 +701,7 @@ function ruszGniazda(dt) {
     g.czas -= dt;
     // Nie pojawiają się tuż obok gracza.
     if (g.czas > 0 || Math.hypot(g.x - bohater.x, g.z - bohater.z) < 13) continue;
-    g.ids.forEach((id, i) => { const a = i * 2.2, d = g.ids.length > 1 ? 1.7 : 0; dodajWroga(id, g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, g.poziom, { rodzaj: g.rodzaj, strefa: g.strefa, gniazdo: g }); if (pora() === "noc" && g.poziom >= NOC.poduszka && !g.rodzaj && Math.random() < 0.3) uczynNocnym(wrogowie.at(-1)); });
+    g.ids.forEach((id, i) => { const a = i * 2.2, d = g.ids.length > 1 ? 1.7 : 0; dodajWroga(id, g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, g.poziom, { rodzaj: g.rodzaj, strefa: g.strefa, gniazdo: g }).wGniezdzie = i; if (pora() === "noc" && g.poziom >= NOC.poduszka && !g.rodzaj && Math.random() < 0.3) uczynNocnym(wrogowie.at(-1)); });
     g.zywi = g.ids.length;
   }
 }

@@ -64,9 +64,9 @@ const MEBLE = {
 const MEBLE_NA_START = [["lozko", -4, -2.6, 0], ["kominek", 3.2, -3.4, 0], ["stol", 2.6, 0.9, 0], ["stolek", 1.4, 0.9, Math.PI / 2], ["dywan", -0.6, 0.2, 0], ["donica", -4.4, 3.3, 0]];
 
 // Dawne zapisy nie mają mebli, więc dostają wyposażenie na start przy pierwszym wejściu.
-function mebleDomu() { const d = postac.dom; d.schowek ||= {}; d.wystroj ||= { sciany: "kremowa", podloga: "dab" }; return (d.meble ||= MEBLE_NA_START.map(([co, x, z, kat]) => ({ co, x, z, kat }))); }
+function mebleDomu() { if (miejsce?.cudzy) return miejsce.cudzy.dom.meble; const d = postac.dom; d.schowek ||= {}; d.wystroj ||= { sciany: "kremowa", podloga: "dab" }; return (d.meble ||= MEBLE_NA_START.map(([co, x, z, kat]) => ({ co, x, z, kat }))); }
 const wWnetrzu = () => miejsce?.rodzaj === "dom";
-const pokojeDomu = () => POKOJE.filter((p) => p[5] <= postac.dom.stopien), drzwiDomu = () => DRZWI_DOMU.filter((d) => d[3] <= postac.dom.stopien);
+const stopienTu = () => (miejsce?.cudzy || postac).dom.stopien, pokojeDomu = () => POKOJE.filter((p) => p[5] <= stopienTu()), drzwiDomu = () => DRZWI_DOMU.filter((d) => d[3] <= stopienTu());
 // Powtórzenia tego samego mebla dają coraz mniej uroku, więc opłaca się różnorodność.
 function urokDomu() {
   const ile = {};
@@ -89,19 +89,20 @@ const pokojW = (x, z) => pokojeDomu().find(([, x1, z1, x2, z2]) => x > x1 - 0.2 
 
 // ---------- Budowa ----------
 
-function wejdzDoDomu(gdzie = null) {
-  if (!mamDom() || wyprawa || odlozonaPostac || podopieczny) return;
-  const przed = miejsce.przedDomem || { x: Math.round(bohater.x * 10) / 10, z: Math.round(bohater.z * 10) / 10 };
-  odlozPrzymiarke(); mebleDomu(); posprzatajWalke(); usunMiejsce();
+// cudzy: { nr, imie, dom } przy odwiedzinach u znajomego (wspolna-kraina.js). Wtedy niczego nie można ruszać.
+function wejdzDoDomu(gdzie = null, cudzy = null) {
+  if (!cudzy && !mamDom() || wyprawa || odlozonaPostac || podopieczny) return;
+  odlozPrzymiarke(); if (!cudzy) mebleDomu(); posprzatajWalke(); usunMiejsce();
   if (automat) { automat = false; autoAtak = true; }
-  zbudujWnetrze(); miejsce.przedDomem = przed;
+  zbudujWnetrze(cudzy);
   { const z0 = [1.6, 0.8, 0, 2].find((z) => wolneMiejsce(0, z, 0.45)) ?? 2.6; postawBohatera(gdzie?.x ?? 0, gdzie?.z ?? z0, gdzie?.kat ?? Math.PI); }
   Object.assign(widok, { x: bohater.x, z: bohater.z, y: bohater.y });
   odswiezZadania(); zapiszGre();
 }
-function zbudujWnetrze() {
-  const { sciany, podloga } = postac.dom.wystroj, grupa = new THREE.Group(), pok = pokojeDomu(), drzwi = drzwiDomu(), b2 = new Bryla(), s = new Bryla(), los = losowanie(19), kSciany = (SCIANY[sciany] || SCIANY.kremowa)[1], kPodlogi = (PODLOGI[podloga] || PODLOGI.dab)[1], odcien = (k, m = 0.16) => barwa(k).multiplyScalar(1 - m / 2 + los() * m).getStyle();
-  miejsce = { rodzaj: "dom", kraina: "poludnie", grupa, strefy: [], przeszkody: new Map(), kolumny: [], wysokosc: () => 0, granica: 17, doZwolnienia: [], bramy: [], npc: [],
+function zbudujWnetrze(cudzy = null) {
+  miejsce = { cudzy };
+  const { sciany, podloga } = (cudzy || postac).dom.wystroj, grupa = new THREE.Group(), pok = pokojeDomu(), drzwi = drzwiDomu(), b2 = new Bryla(), s = new Bryla(), los = losowanie(19), kSciany = (SCIANY[sciany] || SCIANY.kremowa)[1], kPodlogi = (PODLOGI[podloga] || PODLOGI.dab)[1], odcien = (k, m = 0.16) => barwa(k).multiplyScalar(1 - m / 2 + los() * m).getStyle();
+  miejsce = { rodzaj: "dom", cudzy, kraina: "poludnie", grupa, strefy: [], przeszkody: new Map(), kolumny: [], wysokosc: () => 0, granica: 17, doZwolnienia: [], bramy: [], npc: [],
     pokoje: [...pok.map((p) => p.slice(1, 5)), ...drzwi.map(([x, z, bok]) => (bok ? [x - 1.6, z - 1, x + 1.6, z + 1] : [x - 1, z - 1.6, x + 1, z + 1.6]))] };
   ustawKlimat({ niebo: "#1c1512", mgla: [34, 80], swiatlo: ["#ffeed4", "#6a5240", 1.9], slonce: ["#ffdcaa", 2.1] }, true);
   lampaBohatera.intensity = 14;
@@ -213,7 +214,7 @@ function postawPrzymiarke() {
   }
   meble.push({ co: p.co, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, kat: Math.round(p.kat * 1000) / 1000 });
   miejsce.grupa.remove(p.g); przymiarka = null;
-  rysujMeble(); zapiszGre(); zagrajDzwiek("moneta"); rozprysnij(p.x, 0.4, p.z, "dym", 8, 2);
+  rysujMeble(); zapiszGre(); pokazZmianyGosciom(); zagrajDzwiek("moneta"); rozprysnij(p.x, 0.4, p.z, "dym", 8, 2);
   napisNad(bohater, `${nazwa} stoi`, "#a8ffb8", 14);
 }
 // ---------- Przeciąganie palcem albo myszą ----------
@@ -227,7 +228,7 @@ function punktPodlogi(z) {
   return promienPodlogi.ray.intersectPlane(PLASZCZYZNA_PODLOGI, v) && { x: v.x, z: v.z };
 }
 function chwycMebel(z) {
-  if (!wWnetrzu() || okno || trwaScena || ciagnie || z.button > 0) return false;
+  if (!wWnetrzu() || miejsce.cudzy || okno || trwaScena || ciagnie || z.button > 0) return false;
   const p = punktPodlogi(z);
   if (!p) return false;
   let m = null;
@@ -276,14 +277,20 @@ function odlozPrzymiarke() {
 }
 function schowajMebel(m) {
   postac.dom.meble = mebleDomu().filter((x) => x !== m); postac.dom.schowek[m.co] = (postac.dom.schowek[m.co] || 0) + 1;
-  rysujMeble(); zapiszGre(); zagrajDzwiek("skrzynia");
+  rysujMeble(); zapiszGre(); pokazZmianyGosciom(); zagrajDzwiek("skrzynia");
 }
-function wyjdzZDomu() { odlozPrzymiarke(); wrocDoDomu(true); }
+function wyjdzZDomu() {
+  odlozPrzymiarke();
+  const skad = miejsce.cudzy?.skad;
+  if (!skad) return wrocDoDomu(true);
+  zamknijOkno(); wejdzDoKrainy(skad.kraina); postawBohatera(skad.x, skad.z, bohater.kat); Object.assign(widok, { x: skad.x, z: skad.z, y: bohater.y });
+}
 
 // Co gracz może zrobić we wnętrzu klawiszem E.
 function wnetrzeObok() {
   if (przymiarka) return { opis: przymiarka.dobrze ? `Postaw: ${MEBLE[przymiarka.co].nazwa}` : "Tu się nie zmieści", zrob: postawPrzymiarke };
   if (odleglosc(bohater, WEJSCIE_DOMU) < 1.5) return { opis: "Wyjdź na dwór", zrob: wyjdzZDomu };
+  if (miejsce.cudzy) return null;
   const m = mebleDomu().filter((x) => MEBLE[x.co] && odleglosc(x, bohater) < zajmuje(x.co) + (MEBLE[x.co].r ? 0.95 : -0.2)).sort((x, y) => (warstwa(y.co) > 0) - (warstwa(x.co) > 0) || odleglosc(x, bohater) - odleglosc(y, bohater))[0];
   return m ? { opis: MEBLE[m.co].sen ? "Łóżko: odpocznij albo przestaw" : MEBLE[m.co].nazwa, zrob: () => rozmowaMebla(m) } : null;
 }
@@ -308,7 +315,7 @@ function zmienWystroj(pole, id) {
   if (postac.zloto < CENA_WYSTROJU) return;
   postac.zloto -= CENA_WYSTROJU; postac.dom.wystroj[pole] = id;
   const { x, z, kat } = bohater;
-  zamknijOkno(); wejdzDoDomu({ x, z, kat }); zagrajDzwiek("moneta");
+  zamknijOkno(); wejdzDoDomu({ x, z, kat }); pokazZmianyGosciom(); zagrajDzwiek("moneta");
 }
 
 // ---------- Co klatkę i przyciski ----------
@@ -318,10 +325,10 @@ function ruszWnetrze() {
   ruszPrzymiarke();
 }
 function odswiezPrzyciskiDomu() {
-  const w = wWnetrzu() && !okno, p = Boolean(przymiarka);
+  const w = wWnetrzu() && !okno, p = Boolean(przymiarka), u = Boolean(miejsce.cudzy);
   ustaw(element("dom-przyciski"), "ukryte", !w);
   if (!w) return;
-  for (const [id, widac1] of [["dom-urzadz", !p], ["dom-zarzadzaj", !p], ["dom-wyjdz", !p], ["dom-obroc", p && !MEBLE[przymiarka.co].sciana], ["dom-odloz", p]]) ustaw(element(id), "ukryte", !widac1);
+  for (const [id, widac1] of [["dom-urzadz", !p && !u], ["dom-zarzadzaj", !p && !u], ["dom-wyjdz", !p], ["dom-obroc", p && !MEBLE[przymiarka.co].sciana], ["dom-odloz", p]]) ustaw(element(id), "ukryte", !widac1);
 }
 function rysujPlanDomu(p, X, Z, skala, opisy) {
   for (const [x1, z1, x2, z2] of miejsce.pokoje) { p.fillStyle = "#a88a62"; p.fillRect(X(x1), Z(z1), (x2 - x1) * skala, (z2 - z1) * skala); }

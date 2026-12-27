@@ -219,3 +219,8 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 @media (max-width: 760px) and (orientation: portrait) and (max-height: 720px) { #mapka { width: 96px; height: 96px; } #boss { top: 156px; } }
 /* Mały telefon w pionie: przycisk rozmowy stoi obok menu, a nie na nim. */
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-height: 720px) { #obok { left: 96px; right: 8px; width: auto; max-width: none; transform: none; } }
+/* Czat jest u góry, żeby na telefonie nie zasłoniła go klawiatura. Litery pola mają 16 px, bo przy mniejszych iPhone przybliża stronę. */
+#czat { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 4; width: min(460px, calc(100vw - 16px)); padding: 10px; background: #17131ff2; border: 1px solid var(--zloty); border-radius: 12px; pointer-events: auto; }
+#czat[hidden] { display: none; }
+#czat-lista { max-height: min(190px, 26vh); overflow-y: auto; margin-bottom: 8px; font-size: 14px; } #czat-lista p { margin: 3px 0; overflow-wrap: anywhere; }
+#czat .rzad { display: flex; flex-wrap: nowrap; gap: 6px; } #czat-pole { flex: 1; min-width: 0; font-size: 16px; padding: 8px 10px; }

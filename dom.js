@@ -168,8 +168,6 @@ function wrocDoDomu(odNowa = false) {
   postawBohatera(x, z, o.kat); Object.assign(widok, { x, z, y: bohater.y }); pilnujDomu();
 }
 const nowePokoje = (stopien) => POKOJE.filter((p) => p[5] === stopien).map((p) => p[0].toLowerCase()).join(" i ");
-// Gdzie widzą gracza znajomi, gdy jest w środku. Miejsca działki nie ma wtedy w pamięci, więc zapamiętuje je wejście.
-const wDrzwiachDomu = () => miejsce.przedDomem || { x: 0, z: 6 };
 function rozmowaDom() {
   const nast = DOM.stopnie[postac.dom.stopien], po = () => { zapiszGre(); urzadzDom(); rozmowaDom(); };
   if (przymiarka) odlozPrzymiarke();
