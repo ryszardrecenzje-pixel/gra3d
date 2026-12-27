@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 34;
+const WERSJA = 35;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -141,10 +141,12 @@ function przygotujSterowanie() {
     if (z.pointerType === "touch") return;
     if (z.button === 2) { obracam = z.clientX; pole.setPointerCapture(z.pointerId); return; }
     if (z.button !== 0) return;
+    if (chwycMebel(z)) return;
     myszAtakuje = true;
     wskazCel(z);
   });
   pole.addEventListener("pointermove", (z) => { if (obracam !== null) { widok.kat -= (z.clientX - obracam) * 0.006; obracam = z.clientX; } });
+  addEventListener("pointermove", ciagnijMebel); addEventListener("pointerup", puscMebel); addEventListener("pointercancel", puscMebel);
   addEventListener("pointerup", () => { obracam = null; myszAtakuje = false; });
   pole.addEventListener("wheel", (z) => { widok.odleglosc = ogranicz(widok.odleglosc + Math.sign(z.deltaY) * 1.3, 4.5, 30); }, { passive: true });
 

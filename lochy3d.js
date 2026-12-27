@@ -17,7 +17,7 @@ function ruszNaWyprawe(id, r) {
 }
 // opis: { loch, rozmiar } oraz koszmar, tytan, otchlan albo wyzwanie (osobne pliki).
 function zacznijWyprawe(opis) {
-  wyprawa = { wspolny: moznaWspolnie(opis), druzyna: moznaWspolnie(opis) ? 1 + wspolna.osoby.size : 1, komnata: 0, koszmar: 0, stan: "walka", poczatek: czasGry, ziarno: opis.wyzwanie ? Number(opis.wyzwanie.plan.dzien.replace(/\D/g, "")) % 9973 : losuj(1, 9999), ...opis };
+  wyprawa = { wspolny: moznaWspolnie(opis), silaDruzyny: ustawienia.silaDruzyny ?? 1, druzyna: moznaWspolnie(opis) ? 1 + wspolna.osoby.size : 1, komnata: 0, koszmar: 0, stan: "walka", poczatek: czasGry, ziarno: opis.wyzwanie ? Number(opis.wyzwanie.plan.dzien.replace(/\D/g, "")) % 9973 : losuj(1, 9999), ...opis };
   przeliczPostac();
   wejdzDoKomnaty();
 }

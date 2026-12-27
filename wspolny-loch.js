@@ -4,9 +4,14 @@
 // wyprawa.wspolny: loch dla drużyny, wyprawa.gosc: prowadzi ktoś inny, wyprawa.pietro: numer wspólny dla wszystkich, po którym odrzucamy spóźnione wiadomości.
 // Nowy rodzaj ciosu wroga idzie przez ostrzez, pociskWroga albo polozPole, wtedy goście zobaczą go sami. Nowy tryb wyprawy dopisz do NIE_WSPOLNE.
 
-const LOCH_WSPOLNY = { zycieZaOsobe: 0.4, zycieBossa: 0.8, atakZaOsobe: 0.1, sale: 2, arena: 2.5, podnoszenie: 3, zasieg: 2.6, poPodniesieniu: 0.4, czekaPortal: 4, poPorazce: 2.5, ponadPoziom: 5, coCiosy: 160 };
+const LOCH_WSPOLNY = { zycieZaOsobe: 0.4, zycieBossa: 0.8, atakZaOsobe: 0.1, sale: 2, arena: 2.5, podnoszenie: 3, zasieg: 2.6, poPodniesieniu: 0.4, czekaPortal: 4, poPorazce: 2.5, ponadPoziom: 5, coCiosy: 160, ulga: 0.88 };
 const NIE_WSPOLNE = ["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "krater", "tydzien"];
 let zdarzeniaLochu = [], nrPietra = 0, nrWroga = 0, nrOstrzezenia = 0, zSieci = false, zegarCiosow = 0, kolejnyWrog = 0, bylemGosciem = false, prowadzilem = false;
+
+// Siła wrogów wybrana przez gospodarza. Po każdej wspólnej porażce wrogowie słabną o `ulga`, najwyżej trzy razy w jednym lochu.
+const SILY_DRUZYNY = [{ nazwa: "Łagodni", sila: 0.75, nagroda: 0.85, opis: "Wrogowie słabsi o jedną czwartą, doświadczenia mniej o 15%." }, { nazwa: "Zwykli", sila: 1, nagroda: 1, opis: "Wrogowie rosną w siłę z liczbą graczy." }, { nazwa: "Groźni", sila: 1.3, nagroda: 1.25, opis: "Wrogowie silniejsi o 30%, doświadczenia więcej o 25%." }];
+const silaWspolna = () => SILY_DRUZYNY[wyprawa?.silaDruzyny ?? 1], ulgaDruzyny = () => LOCH_WSPOLNY.ulga ** Math.min(3, wyprawa?.porazki || 0);
+const wzmocnienieWspolne = () => (wyprawa?.wspolny ? silaWspolna().sila * ulgaDruzyny() : 1);
 
 const goscLochu = () => Boolean(wyprawa?.gosc);
 const prowadze = () => Boolean(wspolna?.gospodarz && wyprawa?.wspolny && !wyprawa.gosc);
@@ -106,7 +111,7 @@ function lochOdGoscia(l, d) {
   if (d.r === "wychodze") { l.wLochu = false; return; }
   if (!prowadze()) { if (d.r === "wchodze") wyslijDo(l, "pewny", { r: "koniecLochu" }); return; }
   if (d.r === "wchodze") {
-    if (wyprawa.stan !== "walka") { l.wLochu = true; return wyslijDo(l, "pewny", { r: "czekaj" }); }
+    if (wyprawa.stan !== "walka") { l.wLochu = true; return wyslijDo(l, "pewny", { r: "czekaj", f: wyprawa.pietro }); }
     wyslijZdarzenia(); wyslijPietro(l); ustawIlu();
     dziennik(`🤝 ${o.imie} wchodzi do lochu`, WSPOLNA.kolory[o.nr]);
   } else if (d.f !== wyprawa.pietro) return;
@@ -189,9 +194,13 @@ function lochOdGospodarza(l, d) {
   if (d.r === "lochInfo" && dobryLoch(d)) {
     wspolna.loch = { loch: d.loch, rozmiar: d.rozmiar, komnata: d.komnata, poziom: d.poziom };
     odswiezWspolna();
-    if (d.nowy) zaprosDoLochu();
+    if (d.nowy && !goscLochu()) zaprosDoLochu();
   } else if (d.r === "koniecLochu") { wspolna.loch = null; odswiezWspolna(); if (goscLochu()) opuszczonyLoch("Gospodarz wyszedł z lochu."); else if (wspolna.czekam) { wspolna.czekam = false; dziennik("Ten loch już się skończył.", "#ffd8a0"); } }
-  else if (d.r === "czekaj") oglos("🤝 Za chwilę wchodzisz", "Dołączysz na następnym piętrze.");
+  else if (d.r === "czekaj") {
+    // Gość, który wrócił po zerwaniu: jego piętro jest już puste.
+    if (goscLochu()) { for (const w of [...wrogowie]) usunWroga(w); if (d.f === wyprawa.pietro) ZDARZENIA_LOCHU.czysto(); if (bohater.martwy) wstan(); }
+    oglos("🤝 Za chwilę wchodzisz", "Dołączysz na następnym piętrze.");
+  }
   else if (d.r === "pietro" && dobryLoch(d) && (goscLochu() || wspolna.czekam) && Number.isInteger(d.f) && Number.isInteger(d.ziarno) && Array.isArray(d.wr)) wczytajPietro(d);
   else if (!goscLochu() || d.f !== wyprawa.pietro) return;
   else if (d.r === "wr") przyjmijPolozenia(d.s);
@@ -213,6 +222,12 @@ function dolaczDoLochu() {
 function wczytajPietro(d) {
   const stara = goscLochu() ? wyprawa : {};
   if (!stara.gosc && !mogeDolaczyc()) { wspolna.czekam = false; return wyslijDo([...wspolna.lacza.values()][0], "pewny", { r: "wychodze" }); }
+  // Powrót po zerwaniu na to samo piętro: zostają łupy, skrzynie i miejsce, a zmieniają się tylko wrogowie.
+  if (stara.gosc && stara.pietro === d.f && stara.stan === "walka") {
+    for (const w of [...wrogowie]) usunWroga(w);
+    for (const e of d.wr.slice(0, 140)) dodajObcego(e);
+    return;
+  }
   wspolna.czekam = false; przerwijPowrot("");
   if (okno && !trwaScena) { okno = null; element("zaslona").hidden = true; }
   wyprawa = { loch: d.loch, rozmiar: d.rozmiar, koszmar: ogranicz(Math.round(Number(d.koszmar)) || 0, 0, 999), ziarno: d.ziarno, komnata: d.komnata, tajny: Boolean(d.tajny), mapa: Boolean(d.mapa), stan: "walka", poczatek: stara.poczatek ?? czasGry, dary: stara.dary, doWyboru: stara.doWyboru, zOltarza: stara.zOltarza, punkt: stara.punkt, wspolny: true, druzyna: ogranicz(Math.round(Number(d.druzyna)) || 1, 1, WSPOLNA.osob), gosc: true, pietro: d.f, poziomGospodarza: d.poziom };
@@ -293,6 +308,7 @@ function opuszczonyLoch(powod) {
 function ruszWspolnyLoch(dt) {
   ustaw(element("lezysz"), "ukryte", !(wyprawa.wspolny && bohater.martwy && graWspolnie()));
   if (!wyprawa.wspolny) return;
+  if (wspolna?.stan === "wraca") { bohater.nietykalny = Math.max(bohater.nietykalny || 0, 0.5); for (const w of wrogowie) w.zadane = 0; return; }
   const obok = wLochuZeMna();
   if (!bohater.martwy) for (const o of obok) {
     if (!o.lezy || !(odleglosc(o, bohater) < LOCH_WSPOLNY.zasieg)) { o.podnoszony = 0; continue; }
@@ -306,9 +322,10 @@ function ruszWspolnyLoch(dt) {
   if (obok.some((o) => !o.lezy)) return void (wyprawa.wszyscyLeza = 0);
   if ((wyprawa.wszyscyLeza += dt) < LOCH_WSPOLNY.poPorazce) return;
   zglos("porazka"); wyslijZdarzenia(); stratyDruzyny();
+  wyprawa.porazki = (wyprawa.porazki || 0) + 1;
   Object.assign(wyprawa, { komnata: wyprawa.punkt || 0, tajny: false, czekaTajny: false });
   wejdzDoKomnaty();
-  oglos("Jeszcze raz!", "Cała drużyna wraca do ostatniego strażnika.");
+  oglos("Jeszcze raz!", wyprawa.porazki > 3 ? "Cała drużyna wraca do ostatniego strażnika." : "Wracacie do ostatniego strażnika, a wrogowie są trochę słabsi.");
 }
 // Portal: prowadzi gospodarz. Gdy ktoś jest daleko, czeka chwilę, żeby drużyna zdążyła zebrać łupy.
 function mozeZejsc(dt) {

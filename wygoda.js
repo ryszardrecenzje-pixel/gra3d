@@ -92,7 +92,7 @@ function przygotujDotyk() {
   const pole = element("swiat"), palce = new Map();
   let rozstaw = 0, ruch = 0;
   const odstep = () => { const [a, b2] = [...palce.values()]; return Math.hypot(a.x - b2.x, a.y - b2.y); };
-  pole.addEventListener("pointerdown", (z) => { if (z.pointerType !== "touch") return; palce.set(z.pointerId, { x: z.clientX, y: z.clientY }); ruch = palce.size > 1 ? 99 : 0; if (palce.size === 2) rozstaw = odstep(); });
+  pole.addEventListener("pointerdown", (z) => { if (z.pointerType !== "touch" || !palce.size && chwycMebel(z)) return; palce.set(z.pointerId, { x: z.clientX, y: z.clientY }); ruch = palce.size > 1 ? 99 : 0; if (palce.size === 2) rozstaw = odstep(); });
   addEventListener("pointermove", (z) => {
     const p = palce.get(z.pointerId);
     if (!p) return;

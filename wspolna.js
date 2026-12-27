@@ -4,13 +4,14 @@
 // W krainach gracze tylko widzą się nawzajem, a wrogowie są u każdego własne. Lochy przechodzą razem: wspolny-loch.js.
 // Dane przychodzą z cudzego komputera, więc każda wiadomość przechodzi przez sprawdzRuch lub odczytajBohatera.
 
-const WSPOLNA = { osob: 4, wersja: 2, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
+const WSPOLNA = { osob: 4, wersja: 2, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
 const ZNAKI_GRACZA = { hej: "👋 Hej!", chodz: "🏃 Chodź za mną", pomoc: "🆘 Pomocy!", dobrze: "👍 Dobra", nie: "✋ Czekaj", smiech: "😂", brawo: "👏 Brawo!", loch: "🚪 Do lochu?" };
 const SERWERY_ADRESOW = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
 const KLUCZ_POKOJU = "rozwoj3d-pokoj";
 
-// { kod, gospodarz, nr: mój numer (gospodarz ma 0), stan: "laczy" | "gra", lacza: Map(uid → łącze), osoby: Map(nr → osoba), usunieci: Set(uid), od }
+// { kod, gospodarz, nr: mój numer (gospodarz ma 0), stan: "laczy" | "gra" | "wraca" (gość odzyskuje zerwane połączenie), lacza: Map(uid → łącze), osoby: Map(nr → osoba), usunieci: Set(uid), od }
 // łącze: { uid, nr, pc, pewny, szybki, slychac: kiedy ostatnio, ile, sekunda }. pewny: karty, znaki i lista. szybki: położenie, które może zginąć po drodze.
+const KLUCZ_OSTATNIEJ = "rozwoj3d-ostatnia-gra"; // { kod, od }: gdzie gość był ostatnio, żeby po odświeżeniu strony nie szukał kodu
 let wspolna = null, kodZaproszenia = "", bladWspolnej = "", mojaKarta = "";
 try { const k = /[#&]gra=([A-Za-z0-9]{8})\b/.exec(location.hash)?.[1]?.toUpperCase(); if (k && DOBRY_KOD.test(k)) kodZaproszenia = k; } catch { /* zwykłe wejście */ }
 
@@ -25,12 +26,12 @@ function nowaOsoba(nr, r) {
   if (!stara) { dziennik(`🤝 ${o.imie} dołącza do wspólnej gry`, WSPOLNA.kolory[nr]); zagrajDzwiek("awans"); }
   return o;
 }
-function usunOsobe(nr) {
+function usunOsobe(nr, zerwane = false) {
   const o = wspolna?.osoby.get(nr);
   if (!o) return;
   scena.remove(o.model.grupa); if (o.kon) scena.remove(o.kon.model.grupa);
   wspolna.osoby.delete(nr);
-  dziennik(`🤝 ${o.imie} wychodzi ze wspólnej gry`, "#c8c4d8");
+  dziennik(zerwane ? `⏳ ${o.imie} traci połączenie. Miejsce czeka, gra łączy na nowo.` : `🤝 ${o.imie} wychodzi ze wspólnej gry`, "#c8c4d8");
 }
 const widzeOsobe = (o) => miejsce?.rodzaj === "loch" ? Boolean(wyprawa?.wspolny && o.f === wyprawa.pietro && o.slady.length) : miejsce?.rodzaj === "kraina" && o.gdzie && !o.gdzie[1] && o.gdzie[0] === miejsce.kraina && o.slady.length > 0;
 const osobyObok = () => (wspolna && bohater ? [...wspolna.osoby.values()].filter(widzeOsobe) : []);
@@ -99,6 +100,7 @@ function odbierz(l, tekst) {
 }
 // Gospodarz sam dopisuje numer nadawcy, więc nikt nie może udawać innej osoby.
 function odGoscia(l, d) {
+  if (d.r === "zegnam") { l.pozegnany = true; return rozlacz(l); }
   if (d.r === "ja") {
     const b2 = typeof d.karta === "string" && d.karta.length < 3000 ? odczytajBohatera(d.karta) : null;
     if (d.wersja !== WSPOLNA.wersja) { wyslijDo(l, "pewny", { r: "wersja" }); setTimeout(() => rozlacz(l), 500); return; }
@@ -118,15 +120,18 @@ const dobryNumer = (nr) => Number.isInteger(nr) && nr >= 0 && nr < WSPOLNA.osob 
 function odGospodarza(l, d) {
   const dodaj = (nr, karta) => { const b2 = dobryNumer(nr) && typeof karta === "string" ? odczytajBohatera(karta) : null; if (b2) nowaOsoba(nr, b2); };
   if (d.r === "lista" && Array.isArray(d.osoby) && Number.isInteger(d.ty) && d.ty > 0 && d.ty < WSPOLNA.osob) {
+    const wrocil = wspolna.stan === "wraca";
     wspolna.nr = d.ty; wspolna.stan = "gra";
+    try { localStorage.setItem(KLUCZ_OSTATNIEJ, JSON.stringify({ kod: wspolna.kod, od: Date.now() })); } catch { /* bez podpowiedzi kodu */ }
     for (const x of d.osoby.slice(0, WSPOLNA.osob)) if (Array.isArray(x)) dodaj(x[0], x[1]);
-    oglos("🤝 Wspólna gra", "Połączono! Gdy gospodarz wejdzie do lochu, dostaniesz zaproszenie."); odswiezWspolna();
+    if (wrocil) poPowrocie(l); else oglos("🤝 Wspólna gra", "Połączono! Gdy gospodarz wejdzie do lochu, dostaniesz zaproszenie.");
+    odswiezWspolna();
   } else if (d.r === "wersja") zakonczWspolna("Macie różne wersje gry. Odświeżcie stronę i spróbujcie jeszcze raz.");
   else if (d.r === "koniec") zakonczWspolna("Gospodarz zakończył wspólną grę.");
   else if (d.r === "usuniety") zakonczWspolna("Gospodarz zakończył twój udział we wspólnej grze.");
   else if (wspolna.stan !== "gra") return;
   else if (d.r === "osoba") { dodaj(d.nr, d.karta); odswiezWspolna(); }
-  else if (d.r === "wyszedl" && dobryNumer(d.nr)) { usunOsobe(d.nr); odswiezWspolna(); }
+  else if (d.r === "wyszedl" && dobryNumer(d.nr)) { usunOsobe(d.nr, Boolean(d.zerwane)); odswiezWspolna(); }
   else if (d.r === "ruch" && dobryNumer(d.nr)) { const r = sprawdzRuch(d); if (r) przyjmijRuch(d.nr, r); }
   else if (d.r === "znak" && dobryNumer(d.nr) && typeof d.id === "string") pokazZnak(d.nr, d.id);
   else lochOdGospodarza(l, d);
@@ -158,8 +163,12 @@ function rozlacz(l) {
   if (!wspolna || wspolna.lacza.get(l.uid) !== l) return l.pc.close();
   wspolna.lacza.delete(l.uid); l.pc.close();
   // Podczas dołączania to jeszcze nie koniec: dolaczDoWspolnej spróbuje drugiej drogi.
-  if (!wspolna.gospodarz) return wspolna.stan === "gra" && zakonczWspolna("Połączenie z gospodarzem zerwane. Możesz dołączyć jeszcze raz tym samym kodem.");
-  if (l.karta) { usunOsobe(l.nr); wyslijWszystkim("pewny", { r: "wyszedl", nr: l.nr }); }
+  if (!wspolna.gospodarz) return void (wspolna.stan === "gra" && wracajDoWspolnej(wspolna));
+  if (l.karta) {
+    const zerwane = !l.pozegnany && !wspolna.usunieci.has(l.uid);
+    if (zerwane) { wspolna.miejsca.set(l.uid, l.nr); wspolna.od = Date.now(); } // od: przez kilka minut częściej zaglądamy, czy ktoś wraca
+    usunOsobe(l.nr, zerwane); wyslijWszystkim("pewny", { r: "wyszedl", nr: l.nr, zerwane: zerwane ? 1 : 0 });
+  }
   odswiezWspolna();
 }
 const NIE_LACZY = "Nie udało się połączyć ani bezpośrednio, ani przez serwer. Upewnijcie się, że obie osoby mają najnowszą wersję gry, a gospodarz ma ją na ekranie, i spróbujcie jeszcze raz.";
@@ -171,7 +180,7 @@ async function stworzWspolna() {
   await zapytajBaze("pokoje/" + kod, { method: "PATCH", body: JSON.stringify({ fields: { zalozyl: { stringValue: chmura.gracz.uid }, wygasa: { timestampValue: new Date(Date.now() + WSPOLNA.godzin * 36e5).toISOString() } } }) });
   localStorage.setItem(KLUCZ_POKOJU, kod);
   mojaKarta = nazwaKarty(); bladWspolnej = "";
-  const w = wspolna = { kod, gospodarz: true, nr: 0, stan: "gra", lacza: new Map(), osoby: new Map(), usunieci: new Set(), od: Date.now() };
+  const w = wspolna = { kod, gospodarz: true, nr: 0, stan: "gra", lacza: new Map(), osoby: new Map(), usunieci: new Set(), miejsca: new Map(), od: Date.now() };
   pilnujGosci(w);
 }
 // Gospodarz zagląda, czy ktoś puka. Po kilku minutach robi to rzadziej, żeby nie zużywać dziennego limitu bazy.
@@ -191,7 +200,7 @@ async function pilnujGosci(w) {
   }
 }
 async function wpuscGoscia(w, uid, oferta) {
-  const zajete = [...w.lacza.values()].map((l) => l.nr), nr = [1, 2, 3].find((n) => !zajete.includes(n));
+  const zajete = [...w.lacza.values()].map((l) => l.nr), wolne = [1, 2, 3].filter((n) => !zajete.includes(n)), dawny = w.miejsca.get(uid), nr = wolne.includes(dawny) ? dawny : wolne.find((n) => ![...w.miejsca.values()].includes(n)) ?? wolne[0];
   if (oferta.startsWith("zapas:")) return wpuscPrzezSerwer(w, uid, oferta, nr);
   const l = noweLacze(uid, nr);
   l.oferta = oferta; w.lacza.set(uid, l);
@@ -218,7 +227,35 @@ async function wpuscPrzezSerwer(w, uid, oferta, nr) {
 async function dolaczDoWspolnej(kod) {
   if (!await pobierzDokument("pokoje/" + kod)) throw new BladChmury("poza", "Nie ma gry o takim kodzie. Poproś o nowy.");
   mojaKarta = nazwaKarty(); bladWspolnej = "";
-  const { uid } = chmura.gracz, w = wspolna = { kod, gospodarz: false, nr: null, stan: "laczy", lacza: new Map(), osoby: new Map(), od: Date.now() };
+  const w = wspolna = { kod, gospodarz: false, nr: null, stan: "laczy", lacza: new Map(), osoby: new Map(), od: Date.now() };
+  try { await polaczZGospodarzem(w); } catch (b2) { if (wspolna === w) zakonczWspolna(bladWspolnejGry(b2)); }
+}
+// Zerwane połączenie: gość zostaje tam, gdzie był, i próbuje wrócić, najwyżej przez WSPOLNA.powrot.
+async function wracajDoWspolnej(w) {
+  w.stan = "wraca"; w.loch = null; w.czekam = false;
+  for (const o of w.osoby.values()) { scena.remove(o.model.grupa); if (o.kon) scena.remove(o.kon.model.grupa); }
+  w.osoby.clear();
+  oglos("⏳ Połączenie zerwane", "Próbuję wrócić do wspólnej gry…"); dziennik("⏳ Połączenie zerwane. Gra sama próbuje wrócić.", "#ffd8a0");
+  odswiezWspolna();
+  const od = Date.now();
+  while (wspolna === w && w.stan === "wraca" && Date.now() - od < WSPOLNA.powrot) {
+    try {
+      if (!await pobierzDokument("pokoje/" + w.kod)) return void (wspolna === w && zakonczWspolna("Gospodarz zakończył wspólną grę."));
+      if (wspolna === w) await polaczZGospodarzem(w);
+    } catch { /* sieć jeszcze nie wróciła: następna próba za chwilę */ }
+    if (wspolna !== w || w.stan === "gra") return;
+    for (const l of [...w.lacza.values()]) rozlacz(l);
+    await spijmy(2000);
+  }
+  if (wspolna === w && w.stan === "wraca") zakonczWspolna("Nie udało się wrócić do wspólnej gry. Możesz dołączyć jeszcze raz tym samym kodem.");
+}
+// Po powrocie gość, który był w lochu, prosi o bieżące piętro. Resztę robi wczytajPietro.
+function poPowrocie(l) {
+  oglos("🤝 Znów razem", "Połączenie wróciło."); dziennik("🤝 Połączenie wróciło.", "#a8ffb8");
+  if (goscLochu()) wyslijDo(l, "pewny", { r: "wchodze", f: wyprawa.pietro });
+}
+async function polaczZGospodarzem(w) {
+  const { uid } = chmura.gracz, { kod } = w;
   const zapukaj = async (oferta) => {
     const od = Date.now();
     await zapiszDokument(adresGoscia(kod, uid), { oferta, odpowiedz: "" });
@@ -233,7 +270,7 @@ async function dolaczDoWspolnej(kod) {
   const poczekaj = async (l, ms) => { for (const od = Date.now(); wspolna === w && w.stan !== "gra" && w.lacza.get(uid) === l && Date.now() - od < ms;) await spijmy(250); return wspolna !== w || w.stan === "gra"; };
   odswiezWspolna();
   try {
-    if (typeof RTCPeerConnection !== "undefined") {
+    if (typeof RTCPeerConnection !== "undefined" && !w.przezSerwer) {
       const l = noweLacze(uid, 0);
       w.lacza.set(uid, l);
       await l.pc.setLocalDescription(await l.pc.createOffer());
@@ -251,14 +288,15 @@ async function dolaczDoWspolnej(kod) {
     w.lacza.set(uid, l); l.sluchaj();
     wyslijDo(l, "pewny", { r: "ja", wersja: WSPOLNA.wersja, karta: mojaKarta });
     if (!await poczekaj(l, 15000)) throw new BladChmury("poza", NIE_LACZY);
-  } catch (b2) { if (wspolna === w) zakonczWspolna(bladWspolnejGry(b2)); } finally {
+  } finally {
     // Wpis zawiera adresy sieciowe, więc znika zaraz po połączeniu albo po nieudanej próbie.
-    zapytajBaze(adresGoscia(kod, uid), { method: "DELETE" }).catch(() => { /* zniknie razem z pokojem */ });
+    await zapytajBaze(adresGoscia(kod, uid), { method: "DELETE" }).catch(() => { /* zniknie razem z pokojem */ });
   }
 }
 function zakonczWspolna(powod = "") {
   const w = wspolna;
   if (!w) return;
+  if (!w.gospodarz) { for (const l of w.lacza.values()) wyslijDo(l, "pewny", { r: "zegnam" }); try { localStorage.removeItem(KLUCZ_OSTATNIEJ); } catch { /* bez pamięci */ } }
   if (w.gospodarz) { wyslijWszystkim("pewny", { r: "koniec" }); zapytajBaze("pokoje/" + w.kod, { method: "DELETE" }).then(() => localStorage.removeItem(KLUCZ_POKOJU)).catch(() => { /* skasuje go następna gra */ }); }
   for (const o of w.osoby.values()) { scena.remove(o.model.grupa); if (o.kon) scena.remove(o.kon.model.grupa); }
   wspolna = null; bladWspolnej = powod;
@@ -344,6 +382,7 @@ function rysujWspolna() {
   const uwaga = el("p", bladWspolnej, "ostrzezenie"), w = wspolna;
   const proba = async (b2, zrob) => { b2.disabled = true; uwaga.textContent = "Łączę…"; try { await zrob(); odswiezWspolna(); } catch (e) { bladWspolnej = bladWspolnejGry(e); uwaga.textContent = bladWspolnej; b2.disabled = false; } };
   if (!w) {
+    if (!kodZaproszenia) try { const o = JSON.parse(localStorage.getItem(KLUCZ_OSTATNIEJ)); if (DOBRY_KOD.test(o?.kod) && Date.now() - o.od < 2 * 36e5) kodZaproszenia = o.kod; } catch { /* puste pole */ }
     const kod = el("input"); kod.type = "text"; kod.maxLength = 8; kod.placeholder = "Kod gry"; kod.autocapitalize = "characters"; kod.value = kodZaproszenia; kod.setAttribute("aria-label", "Kod gry");
     const stworz = guzik("Stwórz grę", () => proba(stworz, stworzWspolna), false, kodZaproszenia ? "" : "glowny");
     const dolacz1 = guzik("Dołącz", () => { const k = kod.value.trim().toUpperCase(); if (!DOBRY_KOD.test(k)) { uwaga.textContent = "Kod ma 8 znaków. Dostaniesz go od osoby, która stworzyła grę."; return; } kodZaproszenia = k; proba(dolacz1, () => dolaczDoWspolnej(k)); }, false, kodZaproszenia ? "glowny" : "");
@@ -352,6 +391,7 @@ function rysujWspolna() {
       el("p", "Grajcie tylko z osobami, które znacie: urządzenia zwykle łączą się bezpośrednio, więc uczestnicy mogą technicznie poznać swoje adresy internetowe (IP). Widać też imię, wygląd i poziom postaci.", "ciche")];
   }
   if (w.stan === "laczy") return [el("p", `Łączę z grą ${w.kod}${w.przezSerwer ? " przez serwer, bo sieć nie pozwala bezpośrednio" : ""}… To może potrwać do minuty.`), guzik("Przerwij", () => zakonczWspolna()), uwaga];
+  if (w.stan === "wraca") return [el("p", `⏳ Połączenie zerwane. Wracam do gry ${w.kod}, to może potrwać do półtorej minuty. Nic ci w tym czasie nie grozi.`), guzik("Przestań i graj samodzielnie", () => zakonczWspolna()), uwaga];
   const osoby = [...w.osoby.values()].sort((a, b2) => a.nr - b2.nr), wolne = WSPOLNA.osob - 1 - osoby.length;
   const wiersz = (nr, imie, klasa1, opis, przycisk) => { const s = el("strong", imie); s.style.color = WSPOLNA.kolory[nr]; return el("li", "", nr === w.nr ? "ja" : "", [s, el("small", `${klasa1}${nr ? "" : ", gospodarz"}`), el("span", opis), przycisk]); };
   const lista = [[w.nr, wiersz(w.nr, (odlozonaPostac || postac).imie, klasa().nazwa, "to ty")], ...osoby.map((o) => {
@@ -368,7 +408,7 @@ function rysujWspolna() {
     el("div", "", "ranking", [el("ol", "", "", lista)]), ...panelLochu(w), dokad.length ? el("div", "", "wybor", dokad) : null, osoby.length ? el("h3", "Daj znak") : null, osoby.length ? el("div", "", "wybor", Object.entries(ZNAKI_GRACZA).map(([id, t]) => guzik(t, () => mojZnak(id)))) : null, uwaga, el("div", "", "rzad", [wyjdz])];
 }
 function panelLochu(w) {
-  if (w.gospodarz) return [el("p", !w.osoby.size ? "" : prowadze() ? "⚔️ Prowadzisz wspólny loch. Kto dołączy, trafi na to samo piętro." : wyprawa ? "Ten loch zaczął się bez drużyny. Zaproszenia wyjdą przy następnym wejściu." : "⚔️ Żeby zacząć wspólny loch, wejdź do dowolnej bramy. Znajomi dostaną zaproszenie.", "nagroda")];
+  if (w.gospodarz) return [el("h3", "Siła wrogów we wspólnych lochach"), el("div", "", "wybor", SILY_DRUZYNY.map((s, i) => guzik(s.nazwa, () => { ustawienia.silaDruzyny = i; zapiszKonto(); odswiezWspolna(); }, i === (ustawienia.silaDruzyny ?? 1)))), el("p", `${SILY_DRUZYNY[ustawienia.silaDruzyny ?? 1].opis} Zmiana działa od następnego lochu.`, "ciche"), el("p", !w.osoby.size ? "" : prowadze() ? "⚔️ Prowadzisz wspólny loch. Kto dołączy, trafi na to samo piętro." : wyprawa ? "Ten loch zaczął się bez drużyny. Zaproszenia wyjdą przy następnym wejściu." : "⚔️ Żeby zacząć wspólny loch, wejdź do dowolnej bramy. Znajomi dostaną zaproszenie.", "nagroda")];
   if (!w.loch || goscLochu()) return [];
   const r = ROZMIARY[w.loch.rozmiar];
   return [el("h3", "⚔️ Wspólny loch"), el("p", `${LOCHY[w.loch.loch].nazwa}, ${r.ikona} ${r.nazwa}, piętro ${w.loch.komnata + 1} z ${r.komnaty}. Wrogowie: poziom ${w.loch.poziom}.`), el("div", "", "rzad", [guzik("Dołącz do lochu", dolaczDoLochu, !mogeDolaczyc(), "glowny")]), mogeDolaczyc() ? null : el("p", wyprawa ? "Najpierw wyjdź ze swojego lochu." : "Dołączysz, gdy skończy się walka.", "ciche")];

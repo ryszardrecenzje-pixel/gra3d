@@ -217,3 +217,5 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 /* Pasek bossa stoi pod większą minimapą, a na małych telefonach mapa jest mniejsza, żeby nie zasłaniała przycisku rozmowy. */
 @media (max-width: 760px) and (orientation: portrait) { #boss { top: 178px; } #ogloszenie { top: 246px; } }
 @media (max-width: 760px) and (orientation: portrait) and (max-height: 720px) { #mapka { width: 96px; height: 96px; } #boss { top: 156px; } }
+/* Mały telefon w pionie: przycisk rozmowy stoi obok menu, a nie na nim. */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-height: 720px) { #obok { left: 96px; right: 8px; width: auto; max-width: none; transform: none; } }

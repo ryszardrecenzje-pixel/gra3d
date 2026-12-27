@@ -166,7 +166,7 @@ function rysujMeble() {
 
 // ---------- Ustawianie ----------
 
-let przymiarka = null; // { co, obrot, dawny, g, x, z, kat, dobrze }: mebel, który gracz właśnie trzyma. dawny: skąd go podniósł.
+let przymiarka = null; // { co, obrot, dawny, g, x, z, kat, dobrze, punkt }: mebel, który gracz właśnie trzyma. dawny: skąd go podniósł, punkt: gdzie leży, gdy przesuwa go palec albo mysz.
 const zajmuje = (co) => MEBLE[co].r || MEBLE[co].zajmuje;
 // Warstwy nie przeszkadzają sobie nawzajem: dywan, meble na podłodze i rzeczy na ścianie.
 const warstwa = (co) => (MEBLE[co].sciana ? 2 : MEBLE[co].r ? 1 : 0);
@@ -176,7 +176,8 @@ function mebelPasuje(p) {
   if (!warstwa(co)) return true;
   // Przejścia zostają wolne, także te, które powstaną po rozbudowie.
   if ([...DRZWI_DOMU, [WEJSCIE_DOMU.x, WEJSCIE_DOMU.z]].some(([a, q]) => Math.hypot(a - x, q - z) < r + (warstwa(co) === 2 ? 0.85 : 0.95))) return false;
-  return warstwa(co) === 2 || odleglosc(bohater, p) > r + 0.35;
+  // Przeciągany mebel odsuwa bohatera sam.
+  return warstwa(co) === 2 || Boolean(p.punkt) || odleglosc(bohater, p) > r + 0.35;
 }
 function zacznijPrzymiarke(co, dawny = null) {
   if (okno) zamknijOkno();
@@ -187,16 +188,16 @@ function zacznijPrzymiarke(co, dawny = null) {
 }
 // Mebel stoi przed bohaterem i jest zwrócony do niego przodem, więc ustawia się go, chodząc po pokoju.
 function ruszPrzymiarke() {
-  const p = przymiarka, b2 = bohater;
+  const p = przymiarka, b2 = p?.punkt ? { ...p.punkt, kat: p.katStart ??= bohater.kat } : bohater;
   if (!p) return;
-  const { sciana } = MEBLE[p.co], r = zajmuje(p.co), [, x1, z1, x2, z2] = pokojW(b2.x, b2.z), d = sciana ? 1.6 : r + 0.95, x = b2.x + Math.sin(b2.kat) * d, z = b2.z + Math.cos(b2.kat) * d;
+  const { sciana } = MEBLE[p.co], r = zajmuje(p.co), [, x1, z1, x2, z2] = pokojW(b2.x, b2.z), d = p.punkt ? 0 : sciana ? 1.6 : r + 0.95, x = b2.x + Math.sin(b2.kat) * d, z = b2.z + Math.cos(b2.kat) * d;
   if (sciana) {
     const m = [[x - x1, x1 + 0.08, z, Math.PI / 2], [x2 - x, x2 - 0.08, z, -Math.PI / 2], [z - z1, x, z1 + 0.08, 0], [z2 - z, x, z2 - 0.08, Math.PI]].sort((a, q) => a[0] - q[0])[0];
     [, p.x, p.z, p.kat] = m;
     if (Math.abs(Math.sin(p.kat)) > 0.5) p.z = ogranicz(p.z, z1 + r + 0.15, z2 - r - 0.15); else p.x = ogranicz(p.x, x1 + r + 0.15, x2 - r - 0.15);
   } else {
     const brzeg = Math.min(r, 0.75) + 0.05;
-    p.kat = Math.round((b2.kat + Math.PI) / (Math.PI / 2)) * (Math.PI / 2) + p.obrot;
+    p.kat = p.dawny && p.punkt ? p.dawny.kat + p.obrot : Math.round((b2.kat + Math.PI) / (Math.PI / 2)) * (Math.PI / 2) + p.obrot;
     p.x = ogranicz(Math.round(x * 5) / 5, x1 + brzeg, x2 - brzeg); p.z = ogranicz(Math.round(z * 5) / 5, z1 + brzeg, z2 - brzeg);
   }
   p.dobrze = mebelPasuje(p);
@@ -215,6 +216,51 @@ function postawPrzymiarke() {
   rysujMeble(); zapiszGre(); zagrajDzwiek("moneta"); rozprysnij(p.x, 0.4, p.z, "dym", 8, 2);
   napisNad(bohater, `${nazwa} stoi`, "#a8ffb8", 14);
 }
+// ---------- Przeciąganie palcem albo myszą ----------
+
+// Mebel leci za palcem. Podniesiony z podłogi staje tam, gdzie go puszczono, a nowy czeka na przycisk „Postaw”, bo dopiero wtedy się płaci.
+let ciagnie = null; // { nr: palec, m: dotknięty mebel, x, y, dx, dz, ruszony }
+const promienPodlogi = new THREE.Raycaster(), PLASZCZYZNA_PODLOGI = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function punktPodlogi(z) {
+  const r = element("swiat").getBoundingClientRect(), v = new THREE.Vector3();
+  promienPodlogi.setFromCamera(new THREE.Vector2((z.clientX - r.left) / r.width * 2 - 1, 1 - (z.clientY - r.top) / r.height * 2), kamera);
+  return promienPodlogi.ray.intersectPlane(PLASZCZYZNA_PODLOGI, v) && { x: v.x, z: v.z };
+}
+function chwycMebel(z) {
+  if (!wWnetrzu() || okno || trwaScena || ciagnie || z.button > 0) return false;
+  const p = punktPodlogi(z);
+  if (!p) return false;
+  let m = null;
+  if (przymiarka) { promienPodlogi.intersectObject(przymiarka.g, true).length || odleglosc(przymiarka, p) < zajmuje(przymiarka.co) + 0.6 ? m = przymiarka : 0; }
+  else {
+    // Palec trafia w bryłę mebla, a nie w podłogę pod nim, więc wysokie i wiszące rzeczy też da się złapać.
+    const trafiony = promienPodlogi.intersectObjects(miejsce.mebleGrupa.children.filter((g) => g.visible), true)[0]?.object.parent;
+    m = trafiony && mebleDomu().find((x) => MEBLE[x.co] && Math.abs(x.x - trafiony.position.x) + Math.abs(x.z - trafiony.position.z) < 0.01);
+  }
+  if (!m) return false;
+  ciagnie = { nr: z.pointerId, m, x: z.clientX, y: z.clientY, dx: m.x - p.x, dz: m.z - p.z, ruszony: false };
+  return true;
+}
+function ciagnijMebel(z) {
+  const c1 = ciagnie;
+  if (c1?.nr !== z.pointerId) return;
+  if (!wWnetrzu()) return void (ciagnie = null);
+  if (!c1.ruszony) { if (Math.hypot(z.clientX - c1.x, z.clientY - c1.y) < 9) return; c1.ruszony = true; if (c1.m !== przymiarka) zacznijPrzymiarke(c1.m.co, c1.m); }
+  const p = punktPodlogi(z);
+  if (!p || !przymiarka) return;
+  // Punkt zawsze zostaje w którymś pokoju.
+  const q = { x: p.x + c1.dx, z: p.z + c1.dz };
+  if (wPokojach(q.x, q.z, 0)) przymiarka.punkt = q;
+  ruszPrzymiarke();
+}
+function puscMebel(z) {
+  const c1 = ciagnie;
+  if (c1?.nr !== z.pointerId) return;
+  ciagnie = null;
+  if (!c1.ruszony) { if (c1.m !== przymiarka && mebleDomu().includes(c1.m)) rozmowaMebla(c1.m); return; }
+  if (przymiarka?.dawny && przymiarka.dobrze) postawPrzymiarke();
+}
+
 // Rezygnacja: podniesiony mebel wraca na dawne miejsce.
 function odlozPrzymiarke() {
   if (!przymiarka) return;
@@ -247,7 +293,7 @@ function rozmowaMebli() {
   const kafel = (co, ma) => { const o = MEBLE[co]; return el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}${ma ? ` ×${ma}` : ""}`), el("small", `Urok +${o.urok}${o.sciana ? ", na ścianę" : ""}`), guzik(o.od > stopien ? `Od: ${DOM.stopnie[o.od - 1].nazwa}` : ma ? "Ustaw" : `Kup · ${liczba(o.cena)} zł`, () => zacznijPrzymiarke(co), o.od > stopien || pelno || !ma && postac.zloto < o.cena)]); };
   const wybor = (lista, pole) => el("div", "", "wybor", Object.entries(lista).map(([id, [nazwa, kolor]]) => { const b2 = guzik(nazwa, () => zmienWystroj(pole, id), wystroj[pole] === id || postac.zloto < CENA_WYSTROJU); b2.style.borderLeft = `14px solid ${kolor}`; return b2; }));
   const mam = Object.keys(schowek).filter((co) => MEBLE[co]), lista = Object.keys(MEBLE).sort((x, y) => MEBLE[x].od - MEBLE[y].od || MEBLE[x].cena - MEBLE[y].cena);
-  pokazRozmowe("Urządzanie domu", [`Urok domu: ${urokDomu()}. Meble: ${ile} z ${MEBLI_W_DOMU[stopien]}. Masz ${liczba(postac.zloto)} zł.`, el("p", "Wybrany mebel niesiesz przed sobą. Podejdź tam, gdzie ma stać, i go postaw. Za mebel płacisz dopiero wtedy. Różne meble dają więcej uroku niż kilka takich samych, a im więcej uroku, tym dłużej działa wypoczynek.", "ciche"),
+  pokazRozmowe("Urządzanie domu", [`Urok domu: ${urokDomu()}. Meble: ${ile} z ${MEBLI_W_DOMU[stopien]}. Masz ${liczba(postac.zloto)} zł.`, el("p", "Mebel przeciągniesz palcem albo myszą, a gdy go nie dotykasz, niesiesz go przed sobą. Stojące meble też można przeciągać. Za mebel płacisz dopiero wtedy. Różne meble dają więcej uroku niż kilka takich samych, a im więcej uroku, tym dłużej działa wypoczynek.", "ciche"),
     mam.length ? el("h3", "W schowku") : null, mam.length ? el("div", "", "kafle", mam.map((co) => kafel(co, schowek[co]))) : null,
     el("h3", "Sklep z meblami"), el("div", "", "kafle", lista.map((co) => kafel(co, 0))),
     el("h3", `Ściany (${CENA_WYSTROJU} zł)`), wybor(SCIANY, "sciany"), el("h3", `Podłoga (${CENA_WYSTROJU} zł)`), wybor(PODLOGI, "podloga")], []);
