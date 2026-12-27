@@ -49,7 +49,7 @@ function myslAutomat(dt) {
   const u = kierunekUcieczki();
   if (u) { ruchAutomatu = [Math.sin(u.kat), Math.cos(u.kat)]; if (u.pilne) przewrot(...ruchAutomatu); return; }
   const daleko = klasa().zasieg > 5;
-  let w = cel && !cel.martwy && !(cel.ukryty > 0) ? cel : najblizszy(28);
+  let w = wskazany() ? cel : najblizszyCel(28) || (cel && !cel.martwy && !(cel.ukryty > 0) ? cel : null);
   if (w?.swiatowy && w !== cel && w.stan !== "goni") w = null; // bossa świata zaczepia tylko gracz
   if (wyprawa && !w && !miejsce.mgla) w = wrogowie.filter((x) => !x.martwy && !(x.ukryty > 0)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0];
   if (miejsce.mgla && w?.schowany) { const blizej = najblizszy(28); if (blizej || w.stan !== "goni" || odleglosc(w, b2) > 14) cel = w = blizej; }

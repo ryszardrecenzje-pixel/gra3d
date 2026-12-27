@@ -346,14 +346,15 @@ function rzadKrokow() {
 
 function rysujPostac() {
   const p = postac, staty = el("div", "", "statystyki"), poch = el("dl", "", "pochodne");
-  for (const [id, o] of Object.entries(OPISY_STATYSTYK)) {
-    const premie = statystyka(id) - p.statystyki[id];
-    staty.append(el("div", "", "statystyka", [el("strong", o.nazwa), el("span", `${p.statystyki[id]}${premie ? ` + ${Math.round(premie)}` : ""}`), el("small", o.opis), guzik(`+${ileNaraz(p.punkty) || 1}`, () => { const n = ileNaraz(p.punkty); p.statystyki[id] += n; p.punkty -= n; poZmianie(); }, !p.punkty)]));
+  const { zalecane } = ROZDANIE[p.klasa]; // zalecane na górze listy
+  for (const id of [...zalecane, ...Object.keys(OPISY_STATYSTYK).filter((x) => !zalecane.includes(x))]) {
+    const o = OPISY_STATYSTYK[id], premie = statystyka(id) - p.statystyki[id];
+    staty.append(el("div", "", "statystyka", [el("strong", o.nazwa, "", zalecane.includes(id) ? [el("em", " (zalecane)")] : []), el("span", `${p.statystyki[id]}${premie ? ` + ${Math.round(premie)}` : ""}`), el("small", o.opis), guzik(`+${ileNaraz(p.punkty) || 1}`, () => { const n = ileNaraz(p.punkty); p.statystyki[id] += n; p.punkty -= n; poZmianie(); }, !p.punkty)]));
   }
   for (const [n, w] of opisPochodnych()) poch.append(el("dt", n), el("dd", w));
 
   const imie = el("input"); imie.type = "text"; imie.maxLength = 18; imie.value = p.imie; imie.onchange = () => { p.imie = imie.value.trim() || losowy(IMIONA); imie.value = p.imie; zapiszGre(); };
-  return [odlozonaPostac ? null : el("label", "", "przelacznik", [el("span", "Imię postaci"), imie]), el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), staty, el("h3", "Z czego to wynika"), poch];
+  return [odlozonaPostac ? null : el("label", "", "przelacznik", [el("span", "Imię postaci"), imie]), el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), el("p", `Podział automatyczny (${klasa().nazwa}): ${Object.entries(ROZDANIE[p.klasa].udzial).map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} ${ile}%`).join(", ")}.`, "ciche"), staty, el("h3", "Z czego to wynika"), poch];
 }
 
 let otwartaDroga = 0;
@@ -510,7 +511,7 @@ function rysujUstawienia() {
   const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
   return [el("h3", "Klawisze"), panelKlawiszy(), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno."].map((t) => el("li", t))),
     el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
-    el("details", "", "kafel", [el("summary", "Pad i telefon"), el("p", "Pad: lewa gałka rusza postacią, prawa kamerą. A atak, B przewrót, X rozmowa, Y mikstura życia, LB bomba, RB następny cel. Z przytrzymanym prawym spustem A B X Y to umiejętności 1–4, z lewym 5–8. Krzyżak: energia, wierzchowiec, postać, ekwipunek. W oknach krzyżak wybiera, A zatwierdza, B zamyka."), el("p", "Telefon: drążek rusza postacią, palec na świecie obraca kamerę, dwa palce przybliżają, a stuknięcie we wroga wybiera cel.")]),
+    el("details", "", "kafel", [el("summary", "Pad i telefon"), el("p", "Pad: lewa gałka rusza postacią, prawa kamerą. A atak, B przewrót, X rozmowa, Y mikstura życia, LB bomba, RB następny cel. Z przytrzymanym prawym spustem A B X Y to umiejętności 1–4, z lewym 5–8. Krzyżak: energia, wierzchowiec, postać, ekwipunek. W oknach krzyżak wybiera, A zatwierdza, B zamyka."), el("p", "Telefon: drążek rusza postacią, palec na świecie obraca kamerę, dwa palce przybliżają, a ataki same trafiają w najbliższego wroga.")]),
     el("p", "Budowle w dziczy i sprzęty w lochach: modele KayKit, autor Kay Lousberg (CC0). Silnik grafiki: three.js.", "ciche"),
     el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Gra jako aplikacja"), panelAplikacji(), el("h3", "Konto i zapis w chmurze"), panelChmury(), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
 }

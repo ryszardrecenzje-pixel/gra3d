@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 26;
+const WERSJA = 27;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -99,7 +99,7 @@ function kierunekRuchu() {
 }
 function nastepnyCel() {
   const lista = wrogowie.filter((w) => !w.martwy && odleglosc(w, bohater) < 20).sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater));
-  if (lista.length) cel = lista[(lista.indexOf(cel) + 1) % lista.length];
+  if (lista.length) cel = celReczny = lista[(lista.indexOf(cel) + 1) % lista.length];
 }
 const przelaczAutomat = () => { automat = !automat; dziennik(automat ? `Walka automatyczna włączona (${nazwaKlawisza("KeyG")})` : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
@@ -183,9 +183,10 @@ function przygotujSterowanie() {
 function wskazCel(z) {
   let najlepszy = null, d = 46;
   for (const w of wrogowie) { if (w.martwy || w.schowany) continue; const e = naEkran(w.x, w.y + w.skala * 0.9, w.z); if (e) { const q = Math.hypot(e[0] - z.clientX, e[1] - z.clientY); if (q < d) { d = q; najlepszy = w; } } }
-  if (najlepszy) cel = najlepszy;
+  if (najlepszy) cel = celReczny = najlepszy;
   const e = naEkran(bohater.x, bohater.y + 1, bohater.z);
   if (e && !najlepszy && bohater.atak < 0) { const x = z.clientX - e[0], y = z.clientY - e[1], c1 = Math.cos(widok.kat), s1 = Math.sin(widok.kat); bohater.kat = Math.atan2(x * c1 + y * s1, -x * s1 + y * c1); }
+  return najlepszy;
 }
 
 // ---------- Pętla ----------

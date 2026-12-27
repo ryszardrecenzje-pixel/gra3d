@@ -87,7 +87,7 @@ function wcisnietyPad(i, teraz) {
 
 // ---------- Telefon ----------
 
-// Jeden palec na świecie obraca kamerę, dwa palce przybliżają, a stuknięcie wybiera wroga albo rozmówcę.
+// Jeden palec na świecie obraca kamerę, dwa palce przybliżają, a stuknięcie zaczyna rozmowę albo pokazuje wroga.
 function przygotujDotyk() {
   const pole = element("swiat"), palce = new Map();
   let rozstaw = 0, ruch = 0;
@@ -101,7 +101,7 @@ function przygotujDotyk() {
     if (palce.size === 1 && ruch > 8) widok.kat -= dx * 0.008;
     if (palce.size === 2) { const d = odstep(); widok.odleglosc = ogranicz(widok.odleglosc * rozstaw / Math.max(1, d), 4.5, 30); rozstaw = d; }
   });
-  addEventListener("pointerup", (z) => { if (!palce.delete(z.pointerId) || ruch > 8 || !wGrze) return; wskazCel(z); if (!cel) rzeczPodPalcem(z); });
+  addEventListener("pointerup", (z) => { if (!palce.delete(z.pointerId) || ruch > 8 || !wGrze) return; if (!wskazCel(z)) rzeczPodPalcem(z); celReczny = null; }); // na telefonie celem jest zawsze najbliższy wróg
   addEventListener("pointercancel", (z) => palce.delete(z.pointerId));
 }
 function rzeczPodPalcem(z) {

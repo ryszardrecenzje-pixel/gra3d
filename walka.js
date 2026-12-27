@@ -5,7 +5,7 @@ WYGLADY.kamienGlosu = ["kamien", {}];
 BUDOWY.kamien = () => [["korpus", "", [0, 0, 0], (b2, s) => { b2.dodaj(new THREE.DodecahedronGeometry(1), "#4a4460", [0, 0.6, 0], [0.4, 0.3, 0], [1.1, 1.3, 1]).dodaj(stozek(0.7, 2.2, 5), "#5a5478", [0.1, 2, 0], [0.1, 0, -0.12]); for (const [x, y, z] of [[0.75, 1, 0.6], [-0.6, 1.5, 0.6], [0.2, 0.6, 1], [-0.2, 2.3, 0.4]]) s.dodaj(new THREE.OctahedronGeometry(0.26), "#c08aff", [x, y, z]); }]];
 
 const RUCH = { predkosc: 7.2, przewrot: 0.42, predkoscPrzewrotu: 14, odnowieniePrzewrotu: 1.5, energiaPrzewrotu: 8, krokiAtaku: 0.35 };
-let bohater = null, wrogowie = [], gniazda = [], pociski = [], ostrzezenia = [], lupy = [], opoznione = [], sluga = null, cel = null, wyprawa = null, czasGry = 0;
+let bohater = null, wrogowie = [], gniazda = [], pociski = [], ostrzezenia = [], lupy = [], opoznione = [], sluga = null, cel = null, celReczny = null, wyprawa = null, czasGry = 0;
 // wyprawa: { loch, rozmiar, komnata, stan: "walka" | "portal", elity } podczas pobytu w lochu.
 
 const odleglosc = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z);
@@ -43,22 +43,29 @@ function przewrot(dx, dz) {
   return true;
 }
 
-// Najbliższy żywy wróg w zasięgu, a przy podobnej odległości ten przed postacią.
+// Najbliższy żywy wróg w zasięgu. Obecny cel ma drobną przewagę, żeby celowanie nie skakało między wrogami stojącymi równie blisko.
 function najblizszy(zasieg, od = bohater, pomin = []) {
   let najlepszy = null, wynik = Infinity;
   for (const w of wrogowie) {
     if (w.martwy || w.ukryty > 0 || pomin.includes(w)) continue;
     const d = odleglosc(od, w) - w.r;
     if (d > zasieg || miejsce.odcinki && !widac(od, w) && !miejsce.plan.most) continue;
-    const o = d + (od === bohater ? Math.abs(roznicaKatow(katDo(bohater, w), bohater.kat)) * 1.2 : 0);
+    const o = d - (od === bohater && w === cel ? 0.3 : 0);
     if (o < wynik) { wynik = o; najlepszy = w; }
   }
   return najlepszy;
 }
-function celAtaku(zasieg) {
-  if (cel && !cel.martwy && !(cel.ukryty > 0) && odleglosc(bohater, cel) - cel.r <= zasieg && (miejsce.plan?.most || widac(bohater, cel))) return cel;
+// Odłamek tylko stoi, więc ustępuje każdemu, kto już atakuje.
+function najblizszyCel(zasieg) {
   const w = najblizszy(zasieg);
-  if (w && (!cel || cel.martwy)) cel = w;
+  return w?.rodzaj === "odlamek" && najblizszy(zasieg, bohater, wrogowie.filter((x) => x.rodzaj === "odlamek" || x.stan !== "goni")) || w;
+}
+// Ataki i umiejętności same wybierają najbliższego wroga. Trzymają się tylko celu wskazanego myszą, klawiszem albo padem (celReczny), na telefonie nigdy.
+const wskazany = () => cel && cel === celReczny && !cel.martwy && !(cel.ukryty > 0);
+function celAtaku(zasieg) {
+  if (wskazany() && odleglosc(bohater, cel) - cel.r <= zasieg && (miejsce.plan?.most || widac(bohater, cel))) return cel;
+  const w = najblizszyCel(zasieg);
+  if (w && !wskazany()) cel = w;
   return w;
 }
 

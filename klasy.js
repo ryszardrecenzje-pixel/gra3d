@@ -72,6 +72,19 @@ for (const id in KLASY) Object.assign(KLASY[id], STYL_WALKI[id]);
 KLASY.nekromanta.premium = "pogromcaSmoka";
 const TURA = 1.5; // dawna tura trwa tyle sekund: tak przeliczamy czas z umiejętności
 
+// Podział punktów statystyk każdej klasy (w procentach). Korzysta z niego „Rozdaj automatycznie”, a statystyki z listy zalecane mają taki podpis w oknie postaci.
+const ROZDANIE = {
+  wojownik: { zalecane: ["sila", "wytrzymalosc", "obrona"], udzial: { sila: 39, wytrzymalosc: 22, obrona: 16, kondycja: 13, celnosc: 10 } },
+  zabojca: { zalecane: ["sila", "zrecznosc", "celnosc"], udzial: { sila: 30, zrecznosc: 26, celnosc: 18, kondycja: 13, wytrzymalosc: 13 } },
+  mag: { zalecane: ["inteligencja", "kondycja", "wytrzymalosc"], udzial: { inteligencja: 48, kondycja: 20, wytrzymalosc: 16, celnosc: 11, obrona: 5 } },
+  nekromanta: { zalecane: ["inteligencja", "kondycja", "wytrzymalosc"], udzial: { inteligencja: 48, kondycja: 20, wytrzymalosc: 16, celnosc: 11, obrona: 5 } },
+  lowca: { zalecane: ["zrecznosc", "celnosc", "kondycja"], udzial: { zrecznosc: 34, celnosc: 26, kondycja: 18, wytrzymalosc: 16, obrona: 6 } },
+  paladyn: { zalecane: ["sila", "inteligencja", "obrona", "wytrzymalosc"], udzial: { sila: 24, inteligencja: 24, obrona: 15, wytrzymalosc: 17, kondycja: 12, celnosc: 8 } },
+  mnich: { zalecane: ["sila", "zrecznosc", "kondycja"], udzial: { sila: 28, zrecznosc: 28, kondycja: 17, wytrzymalosc: 16, celnosc: 11 } },
+  szaman: { zalecane: ["inteligencja", "kondycja", "celnosc"], udzial: { inteligencja: 40, kondycja: 22, celnosc: 14, wytrzymalosc: 16, obrona: 8 } },
+  smoczy: { zalecane: ["sila", "wytrzymalosc", "obrona"], udzial: { sila: 35, wytrzymalosc: 26, obrona: 15, kondycja: 14, celnosc: 10 } },
+};
+
 const OPISY_STATYSTYK = {
   sila: { nazwa: "Siła", opis: "obrażenia wręcz" },
   zrecznosc: { nazwa: "Zręczność", opis: "uniki" },

@@ -141,19 +141,13 @@ const ocenaPostaci = () => {
   return silaAtaku() * szansaTrafienia() * cios * (1 + premia("wampiryzm") * 2 + premia("zatrucie") * 0.6)
     * (maksZycie() / (1 - pancerz()) / (1 - szansaUniku() * 0.8)) ** 0.8 * wydajnoscCiosow() * maksEnergia() ** 0.1 * (1 + aktywneMoce().length * 0.07);
 };
-// Rozdaje punkty tak, żeby postać była jak najsilniejsza. Przy wielu punktach naraz dokłada po kilka.
+// Rozdaje punkty według podziału klasy: każdy punkt idzie tam, gdzie najwięcej brakuje do wzoru.
+// Dzięki temu wyrównuje też to, co wcześniej rozdano za bardzo w jedną stronę.
 function rozdajAutomatycznie() {
-  while (postac.punkty > 0) {
-    const ile = Math.max(1, Math.floor(postac.punkty / 12));
-    const najlepsza = Object.keys(OPISY_STATYSTYK).map((id) => {
-      postac.statystyki[id] += ile;
-      const ocena = ocenaPostaci();
-      postac.statystyki[id] -= ile;
-      return [ocena, id];
-    }).reduce((x, y) => (y[0] > x[0] ? y : x))[1];
-    postac.statystyki[najlepsza] += ile;
-    postac.punkty -= ile;
-  }
+  const s = postac.statystyki, { udzial } = ROZDANIE[postac.klasa], suma = Object.values(udzial).reduce((x, y) => x + y, 0), razem = postac.punkty + Object.keys(udzial).reduce((x, id) => x + s[id], 0);
+  // Ciężka broń zabiera celność, a nietrafione ciosy nic nie dają.
+  while (postac.punkty > 0 && szansaTrafienia() < 0.85) { s.celnosc++; postac.punkty--; }
+  for (; postac.punkty > 0; postac.punkty--) s[Object.keys(udzial).reduce((x, y) => (udzial[y] / suma * razem - s[y] > udzial[x] / suma * razem - s[x] ? y : x))]++;
 }
 function statystykiOdNowa() {
   postac.statystyki = { ...klasa().statystyki };
