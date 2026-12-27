@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 20;
+const WERSJA = 21;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -197,7 +197,7 @@ function krokGry(dt) {
   if (klawisze.has("KeyQ")) widok.kat -= dt * 1.8;
   if (klawisze.has("KeyX")) widok.kat += dt * 1.8;
   const reka = sx || sz || klawisze.has("Space") || myszAtakuje;
-  if (automat && !reka && !lowienie) { myslAutomat(dt); [sx, sz] = ruchAutomatu; }
+  if (automat && !reka && !lowienie) { myslAutomat(dt); [sx, sz] = ruchAutomatu = uwazajNaPily(ruchAutomatu); }
   if (lowienie) { ruszLowienie(dt, klawisze.has("Space") || myszAtakuje, sx || sz); sx = sz = 0; }
   else if (klawisze.has("Space") || myszAtakuje) atakuj();
   krokWalki(dt, sx, sz);

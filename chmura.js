@@ -106,7 +106,8 @@ function polaczKonta(tu, tam) {
   const laczSezon = () => { const [a, d] = s1.tydzien >= s2.tydzien ? [s1, s2] : [s2, s1], e = s1.dzien >= s2.dzien ? [s1, s2] : [s2, s1]; return { id: a.id, punkty: Math.max(a.punkty, d.punkty), odebrane: Math.max(a.odebrane, d.odebrane), tydzien: a.tydzien, t: a.tydzien === d.tydzien ? wieksze(a.t, d.t) : a.t, dzien: e[0].dzien, d: s1.dzien === s2.dzien ? wieksze(s1.d, s2.d) : e[0].d }; };
   const sezonWspolny = s1 && s2 ? (s1.id === s2.id ? laczSezon() : s1.id > s2.id ? s1 : s2) : s1 || s2;
   const r1 = tu.ranking, r2 = tam.ranking, ranking = r1 && r2 ? polaczRanking(r1, r2) : r1 || r2;
-  return { ...tam, ...tu, ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
+  const lochTygodnia = [tu.tydzien, tam.tydzien].filter(Boolean).sort((x, y) => (x.id === y.id ? y.punkty - x.punkty : x.id < y.id ? 1 : -1)), tydzien = lochTygodnia[0] && { ...lochTygodnia[0], ukonczony: lochTygodnia.some((x) => x.id === lochTygodnia[0].id && x.ukonczony) };
+  return { ...tam, ...tu, ...(tydzien ? { tydzien } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
 }
 async function synchronizujKonto(tam) {
   if (tam && !tam.tekst) return;

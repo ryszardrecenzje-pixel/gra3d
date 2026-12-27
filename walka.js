@@ -218,6 +218,7 @@ function ulecz(ile) {
 function wypijMiksture() {
   const b2 = bohater;
   if (b2.martwy || b2.miksturaOd > 0 || !postac.mikstury || b2.zycie >= maksZycie()) return false;
+  if (zasadaTygodnia("susza")) { b2.miksturaOd = 3; napisNad(b2, "Susza! Mikstury nie działają", "#ffb08a", 15); return false; }
   postac.mikstury--; b2.miksturaOd = 9;
   ulecz(maksZycie() * 0.4);
   zagrajDzwiek("leczenie");
@@ -317,8 +318,9 @@ function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo
   const skala = (wz.rozmiar || 1) * (r0 === "elita" ? 1.35 : r0 === "boss" ? 1.3 : 1) * 1.05, model = zbudujModel(id, WYGLADY[id], skala);
   const w = { id, x, z, y: miejsce.wysokosc(x, z), kat: Math.random() * 6, poziom, rodzaj: r0, nazwa: (r0 === "elita" ? "Herszt: " : "") + wz.nazwa, zycie: l.zycie, maks: l.zycie, sila: l.atak, doswiadczenie: l.doswiadczenie, r: 0.5 * skala * (["pajak", "smok", "golem", "skorpion"].includes(WYGLADY[id][0]) ? 1.35 : 1), skala, model, strefa, gniazdo, straznik,
     domX: x, domZ: z, stan: "stoi", przerwa: 0.5 + Math.random(), wedruje: Math.random() * 4, idzie: 0, zamach: 0, ogluszony: 0, blysk: 0, trucizna: 0, kruchosc: 0, odporny: 0, atak: -1, ktory: 0, zDystansu: wz.zDystansu, martwy: 0, pchX: 0, pchZ: 0, nastepnaSztuczka: 4, faza: 0, fale: 3, wsciekly: 1 };
-  if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie")); w.sila *= mnoznikWrogow("atak"); }
+  if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie") * mnoznikTygodnia("zycie")); w.sila *= mnoznikWrogow("atak") * mnoznikTygodnia("atak"); }
   w.cechy = losujCechy(id, r0 === "boss");
+  if (zasadaTygodnia("wybuchy")) w.cechy = [...new Set([...w.cechy, "msciwy"])];
   scena.add(model.grupa);
   if (r0 === "boss") w.sztuczki = ["kolo", "krag", "szarza", "deszcz", "fala", "skok", "zamach"].filter((_, i) => (id.length * 7 + id.charCodeAt(1) + i * 3) % 7 < 3);
   w.rola = r0 === "boss" || r0 === "odlamek" || poziom < 5 ? null : ROLA_WROGA[id];
@@ -529,7 +531,7 @@ function zabij(w) {
   else if (w.strefa) odnotuj("wrog", w.id, w.strefa);
   if (w.okaz) { odnotuj("elita", w.okaz, w.okaz); polozLup(w, { sprzet: losowyLup(w.poziom, w.strefa, "rzadki") }); }
   if (w.rodzaj === "boss" && iskra) iskraMowi(losowy(GADANIE_ISKRY.zwyciestwo));
-  if (!w.bezLupow) wyrzucLupy(w);
+  if (!w.bezLupow) { wyrzucLupy(w); if (zasadaTygodnia("susza")) wyrzucLupy(w); }
   w.poSmierci?.();
   if (w.gniazdo) { w.gniazdo.zywi--; if (w.gniazdo.zywi <= 0) w.gniazdo.czas = w.gniazdo.odnowienie; }
   if (w.rodzaj === "boss") { wstrzasnij(0.7); pierscien(w.x, w.z, 9, "swiatlo", 0.8); if (PRZECIWNICY[w.id].tajny || Object.values(LOCHY).some((l) => l.tajny?.boss === w.id)) postac.licznik.tajni++; }

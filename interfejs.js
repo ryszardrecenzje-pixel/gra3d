@@ -169,6 +169,7 @@ function nazwaMiejsca() {
   if (wyprawa?.wyzwanie) return `Wyzwanie dnia: komnata ${wyprawa.komnata + 1} z ${WYZWANIE.komnaty}`;
   if (wyprawa?.jaskinia) return "Ukryta jaskinia";
   if (wyprawa?.krater) return "Piwnica pod kraterem";
+  if (wyprawa?.tydzien) return `Loch tygodnia ${wyprawa.tydzien.zasady.map((id) => ZASADY_TYGODNIA[id].ikona).join("")}: piętro ${wyprawa.komnata + 1} z ${ileKomnat()}`;
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;
   if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `piętro ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
   if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
@@ -192,6 +193,8 @@ function rysujPlanLabiryntu(p, rozmiar, skala, X, Z, opisy) {
   const { koniec, start, ukryta } = plan;
   podpis(p, "🚩", X(start.x), Z(start.z) + 5, "#ffffff", opisy ? 15 : 11);
   if (!miejsce.portal && (wyprawa.mapa || koniec.odkryta)) podpis(p, "🚪", X(koniec.x), Z(koniec.z) + 6, "#ffffff", opisy ? 20 : 14);
+  { const z = miejsce.zagadka; if (z?.widziana && !z.skrzynia.otwarta) podpis(p, z.otwarta ? "🔓" : "🔒", X(z.x), Z(z.z) + 5, "#ffffff", opisy ? 17 : 12); }
+  for (const q1 of miejsce.pily || []) if (odkryte(q1)) podpis(p, "✳", X(q1.x), Z(q1.z) + 5, "#ffb0a0", opisy ? 15 : 11, 800);
   if (ukryta?.podpowiedz && !ukryta.otwarta) podpis(p, "?", X(ukryta.sciana.x), Z(ukryta.sciana.z) + 5, "#ffd86a", opisy ? 18 : 13, 800);
 }
 function rysujMape(plotno, rozmiar, skala, srodek, opisy) {

@@ -35,7 +35,7 @@ function dokadZwiedzac() {
   const teraz = miejsce.mgla.dokad;
   if (teraz && !teraz.odkryta) return teraz;
   const koszt = kosztyDrogi(bohater), blisko = (s) => Math.min(...miejsce.wezly.filter((x) => odleglosc(x, s) < 3.5).map((x) => koszt.get(x)), Infinity);
-  return (miejsce.mgla.dokad = plan.sale.filter((x) => !x.odkryta).sort((x, y) => blisko(x) - blisko(y))[0]) || straz;
+  return (miejsce.mgla.dokad = plan.sale.filter((x) => !x.odkryta && !zaKrata(x)).sort((x, y) => blisko(x) - blisko(y))[0]) || straz;
 }
 
 // Strzelec cofa się tylko wtedy, gdy ma za plecami miejsce. Pod ścianą stoi i strzela.
@@ -57,6 +57,8 @@ function myslAutomat(dt) {
   if (wyprawa && !w) {
     const s = skrzynie().filter((x) => !x.otwarta && odkryte(x)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0], k = miejsce.komnata, r = k?.runy && !k.koniec && (!miejsce.mgla || miejsce.portal) ? k.runy[k.kolejnosc[k.krok]] : null, d = s || r || lupy.find((l) => l.sprzet && !plecakPelny() && odkryte(l)) || miejsce.portal || miejsce.mgla && dokadZwiedzac();
     if (s && odleglosc(b2, s) < 2.6) otworzSkrzynie();
+    const zg = !s && zagadkaAutomatu(dt);
+    if (zg) { if (zg.zrob && odleglosc(b2, zg) < zg.blisko) zg.zrob(); ruchAutomatu = kuCelowi(zg); return; }
     ruchAutomatu = d && !(d === r && odleglosc(b2, r) < 0.4) ? kuCelowi(d) : [0, 0];
     return;
   }

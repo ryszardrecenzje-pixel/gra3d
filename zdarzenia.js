@@ -9,7 +9,7 @@ const SZANSA_ZDARZENIA = 0.32;
 WYGLADY.goblinZeSkarbem = ["czlowiek", { szer: 5.4, skora: "#8ac04a", tunika: "#8a3a6a", spodnie: "#4a3a2a", glowa: "kaptur", czapka: "#ffd24a", oczy: "#ffef7a", plaszcz: "#e0b040", wzrost: -8 }];
 
 function postawZdarzenie(u, poziom, sila) {
-  const los = losKomnaty(41), sale = u.sale.filter((s) => s !== u.start && s !== u.koniec && s !== u.naSkrzynie && dalekoOdSkrytki(u, s.x, s.z));
+  const los = losKomnaty(41), sale = u.sale.filter((s) => s !== u.start && s !== u.koniec && s !== u.naSkrzynie && dalekoOdSkrytki(u, s.x, s.z) && ![miejsce.zagadka?.s, miejsce.zagadka?.n].includes(s) && miejsce.zagadka?.klucznik?.gromada !== "sala" + s.nr);
   if (los() > SZANSA_ZDARZENIA || !sale.length || wyprawa.zdarzenia?.includes(wyprawa.komnata)) return;
   let x = los(), rodzaj = "goblin";
   for (const id of Object.keys(ZDARZENIA)) if ((x -= ZDARZENIA[id].szansa) <= 0) { rodzaj = id; break; }
@@ -57,7 +57,7 @@ function ruszZdarzenie(dt) {
 // Goblin biegnie do tej sali, do której ma bliżej niż bohater.
 function uciekajWLabiryncie(w, dt) {
   if (odleglosc(w, bohater) > 16) { w.kat = katDo(w, bohater); return 0; }
-  if (!w.dokadUcieka || odleglosc(w, w.dokadUcieka) < 1.5) w.dokadUcieka = miejsce.mgla.plan.sale.filter((s) => odleglosc(s, w) > 3).map((s) => [odleglosc(s, bohater) - odleglosc(s, w) * 0.8 + Math.random() * 4, s]).sort((x, y) => y[0] - x[0])[0]?.[1];
+  if (!w.dokadUcieka || odleglosc(w, w.dokadUcieka) < 1.5) w.dokadUcieka = miejsce.mgla.plan.sale.filter((s) => odleglosc(s, w) > 3 && !zaKrata(s)).map((s) => [odleglosc(s, bohater) - odleglosc(s, w) * 0.8 + Math.random() * 4, s]).sort((x, y) => y[0] - x[0])[0]?.[1];
   if (!w.dokadUcieka) return 0;
   idzDo(w, w.dokadUcieka, 5 * dt);
   return 1;

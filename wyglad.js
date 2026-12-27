@@ -15,7 +15,8 @@ const STROJE = {
 };
 const maStroj = (id) => Boolean(konto.stroje?.[id] || STROJE[id].osiagniecie && konto.osiagniecia[STROJE[id].osiagniecie]);
 const cenaStroju = (id) => Math.round(STROJE[id].cena * (4 + postac.poziom));
-function skadStroj({ cena, osiagniecie, sezon, boss, powrot, ranking }) {
+function skadStroj({ cena, osiagniecie, sezon, boss, powrot, ranking, tydzien }) {
+  if (tydzien) return "Ukończ loch tygodnia u wróżbity";
   if (ranking) return `Pierwsza dziesiątka tygodniowego rankingu`;
   if (osiagniecie) return `Osiągnięcie „${OSIAGNIECIA[osiagniecie].nazwa}”: ${OSIAGNIECIA[osiagniecie].opis.toLowerCase()}`;
   if (sezon !== undefined) return `Nagroda: ${SEZONY[sezon].nazwa} (${SEZONY[sezon].kiedy}, co rok)`;
