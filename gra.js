@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 36;
+const WERSJA = 37;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -160,7 +160,7 @@ function przygotujSterowanie() {
   a.addEventListener("pointerdown", (z) => { z.stopPropagation(); a.setPointerCapture(z.pointerId); klawisze.add("Space"); });
   for (const n of ["pointerup", "pointercancel"]) a.addEventListener(n, () => klawisze.delete("Space"));
   // Przeglądarka wysyła „click” tylko za pierwszy palec, a ten trzyma drążek. Dlatego przyciski walki działają już od dotknięcia.
-  const hud = element("hud"), przyciskWalki = (z) => z.pointerType === "touch" && z.target.closest?.("#dol button, #dotyk-unik, #mapka");
+  const hud = element("hud"), przyciskWalki = (z) => z.pointerType === "touch" && z.target.closest?.("#dol button:not(#obok), #dotyk-unik, #mapka"); // #obok ma własną obsługę niżej: inaczej działałby dwa razy, przy dotknięciu i przy puszczeniu
   hud.addEventListener("pointerdown", (z) => { const b2 = przyciskWalki(z); if (b2 && !b2.disabled) { b2.releasePointerCapture?.(z.pointerId); b2.click(); } });
   hud.addEventListener("click", (z) => { if (z.isTrusted && przyciskWalki(z)) z.stopImmediatePropagation(); }, true); // spóźniony „click” po tym samym dotknięciu
   hud.addEventListener("contextmenu", (z) => z.preventDefault());
@@ -168,7 +168,7 @@ function przygotujSterowanie() {
   element("mapka").onclick = () => otworzOkno("mapa");
   element("obok").onclick = () => rzeczObok()?.zrob();
   // Skrzynie i rozmowy mają działać także wtedy, gdy drugi palec trzyma drążek. Dopiero przy puszczeniu, żeby to samo dotknięcie nie wybrało odpowiedzi w nowym oknie.
-  element("obok").addEventListener("touchend", (z) => { z.preventDefault(); element("obok").click(); });
+  element("obok").addEventListener("touchend", (z) => { z.preventDefault(); const p = z.changedTouches[0], r = element("obok").getBoundingClientRect(); if (p.clientX > r.left - 12 && p.clientX < r.right + 12 && p.clientY > r.top - 12 && p.clientY < r.bottom + 12) element("obok").click(); });
   element("mikstura").onclick = () => wypijMiksture();
   element("mikstura-energii").onclick = () => wypijEnergie();
   element("bomba").onclick = () => rzucBombe();

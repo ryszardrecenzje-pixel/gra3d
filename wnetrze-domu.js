@@ -95,7 +95,7 @@ function wejdzDoDomu(gdzie = null) {
   odlozPrzymiarke(); mebleDomu(); posprzatajWalke(); usunMiejsce();
   if (automat) { automat = false; autoAtak = true; }
   zbudujWnetrze(); miejsce.przedDomem = przed;
-  postawBohatera(gdzie?.x ?? 0, gdzie?.z ?? 2.6, gdzie?.kat ?? Math.PI);
+  { const z0 = [1.6, 0.8, 0, 2].find((z) => wolneMiejsce(0, z, 0.45)) ?? 2.6; postawBohatera(gdzie?.x ?? 0, gdzie?.z ?? z0, gdzie?.kat ?? Math.PI); }
   Object.assign(widok, { x: bohater.x, z: bohater.z, y: bohater.y });
   odswiezZadania(); zapiszGre();
 }
@@ -253,11 +253,17 @@ function ciagnijMebel(z) {
   if (wPokojach(q.x, q.z, 0)) przymiarka.punkt = q;
   ruszPrzymiarke();
 }
+// Po puszczeniu palca przeglądarka dosyła jeszcze kliknięcie. Bez tego trafiałoby w przycisk okna, które właśnie się otworzyło.
+function pominKlik() {
+  const pomin = (z) => { z.stopImmediatePropagation(); z.preventDefault(); };
+  document.addEventListener("click", pomin, { capture: true, once: true });
+  setTimeout(() => document.removeEventListener("click", pomin, true), 400);
+}
 function puscMebel(z) {
   const c1 = ciagnie;
   if (c1?.nr !== z.pointerId) return;
   ciagnie = null;
-  if (!c1.ruszony) { if (c1.m !== przymiarka && mebleDomu().includes(c1.m)) rozmowaMebla(c1.m); return; }
+  if (!c1.ruszony) { if (c1.m !== przymiarka && mebleDomu().includes(c1.m)) { if (z.pointerType === "touch") pominKlik(); rozmowaMebla(c1.m); } return; }
   if (przymiarka?.dawny && przymiarka.dobrze) postawPrzymiarke();
 }
 
