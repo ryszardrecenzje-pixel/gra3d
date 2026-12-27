@@ -201,7 +201,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
     for (const o of miejsce.sekrety || []) if (o.znaleziony) podpis(p, { skrzynia: "🎁", krag: "🗿", jaskinia: "🕳️" }[o.rodzaj], X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 15 : 12);
     if (!opisy) for (const z of miejsce.zbiory || []) if (widacZbior(z) && odleglosc(z, bohater) < 60) kolo(z.x, z.z, 2, { ziele: "#a8ff7a", ruda: "#e0a070", krysztal: "#8ad8ff", kwiatNocy: "#c8a0ff" }[z.rodzaj]);
     const m = postac.mapaSkarbu;
-    if (m?.kraina === miejsce.kraina && !odlozonaPostac) { p.strokeStyle = "#ff5a4a"; p.lineWidth = 2; p.setLineDash([5, 4]); p.beginPath(); p.arc(X(m.bx), Z(m.bz), 18 * skala, 0, 7); p.stroke(); p.setLineDash([]); podpis(p, "✖", X(m.bx), Z(m.bz) + 6, "#ff5a4a", opisy ? 20 : 15, 800); }
+    if (m?.kraina === miejsce.kraina && !odlozonaPostac) { p.strokeStyle = "#ff5a4a"; p.lineWidth = 2; p.setLineDash([5, 4]); p.beginPath(); p.arc(X(m.bx), Z(m.bz), 18 * skala, 0, 7); if (!m.widziany) p.stroke(); p.setLineDash([]); const [sx, sz] = m.widziany ? [m.x, m.z] : [m.bx, m.bz]; podpis(p, m.widziany ? "✖" : "?", X(sx), Z(sz) + 6, "#ff5a4a", opisy ? 20 : 15, 800); }
   }
   if (miejsce.skrzynia && !miejsce.skrzynia.otwarta) kolo(miejsce.skrzynia.x, miejsce.skrzynia.z, 3.5, "#ffd24a");
   p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-bohater.kat + Math.PI); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
@@ -417,12 +417,34 @@ function rysujEkwipunek() {
     el("h3", "Materiały"), materialy.length ? el("div", "", "materialy", materialy.map(([id, ile]) => { const e = el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} ${ile}`)]); e.title = MATERIALY[id].skad; return e; })) : el("p", "Jeszcze nic. Wypadają z wrogów.", "ciche")];
 }
 
-function rysujOknoMapy() {
-  const m = el("canvas", "", "duza-mapa"), r = Math.min(560, innerWidth - 60);
+// Duża mapa: kółko myszy, dwa palce albo przyciski przybliżają, a przeciąganie przesuwa.
+function mapaDoPrzyblizania(r) {
+  const m = el("canvas", "", "duza-mapa"), calosc = r / (miejsce.granica * 2.1), palce = new Map();
+  let razy = 1, x = 0, z = 0;
   m.style.width = m.style.height = r + "px";
-  rysujMape(m, r, r / (miejsce.granica * 2.1), { x: 0, z: 0 }, true);
+  const rysuj = () => { const g = miejsce.granica * 1.05 * (1 - 1 / razy); x = ogranicz(x, -g, g); z = ogranicz(z, -g, g); rysujMape(m, r, calosc * razy, { x, z }, true); };
+  // Punkt pod palcem lub kursorem zostaje na swoim miejscu.
+  const przybliz = (ile, px = r / 2, pz = r / 2) => { const stare = calosc * razy; razy = ogranicz(razy * ile, 1, 8); const nowe = calosc * razy; x += (px - r / 2) * (1 / stare - 1 / nowe); z += (pz - r / 2) * (1 / stare - 1 / nowe); rysuj(); };
+  const gdzie = (q) => { const o = m.getBoundingClientRect(), s = r / (o.width || r); return [(q.clientX - o.left) * s, (q.clientY - o.top) * s]; };
+  m.addEventListener("wheel", (q) => { q.preventDefault(); przybliz(q.deltaY < 0 ? 1.25 : 0.8, ...gdzie(q)); }, { passive: false });
+  m.addEventListener("pointerdown", (q) => { m.setPointerCapture(q.pointerId); palce.set(q.pointerId, gdzie(q)); });
+  m.addEventListener("pointermove", (q) => {
+    const stary = palce.get(q.pointerId), nowy = gdzie(q);
+    if (!stary) return;
+    const inny = [...palce].find(([id]) => id !== q.pointerId)?.[1];
+    if (inny) { const od = Math.hypot(stary[0] - inny[0], stary[1] - inny[1]), teraz = Math.hypot(nowy[0] - inny[0], nowy[1] - inny[1]); przybliz(teraz / Math.max(1, od), (nowy[0] + inny[0]) / 2, (nowy[1] + inny[1]) / 2); }
+    else if (razy === 1) { element("okno-tresc").scrollTop -= nowy[1] - stary[1]; palce.set(q.pointerId, gdzie(q)); return; } // cała mapa: palec przewija okno
+    else { x -= (nowy[0] - stary[0]) / (calosc * razy); z -= (nowy[1] - stary[1]) / (calosc * razy); rysuj(); }
+    palce.set(q.pointerId, nowy);
+  });
+  for (const n of ["pointerup", "pointercancel"]) m.addEventListener(n, (q) => palce.delete(q.pointerId));
+  rysuj();
+  return [m, el("div", "", "wybor", [guzik("➕ Przybliż", () => przybliz(1.5)), guzik("➖ Oddal", () => przybliz(1 / 1.5)), guzik("📍 Pokaż mnie", () => { razy = Math.max(razy, 3); x = bohater.x; z = bohater.z; rysuj(); }), guzik("Cała mapa", () => { razy = 1; rysuj(); })])];
+}
+function rysujOknoMapy() {
+  const mapa = mapaDoPrzyblizania(Math.min(680, innerWidth - 60, Math.max(240, innerHeight - 200)));
   const w = !bohater.wWalce;
-  return [el("p", nazwaMiejsca()), m, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
+  return [el("p", nazwaMiejsca()), ...mapa, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
     !wyprawa && el("h3", "Szybka podróż"), !wyprawa && el("div", "", "wybor", miejsce.strefy.map((s) => guzik(postac.odwiedzone[s.id] ? LOCHY[s.id].nazwa : "🔒 Nieodkryte", () => podrozuj(s), !postac.odwiedzone[s.id] || !w || Boolean(podopieczny)))),
     !wyprawa && el("p", `Sekrety tej krainy: ${sekretyKrainy().filter((s) => s.znaleziony).length} z ${sekretyKrainy().length}. Szukaj w dziczy i na krańcach świata: skrzyń, kamiennych kręgów i jaskiń.`),
     el("h3", "Stajnia"), kafleStajni(), el("p", "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];

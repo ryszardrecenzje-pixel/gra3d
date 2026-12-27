@@ -68,7 +68,7 @@ function dotknijKamienia(o, k) {
 function sekretObok() {
   if (miejsce.rodzaj !== "kraina") return null;
   const mapa = postac.mapaSkarbu;
-  if (mapa?.kraina === miejsce.kraina && odleglosc(mapa, bohater) < 3) return { opis: "Kop tutaj", zrob: wykopSkarb };
+  if (mapa?.kraina === miejsce.kraina && odleglosc(mapa, bohater) < KOPANIE) return { opis: "Wykop skarb", zrob: wykopSkarb };
   for (const o of miejsce.sekrety || []) {
     if (Math.abs(o.x - bohater.x) > 9 || Math.abs(o.z - bohater.z) > 9) continue;
     const d = odleglosc(o, bohater);
@@ -101,12 +101,25 @@ function wyjdzZJaskini({ x, z, klucz }) {
 
 // ---------- Mapa skarbu ----------
 
+// Z tylu metrów można kopać i z tylu Iskra woła „Gorąco!”, więc jedno zawsze idzie z drugim.
+const KOPANIE = 6;
+// Kopczyk z krzyżem w miejscu skarbu. Widać go dopiero z bliska.
+function ruszKopczyk(m, d) {
+  if (miejsce.kopczyk && miejsce.kopczyk.skarb !== m) { miejsce.kopczyk.grupa.removeFromParent(); miejsce.kopczyk = null; }
+  if (!m || m.kraina !== miejsce.kraina) return;
+  if (!miejsce.kopczyk) {
+    const b2 = new Bryla().dodaj(glaz(1.1, 7, 3), "#7a5636", [0, 0.05, 0], [], [1.25, 0.4, 1.25]), sw = new Bryla();
+    for (const k of [0.785, -0.785]) sw.dodaj(kostka(1.7, 0.1, 0.3), "#ff5a3a", [0, 0.52, 0], [0, k, 0]);
+    miejsce.kopczyk = { skarb: m, grupa: dodajBryle(b2, sw, m.x, m.z) };
+  }
+  miejsce.kopczyk.grupa.visible = d < 18;
+}
 function znajdzMapeSkarbu(tekst = "Na ziemi leżała zwinięta mapa.") {
   if (postac.mapaSkarbu || odlozonaPostac || miejsce.rodzaj !== "kraina") return;
   const p = dzikieMiejsce(Math.random);
   if (!p) return;
   postac.mapaSkarbu = { kraina: miejsce.kraina, x: p[0], z: p[1], bx: p[0] + (Math.random() - 0.5) * 22, bz: p[1] + (Math.random() - 0.5) * 22 };
-  oglos("🗺️ Mapa skarbu", `${tekst} Krzyżyk na mapie pokazuje okolicę, w której trzeba kopać.`);
+  oglos("🗺️ Mapa skarbu", `${tekst} Skarb jest w czerwonym kręgu na mapie. Szukaj kopczyka z krzyżem.`);
 }
 function wykopSkarb() {
   const m = postac.mapaSkarbu, poziom = postac.poziom;
@@ -125,10 +138,12 @@ function ruszSekrety(dt) {
   if (miejsce.rodzaj !== "kraina" || odlozonaPostac) return;
   const m = postac.mapaSkarbu;
   if (m?.kraina === miejsce.kraina) {
-    const d = odleglosc(m, bohater), stopien = d < 6 ? 3 : d < 14 ? 2 : d < 26 ? 1 : 0;
+    const d = odleglosc(m, bohater), stopien = d < KOPANIE ? 3 : d < 14 ? 2 : d < 26 ? 1 : 0;
     if (stopien > (m.stopien || 0)) iskraMowi(["", "Ciepło…", "Cieplej! Coś tu brzęczy.", "Gorąco! Kop, kop, kop!"][stopien]);
     m.stopien = stopien;
-  }
+    if (d < 18) m.widziany = 1;
+    ruszKopczyk(m, d);
+  } else ruszKopczyk(null);
   if (!wBezpiecznym() && !podopieczny && !bohater.wWalce && (chochlikOd -= dt) <= 0) {
     chochlikOd = 200 + Math.random() * 200;
     const a = Math.random() * 6.3, x = bohater.x + Math.cos(a) * 9, z = bohater.z + Math.sin(a) * 9, s = miejsce.strefy.reduce((q, y) => (odleglosc(y, bohater) < odleglosc(q, bohater) ? y : q));

@@ -50,7 +50,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #boss { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: min(460px, 42vw); text-align: center; text-shadow: 0 2px 4px #000; }
 #boss strong { color: #ffb0a0; font: 700 18px Georgia, serif; } #boss .miernik { height: 16px; border: 1px solid #ffb0a060; }
 #prawy { position: absolute; right: 14px; top: 12px; width: 200px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; text-shadow: 0 1px 3px #000; }
-#mapka { width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--krawedz); }
+#mapka { width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--krawedz); cursor: pointer; }
 #strefa { font-size: 13px; }
 #sledzone { display: flex; flex-direction: column; font-size: 13px; background: #17131fb0; border-radius: 10px; padding: 7px 10px; width: 100%; } #sledzone:empty { display: none; }
 #sledzone strong { color: var(--zloty); } .gotowe { color: #8fe08a; }
@@ -113,7 +113,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 .materialy, .koszt { display: flex; flex-wrap: wrap; gap: 6px 14px; } .materialy span { display: inline-flex; align-items: center; gap: 5px; } .materialy .ikona { width: 26px; height: 26px; } .materialy b { font-weight: 400; }
 .drobny { font-size: 12px; gap: 2px 9px; } .kafel .rzad { margin-top: auto; padding-top: 5px; justify-content: flex-start; } .kafel button { padding: 4px 10px; font-size: 14px; } .z-ikona { display: flex; align-items: center; gap: 6px; } .z-ikona .ikona { width: 28px; height: 28px; } .kafel .miernik { width: 100%; height: 8px; } .kafel select { width: 100%; }
 .kalendarz { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; max-width: 480px; } .dzien { background: #2a2338; border-radius: 6px; min-height: 40px; font-size: 12px; } .dzien strong { display: block; color: var(--zloty); } .dzien.calosc { background: #2f5a3a; } .dzien.proba { background: #4a3a6a; } .dzien.dzisiaj { outline: 2px solid var(--zloty); }
-.duza-mapa { display: block; margin: 8px auto; border-radius: 12px; max-width: 100%; } .cele { margin: 0 0 9px; padding-left: 20px; } .przelacznik { display: flex; gap: 9px; align-items: center; margin: 7px 0; }
+.duza-mapa { display: block; margin: 8px auto; border-radius: 12px; max-width: 100%; touch-action: none; cursor: grab; } .cele { margin: 0 0 9px; padding-left: 20px; } .przelacznik { display: flex; gap: 9px; align-items: center; margin: 7px 0; }
 #podpowiedz { position: fixed; z-index: 9; max-width: 340px; background: #120e18f5; border: 1px solid var(--krawedz); border-radius: 10px; padding: 10px 12px; pointer-events: none; font-size: 14px; } #podpowiedz p:last-child { margin: 4px 0 0; }
 
 /* Telefon i ekran dotykowy */
