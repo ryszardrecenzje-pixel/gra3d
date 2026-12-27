@@ -94,6 +94,7 @@ function ruszWyprawe(dt) {
   const wPortalu = wyprawa.stan === "portal" && !bohater.martwy && [miejsce.portal, miejsce.portal2].find((p) => p && Math.hypot(bohater.x - p.x, bohater.z - p.z) < 1.6);
   if (wPortalu) {
     if (wPortalu.koniec) return wrocDoKrainy();
+    if (darPrzedZejsciem()) return;
     wyprawa.komnata++;
     wyprawa.wybrana = wPortalu.dokad || null;
     wejdzDoKomnaty();
@@ -127,6 +128,8 @@ function komnataCzysta() {
   };
   if (dwa) { miejsce.portal = postaw(px - 2.6, "#ff9a6a", { dokad: dwa[0] }); miejsce.portal2 = postaw(px + 2.6, "#8ad8ff", { dokad: dwa[1] }); oglos("Rozwidlenie", dwa.map((d) => `${RODZAJE_KOMNAT[d].ikona} ${RODZAJE_KOMNAT[d].nazwa}`).join("  albo  ")); }
   else miejsce.portal = postaw(px, kolor, { koniec });
+  przygotujDary();
+  if (wyprawa.doWyboru) dziennik("🎁 W przejściu czeka dar do wyboru.", "#ffc04a");
   zagrajDzwiek("skrzynia");
   odswiezZadania();
 }

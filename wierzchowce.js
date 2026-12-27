@@ -45,7 +45,7 @@ function sprawdzStajnie() {
 }
 function dajWierzchowca(id) {
   postac.stajnia.push(id); postac.wierzchowiec = id;
-  oglos(`${WIERZCHOWCE[id].ikona} ${WIERZCHOWCE[id].nazwa}`, "Nowy wierzchowiec! Wsiadasz i zsiadasz klawiszem V.");
+  oglos(`${WIERZCHOWCE[id].ikona} ${WIERZCHOWCE[id].nazwa}`, `Nowy wierzchowiec! Wsiadasz i zsiadasz klawiszem ${nazwaKlawisza("KeyV")}.`);
   zagrajDzwiek("zwyciestwo");
 }
 function wsiadz() {

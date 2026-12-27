@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 13;
+const WERSJA = 14;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -101,26 +101,35 @@ function nastepnyCel() {
   const lista = wrogowie.filter((w) => !w.martwy && odleglosc(w, bohater) < 20).sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater));
   if (lista.length) cel = lista[(lista.indexOf(cel) + 1) % lista.length];
 }
-const przelaczAutomat = () => { automat = !automat; dziennik(automat ? "Walka automatyczna włączona (G)" : "Walka automatyczna wyłączona", "#a8d8ff"); };
+const przelaczAutomat = () => { automat = !automat; dziennik(automat ? `Walka automatyczna włączona (${nazwaKlawisza("KeyG")})` : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
   ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
-  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
+  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
+// Naciśnięty klawisz albo przycisk myszy. Zwraca true, gdy gra go użyła.
+function wcisnijKlawisz(fizyczny, powtorka = false) {
+  if (czekaNaKlawisz) { const k = czekaNaKlawisz; czekaNaKlawisz = null; if (fizyczny !== "Escape") zmienKlawisz(k, fizyczny); odswiezOkno(); return true; }
+  const kod = domyslnyKlawisz(fizyczny), numer = /^(Digit|Numpad)(\d)$/.exec(kod);
+  if (okno === "rozmowa" && darPokazany && wyprawa?.doWyboru && numer) { if (!powtorka) wezDar(wyprawa.doWyboru[numer[2] - 1]); return true; }
+  if (okno && (!AKCJE[kod] || !/^(Key[BCIKLMNOE]|Escape)$/.test(kod))) return false;
+  if (okno && kod === "KeyE") { zamknijOkno(); return true; }
+  const znany = Boolean(AKCJE[kod] || KIERUNKI[kod] || kod === "Space" || numer);
+  if (powtorka || !kod) return znany;
+  klawisze.add(kod);
+  if (numer) { const c1 = pasekCiosow[(Number(numer[2]) + 9) % 10]; if (c1) uzyjCiosu(c1); } else AKCJE[kod]?.();
+  return znany;
+}
 function przygotujSterowanie() {
   for (const z of ["pointerup", "keydown"]) document.addEventListener(z, obudzDzwiek);
   document.addEventListener("keydown", (z) => {
     if (trwaScena) return klawiszSceny(z);
     if (!wGrze || z.ctrlKey || z.altKey || z.metaKey || ["SELECT", "INPUT"].includes(z.target.tagName) && z.code !== "Escape") return;
-    if (czekaNaKlawisz) { z.preventDefault(); const k = czekaNaKlawisz; czekaNaKlawisz = null; if (z.code !== "Escape") zmienKlawisz(k, z.code); return odswiezOkno(); }
-    const kod = domyslnyKlawisz(z.code), numer = /^(Digit|Numpad)(\d)$/.exec(kod);
-    if (okno && (!AKCJE[kod] || !/^(Key[CIKLMNOE]|Escape)$/.test(kod))) return;
-    if (okno && kod === "KeyE") return zamknijOkno();
-    if (AKCJE[kod] || KIERUNKI[kod] || kod === "Space" || numer) z.preventDefault();
-    if (z.repeat || !kod) return;
-    klawisze.add(kod);
-    if (numer) { const c1 = pasekCiosow[(Number(numer[2]) + 9) % 10]; if (c1) uzyjCiosu(c1); } else AKCJE[kod]?.();
+    if (wcisnijKlawisz(z.code, z.repeat)) z.preventDefault();
   });
   document.addEventListener("keyup", (z) => klawisze.delete(domyslnyKlawisz(z.code)));
+  // Środkowy i boczne przyciski myszy działają jak klawisze i też można je przypisać.
+  document.addEventListener("mousedown", (z) => { if (wGrze && !trwaScena && NAZWY_KLAWISZY["Mouse" + z.button] && wcisnijKlawisz("Mouse" + z.button)) z.preventDefault(); });
+  document.addEventListener("mouseup", (z) => { if (!NAZWY_KLAWISZY["Mouse" + z.button]) return; if (wGrze) z.preventDefault(); klawisze.delete(domyslnyKlawisz("Mouse" + z.button)); });
   addEventListener("blur", () => { klawisze.clear(); myszAtakuje = false; });
   document.addEventListener("visibilitychange", () => { if (document.hidden && wGrze) zapiszGre(); });
   addEventListener("pagehide", () => { if (wGrze) zapiszGre(); });
@@ -192,6 +201,7 @@ function krokGry(dt) {
   if (lowienie) { ruszLowienie(dt, klawisze.has("Space") || myszAtakuje, sx || sz); sx = sz = 0; }
   else if (klawisze.has("Space") || myszAtakuje) atakuj();
   krokWalki(dt, sx, sz);
+  if (miejsce && bohater) ruszDary(dt);
   if (!miejsce) return;
   ruszNpc(dt);
   if (!bohater || okno) return;

@@ -13,7 +13,7 @@ const nowaPostac = (klasa) => ({
   druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: 0, decyzje: {},
   koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tropy: 0, tytani: {}, relikwie: [], rekordOtchlani: 0,
   samouczek: 0, rywale: [], ostatniPojedynek: "", widziane: {}, kolejka: [], wspomnienia: [], watki: {},
-  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, mapyLochow: {}, stajnia: [], wierzchowiec: null,
+  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, mapyLochow: {}, bestiariusz: {}, stajnia: [], wierzchowiec: null,
   imie: losowy(IMIONA), miejsceZapisu: 0, czasZapisu: 0, trwa: null,
 });
 
@@ -167,7 +167,7 @@ function umiejetnosciOdNowa() {
   postac.mistrzostwo = {};
   postac.specjalizacja = [];
   postac.pasek = ["klasowy"];
-  postac.punktyUmiejetnosci = 1 + (postac.poziom - 1) * ZASADY.punktyDrzewka + postac.dawnePunkty + punktyZLochow();
+  postac.punktyUmiejetnosci = 1 + (postac.poziom - 1) * ZASADY.punktyDrzewka + postac.dawnePunkty + punktyZLochow() + punktyBestiariusza();
   przeliczPostac();
 }
 const PUNKTY_ZA_ROZMIAR = [0, 1, 2];

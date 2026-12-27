@@ -34,9 +34,12 @@ function portret(kto) {
   s.add(m.grupa); m.grupa.updateMatrixWorld(true);
   const g = m.czesci.glowa, srodek = new THREE.Vector3(), pudlo = new THREE.Box3().setFromObject(g || m.grupa);
   pudlo.getCenter(srodek);
-  const r = Math.max(0.35, Math.min(1.5, pudlo.getSize(new THREE.Vector3()).length() * 0.5));
+  const r = Math.max(0.35, Math.min(g ? 1.5 : 2.6, pudlo.getSize(new THREE.Vector3()).length() * 0.5));
   k.position.set(srodek.x + r * 0.6, srodek.y + r * 0.35, srodek.z + r * 6.4); k.lookAt(srodek.x, srodek.y - r * 0.25, srodek.z); k.updateMatrixWorld();
+  const mglaWojny = WSPOLNE.mglaZasieg.value;
+  WSPOLNE.mglaZasieg.value = 0; // portret stoi poza mapą lochu, więc mgła wojny by go zaciemniła
   rysownik.setRenderTarget(plotno); rysownik.render(s, k);
+  WSPOLNE.mglaZasieg.value = mglaWojny;
   const dane = new Uint8Array(N * N * 4);
   rysownik.readRenderTargetPixels(plotno, 0, 0, N, N, dane);
   rysownik.setRenderTarget(null);

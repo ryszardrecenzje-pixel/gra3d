@@ -38,6 +38,7 @@ function przewrot(dx, dz) {
   if (dx || dz) b2.kat = Math.atan2(dx, dz);
   b2.przewrot = 0; b2.atak = -1; b2.energia -= RUCH.energiaPrzewrotu;
   b2.przewrotOd = RUCH.odnowieniePrzewrotu; b2.nietykalny = Math.max(b2.nietykalny, RUCH.przewrot + 0.05);
+  daryPrzewrotu();
   zagrajDzwiek("unik");
   return true;
 }
@@ -238,9 +239,9 @@ function zadaj(w, ile, cios) {
   rozzlosc(w, bohater);
   if (w.cel?.obiekt) w.cel = bohater;
   if (Math.random() > szansaTrafienia()) { napisNad(w, "pudło", "#c8c4d8", 14); return; }
-  const krytyk = Math.random() < szansaKrytyka(), sk = skutecznosc(cios, w.id);
+  const krytyk = Math.random() < szansaKrytyka() || pewnyKrytyk(w), sk = skutecznosc(cios, w.id);
   let d = ile * (0.92 + Math.random() * 0.16) * sk * (w.kruchosc > 0 ? 1 + w.kruchoscIle : 1);
-  d *= premiaBieglosci(zywiolCiosu(cios));
+  d *= premiaBieglosci(zywiolCiosu(cios)) * mnoznikDarow(w) * wiedzaOWrogu(w.id);
   cwicz(zywiolCiosu(cios));
   if (krytyk) d *= ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka");
   if (sk <= 1 && maCeche(w, "kamienny")) d *= 0.65;
@@ -248,10 +249,11 @@ function zadaj(w, ile, cios) {
   if (w.rola === "tarczownik" && !(w.ogluszony > 0) && !(w.zamachCzas > 0) && Math.abs(roznicaKatow(katDo(w, bohater), w.kat)) < 1.1) { d *= 0.45; if (Math.random() < 0.25) napisNad(w, "tarcza!", "#a8d8ff", 14); }
   if (cios?.egzekucja && w.zycie < w.maks * ZASADY.progEgzekucji) d *= 2;
   zran(w, d, krytyk ? "#ffd24a" : sk > 1 ? "#ff9a5a" : sk < 1 ? "#a8a4b8" : "#ffffff", krytyk);
-  const wampiryzm = premia("wampiryzm");
+  const wampiryzm = premia("wampiryzm") * leczenieDarow();
   if (wampiryzm > 0) bohater.zycie = Math.min(maksZycie(), bohater.zycie + Math.min(maksZycie() * 0.06, d * wampiryzm * 0.35));
   const jad = (cios?.trucizna || 0) + premia("zatrucie");
   if (jad > 0) { w.trucizna = 4.5; w.truciznaIle = Math.max(w.truciznaIle || 0, silaAtaku() * jad * (1 + premia("mocTrucizny")) / 4.5); }
+  daryPoCiosie(w);
   if (w.martwy || !cios) return;
   if (cios.ogluszenie && w.rodzaj !== "odlamek" && !(w.odporny > 0)) { w.ogluszony = cios.ogluszenie * TURA * (w.rodzaj === "boss" ? 0.5 : 1); w.odporny = w.ogluszony + 5; przerwijZamach(w); }
   if (cios.kruchosc) { w.kruchosc = cios.kruchosc.tury * TURA; w.kruchoscIle = cios.kruchosc.ile; }
@@ -518,6 +520,7 @@ function zabij(w) {
   const slabszy = postac.poziom - w.poziom, nauka = w.doswiadczenie * (slabszy > 8 ? Math.max(0.05, 1 - (slabszy - 8) * 0.12) : 1) * naukaZObozu();
   if (slabszy < 15) naukaDruzyny({ boss: 10, elita: 4 }[w.rodzaj] || 1);
   postac.licznik.zabici++;
+  zapiszWBestiariuszu(w); daryPoZabojstwie(w);
   ulecz(maksZycie() * premia("leczenieProc"));
   dajDoswiadczenie(nauka);
   if (w.rodzaj === "odlamek") { postac.licznik.odlamki++; odnotuj("odlamek", w.strefa, w.strefa); oglos("Odłamek Głosu rozbity", "Potwory w okolicy tracą siły."); for (const x of wrogowie) if (!x.martwy && x.strefa === w.strefa && odleglosc(x, w) < 14) x.ogluszony = 2.5; }

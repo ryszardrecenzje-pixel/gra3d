@@ -3,34 +3,54 @@
 // ---------- Własne klawisze ----------
 
 // ustawienia.klawisze: { klawisz domyślny: klawisz gracza }. Reszta gry zna tylko klawisze domyślne.
-const DO_ZMIANY = { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", Space: "Atak", ShiftLeft: "Przewrót", KeyE: "Rozmowa, wejście, zbieranie", KeyR: "Mikstura życia", KeyT: "Mikstura energii", KeyF: "Bomba", KeyV: "Wierzchowiec", KeyG: "Walka automatyczna", Tab: "Następny cel", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyN: "Niebo", KeyO: "Osiągnięcia" };
-const NAZWY_KLAWISZY = { Space: "Spacja", ShiftLeft: "Shift", ShiftRight: "Prawy Shift", ControlLeft: "Ctrl", AltLeft: "Alt", Enter: "Enter", Tab: "Tab", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Backquote: "~", CapsLock: "Caps Lock" };
+const GRUPY_KLAWISZY = {
+  "Ruch i kamera": { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyV: "Wierzchowiec" },
+  Walka: { Space: "Atak", ShiftLeft: "Przewrót", Tab: "Następny cel", KeyR: "Mikstura życia", KeyT: "Mikstura energii", KeyF: "Bomba", KeyG: "Walka automatyczna", KeyE: "Rozmowa, wejście, skrzynia" },
+  Umiejętności: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => ["Digit" + n, `${n || 10}. miejsce na pasku`])),
+  Okna: { KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyB: "Bestiariusz", KeyN: "Niebo", KeyO: "Osiągnięcia" },
+};
+const DO_ZMIANY = Object.assign({}, ...Object.values(GRUPY_KLAWISZY));
+const NAZWY_KLAWISZY = { Space: "Spacja", ShiftLeft: "Shift", ShiftRight: "Prawy Shift", Enter: "Enter", Tab: "Tab", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Backquote: "~", CapsLock: "Caps", Backspace: "⌫", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", IntlBackslash: "\\", Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/", Insert: "Ins", Delete: "Del", Home: "Home", End: "End", PageUp: "PgUp", PageDown: "PgDn", Mouse1: "Mysz 3", Mouse3: "Mysz 4", Mouse4: "Mysz 5" };
 const naKlawiszu = (domyslny) => ustawienia.klawisze?.[domyslny] || domyslny;
-const nazwaKlawisza = (domyslny) => { const k = naKlawiszu(domyslny); return NAZWY_KLAWISZY[k] || k.replace(/^(Key|Digit|Numpad)/, ""); };
+const nazwaKlawisza = (domyslny) => { const k = naKlawiszu(domyslny); return NAZWY_KLAWISZY[k] || k.replace(/^(Key|Digit)/, "").replace(/^Numpad/, "Num "); };
 // Zamienia naciśnięty klawisz na domyślny odpowiednik. Puste, gdy ta czynność mieszka teraz gdzie indziej.
 function domyslnyKlawisz(kod) {
   const z = ustawienia.klawisze || {}, d = Object.keys(z).find((x) => z[x] === kod);
   return d || (z[kod] ? "" : kod);
 }
-let czekaNaKlawisz = null;
+let czekaNaKlawisz = null, oZmianie = ""; // oZmianie: co się stało po ostatniej zmianie, pokazywane nad listą
+// Tych klawiszy używa przeglądarka albo system, więc w walce mogłyby zamknąć kartę lub przerwać grę.
+const ZAJETE_NA_STALE = /^(Escape|Control|Alt|Meta|ContextMenu|OS|F\d|Print|Pause|Scroll|NumLock|Arrow|Audio|Media|Browser|Launch)/;
 function zmienKlawisz(domyslny, kod) {
-  if (/^(Escape|Digit\d|Meta)/.test(kod)) return dziennik("Ten klawisz jest zajęty na stałe.", "#ff9a8a");
+  if (!kod || ZAJETE_NA_STALE.test(kod)) { oZmianie = "Tego klawisza używa przeglądarka albo gra, wybierz inny."; return; }
   const z = { ...ustawienia.klawisze }, stary = naKlawiszu(domyslny), zajety = Object.keys(DO_ZMIANY).find((x) => x !== domyslny && naKlawiszu(x) === kod);
   z[domyslny] = kod;
   if (zajety) z[zajety] = stary; // zamiana miejscami, żeby żadna czynność nie zginęła
   for (const x of Object.keys(z)) if (z[x] === x) delete z[x];
   ustawienia.klawisze = z;
-  zapiszKonto(); podpiszKlawisze();
+  oZmianie = `${DO_ZMIANY[domyslny]}: ${nazwaKlawisza(domyslny)}.` + (zajety ? ` Ten klawisz był zajęty, więc „${DO_ZMIANY[zajety]}” ma teraz ${nazwaKlawisza(zajety)}.` : "");
+  zapiszKonto(); podpiszKlawisze(); odswiezPasek();
 }
-const podpiszKlawisze = () => { for (const [id, k] of Object.entries({ mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", obok: "KeyE" })) element(id).querySelector("kbd").textContent = nazwaKlawisza(k); };
+// Nowe klawisze trafiają na wszystkie przyciski na ekranie i do ich podpowiedzi.
+function podpiszKlawisze() {
+  for (const [id, k] of Object.entries({ mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", obok: "KeyE" })) element(id).querySelector("kbd").textContent = nazwaKlawisza(k);
+  const podpisy = { mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", "przycisk-auto": "KeyG", mapka: "KeyM" };
+  for (const [id, k] of Object.entries(podpisy)) element(id).title = element(id).title.replace(/\([^)]*\)/, () => `(${nazwaKlawisza(k)})`);
+  for (const b2 of document.querySelectorAll("#menu [data-okno]")) { const k = { postac: "KeyC", rozwoj: "KeyL", ekwipunek: "KeyI", umiejetnosci: "KeyK", mapa: "KeyM", bestiariusz: "KeyB", niebo: "KeyN" }[b2.dataset.okno]; if (k) b2.title = b2.title.replace(/\([^)]*\)/, () => `(${nazwaKlawisza(k)})`); }
+}
 function panelKlawiszy() {
-  const p = el("div", "", "uklad");
-  for (const [k, opis] of Object.entries(DO_ZMIANY)) {
-    const b2 = guzik(nazwaKlawisza(k), () => { czekaNaKlawisz = k; for (const x of p.querySelectorAll("button")) x.textContent = x === b2 ? "Naciśnij…" : x.dataset.nazwa; });
-    b2.dataset.nazwa = nazwaKlawisza(k); b2.setAttribute("aria-label", `${opis}: ${nazwaKlawisza(k)}, zmień`);
-    p.append(el("div", "", "klawisz", [el("span", opis), b2]));
-  }
-  return el("details", "", "kafel", [el("summary", "Zmień klawisze"), el("p", "Kliknij przycisk, a potem naciśnij nowy klawisz. Strzałki zawsze ruszają postacią, cyfry używają umiejętności, a Esc zamyka okna.", "ciche"), p, guzik("Przywróć domyślne", () => { ustawienia.klawisze = {}; zapiszKonto(); podpiszKlawisze(); odswiezOkno(); })]);
+  const przyciski = [], grupa = ([nazwa, lista]) => el("section", "", "", [el("h4", nazwa), ...Object.entries(lista).map(([k, opis]) => {
+    const b2 = guzik(nazwaKlawisza(k), () => { czekaNaKlawisz = k; for (const x of przyciski) { x.textContent = x === b2 ? "Naciśnij…" : x.dataset.nazwa; x.classList.toggle("czeka", x === b2); } b2.blur(); });
+    b2.dataset.nazwa = nazwaKlawisza(k); b2.dataset.klawisz = k; b2.setAttribute("aria-label", `${opis}: ${nazwaKlawisza(k)}, zmień`);
+    if (naKlawiszu(k) !== k) b2.classList.add("zmieniony");
+    przyciski.push(b2);
+    return el("div", "", "klawisz", [el("span", opis), b2]);
+  })]);
+  const p = el("div", "", "klawiatura", [el("p", "Kliknij przycisk, a potem naciśnij nowy klawisz albo boczny lub środkowy przycisk myszy. Esc przerywa zmianę."), el("p", oZmianie, "nagroda"), el("div", "", "dzialy", Object.entries(GRUPY_KLAWISZY).map(grupa)),
+    el("p", "Na stałe: strzałki to też ruch, lewy przycisk myszy to też atak, prawy obraca kamerę, kółko przybliża, a Esc otwiera i zamyka to okno.", "ciche"),
+    guzik("Przywróć domyślne", () => { ustawienia.klawisze = {}; oZmianie = "Klawisze są znowu domyślne."; zapiszKonto(); podpiszKlawisze(); odswiezPasek(); odswiezOkno(); }, !Object.keys(ustawienia.klawisze || {}).length)]);
+  oZmianie = "";
+  return doDotyku ? el("details", "", "kafel", [el("summary", "Klawisze (gdy masz klawiaturę)"), p]) : p;
 }
 
 // ---------- Pad ----------
@@ -112,7 +132,7 @@ const SAMOUCZEK = [
   { tekst: () => "Idź za złotą strzałką. Prowadzi do celu zadania, a gwiazdki widać też na mapie.", czy: () => !wBezpiecznym() },
   { tekst: () => `Atakuj: ${K("Space")} albo lewy przycisk myszy. Możesz przytrzymać. Pokonaj pierwszego wroga.`, dotyk: "Atakuj czerwonym przyciskiem. Możesz go przytrzymać. Pokonaj pierwszego wroga.", czy: () => postac.licznik.zabici > 0 },
   { tekst: () => `Czerwone pole na ziemi to zapowiedź ciosu. Uciekaj z niego przewrotem: ${K("ShiftLeft")}.`, dotyk: "Czerwone pole na ziemi to zapowiedź ciosu. Uciekaj z niego niebieskim przyciskiem.", czy: (s) => s.przewrot },
-  { tekst: () => `Umiejętności są pod klawiszami 1–9. Nowe kupisz w oknie Umiejętności (${K("KeyK")}).`, dotyk: "Umiejętności to kafle na dole. Nowe kupisz w oknie Umiejętności (drzewko po lewej).", czy: () => Object.keys(bohater.odnowienia).some((k) => bohater.odnowienia[k] > 0 && k !== "bomba") || Object.keys(postac.umiejetnosci).length > 0 },
+  { tekst: () => `Umiejętności są pod klawiszami ${K("Digit1")}, ${K("Digit2")}, ${K("Digit3")} i dalej. Nowe kupisz w oknie Umiejętności (${K("KeyK")}).`, dotyk: "Umiejętności to kafle na dole. Nowe kupisz w oknie Umiejętności (drzewko po lewej).", czy: () => Object.keys(bohater.odnowienia).some((k) => bohater.odnowienia[k] > 0 && k !== "bomba") || Object.keys(postac.umiejetnosci).length > 0 },
   { tekst: () => `Po awansie rozdaj punkty w oknie Postać (${K("KeyC")}). Jest tam przycisk, który zrobi to za ciebie.`, dotyk: "Po awansie rozdaj punkty w oknie Postać. Jest tam przycisk, który zrobi to za ciebie.", czy: () => postac.poziom > 1 && !postac.punkty },
   { tekst: () => `Gdy zostanie mało życia, wypij miksturę: ${K("KeyR")}. Świat jest pełen sekretów, więc zbaczaj z drogi. Powodzenia!`, dotyk: "Gdy zostanie mało życia, stuknij serce. Świat jest pełen sekretów, więc zbaczaj z drogi. Powodzenia!", czy: (s) => s.czas > 14 },
 ];

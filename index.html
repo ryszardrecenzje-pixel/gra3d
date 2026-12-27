@@ -6,9 +6,9 @@
 <meta name="description" content="RPG Rozwój 3D: walka w czasie rzeczywistym, dziewięć klas, cztery krainy i siedemnaście lochów.">
 <title>RPG Rozwój 3D</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐲</text></svg>">
-<link rel="stylesheet" href="styl.css?v=13">
+<link rel="stylesheet" href="styl.css?v=14">
 </head>
-<body data-wersja="13">
+<body data-wersja="14">
 <canvas id="swiat" aria-label="Świat gry"></canvas>
 <canvas id="warstwa" aria-hidden="true"></canvas>
 
@@ -37,8 +37,9 @@
     <button type="button" data-okno="ekwipunek" title="Ekwipunek (I)">🎒<span>Ekwipunek</span></button>
     <button type="button" data-okno="umiejetnosci" title="Umiejętności (K)">🌳<span>Umiejętności</span><i id="kropka-umiejetnosci" hidden></i></button>
     <button type="button" data-okno="mapa" title="Mapa (M)">🗺️<span>Mapa</span></button>
+    <button type="button" data-okno="bestiariusz" title="Bestiariusz (B)">📖<span>Bestiariusz</span></button>
     <button type="button" data-okno="niebo" title="Niebo: zebrane wspomnienia (N)">✨<span>Niebo</span></button>
-    <button type="button" data-okno="ustawienia" title="Pomoc i ustawienia (Esc)">⚙️<span>Pomoc</span></button>
+    <button type="button" data-okno="ustawienia" title="Ustawienia, klawisze i pomoc (Esc)">⚙️<span>Ustawienia</span></button>
     <button type="button" id="przycisk-auto" title="Walka automatyczna (G)" aria-pressed="false">🤖<span>Auto</span></button>
   </nav>
   <div id="dziennik" role="log"></div>
@@ -60,7 +61,7 @@
 </div>
 <div id="ogloszenie" role="status"></div>
 <div id="samouczek" role="status" hidden><small id="samouczek-krok"></small><span id="samouczek-tekst"></span><button type="button" id="samouczek-pomin">Pomiń samouczek</button></div>
-<div id="blad-zapisu" role="alert" hidden>⚠️ Gra nie może zapisać postępu. Przeglądarka blokuje zapis albo skończyło się miejsce. Otwórz Pomoc (Esc) i pobierz plik z zapisem.</div>
+<div id="blad-zapisu" role="alert" hidden>⚠️ Gra nie może zapisać postępu. Przeglądarka blokuje zapis albo skończyło się miejsce. Otwórz Ustawienia (Esc) i pobierz plik z zapisem.</div>
 
 <section id="scena" hidden aria-live="polite" aria-label="Rozmowa">
   <img id="scena-portret" alt="" hidden>
@@ -79,62 +80,64 @@
 <div id="podpowiedz" hidden></div>
 
 <script src="biblioteki/three.min.js"></script>
-<script src="dzwieki.js?v=13"></script>
-<script src="rysik.js?v=13"></script>
-<script src="bron.js?v=13"></script>
-<script src="ikony.js?v=13"></script>
-<script src="wyglady.js?v=13"></script>
-<script src="klasy.js?v=13"></script>
-<script src="zywioly.js?v=13"></script>
-<script src="lochy.js?v=13"></script>
-<script src="przedmioty.js?v=13"></script>
-<script src="umiejetnosci.js?v=13"></script>
-<script src="szczyty.js?v=13"></script>
-<script src="nowe-klasy.js?v=13"></script>
-<script src="zasady.js?v=13"></script>
-<script src="rozwoj.js?v=13"></script>
-<script src="alchemia.js?v=13"></script>
-<script src="druzyna.js?v=13"></script>
-<script src="oboz.js?v=13"></script>
-<script src="reputacja.js?v=13"></script>
-<script src="konto.js?v=13"></script>
-<script src="zapisy.js?v=13"></script>
-<script src="koszmar.js?v=13"></script>
-<script src="otchlan.js?v=13"></script>
-<script src="wyzwanie.js?v=13"></script>
-<script src="zadania.js?v=13"></script>
-<script src="tekstury.js?v=13"></script>
-<script src="modele.js?v=13"></script>
-<script src="ruch.js?v=13"></script>
-<script src="rosliny.js?v=13"></script>
-<script src="swiat.js?v=13"></script>
-<script src="gotowe-dane.js?v=13"></script>
-<script src="gotowe.js?v=13"></script>
-<script src="uklady.js?v=13"></script>
-<script src="efekty.js?v=13"></script>
-<script src="widowiska.js?v=13"></script>
-<script src="widowiska-lista.js?v=13"></script>
-<script src="walka.js?v=13"></script>
-<script src="sluga.js?v=13"></script>
-<script src="labirynt.js?v=13"></script>
-<script src="bossowie.js?v=13"></script>
-<script src="komnaty3d.js?v=13"></script>
-<script src="lochy3d.js?v=13"></script>
-<script src="automat.js?v=13"></script>
-<script src="mieszkancy.js?v=13"></script>
-<script src="npc.js?v=13"></script>
-<script src="opowiesc.js?v=13"></script>
-<script src="sceny.js?v=13"></script>
-<script src="cele.js?v=13"></script>
-<script src="pogoda.js?v=13"></script>
-<script src="wierzchowce.js?v=13"></script>
-<script src="zbieractwo.js?v=13"></script>
-<script src="sekrety.js?v=13"></script>
-<script src="muzyka.js?v=13"></script>
-<script src="wygoda.js?v=13"></script>
-<script src="znajomi.js?v=13"></script>
-<script src="interfejs.js?v=13"></script>
-<script src="chmura.js?v=13"></script>
-<script src="gra.js?v=13"></script>
+<script src="dzwieki.js?v=14"></script>
+<script src="rysik.js?v=14"></script>
+<script src="bron.js?v=14"></script>
+<script src="ikony.js?v=14"></script>
+<script src="wyglady.js?v=14"></script>
+<script src="klasy.js?v=14"></script>
+<script src="zywioly.js?v=14"></script>
+<script src="lochy.js?v=14"></script>
+<script src="przedmioty.js?v=14"></script>
+<script src="umiejetnosci.js?v=14"></script>
+<script src="szczyty.js?v=14"></script>
+<script src="nowe-klasy.js?v=14"></script>
+<script src="zasady.js?v=14"></script>
+<script src="rozwoj.js?v=14"></script>
+<script src="alchemia.js?v=14"></script>
+<script src="druzyna.js?v=14"></script>
+<script src="oboz.js?v=14"></script>
+<script src="reputacja.js?v=14"></script>
+<script src="konto.js?v=14"></script>
+<script src="zapisy.js?v=14"></script>
+<script src="koszmar.js?v=14"></script>
+<script src="otchlan.js?v=14"></script>
+<script src="wyzwanie.js?v=14"></script>
+<script src="zadania.js?v=14"></script>
+<script src="tekstury.js?v=14"></script>
+<script src="modele.js?v=14"></script>
+<script src="ruch.js?v=14"></script>
+<script src="rosliny.js?v=14"></script>
+<script src="swiat.js?v=14"></script>
+<script src="gotowe-dane.js?v=14"></script>
+<script src="gotowe.js?v=14"></script>
+<script src="uklady.js?v=14"></script>
+<script src="efekty.js?v=14"></script>
+<script src="widowiska.js?v=14"></script>
+<script src="widowiska-lista.js?v=14"></script>
+<script src="walka.js?v=14"></script>
+<script src="sluga.js?v=14"></script>
+<script src="labirynt.js?v=14"></script>
+<script src="bossowie.js?v=14"></script>
+<script src="komnaty3d.js?v=14"></script>
+<script src="lochy3d.js?v=14"></script>
+<script src="automat.js?v=14"></script>
+<script src="mieszkancy.js?v=14"></script>
+<script src="npc.js?v=14"></script>
+<script src="opowiesc.js?v=14"></script>
+<script src="sceny.js?v=14"></script>
+<script src="cele.js?v=14"></script>
+<script src="pogoda.js?v=14"></script>
+<script src="wierzchowce.js?v=14"></script>
+<script src="zbieractwo.js?v=14"></script>
+<script src="sekrety.js?v=14"></script>
+<script src="muzyka.js?v=14"></script>
+<script src="wygoda.js?v=14"></script>
+<script src="znajomi.js?v=14"></script>
+<script src="dary.js?v=14"></script>
+<script src="bestiariusz.js?v=14"></script>
+<script src="interfejs.js?v=14"></script>
+<script src="chmura.js?v=14"></script>
+<script src="gra.js?v=14"></script>
 </body>
 </html>

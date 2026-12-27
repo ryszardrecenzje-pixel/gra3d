@@ -146,3 +146,12 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
   #hud-postac { width: 200px; padding: 6px 10px; font-size: 13px; } #prawy { width: 170px; } #mapka { width: 84px; height: 84px; } #sledzone, #strefa { font-size: 11px; } #dziennik { bottom: 160px; } #samouczek { top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { #ogloszenie { transition: none; } }
+
+/* Klawisze, dary i bestiariusz */
+.klawiatura .dzialy section { gap: 4px; } .klawiatura h4 { margin: 8px 0 2px; color: var(--zloty); } .klawisz button.czeka { background: var(--zloty); color: #221a10; } .klawisz button.zmieniony { border-color: var(--zloty); }
+.dary-wybor { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+.dar { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px; text-align: center; font-weight: 400; white-space: normal; border: 2px solid var(--kolor); background: linear-gradient(#2f2744, #1d1730); border-radius: 14px; position: relative; }
+.dar:hover, .dar:focus-visible { box-shadow: 0 0 22px -4px var(--kolor); transform: translateY(-2px); } .dar .znak { font-size: 42px; line-height: 1.1; } .dar strong { font-size: 18px; } .dar .jakosc { color: var(--kolor); } .dar em { color: #ffd86a; font-size: 13px; font-style: normal; } .dar kbd { position: absolute; left: 9px; top: 8px; }
+.kafel.wrog { flex-direction: row; gap: 10px; align-items: center; } .kafel.wrog > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .wrog .portret { width: 64px; height: 64px; flex: none; border-radius: 9px; background: #191424; display: grid; place-items: center; font-size: 28px; } .wrog .gwiazdki { color: #ffd86a; letter-spacing: 1px; } #okno-tresc details > summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+@media (max-width: 560px) { .dary-wybor { grid-template-columns: 1fr; } .dar { padding: 9px 12px; } .dar .znak { font-size: 30px; } }
+.wrogowie { grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); }
