@@ -124,7 +124,7 @@ function zaplanujScene(id) {
 }
 let spokojOd = 0;
 function ruszOpowiesc(dt) {
-  if (odlozonaPostac || bohater.martwy) return ruszIskre(dt);
+  if (odlozonaPostac || bohater.martwy || wyprawa?.wspolny && wyprawa.stan === "walka") return ruszIskre(dt);
   const [id] = postac.kolejka, boss = id?.startsWith("boss-");
   if (id) {
     if (boss && (!wyprawa || !wrogowie.some((w) => w.rodzaj === "boss" && !w.martwy))) { postac.kolejka.shift(); return; }

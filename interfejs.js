@@ -331,7 +331,7 @@ function pokazRozmowe(tytul, tresc, przyciski) {
   if (ta_sama) element("okno-tresc").scrollTop = y; else { element("okno-tresc").scrollTop = 0; element("okno").focus(); }
 }
 function zamknijOkno() {
-  if (bohater?.martwy) return;
+  if (bohater?.martwy && !graWspolnie()) return;
   okno = null; czekaNaKlawisz = null;
   element("zaslona").hidden = true; element("podpowiedz").hidden = true;
   zapiszGre();
@@ -511,7 +511,7 @@ function suwak(pole, wartosc, po) {
 function rysujUstawienia() {
   const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = false; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");
   const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
-  return [el("h3", "Klawisze"), panelKlawiszy(), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno."].map((t) => el("li", t))),
+  return [el("h3", "Klawisze"), panelKlawiszy(), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno. We wspólnym lochu toczy się dalej."].map((t) => el("li", t))),
     el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
     el("details", "", "kafel", [el("summary", "Pad i telefon"), el("p", "Pad: lewa gałka rusza postacią, prawa kamerą. A atak, B przewrót, X rozmowa, Y mikstura życia, LB bomba, RB następny cel. Z przytrzymanym prawym spustem A B X Y to umiejętności 1–4, z lewym 5–8. Krzyżak: energia, wierzchowiec, postać, ekwipunek. W oknach krzyżak wybiera, A zatwierdza, B zamyka."), el("p", "Telefon: drążek rusza postacią, palec na świecie obraca kamerę, dwa palce przybliżają, a ataki same trafiają w najbliższego wroga.")]),
     el("p", "Budowle w dziczy i sprzęty w lochach: modele KayKit, autor Kay Lousberg (CC0). Silnik grafiki: three.js.", "ciche"),

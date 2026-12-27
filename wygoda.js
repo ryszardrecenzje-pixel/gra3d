@@ -113,7 +113,7 @@ const pelnyEkran = () => { if (document.fullscreenElement) document.exitFullscre
 // ---------- Wielkość interfejsu ----------
 
 const wielkosc = () => ustawienia.wielkosc || 1;
-function ustawWielkosc() { for (const id of ["hud", "okno", "scena-pole", "ogloszenie"]) element(id).style.zoom = wielkosc(); }
+function ustawWielkosc() { document.documentElement.style.setProperty("--wielkosc", wielkosc()); for (const id of ["hud", "okno", "scena-pole", "ogloszenie"]) element(id).style.zoom = wielkosc(); }
 function wyborWielkosci() {
   const w = el("div", "", "wybor", [el("span", "Wielkość napisów i przycisków")]);
   for (const [n, t] of [[0.85, "Mała"], [1, "Zwykła"], [1.2, "Duża"], [1.4, "Największa"]]) { const b2 = guzik(t, () => { ustawienia.wielkosc = n; zapiszKonto(); ustawWielkosc(); odswiezOkno(); }); b2.setAttribute("aria-pressed", wielkosc() === n); w.append(b2); }

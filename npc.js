@@ -48,11 +48,12 @@ function rzeczObok() {
   if (wsp && odleglosc(wsp, bohater) < 2.6) return { opis: "Posłuchaj wspomnienia", zrob: () => zbierzWspomnienie(wsp) };
   if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
-  for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni")) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
+  for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni" && odleglosc(x, bohater) < 11)) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
   const q = zagadkaObok() || zdarzenieObok() || sekretObok() || domObok() || plonObok();
   if (q) return q;
   const s = skrzyniaObok(), { ukryta } = miejsce.mgla?.plan || {};
   if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };
+  if (skrzyniaBlisko()) return { opis: "🔒 Skrzynia: najpierw pokonaj wrogów", zrob: () => napisNad(bohater, "Najpierw pokonaj wrogów", "#ffd8a0", 15) };
   if (ukryta && !ukryta.otwarta && odleglosc(ukryta.sciana, bohater) < 3.2) return { opis: "Rozbij popękaną ścianę", zrob: rozbijSciane };
   return null;
 }
@@ -110,7 +111,8 @@ function rozmowaBrama(id) {
     b2.append(el("small", `${r.opis}. Wrogowie: poziom ${(postac.wybranyKoszmar ? poziomKoszmaru(Math.min(postac.wybranyKoszmar, maksKoszmar())) : poziomLochu(id)) + r.poziom}`), el("small", otwarty ? (ukonczoneRozmiary(id) > i ? "✔ ukończony" : PUNKTY_ZA_ROZMIAR[i] ? `Za pierwsze ukończenie: +${PUNKTY_ZA_ROZMIAR[i]} pkt umiejętności` : "nieukończony") : `🔒 ukończ: ${ROZMIARY[i - 1].nazwa}`));
     lista.append(b2);
   });
-  pokazRozmowe(l.nazwa, [l.wstep, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), wyborKoszmaru(id), lista, el("p", mamMape ? "🗺️ Masz mapę tego lochu. Zużyje się w najbliższej wyprawie." : "🗺️ Mapa pokazuje sale, przejście, skrzynie i wydarzenia na wszystkich piętrach jednej wyprawy. Ukrytych komnat na niej nie ma, bo nikt o nich nie wie.", "ciche")], mamMape ? [] : [[`Kup mapę lochu · ${liczba(cenaMapy)} zł`, () => { if (postac.zloto < cenaMapy) return dziennik("Za mało złota.", "#ff9a8a"); postac.zloto -= cenaMapy; postac.mapyLochow[id] = 1; zagrajDzwiek("moneta"); zapiszGre(); rozmowaBrama(id); }, postac.zloto < cenaMapy]]);
+  const druzynowo = !wspolna ? null : el("p", wspolna.gospodarz ? (wspolna.osoby.size ? "🤝 Znajomi dostaną zaproszenie i przejdą ten loch razem z tobą." : "🤝 Nikt jeszcze nie dołączył, więc wejdziesz bez drużyny.") : "🤝 Do wspólnego lochu prowadzi gospodarz. Tędy wejdziesz bez drużyny.", "nagroda");
+  pokazRozmowe(l.nazwa, [l.wstep, druzynowo, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), wyborKoszmaru(id), lista, el("p", mamMape ? "🗺️ Masz mapę tego lochu. Zużyje się w najbliższej wyprawie." : "🗺️ Mapa pokazuje sale, przejście, skrzynie i wydarzenia na wszystkich piętrach jednej wyprawy. Ukrytych komnat na niej nie ma, bo nikt o nich nie wie.", "ciche")], mamMape ? [] : [[`Kup mapę lochu · ${liczba(cenaMapy)} zł`, () => { if (postac.zloto < cenaMapy) return dziennik("Za mało złota.", "#ff9a8a"); postac.zloto -= cenaMapy; postac.mapyLochow[id] = 1; zagrajDzwiek("moneta"); zapiszGre(); rozmowaBrama(id); }, postac.zloto < cenaMapy]]);
 }
 
 function rozmowaKupiec() {

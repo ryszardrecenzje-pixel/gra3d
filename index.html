@@ -8,9 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐲</text></svg>">
 <link rel="apple-touch-icon" href="ikona-192.png">
 <meta name="theme-color" content="#17131f">
-<link rel="stylesheet" href="styl.css?v=32">
+<link rel="stylesheet" href="styl.css?v=33">
 </head>
-<body data-wersja="32">
+<body data-wersja="33">
 <canvas id="swiat" aria-label="Świat gry"></canvas>
 <canvas id="warstwa" aria-hidden="true"></canvas>
 
@@ -66,6 +66,7 @@
   <button type="button" id="dotyk-unik" aria-label="Przewrót">💨</button>
 </div>
 <div id="ogloszenie" role="status"></div>
+<div id="lezysz" role="status" hidden><strong>Leżysz</strong><span>Znajomy podniesie cię, gdy stanie obok na 3 sekundy.</span><button type="button" id="lezysz-wyjdz">Wróć do miasta</button></div>
 <div id="samouczek" role="status" hidden><small id="samouczek-krok"></small><span id="samouczek-tekst"></span><button type="button" id="samouczek-pomin">Pomiń samouczek</button></div>
 <div id="blad-zapisu" role="alert" hidden>⚠️ Gra nie może zapisać postępu. Przeglądarka blokuje zapis albo skończyło się miejsce. Otwórz Ustawienia (Esc) i pobierz plik z zapisem.</div>
 
@@ -86,85 +87,86 @@
 <div id="podpowiedz" hidden></div>
 
 <script src="biblioteki/three.min.js"></script>
-<script src="dzwieki.js?v=32"></script>
-<script src="rysik.js?v=32"></script>
-<script src="bron.js?v=32"></script>
-<script src="ikony.js?v=32"></script>
-<script src="wyglady.js?v=32"></script>
-<script src="klasy.js?v=32"></script>
-<script src="zywioly.js?v=32"></script>
-<script src="lochy.js?v=32"></script>
-<script src="przedmioty.js?v=32"></script>
-<script src="glebia.js?v=32"></script>
-<script src="umiejetnosci.js?v=32"></script>
-<script src="szczyty.js?v=32"></script>
-<script src="nowe-klasy.js?v=32"></script>
-<script src="zasady.js?v=32"></script>
-<script src="rozwoj.js?v=32"></script>
-<script src="alchemia.js?v=32"></script>
-<script src="druzyna.js?v=32"></script>
-<script src="oboz.js?v=32"></script>
-<script src="reputacja.js?v=32"></script>
-<script src="konto.js?v=32"></script>
-<script src="zapisy.js?v=32"></script>
-<script src="koszmar.js?v=32"></script>
-<script src="otchlan.js?v=32"></script>
-<script src="wyzwanie.js?v=32"></script>
-<script src="zadania.js?v=32"></script>
-<script src="tekstury.js?v=32"></script>
-<script src="modele.js?v=32"></script>
-<script src="ruch.js?v=32"></script>
-<script src="rosliny.js?v=32"></script>
-<script src="swiat.js?v=32"></script>
-<script src="gotowe-dane.js?v=32"></script>
-<script src="gotowe.js?v=32"></script>
-<script src="uklady.js?v=32"></script>
-<script src="efekty.js?v=32"></script>
-<script src="widowiska.js?v=32"></script>
-<script src="widowiska-lista.js?v=32"></script>
-<script src="walka.js?v=32"></script>
-<script src="sluga.js?v=32"></script>
-<script src="labirynt.js?v=32"></script>
-<script src="bossowie.js?v=32"></script>
-<script src="komnaty3d.js?v=32"></script>
-<script src="lochy3d.js?v=32"></script>
-<script src="automat.js?v=32"></script>
-<script src="mieszkancy.js?v=32"></script>
-<script src="npc.js?v=32"></script>
-<script src="opowiesc.js?v=32"></script>
-<script src="sceny.js?v=32"></script>
-<script src="cele.js?v=32"></script>
-<script src="pogoda.js?v=32"></script>
-<script src="wierzchowce.js?v=32"></script>
-<script src="zbieractwo.js?v=32"></script>
-<script src="sekrety.js?v=32"></script>
-<script src="muzyka.js?v=32"></script>
-<script src="wygoda.js?v=32"></script>
-<script src="znajomi.js?v=32"></script>
-<script src="dary.js?v=32"></script>
-<script src="bestiariusz.js?v=32"></script>
-<script src="legendy.js?v=32"></script>
-<script src="zdarzenia.js?v=32"></script>
-<script src="zagadki.js?v=32"></script>
-<script src="pupil.js?v=32"></script>
-<script src="powroty.js?v=32"></script>
-<script src="wyglad.js?v=32"></script>
-<script src="sezony.js?v=32"></script>
-<script src="bossowieswiata.js?v=32"></script>
-<script src="podmorze.js?v=32"></script>
-<script src="frakcje.js?v=32"></script>
-<script src="tydzien.js?v=32"></script>
-<script src="dom.js?v=32"></script>
-<script src="ranking.js?v=32"></script>
-<script src="gildie.js?v=32"></script>
-<script src="powrot.js?v=32"></script>
-<script src="przekaznik.js?v=32"></script>
-<script src="wspolna.js?v=32"></script>
-<script src="style-gry.js?v=32"></script>
-<script src="poczatek.js?v=32"></script>
-<script src="interfejs.js?v=32"></script>
-<script src="chmura.js?v=32"></script>
-<script src="gra.js?v=32"></script>
-<script src="aplikacja.js?v=32"></script>
+<script src="dzwieki.js?v=33"></script>
+<script src="rysik.js?v=33"></script>
+<script src="bron.js?v=33"></script>
+<script src="ikony.js?v=33"></script>
+<script src="wyglady.js?v=33"></script>
+<script src="klasy.js?v=33"></script>
+<script src="zywioly.js?v=33"></script>
+<script src="lochy.js?v=33"></script>
+<script src="przedmioty.js?v=33"></script>
+<script src="glebia.js?v=33"></script>
+<script src="umiejetnosci.js?v=33"></script>
+<script src="szczyty.js?v=33"></script>
+<script src="nowe-klasy.js?v=33"></script>
+<script src="zasady.js?v=33"></script>
+<script src="rozwoj.js?v=33"></script>
+<script src="alchemia.js?v=33"></script>
+<script src="druzyna.js?v=33"></script>
+<script src="oboz.js?v=33"></script>
+<script src="reputacja.js?v=33"></script>
+<script src="konto.js?v=33"></script>
+<script src="zapisy.js?v=33"></script>
+<script src="koszmar.js?v=33"></script>
+<script src="otchlan.js?v=33"></script>
+<script src="wyzwanie.js?v=33"></script>
+<script src="zadania.js?v=33"></script>
+<script src="tekstury.js?v=33"></script>
+<script src="modele.js?v=33"></script>
+<script src="ruch.js?v=33"></script>
+<script src="rosliny.js?v=33"></script>
+<script src="swiat.js?v=33"></script>
+<script src="gotowe-dane.js?v=33"></script>
+<script src="gotowe.js?v=33"></script>
+<script src="uklady.js?v=33"></script>
+<script src="efekty.js?v=33"></script>
+<script src="widowiska.js?v=33"></script>
+<script src="widowiska-lista.js?v=33"></script>
+<script src="walka.js?v=33"></script>
+<script src="sluga.js?v=33"></script>
+<script src="labirynt.js?v=33"></script>
+<script src="bossowie.js?v=33"></script>
+<script src="komnaty3d.js?v=33"></script>
+<script src="lochy3d.js?v=33"></script>
+<script src="automat.js?v=33"></script>
+<script src="mieszkancy.js?v=33"></script>
+<script src="npc.js?v=33"></script>
+<script src="opowiesc.js?v=33"></script>
+<script src="sceny.js?v=33"></script>
+<script src="cele.js?v=33"></script>
+<script src="pogoda.js?v=33"></script>
+<script src="wierzchowce.js?v=33"></script>
+<script src="zbieractwo.js?v=33"></script>
+<script src="sekrety.js?v=33"></script>
+<script src="muzyka.js?v=33"></script>
+<script src="wygoda.js?v=33"></script>
+<script src="znajomi.js?v=33"></script>
+<script src="dary.js?v=33"></script>
+<script src="bestiariusz.js?v=33"></script>
+<script src="legendy.js?v=33"></script>
+<script src="zdarzenia.js?v=33"></script>
+<script src="zagadki.js?v=33"></script>
+<script src="pupil.js?v=33"></script>
+<script src="powroty.js?v=33"></script>
+<script src="wyglad.js?v=33"></script>
+<script src="sezony.js?v=33"></script>
+<script src="bossowieswiata.js?v=33"></script>
+<script src="podmorze.js?v=33"></script>
+<script src="frakcje.js?v=33"></script>
+<script src="tydzien.js?v=33"></script>
+<script src="dom.js?v=33"></script>
+<script src="ranking.js?v=33"></script>
+<script src="gildie.js?v=33"></script>
+<script src="powrot.js?v=33"></script>
+<script src="przekaznik.js?v=33"></script>
+<script src="wspolna.js?v=33"></script>
+<script src="wspolny-loch.js?v=33"></script>
+<script src="style-gry.js?v=33"></script>
+<script src="poczatek.js?v=33"></script>
+<script src="interfejs.js?v=33"></script>
+<script src="chmura.js?v=33"></script>
+<script src="gra.js?v=33"></script>
+<script src="aplikacja.js?v=33"></script>
 </body>
 </html>

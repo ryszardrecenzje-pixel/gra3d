@@ -15,8 +15,8 @@ const odlegloscOdcinka = (x, z, [x1, z1, x2, z2]) => { const dx = x2 - x1, dz = 
 // ---------- Plan piętra ----------
 
 // Zwraca to samo, co wpis w UKLADY, a do tego sale (każda ma x, z, r, sasiedzi) i ukrytą komnatę.
-function planLabiryntu(los, ile, zUkryta) {
-  const { oczko, bok } = LABIRYNT, sale = [], zajete = new Map(), pola = [[Math.floor(los() * bok), bok - 1, -1]], odc = [], calkowita = (n) => Math.floor(los() * n);
+function planLabiryntu(los, ile, zUkryta, bok = LABIRYNT.bok) {
+  const { oczko } = LABIRYNT, sale = [], zajete = new Map(), pola = [[Math.floor(los() * bok), bok - 1, -1]], odc = [], calkowita = (n) => Math.floor(los() * n);
   const dodajSale = (gx, gz) => { const s = { gx, gz, x: (gx - (bok - 1) / 2) * oczko + (los() - 0.5) * 3, z: (gz - (bok - 1) / 2) * oczko + (los() - 0.5) * 3, r: 5.6 + los() * 1.9, sasiedzi: [], nr: sale.length }; zajete.set(gx + "," + gz, s); sale.push(s); return s; };
   const polacz = (a, b2) => { a.sasiedzi.push(b2); b2.sasiedzi.push(a); };
   const wolneObok = (s) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => [s.gx + x, s.gz + z]).filter(([x, z]) => x >= 0 && z >= 0 && x < bok && z < bok && !zajete.has(x + "," + z));
@@ -68,9 +68,9 @@ function miejsceUkrytej({ sale, odc }, los) {
 function planPietra() {
   const los = losKomnaty(21), [od, doIlu] = LABIRYNT.sale[wyprawa.rozmiar], pewne = [0, 1, 2, 3][wyprawa.ziarno % 4];
   los();
-  const ile = od + Math.floor(los() * (doIlu - od + 1)), zUkryta = wyprawa.komnata === pewne || los() < LABIRYNT.ukryta;
+  const ile = od + Math.floor(los() * (doIlu - od + 1)) + dodatkowi() * LOCH_WSPOLNY.sale, zUkryta = !wyprawa.wspolny && (wyprawa.komnata === pewne || los() < LABIRYNT.ukryta);
   // Przejście ma być przynajmniej trzy sale od wejścia i ma być choć jeden ślepy zaułek.
-  for (let i = 0; ; i++) { const u = planLabiryntu(los, ile, zUkryta); if (i > 11 || u.daleko > 2 && u.slepe.length && (!zUkryta || u.ukryta)) return u; }
+  for (let i = 0; ; i++) { const u = planLabiryntu(los, ile, zUkryta, LABIRYNT.bok + (dodatkowi() ? 1 : 0)); if (i > 11 || u.daleko > 2 && u.slepe.length && (!zUkryta || u.ukryta)) return u; }
 }
 
 // Przed popękaną ścianą nic nie stoi, żeby było ją widać i dało się do niej podejść.
@@ -78,13 +78,13 @@ const dalekoOdSkrytki = (u, x, z) => !u.ukryta || Math.hypot(x - u.ukryta.sciana
 
 // ---------- Mieszkańcy piętra ----------
 
-function zaludnijLabirynt(u, poziom, sila) {
+function zaludnijLabirynt(u, poziom, sila, poziomWrogow = poziom) {
   const m = mieszkancy(wyprawa.loch), los = losKomnaty(23), slaby = m[0], sredni = m[1], silny = m[2] || m[1];
   for (const s of u.sale) {
     if (s === u.start || s === u.koniec) continue;
-    const ile = 3 + (los() < 0.5 ? 1 : 0) + (wyprawa.rozmiar && los() < 0.5 ? 1 : 0), zeSkarbem = s === u.naSkrzynie;
+    const ile = 3 + (los() < 0.5 ? 1 : 0) + (wyprawa.rozmiar && los() < 0.5 ? 1 : 0) + dodatkowi(), zeSkarbem = s === u.naSkrzynie, rozstaw = ile > 5 ? 3 : 2.4;
     for (let i = 0; i < ile; i++) {
-      const id = !i ? (zeSkarbem ? silny : sredni) : los() < 0.35 ? sredni : slaby, a = i * 6.28 / ile + los(), w = dodajWroga(id, s.x + Math.cos(a) * 2.4, s.z + Math.sin(a) * 2.4, poziom, { sila: sila * 0.9 });
+      const id = !i ? (zeSkarbem ? silny : sredni) : los() < 0.35 ? sredni : slaby, a = i * 6.28 / ile + los(), w = dodajWroga(id, s.x + Math.cos(a) * rozstaw, s.z + Math.sin(a) * rozstaw, poziomWrogow, { sila: sila * 0.9 });
       wypchnij(w, 0.8); w.domX = w.x; w.domZ = w.z; w.gromada = "sala" + s.nr; w.tlo = true; w.doswiadczenie *= LABIRYNT.naukaTla;
     }
     // W ślepych zaułkach zawsze coś leży.
@@ -122,9 +122,10 @@ function odkrywaj() {
   const m = miejsce.mgla, r = LABIRYNT.wzrok * (zasadaTygodnia("ciemnosc") ? 0.5 : 1) * (1 + premia("zwiad")), pol = m.rozmiar / 2, od = (p) => Math.max(0, Math.floor((p - r + pol) / m.krok)), doIlu = (p) => Math.min(m.n - 1, Math.ceil((p + r + pol) / m.krok));
   let nowe = false;
   for (let i = 0; i < m.stan.length; i++) if (m.stan[i] === 2) m.stan[i] = 1;
-  for (let j = od(bohater.z); j <= doIlu(bohater.z); j++) for (let i = od(bohater.x); i <= doIlu(bohater.x); i++) {
+  // We wspólnym lochu mgłę rozgania cała drużyna.
+  for (const kto of [bohater, ...osobyObok().filter((o) => Number.isFinite(o.x))]) for (let j = od(kto.z); j <= doIlu(kto.z); j++) for (let i = od(kto.x); i <= doIlu(kto.x); i++) {
     const k = j * m.n + i, x = m.cele[k * 2], z = m.cele[k * 2 + 1];
-    if (Number.isNaN(x) || Math.hypot(x - bohater.x, z - bohater.z) > r || !widac(bohater, { x, z })) continue;
+    if (m.stan[k] === 2 || Number.isNaN(x) || Math.hypot(x - kto.x, z - kto.z) > r || !widac(kto, { x, z })) continue;
     if (!m.stan[k]) nowe = true;
     m.stan[k] = 2;
   }

@@ -14,6 +14,7 @@ function polozPole(w, styl, x, z, r, czas) {
   m.position.set(x, miejsce.wysokosc(x, z) + 0.1 + pola.length * 0.001, z);
   scena.add(m);
   pola.push({ ksztalt: "kolo", x, z, r, styl, zostalo: czas, wrog: w, sila: w.sila, m, od: 0.6 });
+  zglos("pole", w.nr || 0, styl, zaokr(x), zaokr(z), r, czas, Math.round(w.sila));
 }
 function usunPole(p) { scena.remove(p.m); p.m.geometry.dispose(); p.m.material.dispose(); pola = pola.filter((x) => x !== p); }
 function ruszPola(dt) {

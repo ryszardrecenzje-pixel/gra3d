@@ -13,13 +13,14 @@ const losKomnaty = (sol = 0) => losowanie(wyprawa.ziarno * 7 + wyprawa.komnata *
 // Rodzaj komnaty: wybrany portalem albo wylosowany z ziarna wyprawy.
 function rodzajKomnaty(t) {
   if (t.boss || t.elita || wyprawa.tajny) return "walka";
+  if (wyprawa.wspolny) return !wyprawa.komnata || t.skrzynia ? "walka" : ["walka", "pulapki", "fale"][Math.floor(losKomnaty(5)() * 3)]; // reszta rodzajów działa tylko dla jednej osoby
   if (wyprawa.wybrana) return wyprawa.wybrana;
   const l = losKomnaty(5)();
   if (!wyprawa.komnata || t.skrzynia || l < 0.4) return "walka";
   return ["pulapki", "obrona", "fale", "runy"][Math.floor((l - 0.4) / 0.6 * 4)];
 }
 function wybierzUklad(t) {
-  if (t.boss) return "arena";
+  if (t.boss) return dodatkowi() ? { ...UKLADY.arena, odc: [[0, 0, 0, 0, 22 + dodatkowi() * LOCH_WSPOLNY.arena]] } : "arena";
   if (wyprawa.krater) return wyprawa.komnata ? "arena" : "korytarz";
   const los = losKomnaty(1);
   los();
@@ -60,6 +61,7 @@ function zranObiekt(o, ile) {
 }
 function dolozFale() {
   const { loch } = wyprawa, m = mieszkancy(loch), u = miejsce.plan, [x, z] = u.grupy.at(-1), lista = [m[1], m[0], m[0], ...(wyprawa.rozmiar ? [m[1]] : [])];
+  zglos("fala");
   zagrajDzwiek("sztuczka"); oglos("Nadchodzą kolejni!", miejsce.komnata.krysztal ? "Broń kryształu." : "To była zasadzka.");
   lista.forEach((id, i) => { const w = dodajWroga(id, x + Math.cos(i * 1.7) * 3, z + Math.sin(i * 1.7) * 3, poziomWyprawy(), { sila: miejsce.silaKomnaty }); wypchnij(w, 0.7); rozprysnij(w.x, 0.7, w.z, "mrok", 16); rozzlosc(w, bohater); });
   celujWKrysztal();
@@ -80,12 +82,13 @@ function ruszKomnate(dt) {
   const walka = wyprawa.stan === "walka", o = k.krysztal, [gx, gz] = miejsce.plan.grupy.at(-1);
   // W labiryncie komnata zaczyna działać dopiero wtedy, gdy bohater dojdzie do sali z przejściem.
   const naMiejscu = !miejsce.mgla || Math.hypot(bohater.x - gx, bohater.z - gz) < 11 && widac(bohater, { x: gx, z: gz });
+  const naSali = prowadze() ? [bohater.martwy ? null : bohater, ...wLochuZeMna().filter(zywaOsoba)].filter((x) => x && (!miejsce.mgla || Math.hypot(x.x - gx, x.z - gz) < 11)) : naMiejscu ? [bohater] : [];
   if (miejsce.mgla && naMiejscu && !k.ogloszona) { k.ogloszona = true; const r = RODZAJE_KOMNAT[k.rodzaj]; if (walka && r.opis) oglos(`${r.ikona} ${r.nazwa}`, r.opis); }
   if (o) { o.model.children[1].rotation.y += dt; if (walka && naMiejscu && !k.start && k.t > 1) { k.start = true; celujWKrysztal(); } }
-  if (k.wlasciciel && walka && naMiejscu && k.t > 1.9) {
+  if (k.wlasciciel && walka && naSali.length && !goscLochu() && k.t > 1.9) {
     // Pułapki: kolce tam, gdzie bohater idzie, i smugi strzał w poprzek.
     k.t = 0; k.ktora = (k.ktora || 0) + 1;
-    const w = k.wlasciciel, b2 = bohater;
+    const w = k.wlasciciel, b2 = losowy(naSali);
     if (k.ktora % 4 === 0) { const kat = Math.random() * 6.3; ostrzez(w, { ksztalt: "linia", x: b2.x - Math.sin(kat) * 9, z: b2.z - Math.cos(kat) * 9, kat, dl: 18, szer: 1.6, czas: 1.2, sila: 1.4, styl: "uderzenie" }); }
     else for (let i = 0; i < 3; i++) { const a = Math.random() * 6.3, d = i ? 3 + Math.random() * 5 : 0; ostrzez(w, { ksztalt: "kolo", x: b2.x + Math.cos(a) * d, z: b2.z + Math.sin(a) * d, r: 1.7, czas: 1.15, sila: 1.4, styl: "uderzenie" }); }
   }
@@ -123,7 +126,7 @@ function nagrodaKomnaty() {
 // Rozwidlenie: dwa portale i dwie różne komnaty do wyboru. Nie przed strażnikiem ani bossem.
 function rozwidlenie() {
   const { komnata, tytan, otchlan, wyzwanie, tajny } = wyprawa, nast = komnata + 1;
-  if (tytan || otchlan || wyzwanie || tajny || nast >= ileKomnat() - 1 || nast % 5 === 4 || nast % 5 === 2 || losKomnaty(3)() < 0.35) return null;
+  if (wyprawa.wspolny || tytan || otchlan || wyzwanie || tajny || nast >= ileKomnat() - 1 || nast % 5 === 4 || nast % 5 === 2 || losKomnaty(3)() < 0.35) return null;
   const los = losKomnaty(4), rzadka = los() < 0.45 ? zListy(["skarbiec", "kapliczka"], los) : "walka";
   return [zListy(["pulapki", "obrona", "fale", "runy"], los), rzadka];
 }

@@ -246,6 +246,7 @@ function zadaj(w, ile, cios) {
   if (w.martwy || w.ukryty > 0) return;
   bohater.wWalce = 5;
   rozzlosc(w, bohater);
+  if (w.cel?.osoba && Math.random() < 0.12) w.cel = bohater;
   if (w.cel?.obiekt) w.cel = bohater;
   if (Math.random() > szansaTrafienia()) { napisNad(w, "pudło", "#c8c4d8", 14); return; }
   const krytyk = Math.random() < szansaKrytyka() || pewnyKrytyk(w), sk = skutecznosc(cios, w.id);
@@ -270,11 +271,16 @@ function zadaj(w, ile, cios) {
 }
 function zran(w, d, kolor = "#ffffff", duze = false) {
   if (w.martwy) return;
-  w.zycie -= d;
   w.blysk = 0.09;
   napisNad(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
   zagrajDzwiek(duze ? "krytyk" : "cios");
+  // Kopia wroga we wspólnym lochu: życie odejmuje gospodarz, tu tylko na próbę.
+  if (w.obcy) { w.zadane = (w.zadane || 0) + d; w.zycie = Math.max(1, w.zycie - d); return; }
+  w.zycie -= d;
+  ubytekZycia(w);
+}
+function ubytekZycia(w) {
   if (w.rodzaj === "odlamek") {
     // Co ćwierć życia Odłamek budzi obrońców.
     while (w.fale > 0 && w.zycie < w.maks * w.fale / 4) { w.fale--; obroncyOdlamka(w); }
@@ -312,6 +318,7 @@ function zranBohatera(ile, w, opis = "") {
   if (premia("drugaSzansa") && b2.drugaSzansaOd <= 0) { b2.zycie = maksZycie() * 0.4; b2.drugaSzansaOd = 180; b2.nietykalny = 2; oglos("Druga szansa", "Śmiertelny cios cię nie zatrzymał."); return; }
   b2.zycie = 0; b2.martwy = 0.01; postac.licznik.smierci++;
   wzmocnieniaPostaci = [];
+  if (powalony()) return zagrajDzwiek("porazka");
   const strata = Math.min(postac.doswiadczenie, Math.round(progPoziomu() * 0.04));
   postac.doswiadczenie -= strata;
   zagrajDzwiek("porazka");
@@ -322,11 +329,12 @@ function zranBohatera(ile, w, opis = "") {
 // ---------- Wrogowie ----------
 
 function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo = null, straznik = false } = {}) {
+  if (goscLochu() && !zSieci) return atrapaWroga(id, x, z, poziom);
   const r0 = rodzaj || rodzajWroga(id), l = liczbyWroga(id, poziom, r0, sila), wz = PRZECIWNICY[id];
   const skala = (wz.rozmiar || 1) * (r0 === "elita" ? 1.35 : r0 === "boss" ? 1.3 : 1) * 1.05, model = zbudujModel(id, WYGLADY[id], skala);
   const w = { id, x, z, y: miejsce.wysokosc(x, z), kat: Math.random() * 6, poziom, rodzaj: r0, nazwa: (r0 === "elita" ? "Herszt: " : "") + wz.nazwa, zycie: l.zycie, maks: l.zycie, sila: l.atak, doswiadczenie: l.doswiadczenie, r: 0.5 * skala * (["pajak", "smok", "golem", "skorpion"].includes(WYGLADY[id][0]) ? 1.35 : 1), skala, model, strefa, gniazdo, straznik,
     domX: x, domZ: z, stan: "stoi", przerwa: 0.5 + Math.random(), wedruje: Math.random() * 4, idzie: 0, zamach: 0, ogluszony: 0, blysk: 0, trucizna: 0, kruchosc: 0, odporny: 0, atak: -1, ktory: 0, zDystansu: wz.zDystansu, martwy: 0, pchX: 0, pchZ: 0, nastepnaSztuczka: 4, faza: 0, fale: 3, wsciekly: 1 };
-  if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie") * mnoznikTygodnia("zycie")); w.sila *= mnoznikWrogow("atak") * mnoznikTygodnia("atak"); }
+  if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie") * mnoznikTygodnia("zycie") * mnoznikDruzyny(w)); w.sila *= silaDruzyny() * mnoznikWrogow("atak") * mnoznikTygodnia("atak"); }
   w.cechy = losujCechy(id, r0 === "boss");
   if (zasadaTygodnia("wybuchy")) w.cechy = [...new Set([...w.cechy, "msciwy"])];
   scena.add(model.grupa);
@@ -338,17 +346,18 @@ function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo
 function usunWroga(w) { scena.remove(w.model.grupa); przerwijZamach(w); wrogowie = wrogowie.filter((x) => x !== w); if (cel === w) cel = null; }
 
 function rozzlosc(w, na) {
-  if (w.rodzaj === "odlamek" || w.stan === "goni") return;
+  if (w.rodzaj === "odlamek" || w.stan === "goni" || w.obcy || w.atrapa) return;
   w.stan = "goni";
   w.cel = sluga && Math.random() < ZASADY.slugaOslona + premia("slugaOslona") ? sluga : na;
   // Pomaga reszta grupy.
   if (w.gromada) for (const x of wrogowie) if (x.gromada === w.gromada && x.stan === "stoi") rozzlosc(x, na);
   if (w.gniazdo) for (const x of wrogowie) if (x.gniazdo === w.gniazdo && x.stan === "stoi" && odleglosc(x, w) < 9) rozzlosc(x, na);
 }
-function przerwijZamach(w) { if (w.ostrzezenie) { w.ostrzezenie.usun(); ostrzezenia = ostrzezenia.filter((o) => o !== w.ostrzezenie); w.ostrzezenie = null; } w.zamach = 0; w.zamachCzas = 0; w.szarza = null; }
+function przerwijZamach(w) { if (w.ostrzezenie) { zglos("ustaje", w.ostrzezenie.nr); w.ostrzezenie.usun(); ostrzezenia = ostrzezenia.filter((o) => o !== w.ostrzezenie); w.ostrzezenie = null; } w.zamach = 0; w.zamachCzas = 0; w.szarza = null; }
 
 function ostrzez(w, o) {
   o.t = 0; o.sila = o.sila || 1; o.wrog = w;
+  if (prowadze()) { o.nr = ++nrOstrzezenia; zglos("ostrz", { nr: o.nr, w: w.nr || 0, k: o.ksztalt, x: zaokr(o.x), z: zaokr(o.z), kat: o.kat, r: o.r, r1: o.r1, luk: o.luk, dl: o.dl, szer: o.szer, czas: o.czas, styl: o.styl, moc: Math.round(w.sila * o.sila * w.wsciekly), schrony: o.schrony?.map((s) => [zaokr(s.x), zaokr(s.z)]), zaslony: o.zaslony ? 1 : undefined }); }
   rysujOstrzezenie(o);
   ostrzezenia.push(o);
   return o;
@@ -382,8 +391,8 @@ function ruszOstrzezenia(dt) {
     else if (o.ksztalt === "wszedzie") { pierscien(o.x, o.z, o.r, o.styl, 0.7); for (let i = 0; i < 90; i++) { const a = Math.random() * 6.3, d = Math.random() * 18; czastka(o.x + Math.sin(a) * d, 0.4, o.z + Math.cos(a) * d, Math.sin(a) * 8, 3, Math.cos(a) * 8, KOLORY_EFEKTOW[o.styl][i % 2], 0.7, 3); } wstrzasnij(0.6); }
     else { pierscien(o.x, o.z, o.r, o.styl || "ogien"); rozprysnij(o.x, miejsce.wysokosc(o.x, o.z) + 0.4, o.z, o.styl || "ogien", 22, 7); }
     wstrzasnij(0.3); zagrajDzwiek("mocny");
-    if (wPolu(o, bohater)) zranBohatera(o.wrog.sila * o.sila * o.wrog.wsciekly, o.wrog);
-    if (sluga && wPolu(o, sluga)) zranSluge(o.wrog.sila * o.sila);
+    if (wPolu(o, bohater)) zranBohatera(o.moc ?? o.wrog.sila * o.sila * o.wrog.wsciekly, o.wrog);
+    if (sluga && wPolu(o, sluga)) zranSluge(o.moc ?? o.wrog.sila * o.sila);
     o.potem?.();
   }
 }
@@ -401,9 +410,10 @@ function pociskWroga(w, kat, v, sila = 1, stan = null) {
   const kolor = { ogien: "#ff8a3c", lod: "#8fdcff", mrok: "#b070ff", trucizna: "#a8f05a", swiatlo: "#ffe89a" }[(PRZECIWNICY[w.id].odpornosc || [])[0]] || "#ff7a6a", model = modelPocisku(kolor, false, 0.24);
   scena.add(model);
   pociski.push({ x: w.x + Math.sin(kat) * w.r, z: w.z + Math.cos(kat) * w.r, y: w.y + 1, kat, v, zasieg: 16, ile: w.sila * sila * w.wsciekly, model, kolor, wrog: w, stan });
+  zglos("pocisk", w.nr || 0, zaokr(pociski.at(-1).x), zaokr(pociski.at(-1).z), zaokr(kat), v, Math.round(pociski.at(-1).ile), stan);
 }
 function zmienFaze(w) {
-  w.faza = 1;
+  w.faza = 1; zglos("faza", w.nr);
   const { faza } = PRZECIWNICY[w.id];
   oglos(w.nazwa, faza === "szal" ? "wpada w szał!" : faza === "regeneracja" ? "zbiera siły!" : Array.isArray(faza) ? "wzywa pomoc!" : "traci cierpliwość!");
   zagrajDzwiek("sztuczka");
@@ -426,7 +436,8 @@ function ruszWroga(w, dt) {
     if (w.martwy > 1.3) usunWroga(w);
     return;
   }
-  const doBohatera = odleglosc(w, bohater);
+  if (w.obcy) return ruszObcego(w, dt);
+  const obok = prowadze() ? najblizszyGracz(w) : null, doBohatera = odleglosc(w, obok || bohater);
   if (doBohatera > 62 && w.stan === "stoi") { w.model.grupa.visible = false; return; }
   // We mgle wojny wrogów nie widać, a daleko od bohatera stoją i nic nie liczą.
   w.schowany = !!miejsce.mgla && !widoczne(w);
@@ -449,7 +460,7 @@ function ruszWroga(w, dt) {
     if (w.dokad && odleglosc(w, w.dokad) > 0.5) { idzie = 0.45; idzDo(w, w.dokad, 1.8 * dt); }
     // Dużo słabsi wrogowie boją się zacząć walkę.
     const wzrok = miejsce.rodzaj === "loch" ? ({ boss: 15, elita: 9 }[w.rodzaj] || 7.5) * (1 - premia("cichyKrok")) : w.swiatowy ? BOSS_SWIATA.widzi : w.rodzaj === "boss" ? 40 : postac.poziom > w.poziom + 12 ? 0 : w.poziom <= 2 ? 5 : 9;
-    if (!bohater.martwy && doBohatera < wzrok && !wBezpiecznym() && widac(w, bohater)) rozzlosc(w, bohater);
+    if (obok ? doBohatera < wzrok && widac(w, obok) : !bohater.martwy && doBohatera < wzrok && !wBezpiecznym() && widac(w, bohater)) rozzlosc(w, obok || bohater);
   } else if (w.stan === "wraca") {
     idzie = 1; idzDo(w, { x: w.domX, z: w.domZ }, 8 * dt); w.zycie = Math.min(w.maks, w.zycie + w.maks * (w.swiatowy ? 0.04 : 0.3) * dt);
     if (Math.hypot(w.x - w.domX, w.z - w.domZ) < 1) w.stan = "stoi";
@@ -476,10 +487,12 @@ function idzDo(w, d, krok) {
 }
 function polujWrog(w, dt) {
   if (w.zlodziej) return uciekaj(w, dt);
-  if (w.cel?.obiekt ? w.cel.zycie <= 0 : w.cel === sluga ? !sluga : w.cel !== bohater) w.cel = bohater;
+  const druzynowo = prowadze();
+  if (druzynowo) { if (!dobryCel(w.cel)) w.cel = najblizszyGracz(w) || bohater; }
+  else if (w.cel?.obiekt ? w.cel.zycie <= 0 : w.cel === sluga ? !sluga : w.cel !== bohater) w.cel = bohater;
   const c1 = w.cel, d = odleglosc(w, c1), zDomu = Math.hypot(w.x - w.domX, w.z - w.domZ), boss = w.rodzaj === "boss";
   // W labiryncie pościg kończy się, gdy ofiara zniknie za murami, więc nie ciągnie się za nią cały loch.
-  if (bohater.martwy || (miejsce.mgla && d > 24 && !widac(w, c1)) || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad || w.swiatowy ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
+  if ((druzynowo ? !dobryCel(c1) : bohater.martwy) || (miejsce.mgla && d > 24 && !widac(w, c1)) || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad || w.swiatowy ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
   if (w.zamachCzas > 0) {
     // Zamach trwa: wróg stoi, a gracz ma czas na unik.
     w.zamach += dt / w.zamachIle; w.zamachCzas -= dt;
@@ -515,15 +528,17 @@ function uderzenieWroga(w) {
   const c1 = w.cel;
   if (w.zDystansu) { pociskWroga(w, katDo(w, c1), 11); zagrajDzwiek("unik"); return; }
   if (!c1 || odleglosc(w, c1) > w.r + c1.r + 1.25 || Math.abs(roznicaKatow(katDo(w, c1), w.kat)) > 1.2) return; // gracz zdążył odejść
-  if (c1 === sluga) zranSluge(w.sila); else if (c1.obiekt) zranObiekt(c1, w.sila); else zranBohatera(w.sila * w.wsciekly, w);
+  if (c1 === sluga) zranSluge(w.sila); else if (c1.obiekt) zranObiekt(c1, w.sila); else if (c1.osoba) zranOsobe(c1, w.sila * w.wsciekly, w); else zranBohatera(w.sila * w.wsciekly, w);
 }
 
 function zabij(w) {
   w.martwy = 0.01; w.zycie = 0;
+  zglos("smierc", w.nr);
+  if (wyprawa?.wspolny) ograniczNagrode(w);
   przerwijZamach(w);
   for (const o of ostrzezenia.filter((x) => x.wrog === w)) { o.usun(); ostrzezenia = ostrzezenia.filter((x) => x !== o); }
   if (w.rodzaj === "boss") for (const p of [...pola]) usunPole(p);
-  if (maCeche(w, "msciwy") || w.rola === "wybuchowy") ostrzez(w, { ksztalt: "kolo", x: w.x, z: w.z, r: 4, czas: 1.1, sila: 2.2 });
+  if (!w.obcy && (maCeche(w, "msciwy") || w.rola === "wybuchowy")) ostrzez(w, { ksztalt: "kolo", x: w.x, z: w.z, r: 4, czas: 1.1, sila: 2.2 });
   blysnij(w.model, false);
   rozprysnij(w.x, w.y + 0.8, w.z, w.rodzaj === "odlamek" ? "mrok" : "krew", w.rodzaj === "boss" ? 60 : 16, w.rodzaj === "boss" ? 10 : 5);
   zagrajDzwiek("smierc");

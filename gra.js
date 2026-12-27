@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 32;
+const WERSJA = 33;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -165,11 +165,14 @@ function przygotujSterowanie() {
   element("dotyk-unik").onclick = () => przewrot(...kierunekRuchu());
   element("mapka").onclick = () => otworzOkno("mapa");
   element("obok").onclick = () => rzeczObok()?.zrob();
+  // Skrzynie i rozmowy mają działać także wtedy, gdy drugi palec trzyma drążek. Dopiero przy puszczeniu, żeby to samo dotknięcie nie wybrało odpowiedzi w nowym oknie.
+  element("obok").addEventListener("touchend", (z) => { z.preventDefault(); element("obok").click(); });
   element("mikstura").onclick = () => wypijMiksture();
   element("mikstura-energii").onclick = () => wypijEnergie();
   element("bomba").onclick = () => rzucBombe();
   element("jazda").onclick = () => wsiadz();
   element("przycisk-wspolna").onclick = () => { if (okno === "ranking" && widokRankingu.dzial === "wspolna") return zamknijOkno(); widokRankingu.dzial = "wspolna"; if (okno === "ranking") odswiezOkno(); else otworzOkno("ranking"); };
+  element("lezysz-wyjdz").onclick = poddajSie;
   element("przycisk-powrot").onclick = () => zacznijPowrot();
   element("przycisk-auto").onclick = () => przelaczAutomat();
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
@@ -194,7 +197,8 @@ function wskazCel(z) {
 
 let zegarMiejsc = 0;
 function krokGry(dt) {
-  if (okno) return;
+  // Okno zatrzymuje grę, ale nie wtedy, gdy obok walczy ktoś jeszcze.
+  if (okno) { if (graWspolnie()) krokWalki(dt, 0, 0); return; }
   let [sx, sz] = kierunekRuchu();
   if (klawisze.has("KeyQ")) widok.kat -= dt * 1.8;
   if (klawisze.has("KeyX")) widok.kat += dt * 1.8;
@@ -227,13 +231,13 @@ function petla(teraz) {
 }
 function narysujKlatke(dt) {
   WSPOLNE.czas.value += dt;
-  if (!okno) ruszEfekty(dt, bohater.x, bohater.z);
+  if (!okno || graWspolnie()) ruszEfekty(dt, bohater.x, bohater.z);
   ustawKamere(dt);
   // Cienie liczymy co drugą klatkę: różnicy nie widać, a to połowa ich kosztu.
   parzysta = !parzysta;
   if (parzysta) rysownik.shadowMap.needsUpdate = true;
   rysownik.render(scena, kamera);
-  rysujWarstwe(okno ? 0 : dt);
+  rysujWarstwe(okno && !graWspolnie() ? 0 : dt);
   zegarHud -= dt; zegarZapisu += dt;
   if (zegarHud <= 0) { zegarHud = 0.08; odswiezHud(); if (!element("mapka").hidden) rysujMape(element("mapka"), 150, wyprawa ? (miejsce.mgla ? 1.9 : 2.8) : 1.15, wyprawa && !miejsce.mgla ? { x: 0, z: 0 } : bohater, false); }
   if (zegarZapisu > 20) { zegarZapisu = 0; zapiszGre(); }
