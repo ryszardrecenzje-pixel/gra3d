@@ -37,10 +37,10 @@ function zranOsobe(o, ile, w) { zglos("rana", o.nr, Math.round(ile), w?.nr ?? 0)
 
 // ---------- Gospodarz: wysyłanie ----------
 
-const opisWroga = (w) => [w.nr, w.id, w.rodzaj, w.poziom, Math.round(w.maks), Math.round(w.zycie), zaokr(w.x), zaokr(w.z), zaokr(w.kat), Math.round(w.sila), w.cechy || [], (w.tlo ? 1 : 0) + (w.straznik ? 2 : 0), Math.round(w.doswiadczenie)];
+const opisWroga = (w) => [w.nr, w.id, w.rodzaj, w.poziom, Math.round(w.maks), Math.round(w.zycie), zaokr(w.x), zaokr(w.z), zaokr(w.kat), Math.round(w.sila), w.cechy || [], (w.tlo ? 1 : 0) + (w.straznik ? 2 : 0) + (w.zlodziej ? 4 : 0), Math.round(w.doswiadczenie)];
 function opisPietra() {
   const { loch, rozmiar, koszmar, ziarno, komnata, tajny, mapa, pietro: f } = wyprawa;
-  return { r: "pietro", f, loch, rozmiar, koszmar, ziarno, komnata, tajny: tajny ? 1 : 0, mapa: mapa ? 1 : 0, druzyna: wyprawa.druzyna, poziom: poziomWyprawy(), wr: wrogowie.filter((w) => !w.martwy).map(opisWroga) };
+  return { r: "pietro", f, loch, rozmiar, koszmar, ziarno, komnata, tajny: tajny ? 1 : 0, mapa: mapa ? 1 : 0, druzyna: wyprawa.druzyna, poziom: poziomWyprawy(), ...opisTajemnic(), wr: wrogowie.filter((w) => !w.martwy).map(opisWroga) };
 }
 const opisZaproszenia = (nowy) => ({ r: "lochInfo", loch: wyprawa.loch, rozmiar: wyprawa.rozmiar, komnata: wyprawa.komnata, poziom: poziomWyprawy(), nowy: nowy ? 1 : 0 });
 function wyslijPietro(l) { for (const w of wrogowie) w.nr ||= ++nrWroga; l.wLochu = true; wyslijDo(l, "pewny", opisPietra()); }
@@ -53,7 +53,7 @@ function ustawIlu() {
 }
 function poWejsciuNaPietro() {
   if (!prowadze()) return;
-  zdarzeniaLochu = []; wyprawa.pietro = ++nrPietra; wyprawa.wszyscyLeza = 0; wyprawa.schodzi = null;
+  zdarzeniaLochu = []; ostatniStan = JSON.stringify(stanPietra()); proszeni.clear(); wyprawa.pietro = ++nrPietra; wyprawa.wszyscyLeza = 0; wyprawa.schodzi = null;
   for (const w of wrogowie) { w.nr ||= ++nrWroga; w.zgloszony = true; }
   for (const l of wspolna.lacza.values()) if (l.karta) { if (l.wLochu) wyslijPietro(l); wyslijDo(l, "pewny", opisZaproszenia(!prowadzilem && !l.wLochu)); }
   if (!prowadzilem) dziennik("🤝 Znajomi dostali zaproszenie do tego lochu.", "#a8e4ff");
@@ -84,7 +84,7 @@ function wyslijPolozenia() {
 // Woła to nadajWspolna, czyli zegar, który działa także w karcie schowanej w tle.
 function nadajLoch(teraz) {
   if (wspolna.gospodarz) {
-    if (prowadze()) { ustawIlu(); if (graWspolnie()) { wyslijZdarzenia(); wyslijPolozenia(); } }
+    if (prowadze()) { ustawIlu(); if (graWspolnie()) { nadajStanPietra(); wyslijZdarzenia(); wyslijPolozenia(); } }
     else if (prowadzilem) { prowadzilem = false; zdarzeniaLochu = []; for (const l of wspolna.lacza.values()) { l.wLochu = false; wyslijDo(l, "pewny", { r: "koniecLochu" }); } }
     return;
   }
@@ -116,6 +116,8 @@ function lochOdGoscia(l, d) {
     dziennik(`🤝 ${o.imie} wchodzi do lochu`, WSPOLNA.kolory[o.nr]);
   } else if (d.f !== wyprawa.pietro) return;
   else if (d.r === "podnies") podniesOsobe(d.nr);
+  else if (d.r === "zag") prosbaGoscia(o, d);
+  else if (d.r === "sciagam") { if (zywaOsoba(o) && ROLA_KLASY[o.klasa] === "obronca") sciagnijWrogow(o); }
   else if (d.r === "ciosy" && Array.isArray(d.l)) for (const c1 of d.l.slice(0, 80)) {
     if (!Array.isArray(c1) || !c1.every(Number.isFinite)) continue;
     const w = wrogowie.find((x) => x.nr === c1[0]);
@@ -124,7 +126,7 @@ function lochOdGoscia(l, d) {
 }
 function ciosOdGoscia(w, o, [, ile, oglusz, krucho, jad, kruchoIle, jadIle, px, pz]) {
   rozzlosc(w, o);
-  if (w.cel === bohater && Math.random() < 0.12) w.cel = o;
+  if (w.cel === bohater && !(w.sciagniety > czasGry) && Math.random() < 0.12) w.cel = o;
   if (oglusz > 0 && w.rodzaj !== "odlamek" && !(w.odporny > 0)) { w.ogluszony = Math.min(oglusz, 6); w.odporny = w.ogluszony + 5; przerwijZamach(w); }
   if (krucho > 0) { w.kruchosc = Math.min(krucho, 20); w.kruchoscIle = ogranicz(kruchoIle, 0, 1); }
   if (jad > 0) { w.trucizna = Math.min(jad, 5); w.truciznaIle = Math.max(w.truciznaIle || 0, ogranicz(jadIle, 0, w.maks)); }
@@ -149,6 +151,8 @@ function dodajObcego(e) {
   zSieci = false;
   Object.assign(w, { obcy: true, nr, maks, zycie: ogranicz(zycie, 1, maks), kat, sila: Math.max(0, sila), cechy: Array.isArray(cechy) ? cechy.filter((c1) => typeof c1 === "string" && Object.hasOwn(CECHY, c1)).slice(0, 4) : [], tlo: Boolean(znaki & 1), straznik: Boolean(znaki & 2), doswiadczenie: ogranicz(nauka, 0, w.doswiadczenie * 4), dokadX: w.x, dokadZ: w.z, znane: {}, zadane: 0 });
   if (w.straznik) w.nazwa = "Strażnik: " + PRZECIWNICY[id].nazwa;
+  if (id === "mimik") { w.nazwa = "Mimik"; w.poSmierci = () => { if (miejsce.zMimika) skarbUkrytej(w); }; }
+  if (znaki & 4) { przebierzGoblina(w); if (miejsce.zdarzenie) miejsce.zdarzenie.wrog = w; }
   if (rodzaj === "boss") oglos(w.nazwa, "Boss lochu");
   return w;
 }
@@ -226,18 +230,25 @@ function wczytajPietro(d) {
   if (stara.gosc && stara.pietro === d.f && stara.stan === "walka") {
     for (const w of [...wrogowie]) usunWroga(w);
     for (const e of d.wr.slice(0, 140)) dodajObcego(e);
+    poWczytaniu(d);
     return;
   }
   wspolna.czekam = false; przerwijPowrot("");
   if (okno && !trwaScena) { okno = null; element("zaslona").hidden = true; }
-  wyprawa = { loch: d.loch, rozmiar: d.rozmiar, koszmar: ogranicz(Math.round(Number(d.koszmar)) || 0, 0, 999), ziarno: d.ziarno, komnata: d.komnata, tajny: Boolean(d.tajny), mapa: Boolean(d.mapa), stan: "walka", poczatek: stara.poczatek ?? czasGry, dary: stara.dary, doWyboru: stara.doWyboru, zOltarza: stara.zOltarza, punkt: stara.punkt, wspolny: true, druzyna: ogranicz(Math.round(Number(d.druzyna)) || 1, 1, WSPOLNA.osob), gosc: true, pietro: d.f, poziomGospodarza: d.poziom };
+  wyprawa = { loch: d.loch, rozmiar: d.rozmiar, koszmar: ogranicz(Math.round(Number(d.koszmar)) || 0, 0, 999), ziarno: d.ziarno, komnata: d.komnata, tajny: Boolean(d.tajny), mapa: Boolean(d.mapa), stan: "walka", poczatek: stara.poczatek ?? czasGry, dary: stara.dary, doWyboru: stara.doWyboru, zOltarza: stara.zOltarza, punkt: stara.punkt, zdarzenia: stara.zdarzenia, zabrane: stara.zabrane, zagadkaGospodarza: d.zag, zdarzenieGospodarza: d.zdarz, wspolny: true, druzyna: ogranicz(Math.round(Number(d.druzyna)) || 1, 1, WSPOLNA.osob), gosc: true, pietro: d.f, poziomGospodarza: d.poziom };
   przeliczPostac();
   wejdzDoKomnaty();
   for (const e of d.wr.slice(0, 140)) dodajObcego(e);
+  poWczytaniu(d);
   bylemGosciem = true;
   if (!stara.gosc) oglos(`${ROZMIARY[d.rozmiar].ikona} ${LOCHY[d.loch].nazwa}`, "Idziesz razem z drużyną.");
   // Dar, którego gość nie zdążył wybrać przed zejściem.
   if (wyprawa.doWyboru?.length) darPrzedZejsciem();
+}
+function poWczytaniu(d) {
+  const w = wrogowie.find((x) => x.nr === d.kl);
+  if (w && miejsce.zagadka) { miejsce.zagadka.klucznik = w; w.nazwa = "Klucznik: " + PRZECIWNICY[w.id].nazwa; }
+  wczytajStanPietra(d.stan, true);
 }
 const autorCiosu = (nr, x, z) => wrogowie.find((w) => w.nr === nr) || { nazwa: "Pułapka", id: "szkielet", sila: 0, wsciekly: 1, martwy: 1, x, z, y: 0, r: 0.5 };
 const KSZTALTY_CIOSOW = ["kolo", "linia", "stozek", "pierscien", "wszedzie"];
@@ -245,6 +256,8 @@ const ZDARZENIA_LOCHU = {
   nowy: (e) => { const w = dodajObcego(e); if (w) rozprysnij(w.x, 0.7, w.z, "mrok", 14); },
   smierc: (nr) => { const w = wrogowie.find((x) => x.nr === nr); if (w && !w.martwy) zabij(w); },
   faza: (nr) => { const w = wrogowie.find((x) => x.nr === nr); if (w) { w.faza = 1; oglos(w.nazwa, "zmienia sposób walki!"); zagrajDzwiek("sztuczka"); } },
+  stan: (s) => wczytajStanPietra(s),
+  znika: (nr) => { const w = wrogowie.find((x) => x.nr === nr); if (w) { rozprysnij(w.x, w.y + 0.6, w.z, "swiatlo", 20); usunWroga(w); } },
   fala: () => { zagrajDzwiek("sztuczka"); oglos("Nadchodzą kolejni!", "To była zasadzka."); },
   ostrz: (d) => {
     if (!d || !KSZTALTY_CIOSOW.includes(d.k) || ostrzezenia.length > 80) return;

@@ -10,7 +10,9 @@ WYGLADY.goblinZeSkarbem = ["czlowiek", { szer: 5.4, skora: "#8ac04a", tunika: "#
 
 function postawZdarzenie(u, poziom, sila) {
   const los = losKomnaty(41), sale = u.sale.filter((s) => s !== u.start && s !== u.koniec && s !== u.naSkrzynie && dalekoOdSkrytki(u, s.x, s.z) && ![miejsce.zagadka?.s, miejsce.zagadka?.n].includes(s) && miejsce.zagadka?.klucznik?.gromada !== "sala" + s.nr);
-  if (los() > SZANSA_ZDARZENIA || !sale.length || wyprawa.zdarzenia?.includes(wyprawa.komnata)) return;
+  // O tym, czy na piętrze coś jest, decyduje gospodarz. Ołtarz gościa pamięta tylko jego własna lista.
+  const bylo = wyprawa.zdarzenia?.includes(wyprawa.komnata), g = goscLochu() && wyprawa.zdarzenieGospodarza;
+  if (los() > SZANSA_ZDARZENIA || !sale.length || (goscLochu() ? !g || g === "oltarz" && bylo : bylo)) return;
   let x = los(), rodzaj = "goblin";
   for (const id of Object.keys(ZDARZENIA)) if ((x -= ZDARZENIA[id].szansa) <= 0) { rodzaj = id; break; }
   const s = zListy(sale, los), z = miejsce.zdarzenie = { rodzaj, x: s.x, z: s.z, poziom, sila };
@@ -19,8 +21,8 @@ function postawZdarzenie(u, poziom, sila) {
   const b2 = new Bryla(), sw = new Bryla();
   if (rodzaj === "goblin") {
     const w = z.wrog = dodajWroga(mieszkancy(wyprawa.loch)[0], s.x, s.z, poziom, { sila });
-    scena.remove(w.model.grupa); w.model = zbudujModel("goblinZeSkarbem", WYGLADY.goblinZeSkarbem, 0.85); scena.add(w.model.grupa);
-    Object.assign(w, { nazwa: "Goblin ze skarbem", skala: 0.85, r: 0.5, zlodziej: 24, rola: null, cechy: [], tlo: true, maks: Math.round(w.maks * 2.2), doswiadczenie: w.doswiadczenie * 3, poSmierci: () => skarbGoblina(w) });
+    if (w.atrapa) { z.wrog = null; return; } // gość dostanie go od gospodarza
+    przebierzGoblina(w); w.maks = Math.round(w.maks * 2.2); w.doswiadczenie *= 3;
     w.zycie = w.maks;
     return;
   }
@@ -35,6 +37,10 @@ function postawZdarzenie(u, poziom, sila) {
     sw.dodaj(new THREE.CircleGeometry(0.62, 18).rotateX(-Math.PI / 2), "#d01838", [0, 1.29, 0]);
   }
   dodajBryle(b2, sw, s.x, s.z); dodajPrzeszkode(s.x, s.z, 0.8);
+}
+function przebierzGoblina(w) {
+  scena.remove(w.model.grupa); w.model = zbudujModel("goblinZeSkarbem", WYGLADY.goblinZeSkarbem, 0.85); scena.add(w.model.grupa);
+  Object.assign(w, { nazwa: "Goblin ze skarbem", skala: 0.85, r: 0.5, zlodziej: 24, rola: null, cechy: [], tlo: true, poSmierci: () => skarbGoblina(w) });
 }
 function zapamietajZdarzenie() {
   (wyprawa.zdarzenia ||= []).push(wyprawa.komnata);
@@ -56,8 +62,9 @@ function ruszZdarzenie(dt) {
 }
 // Goblin biegnie do tej sali, do której ma bliżej niż bohater.
 function uciekajWLabiryncie(w, dt) {
-  if (odleglosc(w, bohater) > 16) { w.kat = katDo(w, bohater); return 0; }
-  if (!w.dokadUcieka || odleglosc(w, w.dokadUcieka) < 1.5) w.dokadUcieka = miejsce.mgla.plan.sale.filter((s) => odleglosc(s, w) > 3 && !zaKrata(s)).map((s) => [odleglosc(s, bohater) - odleglosc(s, w) * 0.8 + Math.random() * 4, s]).sort((x, y) => y[0] - x[0])[0]?.[1];
+  const kto = prowadze() && najblizszyGracz(w) || bohater;
+  if (odleglosc(w, kto) > 16) { w.kat = katDo(w, kto); return 0; }
+  if (!w.dokadUcieka || odleglosc(w, w.dokadUcieka) < 1.5) w.dokadUcieka = miejsce.mgla.plan.sale.filter((s) => odleglosc(s, w) > 3 && !zaKrata(s)).map((s) => [odleglosc(s, kto) - odleglosc(s, w) * 0.8 + Math.random() * 4, s]).sort((x, y) => y[0] - x[0])[0]?.[1];
   if (!w.dokadUcieka) return 0;
   idzDo(w, w.dokadUcieka, 5 * dt);
   return 1;
@@ -65,7 +72,7 @@ function uciekajWLabiryncie(w, dt) {
 function skarbGoblina(w) {
   const r = ROZMIARY[wyprawa.rozmiar];
   for (let i = 0; i < 6; i++) polozLup(w, { zloto: Math.round((3 + w.poziom * 1.3) * 7) });
-  polozLup(w, { sprzet: losowyLup(w.poziom, wyprawa.loch, Math.random() < 0.12 ? "legendarny" : "epicki", r.ranga) });
+  polozLup(w, { sprzet: losowyLup(poziomNagrody(w.poziom), wyprawa.loch, Math.random() < 0.12 ? "legendarny" : "epicki", r.ranga) });
   slup(w.x, w.z, "swiatlo", 1.4); oglos("Worek pękł!", "Goblin zostawia cały swój skarb.");
   if (miejsce.zdarzenie) miejsce.zdarzenie.koniec = true;
   zapamietajZdarzenie();
@@ -82,17 +89,17 @@ function budzKlatwe(z) {
   oglos("☠️ Klątwa zbudzona!", "Pokonaj strażników w 40 sekund, a skarb będzie lepszy.");
 }
 function otworzPrzekleta(z) {
-  const naCzas = z.klatwa.czas > 0, { loch, rozmiar } = wyprawa, { ranga } = ROZMIARY[rozmiar];
-  z.klatwa = null; z.koniec = true; z.model.czesci.wieko.rotation.x = -1.6;
-  polozLup(z, { sprzet: losowyLup(z.poziom, loch, naCzas ? (Math.random() < 0.25 ? "legendarny" : "epicki") : "rzadki", ranga) });
-  if (naCzas) polozLup(z, { sprzet: losowyLup(z.poziom, loch, "rzadki", ranga) });
+  const naCzas = z.klatwa.czas > 0, { loch, rozmiar } = wyprawa, { ranga } = ROZMIARY[rozmiar], poziom = poziomNagrody(z.poziom);
+  z.klatwa = null; z.koniec = true; z.wynik = naCzas ? 2 : 3; z.model.czesci.wieko.rotation.x = -1.6;
+  polozLup(z, { sprzet: losowyLup(poziom, loch, naCzas ? (Math.random() < 0.25 ? "legendarny" : "epicki") : "rzadki", ranga) });
+  if (naCzas) polozLup(z, { sprzet: losowyLup(poziom, loch, "rzadki", ranga) });
   for (let i = 0; i < 4; i++) polozLup(z, { zloto: Math.round((3 + z.poziom * 1.3) * 5) });
   polozLup(z, { material: SUROWCE_LOCHOW[loch], ile: 3 });
   slup(z.x, z.z, "swiatlo", 1.5); zagrajDzwiek("skrzynia"); oglos("Klątwa złamana", naCzas ? "Udało się na czas: najlepszy skarb jest twój." : "Skarb trochę przygasł, ale jest twój.");
 }
 function rozmowaWedrowca(z) {
-  const cena = (x) => Math.round(x * (1 + z.poziom * 0.35) * mnoznikCen()), po = () => { zagrajDzwiek("moneta"); zapiszGre(); rozmowaWedrowca(z); };
-  z.towar ||= [losowyLup(z.poziom, wyprawa.loch, "rzadki", 1), losowyLup(z.poziom, wyprawa.loch, "epicki", 1)];
+  const poziom = poziomNagrody(z.poziom), cena = (x) => Math.round(x * (1 + poziom * 0.35) * mnoznikCen()), po = () => { zagrajDzwiek("moneta"); zapiszGre(); rozmowaWedrowca(z); };
+  z.towar ||= [losowyLup(poziom, wyprawa.loch, "rzadki", 1), losowyLup(poziom, wyprawa.loch, "epicki", 1)];
   const kup = (tekst, ile, zrob, wyl) => [`${tekst} · ${liczba(ile)} zł`, () => { if (postac.zloto < ile) return dziennik("Za mało złota.", "#ff9a8a"); postac.zloto -= ile; zrob(); po(); }, wyl || postac.zloto < ile];
   const rzeczy = z.towar.map((p, i) => { const ile = cena(p.jakosc === "epicki" ? 260 : 90); return el("div", "", "kafel", [kartaRzeczy(p), porownanie(p), guzik(`Kup · ${liczba(ile)} zł`, () => { if (plecakPelny()) return dziennik("Plecak jest pełny.", "#ff9a8a"); postac.zloto -= ile; postac.plecak.push(p); z.towar.splice(i, 1); po(); }, postac.zloto < ile)]); });
   pokazRozmowe("Wędrowny kupiec", ["„Tu na dole ceny są wyższe, ale kolejki krótsze.”", el("p", `Masz ${liczba(postac.zloto)} zł.`), rzeczy.length ? el("div", "", "kafle wrogowie", rzeczy) : el("p", "Cały sprzęt już u ciebie. Interesy z tobą to przyjemność.", "ciche")],
@@ -112,5 +119,5 @@ function rozmowaOltarza(z) {
 function zdarzenieObok() {
   const z = miejsce.zdarzenie;
   if (!z || z.koniec || z.klatwa || z.rodzaj === "goblin" || odleglosc(z, bohater) > 3.2 || z.rodzaj !== "kupiec" && wrogowie.some((w) => !w.martwy && w.stan === "goni")) return null;
-  return { opis: ZDARZENIA[z.rodzaj].opis, zrob: () => ({ przekleta: budzKlatwe, kupiec: rozmowaWedrowca, oltarz: rozmowaOltarza })[z.rodzaj](z) };
+  return { opis: ZDARZENIA[z.rodzaj].opis, zrob: () => ({ przekleta: () => zrobNaPietrze("klatwa"), kupiec: rozmowaWedrowca, oltarz: rozmowaOltarza })[z.rodzaj](z) };
 }

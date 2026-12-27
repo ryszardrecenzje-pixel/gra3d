@@ -137,6 +137,7 @@ function uzyjCiosu(cios) {
   if (cios.tarcza) { b2.tarcza = Math.max(b2.tarcza, maksZycie() * cios.tarcza); if (!wid) pierscien(b2.x, b2.z, 2, "tarcza"); }
   if (cios.wzmocnienie) { wzmocnieniaPostaci.push({ premie: cios.wzmocnienie.premie, zostalo: cios.wzmocnienie.tury * 2 * TURA, ikona: cios.ikona }); if (!wid) unoszace(b2.x, b2.y, b2.z, cios.efekt, 26); }
   if (cios.przywolanie) przywolajSluge();
+  wesprzyjDruzyne(cios);
   if (wid) for (let i = 0; i < uderzen; i++) {
     // Miejsce uderzenia wybieramy na początku, żeby to, co spada z nieba, trafiło dokładnie tam.
     const pokaz = () => { if (b2 !== bohater || b2.martwy) return; const m = miejsceCiosu(cios, forma, w, i, za); wid[2](m); if (cios.mnoznik) poCzasie(za, () => { if (b2 === bohater && !b2.martwy) uderzCiosem(cios, forma, w, daleko, i, wid, m); }); };
@@ -246,7 +247,8 @@ function zadaj(w, ile, cios) {
   if (w.martwy || w.ukryty > 0) return;
   bohater.wWalce = 5;
   rozzlosc(w, bohater);
-  if (w.cel?.osoba && Math.random() < 0.12) w.cel = bohater;
+  if (w.cel?.osoba && !(w.sciagniety > czasGry) && Math.random() < 0.12) w.cel = bohater;
+  if (cios && graWspolnie() && ROLA_KLASY[postac.klasa] === "mistyk") { w.kruchosc = Math.max(w.kruchosc, 4); w.kruchoscIle = Math.max(w.kruchoscIle || 0, 0.12); }
   if (w.cel?.obiekt) w.cel = bohater;
   if (Math.random() > szansaTrafienia()) { napisNad(w, "pudło", "#c8c4d8", 14); return; }
   const krytyk = Math.random() < szansaKrytyka() || pewnyKrytyk(w), sk = skutecznosc(cios, w.id);
@@ -329,7 +331,7 @@ function zranBohatera(ile, w, opis = "") {
 // ---------- Wrogowie ----------
 
 function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo = null, straznik = false } = {}) {
-  if (goscLochu() && !zSieci) return atrapaWroga(id, x, z, poziom);
+  if (goscLochu() && !zSieci) { if (!budujePietro) prosOWroga(id, x, z, rodzaj); return atrapaWroga(id, x, z, poziom); }
   const r0 = rodzaj || rodzajWroga(id), l = liczbyWroga(id, poziom, r0, sila), wz = PRZECIWNICY[id];
   const skala = (wz.rozmiar || 1) * (r0 === "elita" ? 1.35 : r0 === "boss" ? 1.3 : 1) * 1.05, model = zbudujModel(id, WYGLADY[id], skala);
   const w = { id, x, z, y: miejsce.wysokosc(x, z), kat: Math.random() * 6, poziom, rodzaj: r0, nazwa: (r0 === "elita" ? "Herszt: " : "") + wz.nazwa, zycie: l.zycie, maks: l.zycie, sila: l.atak, doswiadczenie: l.doswiadczenie, r: 0.5 * skala * (["pajak", "smok", "golem", "skorpion"].includes(WYGLADY[id][0]) ? 1.35 : 1), skala, model, strefa, gniazdo, straznik,

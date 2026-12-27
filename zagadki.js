@@ -8,6 +8,7 @@ const RODZAJE_ZAGADEK = {
   dzwignie: { ikona: "🕹️", kolor: "#7dc8ff", nazwa: "Trzy dźwignie", iskra: "Trzy dźwignie i trzy lampy. Pewnie muszą świecić wszystkie naraz.", co: "Krata otworzy się, gdy zapalą się wszystkie trzy lampy." },
   plyty: { ikona: "⬛", kolor: "#8affa8", nazwa: "Płyty na czas", iskra: "Te płyty zaraz odskakują. Musisz stanąć na wszystkich, zanim pierwsza wróci!", co: "Stań na wszystkich czterech płytach, zanim skończy się czas." },
 };
+RODZAJE_ZAGADEK.razem = { ikona: "🤝", kolor: "#ff9ad0", nazwa: "Wspólne płyty", iskra: "Te płyty nie zostają wciśnięte. Ktoś musi na nich stać. Najlepiej kilka osób naraz!", co: "Stańcie jednocześnie na różnych płytach i zostańcie tam przez chwilę." }; // tylko we wspólnym lochu
 const LAMPY_DZWIGNI = [[0, 1], [1], [1, 2]]; // które lampy przełącza każda dźwignia
 OSIAGNIECIA.lamiglowki = { ikona: "🧩", nazwa: "Tęga głowa", opis: "Otwórz 15 skarbców z zagadką jedną postacią", warunek: (p) => (p.licznik.zagadki || 0) >= 15 };
 
@@ -47,15 +48,19 @@ function punktyWSali(u, n, ile, los, odstep) {
 function postawZagadke(u, poziom, t) {
   const los = losKomnaty(61), wymuszona = zasadaTygodnia("tartak");
   if (LOCHY[wyprawa.loch].poziom >= ZAGADKI.pilyOdPoziomu || wymuszona) postawPily(u, los, wymuszona);
-  if (los() > ZAGADKI.szansa || LOCHY[wyprawa.loch].poziom < ZAGADKI.odPoziomu || wyprawa.zagadki?.includes(wyprawa.komnata)) return;
+  // Gość losuje tak samo jak gospodarz, ale o tym, czy zagadka jest i jaka, decyduje gospodarz.
+  const g = goscLochu();
+  if (los() > ZAGADKI.szansa || LOCHY[wyprawa.loch].poziom < ZAGADKI.odPoziomu || (g ? !Object.hasOwn(RODZAJE_ZAGADEK, wyprawa.zagadkaGospodarza) : wyprawa.zagadki?.includes(wyprawa.komnata))) return;
   const zWydarzeniem = (miejsce.wydarzenia || []).length ? u.wydarzenie : null;
   const kraty = u.slepe.filter((s) => !(t.skrzynia && s === u.naSkrzynie) && s.sasiedzi[0] !== u.koniec && !(zWydarzeniem && Math.hypot(zWydarzeniem[0] - s.x, zWydarzeniem[1] - s.z) < s.r)).map((s) => miejsceKraty(u, s)).filter(Boolean);
   if (!kraty.length) return;
   const k = zListy(kraty, los), dzwignie = punktyWSali(u, k.n, 3, los, 2.3), plyty = punktyWSali(u, k.n, 4, los, 3.1);
   const klucznicy = wrogowie.filter((w) => w.tlo && w.gromada && w.gromada !== "sala" + k.s.nr && w.gromada !== "sala" + k.n.nr);
-  const rodzaje = [klucznicy.length && "klucz", dzwignie && "dzwignie", plyty && "plyty"].filter(Boolean);
-  if (!rodzaje.length) return;
-  const z = miejsce.zagadka = { rodzaj: zListy(rodzaje, los), ...k, poziom }, r = RODZAJE_ZAGADEK[z.rodzaj];
+  const rodzaje = [klucznicy.length && "klucz", dzwignie && "dzwignie", plyty && "plyty", plyty && dodatkowi() && "razem"].filter(Boolean);
+  if (!rodzaje.length && !g) return;
+  const losowana = los(), rodzaj = g ? wyprawa.zagadkaGospodarza : rodzaje[Math.floor(losowana * rodzaje.length)];
+  if (rodzaj === "dzwignie" && !dzwignie || ["plyty", "razem"].includes(rodzaj) && !plyty) return;
+  const z = miejsce.zagadka = { rodzaj, ...k, poziom }, r = RODZAJE_ZAGADEK[z.rodzaj];
   // Skarbiec znika z planu, więc nikt do niego nie wejdzie i nie zajrzy, dopóki krata stoi.
   for (const w of wrogowie.filter((x) => x.gromada === "sala" + k.s.nr)) usunWroga(w);
   // Skrzynia stoi w głębi, po przeciwnej stronie niż wejście.
@@ -65,11 +70,11 @@ function postawZagadke(u, poziom, t) {
   miejsce.odcinki = miejsce.odcinki.filter((o) => !k.odc.includes(o)); miejsce.wezly = przygotujWezly({ odc: miejsce.odcinki });
   zbudujKrate(z, r.kolor);
   if (z.rodzaj === "klucz") {
-    const w = z.klucznik = zListy(klucznicy, los), b2 = new Bryla();
-    w.nazwa = "Klucznik: " + PRZECIWNICY[w.id].nazwa; w.maks = Math.round(w.maks * 1.8); w.zycie = w.maks;
+    const w = g ? null : z.klucznik = zListy(klucznicy, los), b2 = new Bryla();
+    if (w) { w.nazwa = "Klucznik: " + PRZECIWNICY[w.id].nazwa; w.maks = Math.round(w.maks * 1.8); w.zycie = w.maks; }
     b2.dodaj(kolko(0.16, 0.05), r.kolor, [0, 0.3, 0]).dodaj(kostka(0.08, 0.42, 0.08), r.kolor, [0, -0.06, 0]).dodaj(kostka(0.2, 0.07, 0.07), r.kolor, [0.09, -0.22, 0]).dodaj(kostka(0.14, 0.07, 0.07), r.kolor, [0.07, -0.08, 0]);
     z.znak = siatkaBryly(b2, MATERIAL_SWIATLA); miejsce.grupa.add(z.znak);
-    w.poSmierci = () => { z.klucz = true; z.znak.visible = false; zagrajDzwiek("moneta"); oglos("🗝️ Masz klucz!", "Pasuje do kraty na tym piętrze."); };
+    if (w) w.poSmierci = () => { z.klucz = true; z.znak.visible = false; zagrajDzwiek("moneta"); oglos("🗝️ Masz klucz!", "Pasuje do kraty na tym piętrze."); };
   }
   if (z.rodzaj === "dzwignie") {
     z.dzwignie = dzwignie.map((p, i) => {
@@ -86,8 +91,8 @@ function postawZagadke(u, poziom, t) {
     for (const i of z.potrzebne) for (const l of LAMPY_DZWIGNI[i]) z.lampy[l] = !z.lampy[l];
     pokazDzwignie(z);
   }
-  if (z.rodzaj === "plyty") {
-    z.plyty = plyty.map((p) => {
+  if (z.rodzaj === "plyty" || z.rodzaj === "razem") {
+    z.plyty = (z.rodzaj === "razem" ? plyty.slice(0, ogranicz(wyprawa.druzyna, 2, 3)) : plyty).map((p) => {
       const b2 = new Bryla(), s = new Bryla(), g = new THREE.Group();
       b2.dodaj(walec(0.95, 1.02, 0.14, 8), "#8a8698", [0, 0.07, 0]); s.dodaj(kolko(0.7, 0.05, Math.PI * 2, 16), r.kolor, [0, 0.16, 0], [Math.PI / 2, 0, 0]);
       const swieci = siatkaBryly(s, MATERIAL_SWIATLA); g.add(siatkaBryly(b2), swieci); g.position.set(p.x, 0.02, p.z); miejsce.grupa.add(g);
@@ -122,13 +127,14 @@ function pociagnijDzwignie(z, d) {
 function otworzKrate(z) {
   if (z.otwarta) return;
   z.otwarta = true;
+  if (prowadze()) (wyprawa.zagadki ||= []).push(wyprawa.komnata);
   miejsce.odcinki = [...miejsce.odcinki, ...z.odc]; miejsce.wezly = przygotujWezly({ odc: miejsce.odcinki });
   przygotujMgle();
   zagrajDzwiek("skrzynia"); wstrzasnij(0.25); rozprysnij(z.x, 0.4, z.z, "ziemia", 24, 4);
   oglos("Krata się otwiera!", "Skarbiec stoi otworem.");
 }
 function otworzSkarbiec(s) {
-  const { loch, rozmiar } = wyprawa, { poziom } = miejsce.zagadka, { ranga } = ROZMIARY[rozmiar], gdzie = { x: s.x, z: s.z };
+  const { loch, rozmiar } = wyprawa, poziom = poziomNagrody(miejsce.zagadka.poziom), { ranga } = ROZMIARY[rozmiar], gdzie = { x: s.x, z: s.z };
   s.otwarta = true; s.kat = 0;
   polozLup(gdzie, { sprzet: losowyLup(poziom, loch, Math.random() < 0.4 ? "epicki" : "rzadki", ranga) });
   polozLup(gdzie, { sprzet: losowyLup(poziom, loch, "rzadki", ranga) });
@@ -149,13 +155,20 @@ function ruszZagadke(dt) {
   if (z.otwarta) { if (z.krata.position.y > -3.95) z.krata.position.y = Math.max(-3.95, z.krata.position.y - dt * 3.2); return; }
   if (z.klucznik && !z.klucz) { const w = z.klucznik; z.znak.visible = !w.martwy && widoczne(w); z.znak.position.set(w.x, w.y + 2.5 * w.skala + 0.3 + Math.sin(czasGry * 3) * 0.1, w.z); z.znak.rotation.y += dt * 2; }
   if (!z.plyty) return;
+  if (z.rodzaj === "razem") {
+    if (!goscLochu()) ruszPlytyRazem(z, dt);
+    if (z.potrzeba > 1 && !(z.mowi > czasGry) && z.plyty.some((p) => odleglosc(p, bohater) < 1.05)) { z.mowi = czasGry + 2.5; napisNad(bohater, `Płyty: ${z.plyty.filter((p) => p.w).length} z ${z.potrzeba}`, "#ff9ad0", 17); }
+    return;
+  }
   if (z.zostalo > 0) {
     const przed = Math.ceil(z.zostalo);
     z.zostalo -= dt;
+    if (goscLochu()) z.zostalo = Math.max(0.01, z.zostalo); // koniec czasu ogłasza gospodarz
     if (z.zostalo <= 0) { for (const p of z.plyty) p.w = false; pokazPlyty(z); zagrajDzwiek("bol"); napisNad(bohater, "Płyty wróciły", "#ff9a8a", 16); }
     else if (Math.ceil(z.zostalo) < przed) napisNad(bohater, String(Math.ceil(z.zostalo)), "#8affa8", 18);
   }
-  const na = z.plyty.find((p) => !p.w && odleglosc(p, bohater) < 1.05);
+  if (goscLochu()) return;
+  const na = z.plyty.find((p) => !p.w && naPlycie(p).length);
   if (!na) return;
   if (z.zostalo <= 0) z.zostalo = z.naCzas;
   na.w = true; zagrajDzwiek("moneta"); pierscien(na.x, na.z, 1.6, "swiatlo"); pokazPlyty(z);
@@ -165,17 +178,18 @@ function zagadkaObok() {
   const z = miejsce.zagadka;
   if (!z || z.otwarta) return null;
   const d = z.dzwignie?.find((x) => odleglosc(x, bohater) < 2);
-  if (d) return { opis: "Pociągnij dźwignię", zrob: () => pociagnijDzwignie(z, d) };
+  if (d) return { opis: "Pociągnij dźwignię", zrob: () => zrobNaPietrze("dzwignia", d.i) };
   if (odleglosc(z, bohater) > 3) return null;
-  if (z.klucz) return { opis: "Otwórz kratę kluczem", zrob: () => otworzKrate(z) };
+  if (z.klucz) return { opis: "Otwórz kratę kluczem", zrob: () => zrobNaPietrze("krata") };
   return { opis: "Obejrzyj kratę", zrob: () => dziennik(`${RODZAJE_ZAGADEK[z.rodzaj].ikona} ${RODZAJE_ZAGADEK[z.rodzaj].co}`, "#ffd8a0") };
 }
 // Dokąd ma iść automat, żeby rozwiązać zagadkę. zrob: co robi na miejscu.
 function zagadkaAutomatu(dt) {
   const z = miejsce.zagadka;
   if (!z || !z.widziana || z.skrzynia.otwarta || (z.trudAutomatu || 0) > ZAGADKI.cierpliwosc) return null;
-  const cel2 = z.otwarta ? { x: z.skrzynia.x, z: z.skrzynia.z } : z.klucz ? { ...z.przed, blisko: 2, zrob: () => otworzKrate(z) }
-    : z.dzwignie ? (() => { const d = z.dzwignie[[...z.potrzebne][0]]; return { x: d.x, z: d.z, blisko: 1.9, zrob: () => pociagnijDzwignie(z, d) }; })()
+  const cel2 = z.otwarta ? { x: z.skrzynia.x, z: z.skrzynia.z } : z.klucz ? { ...z.przed, blisko: 2, zrob: () => zrobNaPietrze("krata") }
+    : z.dzwignie ? (() => { const d = z.dzwignie[[...z.potrzebne][0]]; return { x: d.x, z: d.z, blisko: 1.9, zrob: () => { if (!(z.ciagnalem > czasGry)) { z.ciagnalem = czasGry + 0.7; zrobNaPietrze("dzwignia", d.i); } } }; })()
+      : z.rodzaj === "razem" ? (() => { const wolne = z.plyty.filter((p) => !wLochuZeMna().some((o) => odleglosc(o, p) < 1.3)).sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater))[0]; return wolne ? { x: wolne.x, z: wolne.z } : null; })()
       : z.plyty ? (([p]) => ({ x: p.x, z: p.z }))(z.plyty.filter((x) => !x.w).sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater))) : null;
   if (cel2) z.trudAutomatu = (z.trudAutomatu || 0) + dt;
   return cel2;
@@ -218,7 +232,7 @@ function ruszPily(dt) {
     if (odleglosc(p, bohater) > 30) continue;
     // Rani mocno, ale nigdy nie dobija.
     if (p.od <= 0 && !bohater.martwy && dotyka(bohater, bohater.r * 0.7)) { p.od = 0.9; zranBohatera(Math.min(maksZycie() * ZAGADKI.rana, bohater.zycie * 0.5) / Math.max(0.1, 1 - pancerz()), null, "piła"); }
-    for (const w of [...wrogowie]) if (!w.martwy && !(w.pilaOd > czasGry) && dotyka(w, w.r * 0.7)) { w.pilaOd = czasGry + 1.2; zran(w, Math.max(1, w.maks * ZAGADKI.ranaWroga), "#d4d8e0"); }
+    if (!goscLochu()) for (const w of [...wrogowie]) if (!w.martwy && !(w.pilaOd > czasGry) && dotyka(w, w.r * 0.7)) { w.pilaOd = czasGry + 1.2; zran(w, Math.max(1, w.maks * ZAGADKI.ranaWroga), "#d4d8e0"); }
   }
 }
 // Automat czeka przed piłą, aż będzie daleko od miejsca, w które idzie.

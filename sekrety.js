@@ -159,7 +159,7 @@ function wypuscChochlika(x, z, s) {
 }
 // Zastępuje zwykłą pogoń. Zwraca, jak szybko idzie.
 function uciekaj(w, dt) {
-  if ((w.zlodziej -= dt) <= 0) { rozprysnij(w.x, w.y + 0.6, w.z, "swiatlo", 20); napisNad(w, "hi hi hi!", "#ffe08a", 17); usunWroga(w); return 0; }
+  if ((w.zlodziej -= dt) <= 0) { rozprysnij(w.x, w.y + 0.6, w.z, "swiatlo", 20); napisNad(w, "hi hi hi!", "#ffe08a", 17); zglos("znika", w.nr); usunWroga(w); return 0; }
   if (Math.random() < dt * 4) rozprysnij(w.x, w.y + 0.5, w.z, "swiatlo", 2, 2);
   if (miejsce.mgla) return uciekajWLabiryncie(w, dt);
   const d = odleglosc(w, bohater);

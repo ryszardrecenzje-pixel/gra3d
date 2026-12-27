@@ -68,7 +68,7 @@ function miejsceUkrytej({ sale, odc }, los) {
 function planPietra() {
   const los = losKomnaty(21), [od, doIlu] = LABIRYNT.sale[wyprawa.rozmiar], pewne = [0, 1, 2, 3][wyprawa.ziarno % 4];
   los();
-  const ile = od + Math.floor(los() * (doIlu - od + 1)) + dodatkowi() * LOCH_WSPOLNY.sale, zUkryta = !wyprawa.wspolny && (wyprawa.komnata === pewne || los() < LABIRYNT.ukryta);
+  const ile = od + Math.floor(los() * (doIlu - od + 1)) + dodatkowi() * LOCH_WSPOLNY.sale, zUkryta = wyprawa.komnata === pewne || los() < LABIRYNT.ukryta;
   // Przejście ma być przynajmniej trzy sale od wejścia i ma być choć jeden ślepy zaułek.
   for (let i = 0; ; i++) { const u = planLabiryntu(los, ile, zUkryta, LABIRYNT.bok + (dodatkowi() ? 1 : 0)); if (i > 11 || u.daleko > 2 && u.slepe.length && (!zUkryta || u.ukryta)) return u; }
 }
@@ -172,9 +172,11 @@ function rozbijSciane() {
 const szansaMimika = () => Math.max(0, LABIRYNT.mimik - premia("rozbrajanie"));
 function otworzUkryta(s) {
   s.otwarta = true;
+  const mimik = losKomnaty(31)() < szansaMimika();
+  if (mimik && wyprawa.wspolny) { s.otwarta = false; return zrobNaPietrze("mimik"); }
   // Zapamiętane, żeby po ponownym wejściu na to piętro skrzyni już nie było.
   (wyprawa.zabrane ||= []).push(wyprawa.komnata);
-  if (losKomnaty(31)() >= szansaMimika()) {
+  if (!mimik) {
     if (premia("rozbrajanie") > 0) dziennik("Skrzynia sprawdzona. Żadnych zębów.", "#a8ffb8");
     s.kat = 0; skarbUkrytej(s);
     zapamietajZabrane();
@@ -192,7 +194,7 @@ function otworzUkryta(s) {
 }
 function zapamietajZabrane() { if (postac.trwa) { postac.trwa.zabrane = [...wyprawa.zabrane]; zapiszGre(); } }
 function skarbUkrytej(o) {
-  const { loch, rozmiar } = wyprawa, poziom = poziomWyprawy(), { ranga } = ROZMIARY[rozmiar], gdzie = { x: o.x, z: o.z };
+  const { loch, rozmiar } = wyprawa, poziom = poziomNagrody(poziomWyprawy()), { ranga } = ROZMIARY[rozmiar], gdzie = { x: o.x, z: o.z };
   polozLup(gdzie, { sprzet: losowyLup(poziom, loch, Math.random() < 0.2 ? "epicki" : "rzadki", ranga) });
   for (let i = 0; i < 4; i++) polozLup(gdzie, { zloto: Math.round((3 + poziom * 1.3) * 4) });
   polozLup(gdzie, { mikstura: 1 }); polozLup(gdzie, { material: SUROWCE_LOCHOW[loch], ile: 2 });

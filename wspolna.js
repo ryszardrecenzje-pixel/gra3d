@@ -4,7 +4,7 @@
 // W krainach gracze tylko widzą się nawzajem, a wrogowie są u każdego własne. Lochy przechodzą razem: wspolny-loch.js.
 // Dane przychodzą z cudzego komputera, więc każda wiadomość przechodzi przez sprawdzRuch lub odczytajBohatera.
 
-const WSPOLNA = { osob: 4, wersja: 2, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
+const WSPOLNA = { osob: 4, wersja: 3, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
 const ZNAKI_GRACZA = { hej: "👋 Hej!", chodz: "🏃 Chodź za mną", pomoc: "🆘 Pomocy!", dobrze: "👍 Dobra", nie: "✋ Czekaj", smiech: "😂", brawo: "👏 Brawo!", loch: "🚪 Do lochu?" };
 const SERWERY_ADRESOW = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
 const KLUCZ_POKOJU = "rozwoj3d-pokoj";
@@ -114,6 +114,7 @@ function odGoscia(l, d) {
   } else if (!l.karta) return;
   else if (d.r === "ruch") { const r = sprawdzRuch(d); if (r) { przyjmijRuch(l.nr, r); wyslijWszystkim("szybki", { r: "ruch", nr: l.nr, ...r }, l); } }
   else if (d.r === "znak" && typeof d.id === "string" && Object.hasOwn(ZNAKI_GRACZA, d.id)) { pokazZnak(l.nr, d.id); wyslijWszystkim("pewny", { r: "znak", nr: l.nr, id: d.id }, l); }
+  else if (d.r === "wsparcie") { const x = sprawdzWsparcie(d); if (prowadze() && x.f === wyprawa.pietro) { przyjmijWsparcie(l.nr, x); wyslijWszystkim("pewny", { ...x, nr: l.nr }, l); } }
   else lochOdGoscia(l, d);
 }
 const dobryNumer = (nr) => Number.isInteger(nr) && nr >= 0 && nr < WSPOLNA.osob && nr !== wspolna.nr;
@@ -134,6 +135,7 @@ function odGospodarza(l, d) {
   else if (d.r === "wyszedl" && dobryNumer(d.nr)) { usunOsobe(d.nr, Boolean(d.zerwane)); odswiezWspolna(); }
   else if (d.r === "ruch" && dobryNumer(d.nr)) { const r = sprawdzRuch(d); if (r) przyjmijRuch(d.nr, r); }
   else if (d.r === "znak" && dobryNumer(d.nr) && typeof d.id === "string") pokazZnak(d.nr, d.id);
+  else if (d.r === "wsparcie" && dobryNumer(d.nr)) przyjmijWsparcie(d.nr, sprawdzWsparcie(d));
   else lochOdGospodarza(l, d);
 }
 function mojZnak(id) {
@@ -394,10 +396,10 @@ function rysujWspolna() {
   if (w.stan === "wraca") return [el("p", `⏳ Połączenie zerwane. Wracam do gry ${w.kod}, to może potrwać do półtorej minuty. Nic ci w tym czasie nie grozi.`), guzik("Przestań i graj samodzielnie", () => zakonczWspolna()), uwaga];
   const osoby = [...w.osoby.values()].sort((a, b2) => a.nr - b2.nr), wolne = WSPOLNA.osob - 1 - osoby.length;
   const wiersz = (nr, imie, klasa1, opis, przycisk) => { const s = el("strong", imie); s.style.color = WSPOLNA.kolory[nr]; return el("li", "", nr === w.nr ? "ja" : "", [s, el("small", `${klasa1}${nr ? "" : ", gospodarz"}`), el("span", opis), przycisk]); };
-  const lista = [[w.nr, wiersz(w.nr, (odlozonaPostac || postac).imie, klasa().nazwa, "to ty")], ...osoby.map((o) => {
+  const lista = [[w.nr, wiersz(w.nr, (odlozonaPostac || postac).imie, `${klasa().nazwa}, ${opisRoli(postac.klasa).ikona} ${opisRoli(postac.klasa).nazwa}`, "to ty")], ...osoby.map((o) => {
     let przycisk = null, tak = false;
     if (w.gospodarz) { przycisk = guzik("Usuń", () => { if (!tak) { tak = true; przycisk.textContent = "Na pewno?"; return; } const l = [...w.lacza.values()].find((x) => x.nr === o.nr); if (l) { w.usunieci.add(l.uid); wyslijDo(l, "pewny", { r: "usuniety" }); setTimeout(() => rozlacz(l), 300); } }); }
-    return [o.nr, wiersz(o.nr, o.imie, `${KLASY[o.klasa].nazwa}, poziom ${o.poziom}`, gdzieJest(o) + ([...w.lacza.values()].find((x) => x.nr === o.nr)?.zapas ? " · przez serwer" : ""), przycisk)];
+    return [o.nr, wiersz(o.nr, o.imie, `${KLASY[o.klasa].nazwa}, poziom ${o.poziom}, ${opisRoli(o.klasa).ikona} ${opisRoli(o.klasa).nazwa}`, gdzieJest(o) + ([...w.lacza.values()].find((x) => x.nr === o.nr)?.zapas ? " · przez serwer" : ""), przycisk)];
   })].sort((a, b2) => a[0] - b2[0]).map((x) => x[1]);
   // Do krainy znajomego można przejść od razu, jeśli gracz już ją otworzył.
   const dokad = [...new Set(osoby.map((o) => o.gdzie?.[0]).filter((k) => k && !wyprawa && k !== miejsce.kraina))].map((k) => guzik(`Idź do krainy: ${KRAINY[k]}`, () => { zamknijOkno(); wejdzDoKrainy(k); }, !krainaOtwarta(k) || bohater.wWalce > 0));
@@ -405,7 +407,7 @@ function rysujWspolna() {
   let pewny = false;
   const wyjdz = guzik(w.gospodarz ? "Zakończ wspólną grę" : "Wyjdź ze wspólnej gry", () => { if (w.gospodarz && osoby.length && !pewny) { pewny = true; wyjdz.textContent = "Na pewno? Rozłączy wszystkich"; return; } zakonczWspolna(); }, false, "usun");
   return [el("h3", `🤝 Kod gry: ${w.kod}`), el("div", "", "rzad", [kopiuj("Kopiuj zaproszenie", adresZaproszenia(w.kod)), kopiuj("Kopiuj sam kod", w.kod)]), el("p", wolne ? `Wolne miejsca: ${wolne}.${w.gospodarz ? " Nie zamykaj gry: gdy wyjdziesz, wspólna gra się skończy." : ""}` : "Komplet graczy.", "ciche"),
-    el("div", "", "ranking", [el("ol", "", "", lista)]), ...panelLochu(w), dokad.length ? el("div", "", "wybor", dokad) : null, osoby.length ? el("h3", "Daj znak") : null, osoby.length ? el("div", "", "wybor", Object.entries(ZNAKI_GRACZA).map(([id, t]) => guzik(t, () => mojZnak(id)))) : null, uwaga, el("div", "", "rzad", [wyjdz])];
+    el("div", "", "ranking", [el("ol", "", "", lista)]), el("p", `Twoja rola we wspólnym lochu: ${opisRoli(postac.klasa).ikona} ${opisRoli(postac.klasa).nazwa}. ${opisRoli(postac.klasa).opis}`, "nagroda"), ...panelLochu(w), dokad.length ? el("div", "", "wybor", dokad) : null, osoby.length ? el("h3", "Daj znak") : null, osoby.length ? el("div", "", "wybor", Object.entries(ZNAKI_GRACZA).map(([id, t]) => guzik(t, () => mojZnak(id)))) : null, uwaga, el("div", "", "rzad", [wyjdz])];
 }
 function panelLochu(w) {
   if (w.gospodarz) return [el("h3", "Siła wrogów we wspólnych lochach"), el("div", "", "wybor", SILY_DRUZYNY.map((s, i) => guzik(s.nazwa, () => { ustawienia.silaDruzyny = i; zapiszKonto(); odswiezWspolna(); }, i === (ustawienia.silaDruzyny ?? 1)))), el("p", `${SILY_DRUZYNY[ustawienia.silaDruzyny ?? 1].opis} Zmiana działa od następnego lochu.`, "ciche"), el("p", !w.osoby.size ? "" : prowadze() ? "⚔️ Prowadzisz wspólny loch. Kto dołączy, trafi na to samo piętro." : wyprawa ? "Ten loch zaczął się bez drużyny. Zaproszenia wyjdą przy następnym wejściu." : "⚔️ Żeby zacząć wspólny loch, wejdź do dowolnej bramy. Znajomi dostaną zaproszenie.", "nagroda")];
