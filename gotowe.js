@@ -32,6 +32,7 @@ const SPRZETY_LOCHOW = {
   twierdza: ["stolZlamany", "stojakBroni", "beczka", "gruzowisko", "filar"], lodowiec: ["skrzynki", "poslanie", "beczka", "gruz"], las: ["worek", "skrzynkaOtwarta", "gruz"], biblioteka: ["stolZastawiony", "stolikZeSwiecami", "stolek", "swiece", "paki"],
   tron: ["filar", "swiece", "stolZlamany", "stosMonet"], wydmy: ["filar", "gruzowisko", "stosMonet", "beczulki"], ogrody: ["antalek", "stolZastawiony", "stolek", "beczkaZdobna"], zegar: ["paki", "stolikZeSwiecami", "skrzynki", "stolek"],
   pustka: ["gruz", "gruzowisko", "stolRozbity"], ksiezyc: ["gruz", "skrzynki", "poslanie"], huta: ["beczka", "beczulki", "stojakBroni", "paki"], komety: ["gruz", "gruzowisko", "skrzynki"], korona: ["filar", "stosMonet", "stolZastawiony", "swiece"],
+  rafa: ["gruz", "filar", "stosMonet"], wraki: ["beczka", "skrzynki", "paki", "stolRozbity", "beczulki"], row: ["gruz", "gruzowisko", "skrzynki"], tafla: ["filar", "stolZastawiony", "swiece", "stosMonet"],
 };
 function rozstawSprzety(loch, ozdoby, los, zasieg, wolno) {
   const lista = SPRZETY_LOCHOW[loch], stoja = [], u = miejsce.plan;
@@ -65,7 +66,7 @@ const OSADY = {
 Object.assign(OZDOBY, {
   namiot: sprzet3d("tent", 1.3, 5.2, "tkanina"), taczka: sprzet3d("wheelbarrow", 0.6, 4.4), klody: sprzet3d("resource_lumber", 1, 4), kamienie: sprzet3d("resource_stone", 0.8, 4, "kamien"), tarczaStrzelecka: sprzet3d("target", 0.5, 5.6),
 });
-const OSADY_KRAIN = { poludnie: ["wiatrak", "kosciolek", "tartak", "oboz", "ruina", "oboz"], polnoc: ["kopalnia", "wieza", "oboz", "ruina", "tartak"], zaswiaty: ["ruina", "kosciolek", "wieza", "ruina"], gwiazdy: ["wieza", "ruina", "oboz", "ruina"] };
+const OSADY_KRAIN = { poludnie: ["wiatrak", "kosciolek", "tartak", "oboz", "ruina", "oboz"], polnoc: ["kopalnia", "wieza", "oboz", "ruina", "tartak"], zaswiaty: ["ruina", "kosciolek", "wieza", "ruina"], gwiazdy: ["wieza", "ruina", "oboz", "ruina"], glebia: ["ruina", "wieza", "ruina", "oboz"] };
 // Wybiera miejsca, zanim powstanie teren, bo pod budowlą musi on być płaski.
 function zaplanujOsady(kraina, strefy, stawy, wysokosc) {
   const los = losowanie(kraina.length * 313 + 11), wynik = [];

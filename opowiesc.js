@@ -96,7 +96,7 @@ const SCENY = {
     ["Astra", "Puściłam cię. Na jedną chwilę. I spadłaś. Już nigdy niczego nie puszczę."],
     ["Iskra", "Ona nas nie wysłucha, dopóki trzyma to wszystko. Musimy jej pomóc to odłożyć. Uważaj na kręgi światła!"]],
   "po-korona": () => {
-    const wszystkie = postac.wspomnienia.length >= Object.keys(WSPOMNIENIA).length;
+    const wszystkie = !niedokonczoneWspomnienia();
     return [
       ["Astra", "Nie mam już siły trzymać. Zgasną. Wszystkie zgasną i znowu będzie ciemno, i to będzie moja wina."],
       ["Iskra", "Ciemno jest po to, żeby było nas widać."],
@@ -114,7 +114,8 @@ const SCENY = {
       { epilog: true }];
   },
 };
-const niedokonczoneWspomnienia = () => Object.keys(WSPOMNIENIA).length - postac.wspomnienia.length;
+// Zakończenie na niebie zależy tylko od siedemnastu imion znad wody (IMIONA_NIEBA w podmorze.js).
+const niedokonczoneWspomnienia = () => IMIONA_NIEBA.filter((id) => !postac.wspomnienia.includes(id)).length;
 
 // Epilog składa się z następstw wyborów.
 function epilog() {
@@ -127,7 +128,7 @@ function epilog() {
   r.push(...({ niebo: [["", "W bezchmurne noce wychodzisz za bramę i patrzysz w górę."], ["", "Raz. Dwa."], ["Ty", "Ja też tu jestem."]], zostala: [["Iskra", "Znowu nie śpisz? Opowiedz mi coś."], ["Ty", "Tej nocy z nieba nad Rozdrożem spadła gwiazda…"], ["Iskra", "To znam! To moje ulubione."]], imiona: [["", "W bezchmurne noce ludzie wychodzą przed domy i czytają niebo na głos. Siedemnaście imion. Dzieci znają je lepiej niż alfabet."], ["Iskra", "Zobacz, tam. Między piekarzem a żołnierzem. Zostawili wolne miejsce."], ["Ty", "Dla kogo?"], ["Iskra", "Dla ciebie, głuptasie. Ale nie śpiesz się."]] }[d.iskra] || []));
   if (d.iskra === "imiona") r.push(["Ten, który opowiada", "I to by było na tyle. Zwykle w tym miejscu zamykam księgę. Tym razem zostawię ją otwartą. Zasługujesz na to, żeby samemu wymyślić, co dalej."]);
   else if (niedokonczoneWspomnienia() > 0) r.push(["", `Zostało ${niedokonczoneWspomnienia()} niezapalonych imion. Kto wie, jak skończyłaby się ta opowieść, gdyby ktoś odnalazł je wszystkie.`]);
-  r.push(["", "Koniec. Dziękuję, że to była twoja opowieść. Droga stoi otworem: zostały ekstremalne lochy, Koszmar, tytani, Otchłań i Nowa gra plus, w której wszystko można wybrać inaczej."]);
+  r.push(["", "Koniec księgi pierwszej. Dziękuję, że to była twoja opowieść. Przewoźnik Milan patrzy jednak w wodę i mówi, że na dnie też ktoś świeci. Droga stoi otworem: zostały ekstremalne lochy, Koszmar, tytani, Otchłań i Nowa gra plus, w której wszystko można wybrać inaczej."]);
   return r;
 }
 

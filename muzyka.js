@@ -16,6 +16,7 @@ const BRZMIENIA = {
   polnoc: { ton: 57, skala: "mol", mrok: "mol", prowadzi: "skrzypce", akord: "dzwonki", tlo: "smyczki" },
   zaswiaty: { ton: 59, skala: "dor", mrok: "mol", prowadzi: "flet", akord: "dzwonki", tlo: "chor" },
   gwiazdy: { ton: 64, skala: "lid", mrok: "mol", prowadzi: "dzwonki", akord: "lutnia", tlo: "chor" },
+  glebia: { ton: 55, skala: "dor", mrok: "mol", prowadzi: "dzwonki", akord: "lutnia", tlo: "chor" },
 };
 // osemka: czas jednej ósemki w sekundach. glosy: co gra. kolejno: melodie na zmianę.
 const NASTROJE_MUZYKI = {

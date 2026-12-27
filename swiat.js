@@ -1,4 +1,4 @@
-// Świat 3D: cztery krainy z miastem w środku, strefy łowów wokół niego i komnaty lochów.
+// Świat 3D: pięć krain z miastem w środku, strefy łowów wokół niego i komnaty lochów.
 
 const SWIAT = { granica: 172, miasto: 30, strefa: 34 };
 const smukle = (a, b2, x) => { const t = ogranicz((x - a) / (b2 - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -13,6 +13,7 @@ const KLIMATY = {
   polnoc: { niebo: "#c4d6e4", mgla: [40, 115], trawa: ["#dfe9f0", "#f6fafd"], swiatlo: ["#e6f0ff", "#8a94a8", 1.5], slonce: ["#eaf2ff", 2.2], drzewa: [["swierkSnieg", 2.4], ["swierk", 0.6], ["martwe", 0.4], ["krzakSnieg", 1.2], ["skala", 0.9], ["pniak", 0.3]], barwa: "#dfeaf4", woda: "#8ab8d0", dom: ["#8a6a4a", "#e8f0f6"], drobinki: ["#ffffff", 1.1, 1.6] },
   zaswiaty: { niebo: "#5a4a86", mgla: [40, 120], trawa: ["#8a7a9c", "#a892ac"], swiatlo: ["#d0b8ff", "#6a4a6a", 1.5], slonce: ["#ffd8f0", 2.1], drzewa: [["drzewoDuchow", 1.5], ["martwe", 0.6], ["krzakDuchow", 1.8], ["paprocDuchow", 1.3], ["krysztal", 0.4], ["skala", 0.7], ["grzyb", 0.8]], barwa: "#c8a8e8", woda: "#5a4a9a", dom: ["#cbbcd8", "#4a3a7a"], drobinki: ["#e0b8ff", 0.3, -0.5] },
   gwiazdy: { niebo: "#141634", mgla: [46, 135], trawa: ["#3a3f74", "#4d5290"], swiatlo: ["#b8c4ff", "#3a3568", 1.7], slonce: ["#fff0c0", 2.2], drzewa: [["drzewoGwiezdne", 1.3], ["krzakGwiezdny", 1.6], ["paprocDuchow", 1.1], ["krysztal", 0.7], ["skala", 0.8]], barwa: "#aab8ff", woda: "#3a5ab0", dom: ["#d8d4f0", "#b08a3a"], drobinki: ["#fff0b0", 0.15, -0.3], gwiazdy: true },
+  glebia: { niebo: "#1c6a80", mgla: [30, 105], trawa: ["#3f7a68", "#5f9a7a"], swiatlo: ["#a8ecf4", "#24505a", 1.75], slonce: ["#d8fff0", 2.5], drzewa: [["wodorost", 2.6], ["koral", 1], ["koralZloty", 0.7], ["koralSiny", 0.6], ["trawaMorska", 2.4], ["muszla", 0.35], ["skala", 0.7]], barwa: "#d8fff8", woda: "#7fd8e0", dom: ["#e4d8c4", "#2f7a86"], drobinki: ["#d8fbff", 0.25, -1.3] },
 };
 // Ozdoby każdej strefy: [rodzaj, ile, barwa]. kaluze: kolor wody albo lawy.
 const MOTYWY = {
@@ -33,6 +34,10 @@ const MOTYWY = {
   huta: { posadzka: "blachy", ozdoby: [["kowadlo", 14, "#ffffff"], ["krysztal", 12, "#ffd24a"], ["skala", 8, "#8a4a2a"]], kaluze: "#ffb01c", pochodnie: "#ffd24a" },
   komety: { posadzka: "skala", ozdoby: [["krysztal", 24, "#7fd0ff"], ["skala", 12, "#6a8aa8"]], pochodnie: "#8fd0ff" },
   korona: { posadzka: "plyty", ozdoby: [["kolumna", 16, "#c8b8ff"], ["krysztal", 14, "#ffe08a"]], pochodnie: "#ffe08a" },
+  rafa: { posadzka: "piasek", ozdoby: [["dzwon", 12, "#ffffff"], ["koral", 18, "#ffffff"], ["koralZloty", 12, "#ffffff"], ["muszla", 8, "#ffffff"]], pochodnie: "#8ff0e0" },
+  wraki: { posadzka: "deski", ozdoby: [["zebro", 14, "#ffffff"], ["kosci", 8, "#ffffff"], ["skala", 8, "#7a8a80"], ["wodorost", 14, "#ffffff"]], pochodnie: "#ffd28a" },
+  row: { posadzka: "skala", ozdoby: [["skala", 18, "#4a5a78"], ["krysztal", 14, "#5ad8ff"], ["koralSiny", 14, "#ffffff"]], pochodnie: "#5ad8ff" },
+  tafla: { posadzka: "lod", ozdoby: [["tafelka", 16, "#c8ecff"], ["kolumna", 14, "#a8d8f0"], ["krysztal", 8, "#e8fbff"]], pochodnie: "#c8f4ff" },
 };
 
 // Kształty ozdób. r: promień, na który nie da się wejść. swieci: bez cieniowania.
@@ -210,11 +215,11 @@ function zbudujKraine(kraina) {
 
   // Teren z kolorami: trawa, drogi, plac w mieście i barwa każdej strefy.
   const teren = new THREE.PlaneGeometry(430, 430, 230, 230).rotateX(-Math.PI / 2), p = teren.attributes.position, barwy = new Float32Array(p.count * 3), wagi = new Float32Array(p.count);
-  const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : "#8a86a0"), c1 = new THREE.Color();
-  WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : "#8e7450");
+  const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : kraina === "glebia" ? "#2f5a66" : "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : kraina === "glebia" ? "#c8bc94" : "#8a86a0"), c1 = new THREE.Color();
+  WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : kraina === "glebia" ? "#c0b48c" : "#8e7450");
   WSPOLNE.bruk.value.set(kraina === "gwiazdy" ? "#a8a6c8" : "#a89e90");
   // Barwa trawy bez faktury oraz ile gdzie bruku, drogi i gołej ziemi.
-  const nagaZiemia = { kuznia: 0.95, twierdza: 0.9, huta: 0.95, wydmy: 0.95, ksiezyc: 0.95, komety: 0.8, pustka: 0.85, lodowiec: 0.8, jaskinia: 0.4, krypta: 0.25, zegar: 0.45, korona: 0.5, tron: 0.55 };
+  const nagaZiemia = { kuznia: 0.95, twierdza: 0.9, huta: 0.95, wydmy: 0.95, ksiezyc: 0.95, komety: 0.8, pustka: 0.85, lodowiec: 0.8, jaskinia: 0.4, krypta: 0.25, zegar: 0.45, korona: 0.5, tron: 0.55, rafa: 0.7, wraki: 0.75, row: 0.92, tafla: 0.6 };
   const podloze = (x, z, kolor) => {
     kolor.copy(t1).lerp(t2, 0.5 + 0.3 * Math.sin(x * 0.11 + 1) * Math.cos(z * 0.09) + 0.2 * Math.sin(x * 0.31 - z * 0.27));
     let drogi = 0, naga = 0;
@@ -413,7 +418,7 @@ function zbudujDom(x, z, obrot, sciany, dach, los) {
     for (let i = 0; i < 9; i++) { const m = obok((i - 4) * 0.11, -0.48 + los() * 0.1, 0.2); l.platek(...m, 0.26, [los() * 6, los() * 6, 0], i % 2 ? losowyZ(los, ["#ff8a9a", "#ffd86a", "#ffffff", "#d89aff"]) : "#5a8a3a", [m[0], m[1] - 0.4, m[2]], 1.05); }
   }
   // Bluszcz i krzewy pod ścianą.
-  const zielen = miejsce.kraina === "polnoc" ? ["#dfe9ee", "#6f8f7c"] : miejsce.kraina === "zaswiaty" ? ["#6a508c", "#8a6cb0"] : miejsce.kraina === "gwiazdy" ? ["#3f7a98", "#5a9ab4"] : ["#4c7a30", "#5f8e3a"];
+  const zielen = miejsce.kraina === "polnoc" ? ["#dfe9ee", "#6f8f7c"] : miejsce.kraina === "zaswiaty" ? ["#6a508c", "#8a6cb0"] : miejsce.kraina === "gwiazdy" ? ["#3f7a98", "#5a9ab4"] : miejsce.kraina === "glebia" ? ["#e0708a", "#4a9478"] : ["#4c7a30", "#5f8e3a"];
   if (los() < 0.65) { const k = los() < 0.5 ? -1 : 1; for (let i = 0; i < 6; i++) l.klab(los, k * (2.3 + los() * 0.25), 0.3 + i * w * 0.17, 2.1 - los() * 0.5, 0.45 - i * 0.03, 9, 0.5, zielen[i % 2], [0, w * 0.4, 0]); }
   for (const q of [2.2, -2.3]) l.klab(los, q, 0.4, 2.5, 0.5, 14, 0.62, zielen[0], [q, -0.3, 2.3]);
   dodajBryle(b2, s, x, z, obrot, l);
@@ -426,7 +431,7 @@ function urzadzPlac(k, ozdoby, los, przyDrodze) {
   const ustaw = (a, d, rysuj, r = 0) => { const b2 = new Bryla(), s = new Bryla(), l = new Listowie(); rysuj(b2, s, l); const x = Math.sin(a) * d, z = Math.cos(a) * d; dodajBryle(b2, s, x, z, a + Math.PI, l.p.length ? l : null); if (r) dodajPrzeszkode(x, z, r); };
   // Szuka przy obwodzie placu wolnego miejsca z dala od dróg.
   const zajete = [], wolnyKat = (a, ile) => { for (let i = 0; i < 80; i++, a += 0.08) if (!przyDrodze(a, 0.13 + ile) && !zajete.some(([q, w]) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q))) < w + ile)) { zajete.push([a, ile]); return a; } return null; };
-  const drzewo = { poludnie: "drzewo", polnoc: "swierkSnieg", zaswiaty: "drzewoDuchow", gwiazdy: "drzewoGwiezdne" }[miejsce.kraina], krzak = { poludnie: "krzakKwitnacy", polnoc: "krzakSnieg", zaswiaty: "krzakDuchow", gwiazdy: "krzakGwiezdny" }[miejsce.kraina];
+  const drzewo = { poludnie: "drzewo", polnoc: "swierkSnieg", zaswiaty: "drzewoDuchow", gwiazdy: "drzewoGwiezdne", glebia: "wodorost" }[miejsce.kraina], krzak = { poludnie: "krzakKwitnacy", polnoc: "krzakSnieg", zaswiaty: "krzakDuchow", gwiazdy: "krzakGwiezdny", glebia: "trawaMorska" }[miejsce.kraina];
   miejsce.postoje = [];
   [["#b8443a", "#f0e4cc"], ["#3f7a5a", "#f0e4cc"], ["#c9973a", "#f4ead8"], ["#4a5f9a", "#e8e4f0"]].forEach(([c1, c2], nr) => {
     const a = wolnyKat(nr * 1.55 + 0.5, 0.15);

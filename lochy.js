@@ -130,7 +130,7 @@ const PRZECIWNICY = {
 // pokoje: jeden wróg, grupa w nawiasie [ ] (najwyżej 3) albo "skarb". Ostatni jest boss.
 // tajny: ukryty boss, warunek jego pojawienia się (WARUNKI w mapa.js) i podpowiedź na mapie.
 // wstep i final: opowieść przed pierwszym wejściem i po pierwszym ukończeniu.
-// kraina: "polnoc" otwiera się po pokonaniu smoka, "zaswiaty" po Królu Ciszy, a "gwiazdy" po Pierwszym Głosie (KRAINY w krainy.js). Bez wpisu loch leży na południu.
+// kraina: "polnoc" otwiera się po pokonaniu smoka, "zaswiaty" po Królu Ciszy, "gwiazdy" po Pierwszym Głosie, a "glebia" po Astrze (KLUCZ_KRAINY w zadania.js; lochy Głębi są w glebia.js). Bez wpisu loch leży na południu.
 // trudnosc: tyle razy silniejsi są wrogowie, bez zmiany nagród.
 // x, y: miejsce na mapie w procentach. podloga: kolor posadzki.
 const LOCHY = {

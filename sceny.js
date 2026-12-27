@@ -71,7 +71,7 @@ function dalejScena() {
   if (s.wybiera) return;
   const k = s.kwestie[++s.i];
   if (!k) return zamknijScene();
-  if (k.epilog) { s.kwestie.push(...epilog()); return dalejScena(); }
+  if (k.epilog) { s.kwestie.push(...(k.epilog === true ? epilog() : k.epilog())); return dalejScena(); }
   if (k.wybor) return pokazWybor(k.wybor);
   const [kto, tekst] = k, obraz = kto ? portret(kto) : null, e = element("scena-tekst");
   element("scena-kto").textContent = kto === "Ty" ? (odlozonaPostac || postac).imie : kto;
@@ -137,7 +137,7 @@ function ruszOpowiesc(dt) {
 // ---------- Iskra ----------
 
 let iskra = null, iskraMowiOd = 25;
-const iskraJest = () => !odlozonaPostac && Boolean(postac.widziane.prolog) && postac.decyzje.iskra !== "niebo";
+const iskraJest = () => !odlozonaPostac && Boolean(postac.widziane.prolog) && (postac.decyzje.iskra !== "niebo" || Boolean(postac.ukonczone.korona && postac.widziane["kraina-glebia"] && postac.decyzje.arksi !== "rozbita"));
 function ruszIskre(dt) {
   if (!iskraJest()) { if (iskra) { scena.remove(iskra.model.grupa); iskra = null; } return; }
   const cx = bohater.x + Math.sin(bohater.kat + 2.3) * 1.15, cz = bohater.z + Math.cos(bohater.kat + 2.3) * 1.15;
@@ -188,13 +188,13 @@ function zbierzWspomnienie(w) {
   miejsce.grupa.remove(w.model.grupa); miejsce.wspomnienia = miejsce.wspomnienia.filter((x) => x !== w); miejsce.wspomnienie = null;
   slup(w.x, w.z, "swiatlo", 1.2); unoszace(w.x, w.y, w.z, "swiatlo", 40, 1.2); zagrajDzwiek("wspomnienie");
   postac.punkty += 2;
-  const n = postac.wspomnienia.length, ile = Object.keys(WSPOMNIENIA).length;
-  pokazScene([["", `Światło układa się w szept: „${kto}”.`], ["", tekst], ["Iskra", n === ile ? "To już wszyscy. Siedemnaście imion. Pamiętam je. Ty też? Razem to już prawie… niebo." : n === 1 ? "Teraz już nie zginie. My pamiętamy. Zobacz w górę, zapaliła się mała gwiazda! Znajdziesz ją w oknie „Niebo”." : losowy(["Teraz już nie zginie.", "Pamiętamy. To wystarczy.", "Słyszysz, jak ucichło? To ulga.", "Następna gwiazda. Widzisz ją?"])]], () => dziennik("Wspomnienie: +2 punkty statystyk", "#ffe08a"));
+  const n = postac.wspomnienia.length, ostatnie = !niedokonczoneWspomnienia() && IMIONA_NIEBA.includes(w.id);
+  pokazScene([["", `Światło układa się w szept: „${kto}”.`], ["", tekst], ["Iskra", ostatnie ? "To już wszyscy. Siedemnaście imion. Pamiętam je. Ty też? Razem to już prawie… niebo." : n === 1 ? "Teraz już nie zginie. My pamiętamy. Zobacz w górę, zapaliła się mała gwiazda! Znajdziesz ją w oknie „Niebo”." : losowy(["Teraz już nie zginie.", "Pamiętamy. To wystarczy.", "Słyszysz, jak ucichło? To ulga.", "Następna gwiazda. Widzisz ją?"])]], () => dziennik("Wspomnienie: +2 punkty statystyk", "#ffe08a"));
   sprawdzOsiagniecia();
 }
 
 // Okno „Niebo”: każde imię to gwiazda.
-const GWIAZDY_NIEBA = [[80, 210], [140, 150], [215, 175], [265, 110], [330, 60], [400, 95], [455, 50], [520, 90], [575, 150], [640, 120], [690, 190], [630, 245], [560, 225], [480, 200], [410, 240], [330, 215], [365, 160]];
+const GWIAZDY_NIEBA = [[80, 210], [140, 150], [215, 175], [265, 110], [330, 60], [400, 95], [455, 50], [520, 90], [575, 150], [640, 120], [690, 190], [630, 245], [560, 225], [480, 200], [410, 240], [330, 215], [365, 160], [110, 258], [235, 264], [505, 264], [640, 262]]; // cztery ostatnie to imiona z Głębi, odbite w wodzie
 function rysujNiebo() {
   const m = el("canvas", "", "niebo"), p = m.getContext("2d"), ids = Object.keys(WSPOMNIENIA), los = losowanie(5);
   m.width = 1520; m.height = 600; p.scale(2, 2);

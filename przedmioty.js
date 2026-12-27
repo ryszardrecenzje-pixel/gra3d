@@ -1,6 +1,6 @@
 // Materiały, miejsca na sprzęt, jakość i sam sprzęt.
 
-// skad: podpowiedź po najechaniu myszą.
+// skad: podpowiedź po najechaniu myszą. Surowce i zestawy Głębi dopisuje glebia.js.
 const MATERIALY = {
   skora: { nazwa: "Skóra", ikona: "🐾", skad: "Z bestii i z rozbierania sprzętu" },
   ruda: { nazwa: "Ruda", ikona: "🪨", skad: "Z uzbrojonych wrogów i z rozbierania sprzętu" },

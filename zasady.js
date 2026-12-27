@@ -286,7 +286,7 @@ const talentDostepny = (id) => wolneTalenty() > 0 && wymaganiaTalentu(id).every(
 
 const wzor = (p) => SPRZET[postac.klasa][p.typ];
 // Ranga sprzętu zależy od poziomu wroga tak samo jak w lochach.
-const TABELA_RANG = Object.values(LOCHY).map((l) => [l.poziom, l.ranga]).concat([[200, 95]]);
+const TABELA_RANG = Object.values(LOCHY).map((l) => [l.poziom, l.ranga]);
 const rangaPoziomu = (poziom) => Math.max(1, Math.round(zTabeli(TABELA_RANG, poziom)));
 
 // Hart to ulepszenia od +1 do +9, każde wzmacnia premie o 7%.

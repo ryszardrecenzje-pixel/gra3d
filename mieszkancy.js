@@ -118,13 +118,14 @@ function ozyw(n) {
   else if (c1.przedramieP && n.predkosc < 0.1 && (n.dymek || Math.sin(t * 0.7) > 0.45)) { c1.rekaP.rotation.x = -0.5 + Math.sin(t * 2.6) * 0.2; c1.przedramieP.rotation.x = -1.2 + Math.sin(t * 4.1) * 0.3; }
 }
 
-// ---------- Ptaki i motyle ----------
+// ---------- Ptaki i motyle (w Głębi: ryby) ----------
 
 function postawPtaki(los) {
   const skrzydlo = (k, r, kolor) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, r * 0.35, 0, 0, -r * 0.35, k * r, 0.02, -r * 0.1], 3)); miejsce.doZwolnienia.push(g); const m = new THREE.MeshBasicMaterial({ color: kolor, side: THREE.DoubleSide }); miejsce.doZwolnienia.push(m); return new THREE.Mesh(g, m); };
   const barwy = BARWY_KWIATOW[miejsce.kraina];
   return Array.from({ length: 22 }, (_, i) => {
-    const motyl = i >= 10, g = new THREE.Group(), kolor = motyl ? barwy[i % barwy.length] : "#3a3438", r = motyl ? 0.13 : 0.42, l = skrzydlo(1, r, kolor), p = skrzydlo(-1, r, kolor);
+    const motyl = i >= 10, g = new THREE.Group(), ryba = miejsce.kraina === "glebia", kolor = motyl || ryba ? barwy[i % barwy.length] : "#3a3438", r = motyl ? 0.13 : 0.42, l = skrzydlo(1, r, kolor), p = skrzydlo(-1, r, kolor);
+    if (ryba) g.rotation.z = Math.PI / 2; // skrzydła stają się płetwami
     g.add(l, p); miejsce.grupa.add(g);
     return { g, l, p, motyl, a: los() * 6.3, d: motyl ? 3 + los() * 13 : 16 + los() * 16, h: motyl ? 0.7 + los() : 6.5 + los() * 3, tempo: (motyl ? 0.25 : 0.16) + los() * 0.1, f: los() * 6 };
   });

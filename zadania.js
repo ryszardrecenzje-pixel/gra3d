@@ -1,8 +1,8 @@
 // Zadania sołtys Bogny, wątki innych mieszkańców i zlecenia tropicielki. Cele, które stoją w świecie (ślady, wozy, obozy), obsługuje cele.js.
 
-const KRAINY = { poludnie: "☀️ Południe", polnoc: "❄️ Północ", zaswiaty: "🌌 Zaświaty", gwiazdy: "🌠 Gwiazdy" };
-const KLUCZ_KRAINY = { polnoc: "twierdza", zaswiaty: "tron", gwiazdy: "pustka" }; // loch, którego ukończenie otwiera krainę
-const MIASTA = { poludnie: "Rozdroże", polnoc: "Ostatni Ogień", zaswiaty: "Przystań Dusz", gwiazdy: "Latarnia" };
+const KRAINY = { poludnie: "☀️ Południe", polnoc: "❄️ Północ", zaswiaty: "🌌 Zaświaty", gwiazdy: "🌠 Gwiazdy", glebia: "🌊 Głębia" };
+const KLUCZ_KRAINY = { polnoc: "twierdza", zaswiaty: "tron", gwiazdy: "pustka", glebia: "korona" }; // loch, którego ukończenie otwiera krainę
+const MIASTA = { poludnie: "Rozdroże", polnoc: "Ostatni Ogień", zaswiaty: "Przystań Dusz", gwiazdy: "Latarnia", glebia: "Podzwonie" };
 const krainaLochu = (id) => LOCHY[id].kraina || "poludnie";
 const krainaOtwarta = (kraina) => !KLUCZ_KRAINY[kraina] || przeszedl(KLUCZ_KRAINY[kraina]);
 const strefyKrainy = (kraina) => Object.keys(LOCHY).filter((id) => krainaLochu(id) === kraina);
@@ -54,6 +54,14 @@ const ZADANIA_STREF = {
     ["Żałobnicy", "Żałobnicy gwiazd chcą zgasić Latarnię, bo myślą, że tak będzie uczciwie: wszystkim po równo ciemno. Nie pozwól im.", [obrona("komety", "Latarnię")]]],
   korona: [["Ostatni astronom", "Nadworny astronom uciekł od Królowej z mapą nieba, zanim zgasła. Doprowadź go do schodów. Tylko on wie, co gdzie wisiało.", [eskorta("korona", "Nadworny astronom", "astronom")], "„Wszystko tu zapisałem” mówi. „Każdą gwiazdę. Tylko tej jednej nikt nigdy nie nadał imienia. Zostawiłem puste miejsce.”"],
     ["Dwa mrugnięcia", "Nad pałacem ktoś zapala i gasi światło. Raz, dwa. Przerwa. Raz, dwa. Rozbij Odłamki, które nas dzielą, i chodźmy tam.", [odlamek("korona"), wrog("gwardzista", 4)]]],
+  rafa: [["Listy z dopiskiem", "Hela mówi, że listy wracają z morza z dopiskiem „A ja?”. Pozbieraj te, które utknęły na rafie. I przegoń kraby, bo tną koperty na konfetti.", [zbierz("rafa", 7, "Zwrócony list", "✉️"), wrog("pustelnik", 6)], "Bogna rozkłada listy na stole. Na każdym to samo pismo, od prawej do lewej. „Ktoś tam na dole bardzo chce dostać odpowiedź.”"],
+    ["Fałszywa nuta", "Odłamki Głosu wpadły do dzwonów i teraz całe Podzwonie dzwoni na alarm o trzeciej w nocy. Rozbij je, zanim wszyscy osiwiejemy.", [odlamek("rafa"), wrog("topielica", 4)]]],
+  wraki: [["Dziennik pokładowy", "Trzy statki, trzy dzienniki, jeden kurs: prosto na dno. Znajdź je. Chcę wiedzieć, za czym oni płynęli.", [slady("wraki", "Dzienniki okrętowe", ["„Mewa”, wpis ostatni: „Gwiazda jest coraz bliżej. Dziwne, że musimy patrzeć w dół”.", "„Stara Panna”, wpis ostatni: „Bosman mówi, że światło macha. Odmachaliśmy, żeby nie było niegrzecznie”.", "„Bezpowrotny”, wpis ostatni: „Kto pierwszy raz w życiu jest komuś potrzebny, ten nie zawraca”."]), wrog("majtek", 6)], "Bogna zamyka ostatni dziennik. „Nikt ich nie zwabił” mówi. „Ktoś się tylko ucieszył, że płyną.”"],
+    ["Ostatni pasażer", "Jeden z harpunników rzucił harpun i chce do domu. Mówi, że żona czeka z obiadem. Od trzydziestu lat. Odprowadź go.", [eskorta("wraki", "Zmęczony harpunnik", "harpunnik")], "W progu stoi siwa kobieta. „Zupa wystygła” mówi. Potem długo nikt nic nie mówi, i dobrze."]],
+  row: [["Kamyki Oli", "Nurkowie znaczyli drogę białymi kamykami. Bez nich nikt nie wróci z rowu. Pozbieraj te, które zniosło, i uważaj na ryby z latarniami, bo świecą tylko po to, żeby lepiej widzieć obiad.", [zbierz("row", 7, "Biały kamyk", "⚪"), wrog("lampionnica", 6)]],
+    ["Światło z dołu", "Coś wychodzi z rowu i idzie na Podzwonie. Jeśli zbiją dzwon nad miastem, będziemy się wszyscy uczyć oddychać od nowa. Trzymaj ich z daleka.", [obrona("row", "dzwon Podzwonia")]]],
+  tafla: [["Kto zaczął machać", "W pałacu do góry nogami ktoś zostawił ślady na suficie. Czyli na podłodze. Zobacz, kto tam mieszka, zanim zrobimy coś głupiego.", [slady("tafla", "Ślady po drugiej stronie", ["Pokój dziecka. Dwa łóżka. Jedno nigdy nie było używane, ale ktoś je codziennie ściele.", "Ściana pełna kresek. Tak liczy się dni. Kreski kończą się w noc, kiedy spadła gwiazda, i zaczynają od nowa.", "Lustro w lustrze. Podnosisz rękę. Odbicie podnosi ją odrobinę wcześniej."]), wrog("odbity", 6)], "„To nie jest potwór” mówi Bogna. „To ktoś, komu nikt nie powiedział dzień dobry.”"],
+    ["Zanim stłucze się niebo", "Odłamki tkwią w tafli jak drzazgi i lustro pęka. Jeśli pęknie całe, nie będzie już z kim rozmawiać. Wyjmij je i idź tam.", [odlamek("tafla"), wrog("zwierciadlany", 4)]]],
 };
 const ZADANIA = Object.keys(LOCHY).flatMap((id) => {
   const l = LOCHY[id], boss = PRZECIWNICY[bossLochu(id)].nazwa;

@@ -90,7 +90,7 @@ function kepka(kwiat) {
   for (const [nazwa, dane] of [["position", p], ["normal", n], ["color", k]]) g.setAttribute(nazwa, new THREE.Float32BufferAttribute(dane, 3));
   return g;
 }
-const BARWY_KWIATOW = { poludnie: ["#ffffff", "#ffd84a", "#ff7a8a", "#8a9aff", "#e08aff"], polnoc: ["#ffffff", "#a8c8ff"], zaswiaty: ["#e0a8ff", "#ff9ad8", "#a8fff0"], gwiazdy: ["#ffe9a0", "#8ff0ff"] };
+const BARWY_KWIATOW = { poludnie: ["#ffffff", "#ffd84a", "#ff7a8a", "#8a9aff", "#e08aff"], polnoc: ["#ffffff", "#a8c8ff"], zaswiaty: ["#e0a8ff", "#ff9ad8", "#a8fff0"], gwiazdy: ["#ffe9a0", "#8ff0ff"], glebia: ["#ff9ab0", "#ffd86a", "#8ff0ff"] };
 // Trawa powstaje kawałkami tylko w pobliżu bohatera, a dalekie kawałki znikają.
 function lan(i, j) {
   const los = losowanie(i * 7919 + j * 104729 + 17), B = ZIELEN.kawalek, trawa = [], kwiaty = [], kolor = new THREE.Color(), gestosc = ZIELEN.gestosc * (ustawienia.prosto ? 0.5 : 1);

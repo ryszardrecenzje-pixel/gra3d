@@ -4,7 +4,7 @@ const DOBA = 14 * 60 / 24; // sekund prawdziwego czasu na godzinę w grze (noc m
 const NOC = { poduszka: 5, poziom: 2, sila: 1.25, coIle: [34, 60], maks: 4 };
 const POGODY = {
   poludnie: { ladnie: 5, chmury: 2, deszcz: 2, burza: 1 }, polnoc: { ladnie: 3, chmury: 2, zamiec: 2 },
-  zaswiaty: { ladnie: 3, mgla: 2 }, gwiazdy: { ladnie: 3, deszczGwiazd: 2 },
+  zaswiaty: { ladnie: 3, mgla: 2 }, gwiazdy: { ladnie: 3, deszczGwiazd: 2 }, glebia: { ladnie: 4, mgla: 1 },
 };
 const OPIS_POGODY = { ladnie: "", chmury: "☁️", deszcz: "🌧️", burza: "⛈️", zamiec: "🌨️", mgla: "🌫️", deszczGwiazd: "🌠" };
 const ZACHMURZENIE = { chmury: 0.45, deszcz: 0.75, burza: 1, zamiec: 0.8, mgla: 0.6 };
@@ -16,7 +16,7 @@ const opisPory = () => { const h = Math.floor(postac.godzina), m = Math.floor((p
 
 // ---------- Światło ----------
 
-const K1 = new THREE.Color(), K2 = new THREE.Color(), KSIEZYC = new THREE.Color("#9fb8ff"), ZORZA = new THREE.Color("#ff9a5a"), SZARY = new THREE.Color("#8b97a3"), NOCNE_NIEBO = { poludnie: "#101a38", polnoc: "#141f3e", zaswiaty: "#1e1440", gwiazdy: "#0b0c22" };
+const K1 = new THREE.Color(), K2 = new THREE.Color(), KSIEZYC = new THREE.Color("#9fb8ff"), ZORZA = new THREE.Color("#ff9a5a"), SZARY = new THREE.Color("#8b97a3"), NOCNE_NIEBO = { poludnie: "#101a38", polnoc: "#141f3e", zaswiaty: "#1e1440", gwiazdy: "#0b0c22", glebia: "#082436" };
 function oswietlSwiat() {
   if (miejsce.rodzaj !== "kraina") return;
   const k = KLIMATY[miejsce.kraina], h = wGrze ? postac.godzina : 11, d = jasnosc(h), c1 = pogoda.chmury, blysk = pogoda.blysk > 0 ? 1.6 : 0;

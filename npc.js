@@ -62,7 +62,7 @@ function rzeczObok() {
 const opisNagrody = (n) => `${liczba(n.doswiadczenie)} doświadczenia, ${liczba(n.zloto)} złota`;
 function rozmowaSoltys() {
   const z = obecneZadanie();
-  if (!z) return pokazRozmowe("Sołtys Bogna", ["„Zrobiło się cicho. Ale to dobra cisza, taka, w której słychać ptaki. Dziękuję ci za wszystko.”", el("p", "Opowieść jest skończona. Zostały ekstremalne lochy, zlecenia tropicielki i klasy premium.")], []);
+  if (!z) return pokazRozmowe("Sołtys Bogna", ["„Zrobiło się cicho. Ale to dobra cisza, taka, w której słychać ptaki i dzwony. Dziękuję ci za wszystko.”", el("p", "Opowieść jest skończona. Zostały ekstremalne lochy, zlecenia tropicielki i klasy premium.")], []);
   if (!krainaOtwarta(krainaLochu(z.strefa)) || krainaLochu(z.strefa) !== miejsce.kraina) {
     const k = krainaLochu(z.strefa);
     return pokazRozmowe("Sołtys Bogna", [`„Tu już sobie poradzimy. Teraz potrzebują cię gdzie indziej: ${KRAINY[k]}, miasto ${MIASTA[k]}. Przewoźnik Milan cię tam zabierze.”`], []);

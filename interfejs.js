@@ -177,7 +177,7 @@ function nazwaMiejsca() {
   return s ? `${LOCHY[s.id].nazwa}, poziom ${s.poziom}–${s.poziom + 4}` : `${KRAINY[miejsce.kraina]}: dzicz`;
 }
 
-const BARWY_MAPY = { poludnie: "#5f8a42", polnoc: "#c8d6e0", zaswiaty: "#7a6a90", gwiazdy: "#30346a" };
+const BARWY_MAPY = { poludnie: "#5f8a42", polnoc: "#c8d6e0", zaswiaty: "#7a6a90", gwiazdy: "#30346a", glebia: "#2a7a84" };
 // Plan piętra: jasne to, co odkryte, a z kupioną mapą także zarys reszty.
 let plotnoPlanu = null;
 function rysujPlanLabiryntu(p, rozmiar, skala, X, Z, opisy) {
