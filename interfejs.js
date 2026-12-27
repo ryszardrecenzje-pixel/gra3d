@@ -59,9 +59,12 @@ function rysujWarstwe(dt) {
     const e = naEkran(w.x, w.y + (w.rodzaj === "odlamek" ? 3.7 : 2.05) * w.skala, w.z);
     if (!e) continue;
     const s = w.rodzaj === "elita" ? 74 : 50, r = w.poziom - postac.poziom;
-    if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom} ${ikonyCech(w)}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
+    if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom} ${w.rola ? ROLE[w.rola].ikona : ""}${ikonyCech(w)}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
     pasek(p, e[0], e[1], s, 5, w.zycie / w.maks, w.trucizna > 0 ? "#8fd84a" : w.rodzaj === "elita" ? "#ff9a3a" : "#e0483c");
   }
+  const krysztal = miejsce.komnata?.krysztal;
+  if (krysztal?.zycie > 0) { const e = naEkran(krysztal.x, 3.6, krysztal.z); if (e) { podpis(p, "Kryształ", e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 70, 6, krysztal.zycie / krysztal.maks, "#5fc8ff"); } }
+  for (const x of [miejsce.portal, miejsce.portal2]) if (x?.dokad) { const e = naEkran(x.x, 3.8, x.z), o = RODZAJE_KOMNAT[x.dokad]; if (e) podpis(p, `${o.ikona} ${o.nazwa}`, e[0], e[1], "#ffe8b0", 14); }
   if (sluga) { const e = naEkran(sluga.x, sluga.y + 2.1, sluga.z); if (e) pasek(p, e[0], e[1], 46, 4, sluga.zycie / sluga.maks, "#5fe08a"); }
   for (const n of napisy) {
     n.t += dt;
@@ -134,7 +137,8 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   p.setTransform(g, 0, 0, g, 0, 0);
   const kolo = (x, z, r, kolor) => { p.fillStyle = kolor; p.beginPath(); p.arc(X(x), Z(z), r, 0, 7); p.fill(); };
   p.fillStyle = "#17131f"; p.fillRect(0, 0, rozmiar, rozmiar);
-  kolo(0, 0, miejsce.granica * skala, wyprawa ? LOCHY[wyprawa.loch].podloga : BARWY_MAPY[miejsce.kraina]);
+  if (miejsce.odcinki) { p.strokeStyle = LOCHY[wyprawa.loch].podloga; p.lineCap = "round"; for (const [x1, z1, x2, z2, r] of miejsce.odcinki) { p.lineWidth = r * 2 * skala; p.beginPath(); p.moveTo(X(x1), Z(z1)); p.lineTo(X(x2) + 0.01, Z(z2)); p.stroke(); } }
+  else kolo(0, 0, miejsce.granica * skala, BARWY_MAPY[miejsce.kraina]);
   p.strokeStyle = "#b89a6a"; p.lineWidth = Math.max(2, 4 * skala);
   for (const s of miejsce.strefy) { p.beginPath(); p.moveTo(X(0), Z(0)); p.lineTo(X(s.x), Z(s.z)); p.stroke(); }
   for (const s of miejsce.strefy) kolo(s.x, s.z, SWIAT.strefa * skala, LOCHY[s.id].podloga);
@@ -146,7 +150,8 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   for (const w of wrogowie) if (!w.martwy && !opisy) kolo(w.x, w.z, ["boss", "elita", "odlamek"].includes(w.rodzaj) ? 3.5 : 2, w.rodzaj === "odlamek" ? "#c08aff" : "#ff5a4a");
   if (opisy) for (const s of miejsce.strefy) { podpis(p, LOCHY[s.id].nazwa, X(s.x), Z(s.z) - 6, "#ffffff", 13); podpis(p, `poziom ${s.poziom}`, X(s.x), Z(s.z) + 10, s.poziom > postac.poziom + 3 ? "#ff9a8a" : "#a8ffb8", 12, 400); if (postac.ukonczone[s.id]) podpis(p, "✔", X(s.x), Z(s.z) + 27, "#ffe08a", 14); }
   if (opisy) podpis(p, MIASTA[miejsce.kraina], X(0), Z(0) + 4, "#ffffff", 13);
-  if (miejsce.portal) kolo(miejsce.portal.x, miejsce.portal.z, 4, "#ffffff");
+  for (const x of [miejsce.portal, miejsce.portal2]) if (x) kolo(x.x, x.z, 4, "#ffffff");
+  if (miejsce.skrzynia && !miejsce.skrzynia.otwarta) kolo(miejsce.skrzynia.x, miejsce.skrzynia.z, 3.5, "#ffd24a");
   p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-bohater.kat + Math.PI); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
 }
 

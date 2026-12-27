@@ -89,15 +89,20 @@ function slup(x, z, styl, r = 1) {
 // Czerwone pole ostrzega przed ciosem wroga. Wypełnia się, a gdy się zapełni, cios spada.
 function rysujOstrzezenie(o) {
   const g = new THREE.Group(), mat = (krycie) => new THREE.MeshBasicMaterial({ color: "#ff2a1c", transparent: true, opacity: krycie, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
-  const ksztalt = o.ksztalt === "linia" ? new THREE.PlaneGeometry(o.szer, o.dl).rotateX(-Math.PI / 2).translate(0, 0, o.dl / 2) : new THREE.CircleGeometry(o.r, 32).rotateX(-Math.PI / 2);
+  const ksztalt = o.ksztalt === "stozek" ? new THREE.CircleGeometry(o.r, 28, Math.PI / 2 - o.luk, o.luk * 2).rotateX(-Math.PI / 2).scale(1, 1, -1) : o.ksztalt === "pierscien" ? new THREE.RingGeometry(Math.max(0.01, o.r1), o.r, 40).rotateX(-Math.PI / 2) : o.ksztalt === "linia" ? new THREE.PlaneGeometry(o.szer, o.dl).rotateX(-Math.PI / 2).translate(0, 0, o.dl / 2) : new THREE.CircleGeometry(o.r, 32).rotateX(-Math.PI / 2);
   const tlo = new THREE.Mesh(ksztalt, mat(0.22)), srodek = new THREE.Mesh(ksztalt, mat(0.4));
   srodek.position.y = 0.02;
   g.add(tlo, srodek);
-  if (o.ksztalt !== "linia") g.add(new THREE.Mesh(new THREE.RingGeometry(o.r * 0.95, o.r, 36).rotateX(-Math.PI / 2), mat(0.8)));
+  // Miejsca bezpieczne świecą na zielono.
+  const zielony = () => new THREE.MeshBasicMaterial({ color: "#4dff9a", transparent: true, opacity: 0.55, depthWrite: false, depthTest: true, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  for (const s of o.schrony || []) { const m = new THREE.Mesh(new THREE.CircleGeometry(s.r, 28).rotateX(-Math.PI / 2), zielony()); m.position.set(s.x - o.x, 0.06, s.z - o.z); g.add(m); }
+  for (const k of o.zaslony || []) { const L = DLUGOSC_CIENIA, m = new THREE.Mesh(new THREE.BufferGeometry(), zielony()), p = k.r + 0.25, q = p + L * 0.12; m.geometry.setAttribute("position", new THREE.Float32BufferAttribute([-p, 0, 0, p, 0, 0, q, 0, L, -p, 0, 0, q, 0, L, -q, 0, L], 3)); m.position.set(k.x - o.x, 0.06, k.z - o.z); m.rotation.y = katDo(o, k); g.add(m); }
+  if (o.ksztalt === "kolo") g.add(new THREE.Mesh(new THREE.RingGeometry(o.r * 0.95, o.r, 36).rotateX(-Math.PI / 2), mat(0.8)));
   g.position.set(o.x, miejsce.wysokosc(o.x, o.z) + 0.16, o.z);
   g.rotation.y = o.kat || 0;
   scena.add(g);
-  o.wypelnij = (u) => (o.ksztalt === "linia" ? srodek.scale.set(1, 1, Math.max(0.01, u)) : srodek.scale.setScalar(Math.max(0.01, u)));
+  if (o.ksztalt === "pierscien") o.wypelnij = (u) => { srodek.material.opacity = 0.1 + u * 0.45; };
+  else o.wypelnij = (u) => (o.ksztalt === "linia" ? srodek.scale.set(1, 1, Math.max(0.01, u)) : srodek.scale.setScalar(Math.max(0.01, u)));
   o.usun = () => { scena.remove(g); g.traverse((x) => { x.geometry?.dispose(); x.material?.dispose(); }); };
 }
 

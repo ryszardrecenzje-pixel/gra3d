@@ -15,7 +15,7 @@ function ruszNaWyprawe(id, r) {
 }
 // opis: { loch, rozmiar } oraz koszmar, tytan, otchlan albo wyzwanie (osobne pliki).
 function zacznijWyprawe(opis) {
-  wyprawa = { komnata: 0, koszmar: 0, stan: "walka", poczatek: czasGry, ...opis };
+  wyprawa = { komnata: 0, koszmar: 0, stan: "walka", poczatek: czasGry, ziarno: opis.wyzwanie ? Number(opis.wyzwanie.plan.dzien.replace(/\D/g, "")) % 9973 : losuj(1, 9999), ...opis };
   przeliczPostac();
   wejdzDoKomnaty();
 }
@@ -43,34 +43,59 @@ function wejdzDoKomnaty() {
   const { loch, rozmiar, komnata, koszmar, tytan, otchlan, wyzwanie } = wyprawa, r = ROZMIARY[rozmiar], t = trescKomnaty(), poziom = poziomWyprawy();
   const sila = otchlan || wyzwanie ? 1 : tytan ? LOWY.sila : (r.sila[0] + (r.sila[1] - r.sila[0]) * komnata / (r.komnaty - 1)) * (koszmar ? KOSZMAR.sila : 1);
   posprzatajWalke();
-  zbudujKomnate(loch, wyprawa.tajny ? 99 : komnata);
+  const uklad = wybierzUklad(t), rodzaj = rodzajKomnaty(t), u = zbudujKomnate(loch, wyprawa.tajny ? 99 : wyprawa.ziarno + komnata, uklad), pierwsza = u.grupy[0], glowna = u.grupy.at(-1);
+  if (rodzaj === "kapliczka") t.ids = [];
+  if (rodzaj === "skarbiec") { t.skrzynia = true; t.ids = []; t.elitaSkarbu = mieszkancy(loch).at(-1); }
   ustawDrobinki([MOTYWY[loch].pochodnie, 0.2, -0.5]);
-  postawBohatera(0, 18, Math.PI);
+  postawBohatera(...u.we, katDo({ x: u.we[0], z: u.we[1] }, { x: pierwsza[0], z: pierwsza[1] }));
+  Object.assign(widok, { x: bohater.x, z: bohater.z });
   if (klasa() === KLASY.nekromanta && premia("slugaZycie") >= 0.3) przywolajSluge();
-  const dodaj = (id, i, n, opcje) => { const a = i * 6.28 / n; return dodajWroga(id, Math.cos(a) * (n > 1 ? 4 : 0), -5 + Math.sin(a) * 4, poziom, { sila, ...opcje }); };
+  // Grupa dzieli się: pierwsza połowa czeka bliżej wejścia, reszta głębiej.
+  const dodaj = (id, i, n, opcje) => {
+    const blizej = u.grupy.length > 1 && !t.elita && i < n / 2, [gx, gz] = blizej ? pierwsza : glowna, a = i * 6.28 / n, d = n > 1 ? 3 : 0, w = dodajWroga(id, gx + Math.cos(a) * d, gz + Math.sin(a) * d, poziom, { sila, ...opcje });
+    wypchnij(w, 0.8); w.domX = w.x; w.domZ = w.z; w.gromada = blizej ? "a" : "b";
+    return w;
+  };
   (t.ids || []).forEach((id, i, l) => dodaj(id, i, l.length, {}));
   if (t.elita) { const w = dodaj(t.elita, 0, 1, { rodzaj: "elita" }); w.nazwa = "Strażnik: " + PRZECIWNICY[t.elita].nazwa; w.straznik = true; }
   if (t.boss) { const w = dodaj(t.boss, 0, 1, { rodzaj: "boss", sila: sila * (wyprawa.tajny ? 1.15 : 1) }); if (!tytan) oglos(w.nazwa, wyprawa.tajny ? LOCHY[loch].tajny.plotka : otchlan ? `Strażnik ${komnata + 1}. piętra` : "Boss lochu"); }
-  if (t.skrzynia) { const model = zbudujModel("skrzynia", ["skrzynia", {}], 1.2); model.grupa.position.set(0, 0, -15); scena.add(model.grupa); miejsce.skrzynia = { x: 0, z: -15, model }; miejsce.grupa.add(model.grupa); dodajPrzeszkode(0, -15, 0.9); }
-  if (!wyprawa.tajny && !tytan && !wyzwanie && komnata % 5 === 1) postawWydarzenie(12, 2, poziom, loch);
+  if (t.elitaSkarbu) dodaj(t.elitaSkarbu, 0, 1, { rodzaj: "elita" });
+  if (t.skrzynia) postawSkrzynie(...u.skrzynia);
+  if (!wyprawa.tajny && !tytan && !wyzwanie && komnata % 5 === 1) postawWydarzenie(...u.wydarzenie, poziom, loch);
+  miejsce.silaKomnaty = sila;
+  urzadzKomnate(rodzaj, u, poziom, sila);
+  if (RODZAJE_KOMNAT[rodzaj].opis) oglos(`${RODZAJE_KOMNAT[rodzaj].ikona} ${RODZAJE_KOMNAT[rodzaj].nazwa}`, RODZAJE_KOMNAT[rodzaj].opis);
   wyprawa.stan = "walka";
   zapamietajWyprawe();
   odswiezZadania();
 }
 
+function postawSkrzynie(x, z) {
+  if (miejsce.skrzynia && !miejsce.skrzynia.otwarta) return;
+  const model = zbudujModel("skrzynia", ["skrzynia", {}], 1.2);
+  model.grupa.position.set(x, 0, z); model.grupa.rotation.y = katDo({ x, z }, { x: 0, z: 0 });
+  miejsce.grupa.add(model.grupa);
+  miejsce.skrzynia = { x, z, model };
+  dodajPrzeszkode(x, z, 0.9);
+}
 function ruszWyprawe(dt) {
+  ruszKomnate(dt);
   if (miejsce.skrzynia?.otwarta && miejsce.skrzynia.kat < 1.6) { miejsce.skrzynia.kat += dt * 4; miejsce.skrzynia.model.czesci.wieko.rotation.x = -miejsce.skrzynia.kat; }
   if (wyprawa.stan === "walka" && !wrogowie.some((w) => !w.martwy)) komnataCzysta();
-  if (wyprawa.stan === "portal" && !bohater.martwy && Math.hypot(bohater.x - miejsce.portal.x, bohater.z - miejsce.portal.z) < 1.6) {
-    if (miejsce.portal.koniec) return wrocDoKrainy();
+  const wPortalu = wyprawa.stan === "portal" && !bohater.martwy && [miejsce.portal, miejsce.portal2].find((p) => p && Math.hypot(bohater.x - p.x, bohater.z - p.z) < 1.6);
+  if (wPortalu) {
+    if (wPortalu.koniec) return wrocDoKrainy();
     wyprawa.komnata++;
+    wyprawa.wybrana = wPortalu.dokad || null;
     wejdzDoKomnaty();
   }
 }
 function komnataCzysta() {
   const { loch, rozmiar, komnata, tytan, otchlan, wyzwanie } = wyprawa, ostatnia = komnata >= ileKomnat() - 1, zwykly = !tytan && !otchlan && !wyzwanie;
+  if (!miejsce.portal && !komnataSkonczona()) return;
   wyprawa.stan = "portal";
   if (miejsce.portal) return; // po zasadzce z wydarzenia portal już stoi
+  nagrodaKomnaty();
   if (otchlan) koniecPietra();
   if (wyzwanie) komnataWyzwania();
   if (tytan) pokonanyTytan();
@@ -82,11 +107,16 @@ function komnataCzysta() {
   } else if (wyprawa.tajny) wyprawa.czekaTajny = false;
   const koniec = ostatnia && !wyprawa.czekaTajny;
   if (wyprawa.czekaTajny) { wyprawa.komnata--; oglos("Coś jeszcze oddycha w ciemności", "Portal prowadzi głębiej. Czeka tam ktoś ukryty."); }
-  const b2 = new Bryla(), s = new Bryla(), kolor = koniec ? "#8affb0" : wyprawa.czekaTajny ? "#ff6a8a" : MOTYWY[loch].pochodnie;
-  b2.dodaj(walec(1.7, 1.9, 0.25, 12), "#7a7688", [0, 0.1, 0]);
-  s.dodaj(kolko(1.5, 0.12, Math.PI * 2, 18), kolor, [0, 1.8, 0]).dodaj(new THREE.CircleGeometry(1.4, 18), kolor, [0, 1.8, 0]);
-  dodajBryle(b2, s, 0, -8);
-  miejsce.portal = { x: 0, z: -8, koniec };
+  const kolor = koniec ? "#8affb0" : wyprawa.czekaTajny ? "#ff6a8a" : MOTYWY[loch].pochodnie, [px, pz] = UKLADY[miejsce.uklad].wy, dwa = koniec || ostatnia ? null : rozwidlenie();
+  const postaw = (x, barwa1, dane) => {
+    const b2 = new Bryla(), s = new Bryla();
+    b2.dodaj(walec(1.7, 1.9, 0.25, 12), "#7a7688", [0, 0.1, 0]);
+    s.dodaj(kolko(1.5, 0.12, Math.PI * 2, 18), barwa1, [0, 1.8, 0]).dodaj(new THREE.CircleGeometry(1.4, 18), barwa1, [0, 1.8, 0]);
+    dodajBryle(b2, s, x, pz);
+    return { x, z: pz, ...dane };
+  };
+  if (dwa) { miejsce.portal = postaw(px - 2.6, "#ff9a6a", { dokad: dwa[0] }); miejsce.portal2 = postaw(px + 2.6, "#8ad8ff", { dokad: dwa[1] }); oglos("Rozwidlenie", dwa.map((d) => `${RODZAJE_KOMNAT[d].ikona} ${RODZAJE_KOMNAT[d].nazwa}`).join("  albo  ")); }
+  else miejsce.portal = postaw(px, kolor, { koniec });
   zagrajDzwiek("skrzynia");
   odswiezZadania();
 }

@@ -122,14 +122,14 @@ const MATERIAL_TERENU = dopisz(new THREE.MeshStandardMaterial({ vertexColors: tr
   s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float naga; varying float vNaga; varying vec2 vXZ;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvNaga = naga; vXZ = position.xz;");
   s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vNaga; varying vec2 vXZ; uniform vec2 konceDrog[5];${WYPUKLOSC_GLSL} float wysTeren; uniform sampler2D wzor; uniform vec3 barwaDrogi, barwaBruku;`).replace("#include <color_fragment>", `#include <color_fragment>
   vec4 a = texture2D(wzor, vXZ / ${POWTORZENIE.toFixed(1)}), d = texture2D(wzor, vXZ.yx / 31.7 + .3);
-  vec3 baza = diffuseColor.rgb, kol = mix(mix(baza, baza * vec3(1.22, 1.02, .72), smoothstep(.45, .75, d.a)) * (.3 + 1.2 * a.r) * (.66 + .6 * d.a), baza * (.45 + 1.05 * a.g) * (.75 + .5 * d.a), vNaga);
+  vec3 baza = diffuseColor.rgb, kol = mix(mix(baza, baza * vec3(1.22, 1.02, .72), smoothstep(.45, .75, d.a)) * (.3 + 1.2 * a.r) * (.66 + .6 * d.a), baza * (.45 + 1.05 * a.g) * (.75 + .5 * d.a), min(vNaga, 1.));
   float odDrogi = 99.;
   for (int i = 0; i < 5; i++) { vec2 q = konceDrog[i]; odDrogi = min(odDrogi, length(vXZ - q * clamp(dot(vXZ, q) / max(dot(q, q), .01), 0., 1.))); }
   odDrogi += sin(vXZ.x * .35) * cos(vXZ.y * .41) * .7;
-  float dr = smoothstep(.3, .62, 1. - smoothstep(.9, 3.7, odDrogi) + (d.a - .5) * .7 + (a.g - .5) * .5), br = smoothstep(.4, .56, 1. - smoothstep(15.5, 21., length(vXZ)) + (d.a - .5) * .35 + (a.b - .4) * .25);
+  float dr = smoothstep(.3, .62, 1. - smoothstep(.9, 3.7, odDrogi) + (d.a - .5) * .7 + (a.g - .5) * .5), br = smoothstep(.4, .56, (vNaga > 1.5 ? .72 : 1. - smoothstep(15.5, 21., length(vXZ))) + (d.a - .5) * (vNaga > 1.5 ? .75 : .35) + (a.b - .4) * .25);
   kol = mix(kol, barwaDrogi * (.42 + 1.05 * a.g) * (1. - .22 * smoothstep(.45, 0., abs(abs(odDrogi) - .95))) * (.8 + .4 * d.a), dr);
   diffuseColor.rgb = mix(kol, barwaBruku * (.12 + 1.15 * a.b) * (.78 + .45 * d.a), br);
-  wysTeren = mix(mix(a.r * .02, a.g * .045, max(vNaga, dr)), a.b * .07, br);`).replace("#include <normal_fragment_maps>", "normal = wypukla(normal, -vViewPosition, wysTeren);");
+  wysTeren = mix(mix(a.r * .02, a.g * .045, max(min(vNaga, 1.), dr)), a.b * .07, br);`).replace("#include <normal_fragment_maps>", "normal = wypukla(normal, -vViewPosition, wysTeren);");
 });
 
 const WIATR = (sila) => `

@@ -130,10 +130,11 @@ function wypchnij(o, r) {
     const dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz) || 0.01, min = pr + r;
     if (d < min) { o.x = x + dx / d * min; o.z = z + dz / d * min; }
   }
+  if (miejsce.odcinki) return pilnujMurow(o, r);
   const d = Math.hypot(o.x, o.z), granica = miejsce.granica - r;
   if (d > granica) { o.x *= granica / d; o.z *= granica / d; }
 }
-const wolneMiejsce = (x, z, r) => Math.hypot(x, z) < miejsce.granica - r && !(miejsce.przeszkody.get(kluczKratki(x, z)) || []).some(([a, b2, pr]) => Math.hypot(a - x, b2 - z) < pr + r);
+const wolneMiejsce = (x, z, r) => (miejsce.odcinki ? wnetrze(x, z)[0] > r : Math.hypot(x, z) < miejsce.granica - r) && !(miejsce.przeszkody.get(kluczKratki(x, z)) || []).some(([a, b2, pr]) => Math.hypot(a - x, b2 - z) < pr + r);
 
 // ---------- Kraina ----------
 
@@ -452,40 +453,3 @@ function urzadzPlac(k, ozdoby, los, przyDrodze) {
 }
 // Strużka wody spadająca z górnej misy.
 const rurkaWody = () => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.05, 0.4), new THREE.Vector3(0, -1.7, 0.6)), 8, 0.025, 5);
-
-// ---------- Komnata lochu ----------
-
-function zbudujKomnate(id, numer) {
-  usunMiejsce();
-  const m = MOTYWY[id], los = losowanie(numer * 71 + LOCHY[id].poziom * 13 + 3), grupa = new THREE.Group(), podloga = new THREE.Color(LOCHY[id].podloga), R = 23;
-  miejsce = { rodzaj: "loch", loch: id, kraina: krainaLochu(id), grupa, strefy: [], przeszkody: new Map(), wysokosc: () => 0, granica: R - 0.6, doZwolnienia: [], bramy: [], npc: [] };
-  const ciemne = podloga.clone().multiplyScalar(0.16).getStyle();
-  ustawKlimat({ niebo: ciemne, mgla: [26, 62], swiatlo: [barwa(LOCHY[id].podloga, "#ffffff", 0.55).getStyle(), "#3a3044", 1.15], slonce: [barwa(m.pochodnie, "#ffffff", 0.55).getStyle(), 1.7] }, true);
-  const b2 = new Bryla(), kamien = barwa(podloga, "#2a2634", 0.35);
-  // Bruk pośrodku, goła ziemia z gruzem przy ścianach i mur dookoła.
-  const p = new THREE.CircleGeometry(R + 2, 48).rotateX(-Math.PI / 2), n = p.attributes.position.count, ziemia = podloga.clone().multiplyScalar(0.75);
-  p.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [ziemia.r, ziemia.g, ziemia.b]).flat(), 3));
-  p.setAttribute("naga", new THREE.Float32BufferAttribute(new Array(n).fill(1), 1));
-  WSPOLNE.konceDrog.value.forEach((v) => v.set(0, 0));
-  WSPOLNE.bruk.value.copy(podloga).multiplyScalar(1.25);
-  const posadzka = new THREE.Mesh(p, MATERIAL_TERENU);
-  posadzka.receiveShadow = true;
-  miejsce.doZwolnienia.push(p);
-  grupa.add(posadzka);
-  for (let r = 0; r < 5; r++) for (let i = 0; i < 44; i++) {
-    const a = (i + (r % 2) * 0.5) * Math.PI / 22;
-    if (r > 2 && los() < (r - 2) * 0.33) continue; // górą mur jest wykruszony
-    b2.dodaj(kostka(3.3 + los() * 0.3, 0.94, 1.3 + los() * 0.5), kamien.clone().multiplyScalar(0.8 + los() * 0.4).getStyle(), [Math.sin(a) * (R + 0.9), 0.4 + r * 0.9, Math.cos(a) * (R + 0.9)], [0, a + (los() - 0.5) * 0.06, 0]);
-  }
-  for (let i = 0; i < 46; i++) { const a = los() * 6.3, d = R - 0.2 - los() ** 2 * 4, q = 0.12 + los() ** 2 * 0.5; b2.dodaj(glaz(q, i, 2), kamien.clone().multiplyScalar(0.85 + los() * 0.4).getStyle(), [Math.sin(a) * d, q * 0.25, Math.cos(a) * d], [los() * 3, los() * 3, 0]); }
-  dodajBryle(b2, null, 0, 0);
-  const ozdoby = paczkaOzdob();
-  for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.39; pochodnia(ozdoby, "k", Math.sin(a) * (R - 2.2), Math.cos(a) * (R - 2.2), m.pochodnie); }
-  for (const [rodzaj, ile, kolor] of m.ozdoby) for (let i = 0; i < Math.ceil(ile / 4); i++) {
-    const a = los() * 6.3, d = 9 + los() * 11, x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (Math.abs(x) > 4 && wolneMiejsce(x, z, 1.6)) ozdoby.dodaj("k", rodzaj, x, z, 0.7 + los() * 0.5, los() * 6.3, kolor);
-  }
-  if (m.kaluze) for (let i = 0; i < 3; i++) { const a = los() * 6.3, d = 8 + los() * 9; kaluza(Math.cos(a) * d, Math.sin(a) * d, 1 + los() * 1.4, m.kaluze); }
-  ozdoby.gotowe(grupa);
-  scena.add(grupa);
-}
