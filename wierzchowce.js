@@ -64,10 +64,10 @@ const tempoJazdy = () => (siedziNa ? siedziNa.w.tempo : 1.25);
 function ruszWierzchowca() {
   if (!siedziNa) return;
   if (miejsce.rodzaj !== "kraina" || bohater.martwy || bohater.wWalce || bohater.atak >= 0 || bohater.przewrot >= 0) return zsiadz();
-  const g = bohater.model.grupa, m = siedziNa.model, c1 = bohater.model.czesci, idzie = bohater.idzie, krok = Math.sin((czasGry + m.faza) * 10);
+  const g = bohater.model.grupa, m = siedziNa.model, c1 = bohater.model.czesci, idzie = bohater.idzie;
   m.grupa.position.copy(g.position); m.grupa.rotation.y = g.rotation.y;
   ruszModel(m, { t: czasGry, idzie: idzie * 0.9, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
-  g.position.y += siedziNa.w.siodlo - 0.62 + Math.abs(krok) * 0.06 * idzie;
+  g.position.y += siedziNa.w.siodlo - 0.62 + Math.sin((m.chod?.faza || 0) + 0.6) * 0.07 * idzie;
   if (c1.lydkaL) {
     c1.nogaL.rotation.set(-1.0, 0, 0.62); c1.nogaP.rotation.set(-1.0, 0, -0.62); c1.lydkaL.rotation.x = c1.lydkaP.rotation.x = 1.15;
     c1.korpus.rotation.x = 0.05 + idzie * 0.12; c1.spodnica?.scale.set(1.5, 0.7, 1.5);

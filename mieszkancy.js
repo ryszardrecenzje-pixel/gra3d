@@ -102,9 +102,7 @@ function ruszMieszkancow(dt) {
     if (!g.visible) continue;
     g.position.set(n.x, n.y, n.z);
     g.rotation.y = n.kat;
-    n.krok = (n.krok || 0) + dt * (n.predkosc / n.skala) * 0.42;
-    // Krok zależy od przebytej drogi, więc stopy się nie ślizgają.
-    ruszModel(n.model, { t: n.predkosc > 0.1 ? n.krok : czasGry * 0.6, idzie: Math.min(1, n.predkosc / 1.6), atak: -1, zamach: 0, pada: 0, przewrot: -1 });
+    ruszModel(n.model, { t: czasGry, idzie: Math.min(1, n.predkosc), atak: -1, zamach: 0, pada: 0, przewrot: -1 });
     ozyw(n);
   }
   ruszPtaki(miejsce.ptaki);

@@ -113,14 +113,39 @@ const materialBryl = (znika) => dopisz(new THREE.MeshStandardMaterial({ vertexCo
 });
 // Budynki i skały rozrzedzają się, gdy zasłaniają bohatera. Postacie i wrogowie nigdy.
 const MATERIAL = materialBryl(true), MATERIAL_POSTACI = materialBryl(false);
-const MATERIAL_TRAFIENIA = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+// Trafiona postać na chwilę się rozjaśnia, ale nadal widać jej kształt i kolory.
+const MATERIAL_TRAFIENIA = materialBryl(false);
+MATERIAL_TRAFIENIA.emissive.set("#ff9a78"); MATERIAL_TRAFIENIA.emissiveIntensity = 0.55;
 const MATERIAL_SWIATLA = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+
+// Posadzki lochów. Numer na liście plus 2 to wartość „naga”, a pierwsza wolna liczba za listą to skały za murami.
+const RODZAJE_POSADZEK = ["bruk", "plyty", "skala", "deski", "lod", "mech", "piasek", "blachy"];
+const POSADZKI_GLSL = `
+  float losP(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  // Zwraca barwę, a przez out: wysokość, ile jest posadzki (reszta to goła ziemia) i chropowatość.
+  vec3 posadzka(int rodzaj, vec4 a, vec4 d, vec3 baza, vec3 B, out float h, out float cala, out float chrop) {
+    float fw = fwidth(vXZ.x) + fwidth(vXZ.y); cala = 1.; chrop = 1.;
+    if (rodzaj == 0) { h = a.b * .07; cala = 0.; return B * (.12 + 1.15 * a.b) * (.78 + .45 * d.a); }
+    if (rodzaj == 1) { vec2 q = vXZ / 1.35; q.x += .5 * mod(floor(q.y), 2.); vec2 id = floor(q), f = abs(fract(q) - .5); float r = losP(id), szpara = smoothstep(.0, .035 + fw * .5, .5 - max(f.x, f.y) - .008 - a.g * .012);
+      float pek = r > .62 ? smoothstep(.0, .03 + fw * .1, abs(texture2D(wzor, vXZ / 11. + r * 7.).a - .5)) : 1.;
+      h = szpara * .05 + r * .02 + a.g * .012 + pek * .015; cala = 0.; return B * (.62 + .42 * r) * (.55 + .75 * a.g) * (.8 + .4 * d.a) * mix(.22, 1., szpara) * mix(.5, 1., pek); }
+    if (rodzaj == 2) { float n = texture2D(wzor, vXZ / 17.).a, zyla = smoothstep(.0, .05, abs(n - .5)); h = n * .45 + a.g * .07; return B * (.3 + .75 * a.g) * (.45 + .9 * n) * mix(.62, 1., zyla); }
+    if (rodzaj == 3) { float x = vXZ.x / .46, id = floor(x), z = vXZ.y / 3.4 + losP(vec2(id, 3.)) * 5., id2 = floor(z), r = losP(vec2(id, id2)); float sz = smoothstep(.0, .05 + fw, .5 - abs(fract(x) - .5)) * smoothstep(.0, .012 + fw * .2, .5 - abs(fract(z) - .5)); float sloj = texture2D(wzor, vec2(vXZ.x * .9 + r * 5., vXZ.y * .05 + r)).g;
+      h = sz * .03 + sloj * .02; chrop = .8; return mix(B, vec3(.3, .17, .09), .45) * (.55 + .5 * r) * (.45 + 1.1 * sloj) * mix(.2, 1., sz) * (.8 + .4 * d.a); }
+    if (rodzaj == 4) { float n = texture2D(wzor, vXZ / 13.).a, m = texture2D(wzor, vXZ.yx / 7. + .4).a, rysa = 1. - smoothstep(.0, .012 + fw * .1, min(abs(n - .5), abs(m - .53) + .004)); float snieg = smoothstep(.66, .84, d.a + a.g * .2); h = snieg * (.05 + a.g * .04); chrop = mix(.22, .95, snieg);
+      return mix(mix(B * vec3(.42, .62, .8), B * vec3(.7, .92, 1.05), n) + rysa * vec3(.22, .28, .3), vec3(.62, .68, .74) * (.75 + .4 * a.g), snieg); }
+    if (rodzaj == 5) { float zielen = smoothstep(.4, .6, d.a + (a.g - .5) * .3); h = mix(a.g * .05, a.r * .05 + .03, zielen); return mix(B * vec3(.95, .74, .5) * (.4 + a.g), B * vec3(.72, 1.08, .5) * (.25 + 1.25 * a.r), zielen); }
+    if (rodzaj == 6) { float fala = sin(vXZ.x * 3.1 + vXZ.y * 1.1 + d.a * 14.) * .5 + .5; h = fala * .035 + a.g * .012; return B * (.72 + .2 * fala + .25 * a.g) * (.8 + .35 * d.a); }
+    if (rodzaj == 7) { vec2 q = vXZ / 2.4, id = floor(q), f = abs(fract(q) - .5); float r = losP(id), sz = smoothstep(.0, .02 + fw * .4, .5 - max(f.x, f.y)), nit = 1. - smoothstep(.016, .024 + fw * .3, length(f - .42)), rdza = smoothstep(.5, .7, d.a + (a.g - .5) * .4); h = sz * .04 + nit * .03 + a.g * .006 * rdza; chrop = mix(.5, .95, rdza);
+      return mix(B * (.6 + .35 * r) * (.82 + .25 * a.g), vec3(.2, .09, .04) * (.5 + a.g), rdza * .6) * mix(.2, 1., sz) * (1. + nit * .5); }
+    float n = texture2D(wzor, vXZ / 19.).a; h = n * .5 + a.g * .06; return baza * .42 * (.35 + .7 * a.g) * (.4 + n);
+  }`;
 
 // Podłoże. naga: ile w tym miejscu gołej ziemi. Drogi i plac liczy karta graficzna, więc ich brzegi są gładkie.
 const MATERIAL_TERENU = dopisz(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }), "teren", (s) => {
   Object.assign(s.uniforms, { wzor: { value: MATERIAL_TERENU.wzor ||= fakturaPodloza() }, barwaDrogi: WSPOLNE.droga, barwaBruku: WSPOLNE.bruk, konceDrog: WSPOLNE.konceDrog });
   s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float naga; varying float vNaga; varying vec2 vXZ;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvNaga = naga; vXZ = position.xz;");
-  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vNaga; varying vec2 vXZ; uniform vec2 konceDrog[5];${WYPUKLOSC_GLSL} float wysTeren; uniform sampler2D wzor; uniform vec3 barwaDrogi, barwaBruku;`).replace("#include <color_fragment>", `#include <color_fragment>
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying float vNaga; varying vec2 vXZ; uniform vec2 konceDrog[5];${WYPUKLOSC_GLSL} float wysTeren, gladkosc = 1.; uniform sampler2D wzor; uniform vec3 barwaDrogi, barwaBruku;${POSADZKI_GLSL}`).replace("#include <color_fragment>", `#include <color_fragment>
   vec4 a = texture2D(wzor, vXZ / ${POWTORZENIE.toFixed(1)}), d = texture2D(wzor, vXZ.yx / 31.7 + .3);
   vec3 baza = diffuseColor.rgb, kol = mix(mix(baza, baza * vec3(1.22, 1.02, .72), smoothstep(.45, .75, d.a)) * (.3 + 1.2 * a.r) * (.66 + .6 * d.a), baza * (.45 + 1.05 * a.g) * (.75 + .5 * d.a), min(vNaga, 1.));
   float odDrogi = 99.;
@@ -129,7 +154,8 @@ const MATERIAL_TERENU = dopisz(new THREE.MeshStandardMaterial({ vertexColors: tr
   float dr = smoothstep(.3, .62, 1. - smoothstep(.9, 3.7, odDrogi) + (d.a - .5) * .7 + (a.g - .5) * .5), br = smoothstep(.4, .56, (vNaga > 1.5 ? .72 : 1. - smoothstep(15.5, 21., length(vXZ))) + (d.a - .5) * (vNaga > 1.5 ? .75 : .35) + (a.b - .4) * .25);
   kol = mix(kol, barwaDrogi * (.42 + 1.05 * a.g) * (1. - .22 * smoothstep(.45, 0., abs(abs(odDrogi) - .95))) * (.8 + .4 * d.a), dr);
   diffuseColor.rgb = mix(kol, barwaBruku * (.12 + 1.15 * a.b) * (.78 + .45 * d.a), br);
-  wysTeren = mix(mix(a.r * .02, a.g * .045, max(min(vNaga, 1.), dr)), a.b * .07, br);`).replace("#include <normal_fragment_maps>", "normal = wypukla(normal, -vViewPosition, wysTeren);");
+  wysTeren = mix(mix(a.r * .02, a.g * .045, max(min(vNaga, 1.), dr)), a.b * .07, br);
+  if (vNaga > 1.5) { float h, cala, chrop; vec3 pos = posadzka(int(vNaga - 1.5), a, d, baza, barwaBruku, h, cala, chrop); float ile = max(cala, br); vec3 ziemia = baza * (.45 + 1.05 * a.g) * (.75 + .5 * d.a); diffuseColor.rgb = mix(ziemia, pos, ile); wysTeren = mix(a.g * .045, h, ile); gladkosc = mix(1., chrop, ile); }`).replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness * gladkosc;").replace("#include <normal_fragment_maps>", "normal = wypukla(normal, -vViewPosition, wysTeren);");
 });
 
 const WIATR = (sila) => `

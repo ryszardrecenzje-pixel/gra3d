@@ -91,14 +91,17 @@ function zbudujKomnate(id, ziarno, uklad = "sala") {
   for (const [i, [x1, z1, x2, z2, r0]] of u.odc.entries()) {
     const r = r0 + (nadPrzepascia(i) ? 0.35 : 1.6), n = 40, dl = Math.hypot(x2 - x1, z2 - z1);
     for (const [x, z] of dl ? [[x1, z1], [x2, z2]] : [[x1, z1]]) for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n, c1 = (k + 1) * 2 * Math.PI / n; trojkat([x, z], [x + Math.sin(a) * r, z + Math.cos(a) * r], [x + Math.sin(c1) * r, z + Math.cos(c1) * r]); }
-    if (dl) { const nx = (z2 - z1) / dl * r, nz = -(x2 - x1) / dl * r; trojkat([x1 + nx, z1 + nz], [x2 + nx, z2 + nz], [x2 - nx, z2 - nz]); trojkat([x1 + nx, z1 + nz], [x2 - nx, z2 - nz], [x1 - nx, z1 - nz]); }
+    if (dl) { const nx = (z2 - z1) / dl * r, nz = -(x2 - x1) / dl * r; trojkat([x1 + nx, z1 + nz], [x2 - nx, z2 - nz], [x2 + nx, z2 + nz]); trojkat([x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x2 - nx, z2 - nz]); }
   }
+  const naPosadzce = poz.length / 3;
+  // Skaliste podłoże za murami, żeby poza komnatą nie było pustego tła.
+  if (!u.most) for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24, c1 = (k + 1) * Math.PI / 24, r = zasieg + 70; poz.push(0, -0.12, 0, Math.sin(a) * r, -0.12, Math.cos(a) * r, Math.sin(c1) * r, -0.12, Math.cos(c1) * r); }
   const p = new THREE.BufferGeometry(), n = poz.length / 3;
   p.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3));
   p.setAttribute("normal", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [0, 1, 0]).flat(), 3));
   p.setAttribute("uv", new THREE.Float32BufferAttribute(new Array(n * 2).fill(0), 2));
   p.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [ziemia.r, ziemia.g, ziemia.b]).flat(), 3));
-  p.setAttribute("naga", new THREE.Float32BufferAttribute(new Array(n).fill(2), 1)); // 2: bruk w całej komnacie, z ubytkami
+  p.setAttribute("naga", new THREE.Float32BufferAttribute(Array.from({ length: n }, (_, i) => 2 + (i < naPosadzce ? RODZAJE_POSADZEK.indexOf(m.posadzka || "bruk") : RODZAJE_POSADZEK.length)), 1)); // od 2 w górę: rodzaj posadzki
   const posadzka = new THREE.Mesh(p, MATERIAL_TERENU);
   posadzka.receiveShadow = true;
   miejsce.doZwolnienia.push(p);
@@ -130,6 +133,7 @@ function zbudujKomnate(id, ziarno, uklad = "sala") {
     dodajPrzeszkode(x, z, r);
   }
   for (const [x, z] of u.slupy) postawKolumne(b2, x, z, los, blok);
+  if (!u.most) for (let i = 0; i < 90; i++) { const a = los() * 6.3, d = Math.sqrt(los()) * (zasieg + 14), x = Math.cos(a) * d, z = Math.sin(a) * d; if (wnetrze(x, z)[0] < -3) b2.dodaj(glaz(0.5 + los() * 1.3, i, 3), blok(), [x, 0, z], [0, los() * 6, 0], [1.2, 0.6, 1]); }
   dodajBryle(b2, null, 0, 0);
   // Pochodnie przy ścianach i ozdoby z dala od ścieżek.
   const ozdoby = paczkaOzdob(), wazne = [u.we, u.wy, u.skrzynia, u.wydarzenie, ...u.grupy], wolno = (x, z, r) => wnetrze(x, z)[0] > r && wolneMiejsce(x, z, r) && wazne.every(([a, c1]) => Math.hypot(a - x, c1 - z) > 3.6);
@@ -148,7 +152,7 @@ function zbudujKomnate(id, ziarno, uklad = "sala") {
 // Kolumna zasłania przed wielkimi ciosami bossów i zatrzymuje pociski.
 function postawKolumne(b2, x, z, los, blok) {
   b2.dodaj(kostka(2.1, 0.5, 2.1), blok(), [x, 0.2, z]);
-  for (let w = 0; w < 5; w++) b2.dodaj(walec(0.8, 0.84, 0.86, 12), blok(), [x + (los() - 0.5) * 0.08, 0.85 + w * 0.84, z + (los() - 0.5) * 0.08], [0, los() * 6, 0]);
+  b2.dodaj(toczony([[0, 0.4], [0.98, 0.44], [0.98, 0.6], [0.84, 0.74], [0.8, 1], [0.79, 2.6], [0.72, 4.5], [0.86, 4.72], [0.92, 4.9], [0, 4.92]], 40, 0.045), blok(), [x, 0, z], [0, los() * 6, 0]);
   b2.dodaj(kostka(2, 0.4, 2), blok(), [x, 5.1, z], [0, los() * 0.2, 0]);
   dodajPrzeszkode(x, z, 0.95);
   miejsce.kolumny.push({ x, z, r: 0.95 });

@@ -534,88 +534,10 @@ function zbudujModel(klucz, wyglad, skala = 1) {
     czesci[nazwa] = w;
   }
   grupa.scale.setScalar(skala * (1 + (wyglad[1].wzrost || 0) * 0.045));
+  if (czesci.druga && !["piesci", "szpon"].includes(wyglad[1].bron) && KSZTALT_DRUGIEJ[wyglad[1].druga]) czesci.druga.userData.tarcza = true;
   return { grupa, srodek, czesci, bryly, rodzaj: wyglad[0], wyglad: wyglad[1], faza: Math.random() * 6 };
 }
 const blysnij = (model, biale) => { for (const m of model.bryly) m.material = biale ? MATERIAL_TRAFIENIA : MATERIAL_POSTACI; };
-
-// ruch: { t: czas, idzie: 0..1, atak: 0..1 albo -1, rodzaj: "ciecie" | "strzal" | "czar", ktory, zamach: 0..1, ogluszony, pada: 0..1, przewrot: 0..1 albo -1 }
-function ruszModel(model, r) {
-  const c1 = model.czesci, t = r.t + model.faza, krok = Math.sin(t * 10) * (model.wyglad.szata ? 0.42 : 0.7) * r.idzie, lata = ["nietoperz", "duch", "zywaKsiega", "wielkieOko"].includes(model.rodzaj);
-  const y = c1.korpus.userData.baza.y;
-  c1.korpus.position.y = y + (lata ? Math.sin(t * 2.4) * 0.12 : Math.abs(Math.sin(t * 10)) * 0.05 * r.idzie + Math.sin(t * 2) * 0.012);
-  c1.korpus.rotation.set((model.wyglad.garb || 0) * 0.12 + r.idzie * 0.1, 0, 0);
-  if (c1.glowa) c1.glowa.rotation.set(r.ogluszony ? 0.4 : 0, r.ogluszony ? Math.sin(t * 5) * 0.5 : Math.sin(t * 0.9) * 0.12, r.ogluszony ? Math.sin(t * 4) * 0.3 : 0);
-  if (c1.nogaL) {
-    const pajak = ["pajak", "skorpion"].includes(model.rodzaj);
-    c1.nogaL.rotation.set(pajak ? krok * 0.12 : krok, pajak ? krok * 0.3 : 0, 0);
-    c1.nogaP.rotation.set(pajak ? -krok * 0.12 : -krok, pajak ? -krok * 0.3 : 0, 0);
-    if (c1.nogaTL) { c1.nogaTL.rotation.x = -krok; c1.nogaTP.rotation.x = krok; }
-  }
-  if (c1.skrzydloL) {
-    const m = lata ? Math.sin(t * (model.rodzaj === "zywaKsiega" ? 8 : 13)) * 0.6 : Math.sin(t * 2.2) * 0.16 + 0.1;
-    c1.skrzydloL.rotation.z = m; c1.skrzydloP.rotation.z = -m;
-  }
-  if (c1.spodnica) c1.spodnica.scale.set(1 + Math.abs(krok) * 0.08, 1, 1 + Math.abs(krok) * 0.85);
-  if (c1.ogon) c1.ogon.rotation.set(0, Math.sin(t * 3.2) * 0.3, 0);
-  if (c1.plaszcz) c1.plaszcz.rotation.x = 0.1 + r.idzie * 0.45 + Math.sin(t * 3) * 0.05;
-  if (c1.rekaL) {
-    c1.rekaL.rotation.set(-krok * 0.7 - 0.12, 0, 0.1);
-    c1.rekaP.rotation.set(krok * 0.7 - 0.12, 0, -0.1);
-  }
-  if (c1.lydkaL) {
-    const f = Math.cos(t * 10) * r.idzie;
-    c1.lydkaL.rotation.x = 0.06 + Math.max(0, -f) * 1.15 + r.idzie * 0.12;
-    c1.lydkaP.rotation.x = 0.06 + Math.max(0, f) * 1.15 + r.idzie * 0.12;
-    c1.przedramieL.rotation.x = -0.28 - r.idzie * 0.65;
-    c1.przedramieP.rotation.x = -0.28 - r.idzie * 0.5;
-  }
-  if (c1.bron) c1.bron.rotation.set(0.6 + r.idzie * 0.4, 0, 0);
-  if (c1.luk) c1.luk.rotation.set(0.6, 0, 0);
-  const a = r.atak;
-  let przesuniecie = null;
-  if (c1.nogaL && c1.nogaL.rotation.z) c1.nogaL.rotation.z = c1.nogaP.rotation.z = 0;
-  if (c1.przedramieP && (r.zamach > 0 || a >= 0)) { c1.przedramieP.rotation.x = r.rodzaj === "strzal" && a >= 0 ? -0.9 + a * 0.6 : -0.35 * (1 - Math.max(0, a)); c1.przedramieL.rotation.x = r.rodzaj === "strzal" && a >= 0 ? 0 : -0.35; if (c1.bron) c1.bron.rotation.x = 0.35; }
-  if (r.zamach > 0) {
-    // Wróg zbiera się do ciosu.
-    c1.korpus.rotation.x -= r.zamach * 0.3;
-    if (c1.rekaP) c1.rekaP.rotation.x = -2.6 * r.zamach;
-    if (c1.rekaL && !c1.bron) c1.rekaL.rotation.x = -2.6 * r.zamach;
-    if (!c1.rekaP) model.srodek.position.z = -0.25 * r.zamach;
-  } else if (a >= 0) {
-    const machniecie = a < 0.3 ? a / 0.3 : 1 - (a - 0.3) / 0.7, f = Math.sin(Math.min(1, a * 1.15) * Math.PI);
-    if (r.rodzaj === "strzal") {
-      if (c1.rekaL) c1.rekaL.rotation.set(-1.5, 0, 0.05);
-      if (c1.rekaP) c1.rekaP.rotation.set(-1.45, a < 0.4 ? -0.3 - a : -0.3, 0);
-      if (c1.luk) c1.luk.rotation.x = 1.5;
-      c1.korpus.rotation.y = -0.35;
-    } else if (r.rodzaj === "czar") {
-      if (c1.rekaP) c1.rekaP.rotation.set(-1.2 - f * 1.1, 0, 0);
-      if (c1.rekaL) c1.rekaL.rotation.set(-0.8 - f * 1.4, 0, 0.3);
-      if (c1.bron) c1.bron.rotation.x = 0.9 - f * 0.6;
-    } else if (r.rodzaj === "wir") {
-      if (c1.rekaP) { c1.rekaP.rotation.set(-1.5, 0, -1.1); c1.rekaL.rotation.set(-1.5, 0, 1.1); }
-    } else {
-      const strona = r.ktory % 2 ? -1 : 1, reka = r.ktory % 2 && c1.druga && !c1.druga.userData.tarcza ? c1.rekaL : c1.rekaP;
-      c1.korpus.rotation.y = strona * (machniecie * 0.9 - 0.4) * 0.9;
-      c1.korpus.rotation.x += f * 0.2;
-      if (reka) reka.rotation.set(a < 0.3 ? -2.5 * machniecie : -2.5 + (a - 0.3) * 3.1, 0, 0);
-      if (!c1.rekaP) model.srodek.position.z = f * 0.45;
-    }
-  } else if (!c1.rekaP) model.srodek.position.z = 0;
-  model.srodek.rotation.set(0, r.rodzaj === "wir" && a >= 0 ? a * Math.PI * 4 : 0, 0);
-  model.srodek.position.y = 0;
-  if (r.pokaz && c1.rekaP && c1.nogaP) przesuniecie = wykonajRuch(r.pokaz, model, r);
-  if (c1.rekaP && c1.lydkaL) model.srodek.position.z = 0;
-  if (przesuniecie && !(r.przewrot >= 0)) { model.srodek.position.set(0, przesuniecie.y || 0, przesuniecie.z || 0); model.srodek.rotation.set(przesuniecie.rx || 0, przesuniecie.ry || 0, 0, "YXZ"); if (przesuniecie.rx) model.srodek.position.y += 0.9 * (1 - Math.cos(przesuniecie.rx)); }
-  if (r.przewrot >= 0) {
-    model.srodek.rotation.x = r.przewrot * Math.PI * 2;
-    model.srodek.position.y = Math.sin(r.przewrot * Math.PI) * 0.5 + 0.55 * (1 - Math.cos(r.przewrot * Math.PI * 2)) / 2;
-  }
-  if (r.pada > 0) {
-    model.srodek.rotation.x = -Math.min(1, r.pada * 2.2) * Math.PI / 2;
-    model.srodek.position.y = 0.15 * Math.min(1, r.pada * 2.2) - Math.max(0, r.pada - 0.6) * 1.8;
-  }
-}
 
 // Wygląd bohatera wynika z założonego sprzętu.
 const kolorSprzetu = (p) => barwa(TKANINY[p.typ] || STAL, BARWY_JAKOSCI[p.jakosc] || STAL, BARWY_JAKOSCI[p.jakosc] ? 0.2 : 0).getStyle();
@@ -636,6 +558,5 @@ function wygladBohatera(p) {
 }
 function modelBohatera(p, skala = 1) {
   const wyglad = wygladBohatera(p), m = zbudujModel("bohater|" + JSON.stringify(wyglad), wyglad, skala);
-  if (m.czesci.druga && !["piesci", "szpon"].includes(wyglad[1].bron) && KSZTALT_DRUGIEJ[wyglad[1].druga]) m.czesci.druga.userData.tarcza = true;
   return m;
 }

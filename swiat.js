@@ -16,23 +16,23 @@ const KLIMATY = {
 };
 // Ozdoby każdej strefy: [rodzaj, ile, barwa]. kaluze: kolor wody albo lawy.
 const MOTYWY = {
-  krypta: { ozdoby: [["nagrobek", 26, "#b8b4c4"], ["martwe", 9, "#ffffff"], ["kolumna", 6, "#a8a4b4"]], pochodnie: "#ffb35a" },
-  jaskinia: { ozdoby: [["grzyb", 22, "#c8b0e8"], ["skala", 14, "#8a907a"], ["kokon", 12, "#f0ecff"]], pochodnie: "#b8e08a" },
-  swiatynia: { ozdoby: [["kolumna", 16, "#a8d0d8"], ["krysztal", 8, "#6fd8f0"], ["trzcina", 26, "#ffffff"], ["krzak", 12, "#a8e0d0"]], kaluze: "#3f9fc0", pochodnie: "#8fe0ff" },
+  krypta: { posadzka: "plyty", ozdoby: [["nagrobek", 26, "#b8b4c4"], ["martwe", 9, "#ffffff"], ["kolumna", 6, "#a8a4b4"]], pochodnie: "#ffb35a" },
+  jaskinia: { posadzka: "skala", ozdoby: [["grzyb", 22, "#c8b0e8"], ["skala", 14, "#8a907a"], ["kokon", 12, "#f0ecff"]], pochodnie: "#b8e08a" },
+  swiatynia: { posadzka: "plyty", ozdoby: [["kolumna", 16, "#a8d0d8"], ["krysztal", 8, "#6fd8f0"], ["trzcina", 26, "#ffffff"], ["krzak", 12, "#a8e0d0"]], kaluze: "#3f9fc0", pochodnie: "#8fe0ff" },
   kuznia: { ozdoby: [["skala", 18, "#6a4a42"], ["kowadlo", 9, "#ffffff"], ["krysztal", 7, "#ff8a3c"]], kaluze: "#ff6a1c", pochodnie: "#ff7a2c" },
   twierdza: { ozdoby: [["kolumna", 14, "#7a5a64"], ["kosci", 14, "#ffffff"], ["martwe", 7, "#6a4a4a"]], kaluze: "#e0481c", pochodnie: "#ff8b5a" },
-  lodowiec: { ozdoby: [["krysztal", 22, "#a8e0ff"], ["skala", 10, "#c8dcec"]], pochodnie: "#a8e4ff" },
-  las: { ozdoby: [["martwe", 24, "#8a7a6a"], ["swierk", 16, "#8aa08a"], ["paproc", 26, "#ffffff"], ["grzyb", 12, "#d8e08a"]], pochodnie: "#d8ff9a" },
-  biblioteka: { ozdoby: [["ksiegi", 20, "#ffffff"], ["kolumna", 10, "#c8a47a"]], pochodnie: "#ffd28a" },
-  tron: { ozdoby: [["kolumna", 16, "#6a6290"], ["krysztal", 9, "#a890ff"], ["nagrobek", 10, "#7a7498"]], pochodnie: "#b8a8ff" },
-  wydmy: { ozdoby: [["krysztal", 16, "#ffd08a"], ["skala", 12, "#d8b080"], ["kosci", 9, "#ffffff"]], pochodnie: "#ffe0a0" },
-  ogrody: { ozdoby: [["kwiat", 26, "#ffffff"], ["wisnia", 14, "#ffffff"], ["krzakKwitnacy", 16, "#ffffff"]], pochodnie: "#ffd0f0" },
-  zegar: { ozdoby: [["zebatka", 20, "#ffffff"], ["kolumna", 10, "#c9973a"]], pochodnie: "#ffd257" },
-  pustka: { ozdoby: [["krysztal", 20, "#8a5aff"], ["skala", 14, "#4a3a78"]], kaluze: "#5a2fd0", pochodnie: "#b08aff" },
-  ksiezyc: { ozdoby: [["skala", 22, "#c8c6d8"], ["krysztal", 9, "#c8d8ff"]], pochodnie: "#dfe6ff" },
-  huta: { ozdoby: [["kowadlo", 14, "#ffffff"], ["krysztal", 12, "#ffd24a"], ["skala", 8, "#8a4a2a"]], kaluze: "#ffb01c", pochodnie: "#ffd24a" },
-  komety: { ozdoby: [["krysztal", 24, "#7fd0ff"], ["skala", 12, "#6a8aa8"]], pochodnie: "#8fd0ff" },
-  korona: { ozdoby: [["kolumna", 16, "#c8b8ff"], ["krysztal", 14, "#ffe08a"]], pochodnie: "#ffe08a" },
+  lodowiec: { posadzka: "lod", ozdoby: [["krysztal", 22, "#a8e0ff"], ["skala", 10, "#c8dcec"]], pochodnie: "#a8e4ff" },
+  las: { posadzka: "mech", ozdoby: [["martwe", 24, "#8a7a6a"], ["swierk", 16, "#8aa08a"], ["paproc", 26, "#ffffff"], ["grzyb", 12, "#d8e08a"]], pochodnie: "#d8ff9a" },
+  biblioteka: { posadzka: "deski", ozdoby: [["ksiegi", 20, "#ffffff"], ["kolumna", 10, "#c8a47a"]], pochodnie: "#ffd28a" },
+  tron: { posadzka: "plyty", ozdoby: [["kolumna", 16, "#6a6290"], ["krysztal", 9, "#a890ff"], ["nagrobek", 10, "#7a7498"]], pochodnie: "#b8a8ff" },
+  wydmy: { posadzka: "piasek", ozdoby: [["krysztal", 16, "#ffd08a"], ["skala", 12, "#d8b080"], ["kosci", 9, "#ffffff"]], pochodnie: "#ffe0a0" },
+  ogrody: { posadzka: "mech", ozdoby: [["kwiat", 26, "#ffffff"], ["wisnia", 14, "#ffffff"], ["krzakKwitnacy", 16, "#ffffff"]], pochodnie: "#ffd0f0" },
+  zegar: { posadzka: "blachy", ozdoby: [["zebatka", 20, "#ffffff"], ["kolumna", 10, "#c9973a"]], pochodnie: "#ffd257" },
+  pustka: { posadzka: "skala", ozdoby: [["krysztal", 20, "#8a5aff"], ["skala", 14, "#4a3a78"]], kaluze: "#5a2fd0", pochodnie: "#b08aff" },
+  ksiezyc: { posadzka: "skala", ozdoby: [["skala", 22, "#c8c6d8"], ["krysztal", 9, "#c8d8ff"]], pochodnie: "#dfe6ff" },
+  huta: { posadzka: "blachy", ozdoby: [["kowadlo", 14, "#ffffff"], ["krysztal", 12, "#ffd24a"], ["skala", 8, "#8a4a2a"]], kaluze: "#ffb01c", pochodnie: "#ffd24a" },
+  komety: { posadzka: "skala", ozdoby: [["krysztal", 24, "#7fd0ff"], ["skala", 12, "#6a8aa8"]], pochodnie: "#8fd0ff" },
+  korona: { posadzka: "plyty", ozdoby: [["kolumna", 16, "#c8b8ff"], ["krysztal", 14, "#ffe08a"]], pochodnie: "#ffe08a" },
 };
 
 // Kształty ozdób. r: promień, na który nie da się wejść. swieci: bez cieniowania.

@@ -448,7 +448,7 @@ function ruszWroga(w, dt) {
   if (w.ukryty > 0) { w.ukryty -= dt; if (Math.random() < dt * 30) rozprysnij(w.x, 0.2, w.z, "piasek", 2, 3); }
   g.position.set(w.x, w.y - (w.ukryty > 0 ? 6 : 0), w.z);
   g.rotation.y += roznicaKatow(w.kat, g.rotation.y) * Math.min(1, dt * 12);
-  ruszModel(w.model, { t: czasGry, idzie: w.idzie, atak: w.atak, rodzaj: w.zDystansu ? "czar" : "ciecie", ktory: w.ktory, zamach: w.zamachCzas > 0 ? Math.min(1, w.zamach) : 0, ogluszony: w.ogluszony > 0, pada: 0, przewrot: -1 });
+  ruszModel(w.model, { t: czasGry, idzie: w.idzie, atak: w.atak, rodzaj: w.zDystansu ? "czar" : "ciecie", ktory: w.ktory, zamach: w.zamachCzas > 0 ? Math.min(1, w.zamach) : 0, ogluszony: w.ogluszony > 0, trafiony: w.blysk > 0, walka: w.stan === "goni", pada: 0, przewrot: -1 });
 }
 function idzDo(w, d, krok) {
   d = naDrodze(w, d);
@@ -651,7 +651,7 @@ function ruszSojusznika(s, dt, dom, coIle, uderz) {
   s.idzie += (idzie - s.idzie) * Math.min(1, dt * 10);
   s.model.grupa.position.set(s.x, s.y, s.z); s.model.grupa.rotation.y += roznicaKatow(s.kat, s.model.grupa.rotation.y) * Math.min(1, dt * 12);
   blysnij(s.model, s.blysk > 0);
-  ruszModel(s.model, { t: czasGry, idzie: s.idzie, atak: s.atak, rodzaj: "ciecie", ktory: 0, zamach: 0, pada: 0, przewrot: -1 });
+  ruszModel(s.model, { t: czasGry, idzie: s.idzie, atak: s.atak, rodzaj: "ciecie", ktory: s.ktory, trafiony: s.blysk > 0, zamach: 0, pada: 0, przewrot: -1 });
 }
 
 // ---------- Gniazda wrogów w strefach ----------
@@ -720,7 +720,8 @@ function ruszBohatera(dt, sx, sz) {
   g.position.set(b2.x, b2.y, b2.z);
   g.rotation.y += roznicaKatow(b2.kat, g.rotation.y) * Math.min(1, dt * 18);
   blysnij(b2.model, b2.blysk > 0);
-  ruszModel(b2.model, { t: czasGry, idzie: b2.idzie, atak: b2.atak, rodzaj: b2.rodzaj, ktory: b2.ktory, pokaz: b2.martwy ? null : b2.pokaz, zamach: 0, pada: b2.martwy ? Math.min(0.45, b2.martwy) : 0, przewrot: b2.przewrot });
+  const patrz = cel && !cel.martwy && !b2.martwy && odleglosc(cel, b2) < 14 ? roznicaKatow(katDo(b2, cel), b2.kat) : undefined;
+  ruszModel(b2.model, { t: czasGry, patrz: Math.abs(patrz) < 1.7 ? patrz : undefined, trafiony: b2.blysk > 0, walka: b2.wWalce > 0, idzie: siedziNa ? 0 : b2.idzie, atak: b2.atak, rodzaj: b2.rodzaj, ktory: b2.ktory, pokaz: b2.martwy ? null : b2.pokaz, zamach: 0, pada: b2.martwy ? Math.min(0.45, b2.martwy) : 0, przewrot: b2.przewrot });
 }
 
 function krokWalki(dt, sx, sz) {
