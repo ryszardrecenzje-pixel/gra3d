@@ -149,6 +149,11 @@ function przygotujSterowanie() {
   const a = element("dotyk-atak");
   a.addEventListener("pointerdown", (z) => { z.stopPropagation(); a.setPointerCapture(z.pointerId); klawisze.add("Space"); });
   for (const n of ["pointerup", "pointercancel"]) a.addEventListener(n, () => klawisze.delete("Space"));
+  // Przeglądarka wysyła „click” tylko za pierwszy palec, a ten trzyma drążek. Dlatego przyciski walki działają już od dotknięcia.
+  const hud = element("hud"), przyciskWalki = (z) => z.pointerType === "touch" && z.target.closest?.("#dol button, #dotyk-unik");
+  hud.addEventListener("pointerdown", (z) => { const b2 = przyciskWalki(z); if (b2 && !b2.disabled) { b2.releasePointerCapture?.(z.pointerId); b2.click(); } });
+  hud.addEventListener("click", (z) => { if (z.isTrusted && przyciskWalki(z)) z.stopImmediatePropagation(); }, true); // spóźniony „click” po tym samym dotknięciu
+  hud.addEventListener("contextmenu", (z) => z.preventDefault());
   element("dotyk-unik").onclick = () => przewrot(...kierunekRuchu());
   element("obok").onclick = () => rzeczObok()?.zrob();
   element("mikstura").onclick = () => wypijMiksture();

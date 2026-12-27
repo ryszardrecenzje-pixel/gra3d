@@ -162,11 +162,7 @@ function rozmowaKowal() {
   else if (w.dzial === "runy") tresc.push(...kafleRun());
   else if (w.dzial === "szkielet") tresc.push(...kafleSzkieletu());
   else {
-    const lista = el("div", "", "siatka-rzeczy");
-    postac.plecak.forEach((p) => lista.append(kafelek(p, "Rozbierz na materiały", () => { rozbierz(p); zagrajDzwiek("mocny"); zapiszGre(); rozmowaKowal(); })));
-    tresc.push(postac.plecak.length ? lista : el("p", "Plecak jest pusty.", "ciche"));
-    const zwykle = postac.plecak.filter((p) => !p.blokada && ["zwykly", "solidny"].includes(p.jakosc));
-    przyciski.push([`Rozbierz zwykłe i solidne (${zwykle.length})`, () => { zwykle.forEach(rozbierz); zagrajDzwiek("mocny"); zapiszGre(); rozmowaKowal(); }, !zwykle.length]);
+    tresc.push(...rozbieranieWielu(rozmowaKowal));
   }
   pokazRozmowe("Kowal Dobromir", tresc, przyciski);
 }

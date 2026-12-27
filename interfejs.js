@@ -360,6 +360,43 @@ function kafelek(p, akcja, zrob) {
   podpowiedz(b2, () => [kartaRzeczy(p), porownanie(p), el("p", p.blokada ? "Zablokowany" : akcja, "ciche")]);
   return b2;
 }
+// Rozbieranie wielu rzeczy naraz: u kowala i w ekwipunku. odswiez: co narysować po zmianie.
+let zaznaczone = new Set(), pewnyRozbiorki = false, rozbieramWiele = false;
+const cennaRzecz = (p) => KOLEJNOSC_JAKOSCI.indexOf(p.jakosc) >= KOLEJNOSC_JAKOSCI.indexOf("epicki") || p.hart > 0 || p.runy?.length > 0;
+function zyskZRozbiorki(lista) {
+  const z = {};
+  for (const p of lista) { for (const [id, ile] of Object.entries(wzor(p).koszt)) z[id] = (z[id] || 0) + Math.ceil(ile / 2); if (JAKOSCI[p.jakosc].esencja) z.esencja = (z.esencja || 0) + JAKOSCI[p.jakosc].esencja; }
+  return Object.entries(z).filter(([id]) => MATERIALY[id]);
+}
+function rozbieranieWielu(odswiez) {
+  const wolne = postac.plecak.filter((p) => !p.blokada), grupa = (f) => wolne.filter(f);
+  zaznaczone = new Set(wolne.filter((p) => zaznaczone.has(p)));
+  if (!postac.plecak.length) return [el("p", "Plecak jest pusty.", "ciche")];
+  const po = () => { pewnyRozbiorki = false; odswiez(); }, szybkie = el("div", "", "wybor");
+  // Kafel grupy zaznacza całą grupę, a gdy jest już zaznaczona, odznacza ją.
+  const dodajGrupe = (nazwa, lista) => {
+    if (!lista.length) return;
+    const cala = lista.every((p) => zaznaczone.has(p)), b2 = guzik(`${nazwa} (${lista.length})`, () => { for (const p of lista) if (cala) zaznaczone.delete(p); else zaznaczone.add(p); po(); });
+    b2.setAttribute("aria-pressed", cala); szybkie.append(b2);
+  };
+  for (const j of KOLEJNOSC_JAKOSCI) dodajGrupe(JAKOSCI[j].nazwa, grupa((p) => p.jakosc === j));
+  dodajGrupe("Gorsze od założonych", grupa((p) => ocenaZamiany(p) <= 0.004));
+  dodajGrupe("Wszystko", wolne);
+  const siatka = el("div", "", "siatka-rzeczy");
+  postac.plecak.slice().sort((x, y) => KOLEJNOSC_JAKOSCI.indexOf(x.jakosc) - KOLEJNOSC_JAKOSCI.indexOf(y.jakosc) || x.stopien - y.stopien).forEach((p) => {
+    const k = kafelek(p, zaznaczone.has(p) ? "Kliknij, żeby odznaczyć" : "Kliknij, żeby zaznaczyć", () => { if (p.blokada) return; if (!zaznaczone.delete(p)) zaznaczone.add(p); po(); });
+    k.setAttribute("aria-pressed", zaznaczone.has(p)); siatka.append(k);
+  });
+  const lista = [...zaznaczone], cenne = lista.filter(cennaRzecz).length, zysk = zyskZRozbiorki(lista);
+  const rozbij = guzik(pewnyRozbiorki ? `Na pewno? Wśród nich cenne: ${cenne}` : `🔨 Rozbierz zaznaczone (${lista.length})`, () => {
+    if (cenne && !pewnyRozbiorki) { pewnyRozbiorki = true; return odswiez(); }
+    lista.forEach(rozbierz); zaznaczone.clear(); wybranaRzecz = null; zagrajDzwiek("mocny");
+    dziennik(`Rozebrano rzeczy: ${lista.length}`, "#ffd8a0"); przeliczPostac(); zapiszGre(); po();
+  }, !lista.length, "glowny");
+  return [el("p", "Zaznacz rzeczy pojedynczo albo całymi grupami. Zablokowane 🔒 są bezpieczne.", "ciche"), szybkie, siatka,
+    zysk.length ? el("div", "", "materialy", zysk.map(([id, ile]) => el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} +${ile}`)]))) : null,
+    el("div", "", "rzad", [rozbij, lista.length ? guzik("Odznacz wszystko", () => { zaznaczone.clear(); po(); }) : null].filter(Boolean))].filter(Boolean);
+}
 let wybranaRzecz = null;
 function rysujEkwipunek() {
   const lalka = el("div", "", "siatka-rzeczy zalozone"), plecak = el("div", "", "siatka-rzeczy"), p = wybranaRzecz;
@@ -375,7 +412,8 @@ function rysujEkwipunek() {
     wybrana = el("div", "", "wybrana", [kartaRzeczy(p), porownanie(p), el("div", "", "rzad", zalozona ? [guzik("Zdejmij", zmiana(() => zdejmij(wzor(p).miejsce)), plecakPelny())] : [guzik("Załóż", zmiana(() => zaloz(p)), false, "glowny"), guzik(p.blokada ? "🔒 Odblokuj" : "🔓 Zablokuj", () => { p.blokada = !p.blokada; poZmianie(); }), guzik("Rozbierz", zmiana(() => rozbierz(p)), p.blokada)])]);
   }
   const materialy = Object.entries(postac.materialy).filter(([, ile]) => ile > 0);
-  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny")]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"), ...rysujTorbe(),
+  if (rozbieramWiele) return [el("div", "", "rzad", [el("h3", `Rozbieranie: plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Wróć do ekwipunku", () => { rozbieramWiele = false; zaznaczone.clear(); odswiezOkno(); })]), ...rozbieranieWielu(odswiezOkno)];
+  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny"), guzik("🔨 Rozbierz wiele", () => { rozbieramWiele = true; pewnyRozbiorki = false; odswiezOkno(); }, !postac.plecak.length)]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"), ...rysujTorbe(),
     el("h3", "Materiały"), materialy.length ? el("div", "", "materialy", materialy.map(([id, ile]) => { const e = el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} ${ile}`)]); e.title = MATERIALY[id].skad; return e; })) : el("p", "Jeszcze nic. Wypadają z wrogów.", "ciche")];
 }
 

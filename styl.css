@@ -105,7 +105,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 .dzialy { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0 14px; margin-bottom: 12px; } .dzialy section { display: flex; flex-direction: column; gap: 7px; }
 .uklad { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 7px; } .uklad label { display: flex; gap: 7px; align-items: center; } select { font: inherit; background: #2f2840; color: var(--tekst); border: 1px solid var(--krawedz); border-radius: 7px; padding: 5px; flex: 1; min-width: 0; }
 .siatka-rzeczy { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; } .zalozone { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); } .gniazdo { text-align: center; }
-.rzecz { position: relative; width: 58px; height: 58px; padding: 4px; display: inline-grid; place-items: center; background: #191424; border: 2px solid var(--krawedz); border-radius: 9px; } .rzecz.pusta { opacity: 0.5; }
+.rzecz { position: relative; width: 58px; height: 58px; padding: 4px; display: inline-grid; place-items: center; background: #191424; border: 2px solid var(--krawedz); border-radius: 9px; } .rzecz.pusta { opacity: 0.5; } .rzecz[aria-pressed="true"] { border-color: var(--zloty); background: #4a3a1c; box-shadow: 0 0 0 2px var(--zloty); }
 .rzecz .ikona { width: 46px; height: 46px; } .rzecz em, .rzecz i, .rzecz b { position: absolute; font: 700 12px "Segoe UI", sans-serif; text-shadow: 0 1px 2px #000; } .rzecz em { right: 3px; bottom: 1px; color: var(--zloty); } .rzecz i { left: 1px; top: 1px; } .rzecz b { right: 3px; top: 1px; color: #8fe08a; }
 .j-solidny { border-color: #8fc48a; } .j-rzadki { border-color: #7db4f2; } .j-epicki { border-color: #bd8cf5; } .j-legendarny { border-color: #ffce52; } .j-mityczny { border-color: #ff5f8f; }
 .karta-rzeczy { display: flex; gap: 11px; align-items: flex-start; } .karta-rzeczy .ikona { width: 54px; height: 54px; flex: none; } .karta-rzeczy span, .karta-rzeczy strong { display: block; }
@@ -118,12 +118,6 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 
 /* Telefon i ekran dotykowy */
 #drazek, #dotyk-atak, #dotyk-unik { display: none; }
-@media (hover: none) and (pointer: coarse) {
-  #drazek { display: block; position: absolute; left: 20px; bottom: 96px; width: 124px; height: 124px; border-radius: 50%; background: #17131f70; border: 2px solid var(--krawedz); pointer-events: auto; touch-action: none; }
-  #galka { position: absolute; inset: 36px; border-radius: 50%; background: #ffd86ac0; }
-  #dotyk-atak, #dotyk-unik { display: block; position: absolute; right: 22px; bottom: 104px; width: 78px; height: 78px; border-radius: 50%; font-size: 32px; background: #7a2a2ad0; touch-action: none; } #dotyk-unik { right: 108px; bottom: 92px; width: 58px; height: 58px; font-size: 23px; background: #2a4a7ad0; }
-  #dziennik { bottom: 232px; } kbd { display: none; }
-}
 @media (max-width: 760px) {
   #start { background: linear-gradient(#17131fc8, #17131fee 40%); padding: 16px; } #start h1 { font-size: 30px; } #klasy { grid-template-columns: 1fr; }
   #hud-postac { width: 186px; padding: 7px 9px; font-size: 13px; left: 8px; top: 8px; } #prawy { right: 8px; top: 8px; width: 150px; } #mapka { width: 96px; height: 96px; } #sledzone, #strefa { font-size: 11px; }
@@ -133,5 +127,22 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 }
 @media (max-width: 760px) {
   #scena { padding: 0 12px 22px; } #scena-portret { width: 92px; height: 92px; left: 12px; bottom: auto; top: calc(100dvh - 330px); } #scena-pole { padding: 0 0 52px; min-height: 190px; } #scena-tekst { font-size: 17px; } #scena-przyciski { right: 12px; bottom: 16px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  #drazek { display: block; position: absolute; left: 20px; bottom: 96px; width: 124px; height: 124px; border-radius: 50%; background: #17131f70; border: 2px solid var(--krawedz); pointer-events: auto; touch-action: none; }
+  #galka { position: absolute; inset: 36px; border-radius: 50%; background: #ffd86ac0; }
+  #dotyk-atak, #dotyk-unik { display: block; position: absolute; right: 22px; bottom: 104px; width: 78px; height: 78px; border-radius: 50%; font-size: 32px; background: #7a2a2ad0; touch-action: none; } #dotyk-unik { right: 108px; bottom: 92px; width: 58px; height: 58px; font-size: 23px; background: #2a4a7ad0; }
+  #dziennik { bottom: 232px; } kbd { display: none; }
+  /* Umiejętności stoją nad przyciskiem ataku, pod prawym kciukiem. Puste miejsca są schowane. */
+  #dol { left: 0; right: 0; transform: none; } #dol button { touch-action: none; }
+  #pasek { position: absolute; right: 14px; bottom: 182px; display: grid; grid-template-columns: repeat(4, 50px); gap: 7px; direction: rtl; } #pasek .puste { display: none; }
+  #pasek .miejsce, #ciosy .miejsce { width: 50px; height: 50px; } #pasek .miejsce em { line-height: 50px; font-size: 18px; } .miejsce .znak { font-size: 25px; }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  #pasek { right: 184px; bottom: 68px; grid-template-columns: repeat(5, 50px); } #dziennik { bottom: 226px; } #drazek { bottom: 60px; } #dotyk-atak { bottom: 66px; } #dotyk-unik { bottom: 56px; }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  #menu { left: 10px; top: 134px; flex-direction: row; display: flex; gap: 4px; } #menu span { display: none; } #menu button { width: 34px; height: 34px; padding: 4px; } #drazek { bottom: 40px; width: 112px; height: 112px; }
+  #hud-postac { width: 200px; padding: 6px 10px; font-size: 13px; } #prawy { width: 170px; } #mapka { width: 84px; height: 84px; } #sledzone, #strefa { font-size: 11px; } #dziennik { bottom: 160px; } #samouczek { top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { #ogloszenie { transition: none; } }
