@@ -30,7 +30,7 @@ function zrobKopie(p) {
   const klucz = kluczZapisu(p.klasa, p.miejsceZapisu);
   try { const stan = localStorage.getItem(klucz); if (stan) localStorage.setItem(klucz + "-kopia", stan); } catch { /* brak miejsca: gramy bez kopii */ }
 }
-function usunZapis(id, m) { localStorage.removeItem(kluczZapisu(id, m)); localStorage.removeItem(kluczZapisu(id, m) + "-kopia"); }
+function usunZapis(id, m) { localStorage.removeItem(kluczZapisu(id, m)); localStorage.removeItem(kluczZapisu(id, m) + "-kopia"); skasowanoPostac(kluczZapisu(id, m)); }
 
 // ---------- Przerwana wyprawa ----------
 

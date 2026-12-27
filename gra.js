@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 9;
+const WERSJA = 10;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -301,6 +301,7 @@ function uruchom() {
   };
   const przenies = el("details", "", "", [el("summary", "Przenieś zapis z innego komputera"), panelPrzenoszenia()]);
   element("start").append(przenies);
+  przygotujChmure();
   requestAnimationFrame(tlo);
   requestAnimationFrame(petla);
 }

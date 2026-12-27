@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Każdy gracz widzi i zmienia tylko własne zapisy.
+    match /gracze/{uid}/zapisy/{klucz} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && klucz.matches('rpg3d-[a-z0-9-]{1,40}')
+        && request.resource.data.keys().hasOnly(['stan', 'czas'])
+        && request.resource.data.stan is string
+        && request.resource.data.stan.size() < 900000
+        && request.resource.data.czas is int;
+    }
+  }
+}
