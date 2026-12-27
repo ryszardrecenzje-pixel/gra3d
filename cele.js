@@ -182,6 +182,7 @@ function znakNpc(id) {
   if (!id || odlozonaPostac) return "";
   if (id === "soltys" && obecneZadanie() && krainaLochu(obecneZadanie().strefa) === miejsce.kraina) return zadanieGotowe() ? "?" : zadaniePrzyjete() ? "" : "!";
   if (id === "tropicielka" && postac.zlecenie?.ile >= postac.zlecenie?.cel.ile) return "?";
+  if (id === "posel") return zadanieFrakcjiGotowe() ? "?" : !postac.frakcja && postac.poziom >= FRAKCJA.odPoziomu && !postac.widziane.strony ? "!" : "";
   return WATKI[id] && watekOtwarty(id) ? (watekGotowy(id) ? "?" : watekPrzyjety(id) ? "" : "!") : "";
 }
 // Zwraca true, gdy mieszkaniec ma coś ważniejszego do powiedzenia niż zwykłe sprawy.

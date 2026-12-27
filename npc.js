@@ -20,7 +20,7 @@ function postawNpc() {
     let kat = n.kat;
     for (let i = 0; i < 60 && (miejsce.strefy.some((s) => Math.abs(roznicaKatow(kat, katStrefy(s))) < 0.22) || zajete.some((k) => Math.abs(roznicaKatow(kat, k)) < 0.3)); i++) kat += 0.06;
     zajete.push(kat);
-    const x = Math.sin(kat) * 11, z = Math.cos(kat) * 11, model = zbudujModel("npc-" + id, n.wyglad, 1.1);
+    const x = Math.sin(kat) * 11, z = Math.cos(kat) * 11, model = zbudujModel(n.klucz || "npc-" + id, n.wyglad, 1.1);
     model.grupa.position.set(x, miejsce.wysokosc(x, z), z);
     model.grupa.rotation.y = kat + Math.PI;
     miejsce.grupa.add(model.grupa);

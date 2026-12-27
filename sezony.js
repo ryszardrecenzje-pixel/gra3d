@@ -40,6 +40,7 @@ function sezon() {
 const progiSezonu = (s = sezon()) => Math.min(SEZON.progi, Math.floor(s.punkty / SEZON.prog));
 function sezonowo(rodzaj, ile = 1) {
   if (odlozonaPostac || wyprawa?.pojedynek) return;
+  frakcyjnie(rodzaj, ile);
   const s = sezon();
   for (const [pole, data, postep, nagroda] of [["tydzien", s.tydzien, s.t, SEZON.tygodniowe], ["dzien", s.dzien, s.d, SEZON.dzienne]]) {
     const i = zadaniaSezonu(pole, data).indexOf(rodzaj), cel1 = ZADANIA_SEZONU[rodzaj][pole];

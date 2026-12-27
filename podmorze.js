@@ -121,7 +121,7 @@ function epilogGlebi() {
   const d = postac.decyzje, r = [["", "Tej wiosny morze oddaje, co trzymało."]];
   r.push(["", "Dzwony z rafy wiszą w Rozdrożu. Biją trochę fałszywie i zawsze trochę mokro. Sołtys Bogna mówi, że innych nie chce."]);
   r.push(["Hela z Rozdroża", { imie: "Wszystkie listy doszły! A Zorza dostała swój pierwszy. Ode mnie. Napisałam tylko: „Cześć, a ty co lubisz?”. Odpisała na dwunastu stronach.", razem: "Listy już nie wracają z dopiskiem. Tylko raz przyszedł jeden, dwoma charakterami pisma naraz. „Dziękujemy”. I obok: „Dziękujemy”.", rozbita: "Listy nie wracają. Żadne. Ludzie mówią, że to dobrze. Ja nadal wrzucam jeden na tydzień i podpisuję: „Do ciebie”.", siostry: "Musiałam zatrudnić dwie osoby! Trzy siostry piszą do siebie codziennie, chociaż mieszkają na wprost. Astra stawia za dużo wykrzykników." }[d.arksi] || "Listy już nie wracają."]);
-  if (d.frakcja && typeof epilogFrakcji === "function") r.push(epilogFrakcji(d.frakcja));
+  if (d.wojnaStron) r.push(epilogFrakcji(d.wojnaStron));
   if (nieboNaNowo()) r.push(d.arksi === "rozbita" ? ["Iskra", "Wracam do Astry. Muszę jej powiedzieć coś trudnego. Mrugnę, jak będzie po wszystkim."] : ["Iskra", "Spóźniłam się na kolację o jakieś trzysta kolacji. Zostanę jeszcze chwilę, dobrze? Astra i tak już wie."]);
   r.push(...(d.arksi === "rozbita" ? [["", "W bezwietrzne noce morze jest gładkie i czarne. Niebo nad nim świeci całe. A pod nim nie świeci nic."]] : [["", "W bezwietrzne noce nie widać, gdzie kończy się niebo, a zaczyna morze. Dzieci pytają, które gwiazdy są prawdziwe."], ["Ty", "Wszystkie."]]));
   r.push(["", "Koniec księgi drugiej. Dziękuję, że to znowu była twoja opowieść."]);
