@@ -23,6 +23,7 @@ function postawBohatera(x, z, kat = 0) {
     atak: -1, atakCzas: 0.5, rodzaj: "ciecie", ktory: 0, przewrot: -1, przewrotOd: 0, nietykalny: 1, idzie: 0, spowolniony: 0, odnowienia: stary?.odnowienia || {}, miksturaOd: 0, energiaOd: 0, drugaSzansaOd: stary?.drugaSzansaOd || 0, wWalce: 0, martwy: 0, ruchX: 0, ruchZ: 0, blysk: 0, model: null };
   odswiezModel();
   ustawDruzyne();
+  rozgrzejWidowiska(x, bohater.y + 0.5, z);
 }
 function odswiezModel() {
   if (bohater.model) scena.remove(bohater.model.grupa);
@@ -91,10 +92,10 @@ const wrogowWLinii = (kat, dl, szer) => wrogowie.filter((w) => {
   return wzdluz > -0.5 && wzdluz < dl + w.r && bok < szer + w.r;
 });
 
-function wystrzel({ cel: w, ile, styl, kolor, strzala, cios = null, r = 0.16, kat = bohater.kat, wybuch = 0 }) {
-  const model = modelPocisku(kolor, strzala, r), b2 = bohater;
+function wystrzel({ cel: w, ile, styl, kolor, strzala, cios = null, r = 0.16, kat = bohater.kat, wybuch = 0, wid = null }) {
+  const model = wid?.pocisk ? modelPociskuWidowiska(wid.pocisk) : modelPocisku(kolor, strzala, r), b2 = bohater;
   scena.add(model);
-  pociski.push({ x: b2.x + Math.sin(kat) * 0.6, z: b2.z + Math.cos(kat) * 0.6, y: b2.y + 1.1, kat, v: strzala ? 30 : 21, zasieg: 17, cel: w, ile, styl, cios, wybuch, model, kolor, nasz: true });
+  pociski.push({ x: b2.x + Math.sin(kat) * 0.6, z: b2.z + Math.cos(kat) * 0.6, y: b2.y + 1.1, kat, v: strzala ? 30 : 21, zasieg: 17, cel: w, ile, styl, cios, wybuch, model, kolor, nasz: true, wid });
 }
 
 // ---------- Ciosy ----------
@@ -117,44 +118,67 @@ function uzyjCiosu(cios) {
   b2.energia -= cios.energia;
   b2.odnowienia[cios.id] = cios.odnowienie * TURA;
   if (w) b2.kat = katDo(b2, w);
+  const wid = widowiskoCiosu(cios), za = wid ? wid[1] : 0.12, uderzen = cios.mnoznik ? cios.uderzenia : 1;
+  // Ruch umiejętności (b2.pokaz) jest osobno od odliczania ataku, więc długa animacja nie opóźnia zwykłych ciosów.
+  if (wid) { const czas = Math.min(1.5, za + 0.3 + (uderzen - 1) * 0.17); b2.pokaz = { ruch: wid[0], u: 0, czas, uderzenie: Math.min(0.7, za / czas) }; }
   if (forma !== "siebie") { b2.atak = 0; b2.atakCzas = 0.5; b2.ktory++; b2.rodzaj = ["wokol"].includes(forma) && !daleko ? "wir" : daleko ? (klasa().strzala ? "strzal" : "czar") : "ciecie"; }
   zagrajDzwiek(DZWIEK_STYLU[cios.efekt] || "mocny");
   if (cios.ofiara) b2.zycie = Math.max(1, b2.zycie - maksZycie() * cios.ofiara);
   if (cios.nietykalnosc) b2.nietykalny = Math.max(b2.nietykalny, 1.3);
   if (cios.leczenie) ulecz(maksZycie() * cios.leczenie);
-  if (cios.tarcza) { b2.tarcza = Math.max(b2.tarcza, maksZycie() * cios.tarcza); pierscien(b2.x, b2.z, 2, "tarcza"); }
-  if (cios.wzmocnienie) { wzmocnieniaPostaci.push({ premie: cios.wzmocnienie.premie, zostalo: cios.wzmocnienie.tury * 2 * TURA, ikona: cios.ikona }); unoszace(b2.x, b2.y, b2.z, cios.efekt, 26); }
+  if (cios.tarcza) { b2.tarcza = Math.max(b2.tarcza, maksZycie() * cios.tarcza); if (!wid) pierscien(b2.x, b2.z, 2, "tarcza"); }
+  if (cios.wzmocnienie) { wzmocnieniaPostaci.push({ premie: cios.wzmocnienie.premie, zostalo: cios.wzmocnienie.tury * 2 * TURA, ikona: cios.ikona }); if (!wid) unoszace(b2.x, b2.y, b2.z, cios.efekt, 26); }
   if (cios.przywolanie) przywolajSluge();
-  if (cios.mnoznik) for (let i = 0; i < cios.uderzenia; i++) poCzasie(0.12 + i * 0.17, () => { if (b2 === bohater && !b2.martwy) uderzCiosem(cios, forma, w, daleko, i); });
+  if (wid) for (let i = 0; i < uderzen; i++) {
+    // Miejsce uderzenia wybieramy na początku, żeby to, co spada z nieba, trafiło dokładnie tam.
+    const pokaz = () => { if (b2 !== bohater || b2.martwy) return; const m = miejsceCiosu(cios, forma, w, i, za); wid[2](m); if (cios.mnoznik) poCzasie(za, () => { if (b2 === bohater && !b2.martwy) uderzCiosem(cios, forma, w, daleko, i, wid, m); }); };
+    if (i) poCzasie(i * 0.17, pokaz); else pokaz();
+  } else if (cios.mnoznik) for (let i = 0; i < cios.uderzenia; i++) poCzasie(0.12 + i * 0.17, () => { if (b2 === bohater && !b2.martwy) uderzCiosem(cios, forma, w, daleko, i); });
   return true;
 }
+function miejsceCiosu(cios, forma, w, ktory, za) {
+  const b2 = bohater, jest = w && !w.martwy;
+  if (jest) b2.kat = katDo(b2, w);
+  let d = { luk: 2, stozek: 3, linia: 5 }[forma] ?? 7, x = b2.x, z = b2.z;
+  if (forma !== "wokol" && forma !== "siebie") {
+    if (jest && (forma !== "luk" || odleglosc(b2, w) < 4)) { x = w.x; z = w.z; } else { x += Math.sin(b2.kat) * d; z += Math.cos(b2.kat) * d; }
+    if (forma === "obszar" && ktory) { x += (Math.random() - 0.5) * 3; z += (Math.random() - 0.5) * 3; }
+  }
+  return miejsceWidowiska(b2, jest ? w : null, x, z, za, ktory);
+}
 
-function uderzCiosem(cios, forma, w, daleko, ktory) {
+function uderzCiosem(cios, forma, w, daleko, ktory, wid = null, m = null) {
   const b2 = bohater, ile = silaAtaku() * cios.mnoznik, styl = cios.efekt, y = b2.y + 1, bok = Math.max(0.35, cios.rozprysk || 0);
   const [jasny, ciemny] = KOLORY_EFEKTOW[styl] || KOLORY_EFEKTOW.uderzenie;
   const trafWszystkich = (lista) => lista.forEach((x) => zadaj(x, ile * (x === w || !w ? 1 : bok), cios));
   if (w && !w.martwy) b2.kat = katDo(b2, w);
   if (forma === "luk") {
-    smuga(b2.x, y, b2.z, b2.kat, 3.8, 2.4, jasny, ktory % 2);
-    rozprysnij(b2.x + Math.sin(b2.kat) * 2, y, b2.z + Math.cos(b2.kat) * 2, styl, 16);
+    if (!wid) smuga(b2.x, y, b2.z, b2.kat, 3.8, 2.4, jasny, ktory % 2);
+    rozprysnij(b2.x + Math.sin(b2.kat) * 2, y, b2.z + Math.cos(b2.kat) * 2, styl, wid ? 8 : 16);
     wstrzasnij(0.2);
     trafWszystkich(cios.rozprysk ? wrogowPrzed(3.8, 1.25) : w && odleglosc(b2, w) - w.r < 4 ? [w] : wrogowPrzed(3.8, 1.25).slice(0, 1));
   } else if (forma === "wokol") {
     const r = daleko ? 6 : 4.8;
-    pierscien(b2.x, b2.z, r, styl); smuga(b2.x, y, b2.z, b2.kat, r * 0.85, 6.2, jasny, ktory % 2);
-    for (let i = 0; i < 18; i++) { const a = i * 0.349; czastka(b2.x + Math.sin(a) * 1.4, b2.y + 0.5, b2.z + Math.cos(a) * 1.4, Math.sin(a) * 9, 2, Math.cos(a) * 9, i % 2 ? jasny : ciemny, 0.45, 4); }
+    if (!wid) { pierscien(b2.x, b2.z, r, styl); smuga(b2.x, y, b2.z, b2.kat, r * 0.85, 6.2, jasny, ktory % 2); }
+    for (let i = 0; i < (wid ? 0 : 18); i++) { const a = i * 0.349; czastka(b2.x + Math.sin(a) * 1.4, b2.y + 0.5, b2.z + Math.cos(a) * 1.4, Math.sin(a) * 9, 2, Math.cos(a) * 9, i % 2 ? jasny : ciemny, 0.45, 4); }
     wstrzasnij(0.3);
     trafWszystkich(wrogowWokol(b2.x, b2.z, r));
   } else if (forma === "stozek") {
-    for (let i = 0; i < 46; i++) { const a = b2.kat + (Math.random() - 0.5) * 1.5, s = 8 + Math.random() * 9; czastka(b2.x, y, b2.z, Math.sin(a) * s, Math.random() * 1.4, Math.cos(a) * s, i % 2 ? jasny : ciemny, 0.5, 1); }
+    for (let i = 0; i < (wid ? 0 : 46); i++) { const a = b2.kat + (Math.random() - 0.5) * 1.5, s = 8 + Math.random() * 9; czastka(b2.x, y, b2.z, Math.sin(a) * s, Math.random() * 1.4, Math.cos(a) * s, i % 2 ? jasny : ciemny, 0.5, 1); }
     trafWszystkich(wrogowPrzed(7.5, 0.85));
   } else if (forma === "linia") {
     const dl = 15;
-    promien(b2.x, b2.z, b2.x + Math.sin(b2.kat) * dl, b2.z + Math.cos(b2.kat) * dl, y, ciemny, 0.3); promien(b2.x, b2.z, b2.x + Math.sin(b2.kat) * dl, b2.z + Math.cos(b2.kat) * dl, y, "#ffffff", 0.1);
+    if (!wid) promien(b2.x, b2.z, b2.x + Math.sin(b2.kat) * dl, b2.z + Math.cos(b2.kat) * dl, y, ciemny, 0.3); if (!wid) promien(b2.x, b2.z, b2.x + Math.sin(b2.kat) * dl, b2.z + Math.cos(b2.kat) * dl, y, "#ffffff", 0.1);
     trafWszystkich(wrogowWLinii(b2.kat, dl, 1.1));
   } else if (forma === "pocisk") {
-    wystrzel({ cel: w, ile, styl, kolor: jasny, cios, r: 0.3, wybuch: cios.rozprysk ? 3 : 0 });
+    const o = wid?.[3];
+    if (o?.zNieba) {
+      // Cios spada prosto na cel, więc trafia od razu, z tymi samymi obrażeniami co pocisk.
+      if (w && !w.martwy) { zadaj(w, ile, cios); if (cios.rozprysk) for (const x of wrogowWokol(w.x, w.z, 3)) if (x !== w) zadaj(x, ile * cios.rozprysk, cios); }
+      wstrzasnij(0.25);
+    } else wystrzel({ cel: w, ile, styl, kolor: jasny, cios, r: 0.3, wybuch: cios.rozprysk ? 3 : 0, wid: o });
   } else if (forma === "obszar") {
+    if (wid) { wstrzasnij(0.35); return trafWszystkich(wrogowWokol(m.x, m.z, 4.2)); }
     const mx = w && !w.martwy ? w.x : b2.x + Math.sin(b2.kat) * 7, mz = w && !w.martwy ? w.z : b2.z + Math.cos(b2.kat) * 7, x = mx + (ktory ? (Math.random() - 0.5) * 3 : 0), z = mz + (ktory ? (Math.random() - 0.5) * 3 : 0), r = 4.2;
     if (styl === "blyskawica") for (let i = 0; i < 3; i++) blyskawica(x + (Math.random() - 0.5) * 2, 11, z + (Math.random() - 0.5) * 2, x + (Math.random() - 0.5) * 3, miejsce.wysokosc(x, z), z + (Math.random() - 0.5) * 3);
     else slup(x, z, styl, 1.6);
@@ -164,11 +188,11 @@ function uderzCiosem(cios, forma, w, daleko, ktory) {
   } else if (forma === "skok") {
     if (w && !w.martwy && !ktory) {
       const d = Math.max(0, odleglosc(b2, w) - w.r - 1.2), kx = Math.sin(b2.kat), kz = Math.cos(b2.kat);
-      promien(b2.x, b2.z, b2.x + kx * d, b2.z + kz * d, y, jasny, 0.35, 0.3);
+      if (!wid) promien(b2.x, b2.z, b2.x + kx * d, b2.z + kz * d, y, jasny, 0.35, 0.3);
       b2.x += kx * d; b2.z += kz * d; b2.nietykalny = Math.max(b2.nietykalny, 0.3);
       wypchnij(b2, b2.r);
     }
-    pierscien(b2.x, b2.z, 3.6, styl); rozprysnij(b2.x + Math.sin(b2.kat), y, b2.z + Math.cos(b2.kat), styl, 24, 7);
+    if (!wid) pierscien(b2.x, b2.z, 3.6, styl); rozprysnij(b2.x + Math.sin(b2.kat), y, b2.z + Math.cos(b2.kat), styl, wid ? 10 : 24, 7);
     wstrzasnij(0.35);
     trafWszystkich(wrogowWokol(b2.x + Math.sin(b2.kat) * 1.2, b2.z + Math.cos(b2.kat) * 1.2, 3.4));
   } else if (forma === "lancuch") {
@@ -571,6 +595,7 @@ function ruszPociski(dt) {
     if (p.nasz && p.cel && !p.cel.martwy) p.kat += ogranicz(roznicaKatow(katDo(p, p.cel), p.kat), -9 * dt, 9 * dt);
     p.x += Math.sin(p.kat) * p.v * dt; p.z += Math.cos(p.kat) * p.v * dt; p.zasieg -= p.v * dt;
     p.model.position.set(p.x, p.y, p.z); p.model.rotation.y = p.kat;
+    if (p.wid?.pocisk) { const s = p.model.children[0]; if (p.wid.pocisk[3]) s.rotation.x += dt * 12; else if (p.wid.obrotPocisku) s.rotation.x = Math.PI / 2; for (let i = 0; i < 2; i++) czastka(p.x + (Math.random() - 0.5) * 0.3, p.y + (Math.random() - 0.5) * 0.3, p.z + (Math.random() - 0.5) * 0.3, 0, 0.4, 0, p.wid.pocisk[1], 0.4, 0); }
     if (Math.random() < dt * 40) czastka(p.x, p.y, p.z, 0, 0.3, 0, p.kolor, 0.3, 0);
     let koniec = p.zasieg <= 0 || miejsce.odcinki && !UKLADY[miejsce.uklad].most && (wnetrze(p.x, p.z)[0] < -0.3 || !p.nasz && miejsce.kolumny.some((k) => Math.hypot(k.x - p.x, k.z - p.z) < k.r));
     if (p.nasz) {
@@ -578,7 +603,8 @@ function ruszPociski(dt) {
       if (w) {
         koniec = true;
         zadaj(w, p.ile, p.cios);
-        if (p.wybuch) { pierscien(p.x, p.z, p.wybuch, p.styl); rozprysnij(p.x, p.y, p.z, p.styl, 24, 7); for (const x of wrogowWokol(p.x, p.z, p.wybuch)) if (x !== w) zadaj(x, p.ile * (p.cios?.rozprysk || 0.5), p.cios); }
+        p.wid?.traf?.({ ...miejsceWidowiska(bohater, w, w.x, w.z, 0, 0), kat: p.kat });
+        if (p.wybuch) { if (!p.wid?.traf) pierscien(p.x, p.z, p.wybuch, p.styl); rozprysnij(p.x, p.y, p.z, p.styl, 24, 7); for (const x of wrogowWokol(p.x, p.z, p.wybuch)) if (x !== w) zadaj(x, p.ile * (p.cios?.rozprysk || 0.5), p.cios); }
       }
     } else {
       if (sluga && Math.hypot(sluga.x - p.x, sluga.z - p.z) < 0.8) { zranSluge(p.ile); koniec = true; }
@@ -631,7 +657,7 @@ function ruszSojusznika(s, dt, dom, coIle, uderz) {
 // ---------- Gniazda wrogów w strefach ----------
 
 function posprzatajWalke() {
-  zsiadz(); koniecLowienia();
+  zsiadz(); koniecLowienia(); przepedzZjawy();
   for (const w of wrogowie) scena.remove(w.model.grupa);
   for (const p of pociski) scena.remove(p.model);
   for (const o of ostrzezenia) o.usun();
@@ -685,6 +711,7 @@ function ruszBohatera(dt, sx, sz) {
     }
     wypchnij(b2, b2.r);
     for (const w of wrogowie) if (!w.martwy && b2.przewrot < 0) { const d = odleglosc(b2, w), min = w.r * 0.75 + b2.r; if (d < min && d > 0.01) { b2.x += (b2.x - w.x) / d * (min - d); b2.z += (b2.z - w.z) / d * (min - d); } }
+    if (b2.pokaz && ((b2.pokaz.u += dt / b2.pokaz.czas) >= 1 || b2.przewrot >= 0)) b2.pokaz = null;
     if (b2.atak >= 0) { b2.atak += dt / b2.atakCzas; if (b2.atak >= 1) b2.atak = -1; }
   }
   b2.y = miejsce.wysokosc(b2.x, b2.z);
@@ -693,7 +720,7 @@ function ruszBohatera(dt, sx, sz) {
   g.position.set(b2.x, b2.y, b2.z);
   g.rotation.y += roznicaKatow(b2.kat, g.rotation.y) * Math.min(1, dt * 18);
   blysnij(b2.model, b2.blysk > 0);
-  ruszModel(b2.model, { t: czasGry, idzie: b2.idzie, atak: b2.atak, rodzaj: b2.rodzaj, ktory: b2.ktory, zamach: 0, pada: b2.martwy ? Math.min(0.45, b2.martwy) : 0, przewrot: b2.przewrot });
+  ruszModel(b2.model, { t: czasGry, idzie: b2.idzie, atak: b2.atak, rodzaj: b2.rodzaj, ktory: b2.ktory, pokaz: b2.martwy ? null : b2.pokaz, zamach: 0, pada: b2.martwy ? Math.min(0.45, b2.martwy) : 0, przewrot: b2.przewrot });
 }
 
 function krokWalki(dt, sx, sz) {

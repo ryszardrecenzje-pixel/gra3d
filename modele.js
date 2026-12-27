@@ -572,6 +572,8 @@ function ruszModel(model, r) {
   if (c1.bron) c1.bron.rotation.set(0.6 + r.idzie * 0.4, 0, 0);
   if (c1.luk) c1.luk.rotation.set(0.6, 0, 0);
   const a = r.atak;
+  let przesuniecie = null;
+  if (c1.nogaL && c1.nogaL.rotation.z) c1.nogaL.rotation.z = c1.nogaP.rotation.z = 0;
   if (c1.przedramieP && (r.zamach > 0 || a >= 0)) { c1.przedramieP.rotation.x = r.rodzaj === "strzal" && a >= 0 ? -0.9 + a * 0.6 : -0.35 * (1 - Math.max(0, a)); c1.przedramieL.rotation.x = r.rodzaj === "strzal" && a >= 0 ? 0 : -0.35; if (c1.bron) c1.bron.rotation.x = 0.35; }
   if (r.zamach > 0) {
     // Wróg zbiera się do ciosu.
@@ -602,6 +604,9 @@ function ruszModel(model, r) {
   } else if (!c1.rekaP) model.srodek.position.z = 0;
   model.srodek.rotation.set(0, r.rodzaj === "wir" && a >= 0 ? a * Math.PI * 4 : 0, 0);
   model.srodek.position.y = 0;
+  if (r.pokaz && c1.rekaP && c1.nogaP) przesuniecie = wykonajRuch(r.pokaz, model, r);
+  if (c1.rekaP && c1.lydkaL) model.srodek.position.z = 0;
+  if (przesuniecie && !(r.przewrot >= 0)) { model.srodek.position.set(0, przesuniecie.y || 0, przesuniecie.z || 0); model.srodek.rotation.set(przesuniecie.rx || 0, przesuniecie.ry || 0, 0, "YXZ"); if (przesuniecie.rx) model.srodek.position.y += 0.9 * (1 - Math.cos(przesuniecie.rx)); }
   if (r.przewrot >= 0) {
     model.srodek.rotation.x = r.przewrot * Math.PI * 2;
     model.srodek.position.y = Math.sin(r.przewrot * Math.PI) * 0.5 + 0.55 * (1 - Math.cos(r.przewrot * Math.PI * 2)) / 2;
