@@ -64,16 +64,20 @@ const tempoJazdy = () => (siedziNa ? siedziNa.w.tempo : 1.25);
 function ruszWierzchowca() {
   if (!siedziNa) return;
   if (miejsce.rodzaj !== "kraina" || bohater.martwy || bohater.wWalce || bohater.atak >= 0 || bohater.przewrot >= 0) return zsiadz();
-  const g = bohater.model.grupa, m = siedziNa.model, c1 = bohater.model.czesci, idzie = bohater.idzie;
+  posadzNaKoniu(bohater.model, siedziNa, bohater.idzie, czasGry);
+  if (bohater.idzie > 0.6 && Math.random() < 0.25) czastka(bohater.x + (Math.random() - 0.5) * 0.6, bohater.y + 0.1, bohater.z + (Math.random() - 0.5) * 0.6, 0, 0.8, 0, siedziNa.w.wyglad[1].swieci ? "#ffe89a" : "#a89878", 0.5, 1);
+}
+// Także dla znajomych ze wspólnej gry. siedzi: { w, model }.
+function posadzNaKoniu(jezdziec, siedzi, idzie, t) {
+  const g = jezdziec.grupa, m = siedzi.model, c1 = jezdziec.czesci;
   m.grupa.position.copy(g.position); m.grupa.rotation.y = g.rotation.y;
-  ruszModel(m, { t: czasGry, idzie: idzie * 0.9, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
-  g.position.y += siedziNa.w.siodlo - 0.62 + Math.sin((m.chod?.faza || 0) + 0.6) * 0.07 * idzie;
+  ruszModel(m, { t, idzie: idzie * 0.9, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
+  g.position.y += siedzi.w.siodlo - 0.62 + Math.sin((m.chod?.faza || 0) + 0.6) * 0.07 * idzie;
   if (c1.lydkaL) {
     c1.nogaL.rotation.set(-1.0, 0, 0.62); c1.nogaP.rotation.set(-1.0, 0, -0.62); c1.lydkaL.rotation.x = c1.lydkaP.rotation.x = 1.15;
     c1.korpus.rotation.x = 0.05 + idzie * 0.12; c1.spodnica?.scale.set(1.5, 0.7, 1.5);
     c1.rekaL.rotation.set(-0.7, 0, 0.05); c1.rekaP.rotation.set(-0.7, 0, -0.05);
   }
-  if (idzie > 0.6 && Math.random() < 0.25) czastka(bohater.x + (Math.random() - 0.5) * 0.6, bohater.y + 0.1, bohater.z + (Math.random() - 0.5) * 0.6, 0, 0.8, 0, siedziNa.w.wyglad[1].swieci ? "#ffe89a" : "#a89878", 0.5, 1);
 }
 const kafleStajni = () => el("div", "", "kafle", Object.entries(WIERZCHOWCE).map(([id, w]) => { const mam = maWierzchowca(id); return el("div", "", "kafel" + (mam ? " mam" : ""), [el("strong", `${w.ikona} ${mam ? w.nazwa : "???"}`), el("small", mam ? `Szybkość +${Math.round((w.tempo / 1.25 - 1) * 100)}%` : w.skad), mam ? guzik(postac.wierzchowiec === id ? "Wybrany" : "Wybierz", () => { postac.wierzchowiec = id; zsiadz(); zapiszGre(); odswiezOkno(); }, postac.wierzchowiec === id) : null]); }));
 // Dla kupca: przyciski z końmi, których jeszcze nie ma w stajni.

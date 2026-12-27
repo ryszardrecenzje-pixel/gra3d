@@ -1,5 +1,5 @@
 // Tygodniowy ranking wyzwania dnia i Otchłani. Udział jest dobrowolny, pod wymyślonym imieniem. Bez logowania i bez zgody nic nie wysyłamy.
-// To samo okno pokazuje też gildie (gildie.js).
+// To samo okno pokazuje też gildie (gildie.js) i wspólną grę (wspolna.js).
 // konto.ranking: { bierze, imie, tydzien, otchlan: najgłębsze piętro w tym tygodniu, wyslane: { rodzaj: punkty }, slady: ["rodzaj/tydzien"], zmiana: kiedy gracz zdecydował o udziale }.
 // Wpisy leżą w Firestore: rankingi/{rodzaj}/tygodnie/{poniedziałek}/wyniki/{uid}. Granic pilnują reguły z firestore.rules.
 // Gra działa u gracza, więc reguły odrzucą wyniki niemożliwe, ale nie wykryją każdego oszustwa. Dlatego nagrodą jest tylko wygląd.
@@ -71,8 +71,9 @@ const bladRankingu = (b2) => (b2.rodzaj === "reguly" ? "Ranking ruszy wkrótce: 
 
 function rysujRanking() {
   if (odlozonaPostac) return [el("p", "Ranking obejrzysz po zakończeniu wyzwania.")];
-  if (location.protocol === "file:" || !chmura.gracz) return [el("p", "Ranking i gildie są dla zalogowanych graczy. Zaloguj się przez Google na ekranie wyboru postaci (w grze otwartej ze strony internetowej).")];
-  const dzialy = el("div", "", "wybor", [["ranking", "🏆 Ranking"], ["gildia", "🏰 Gildia"]].map(([id, t]) => { const b2 = guzik(t, () => { widokRankingu.dzial = id; odswiezOkno(); }); b2.setAttribute("aria-pressed", widokRankingu.dzial === id); return b2; }));
+  if (location.protocol === "file:" || !chmura.gracz) return [el("p", "Wspólna gra, ranking i gildie są dla zalogowanych graczy. Zaloguj się przez Google na ekranie wyboru postaci (w grze otwartej ze strony internetowej).")];
+  const dzialy = el("div", "", "wybor", [["ranking", "🏆 Ranking"], ["gildia", "🏰 Gildia"], ["wspolna", "🤝 Wspólna gra"]].map(([id, t]) => { const b2 = guzik(t, () => { widokRankingu.dzial = id; odswiezOkno(); }); b2.setAttribute("aria-pressed", widokRankingu.dzial === id); return b2; }));
+  if (widokRankingu.dzial === "wspolna") return [dzialy, ...rysujWspolna()];
   if (widokRankingu.dzial === "gildia") return [dzialy, ...rysujGildie()];
   const r = mojRanking(), { rodzaj, dawny } = widokRankingu, x = RODZAJE_RANKINGU[rodzaj], tydzien = dawny ? poprzedniTydzien() : r.tydzien;
   const wybor = (pole, lista) => el("div", "", "wybor", lista.map(([wartosc, tekst]) => { const b2 = guzik(tekst, () => { widokRankingu[pole] = wartosc; odswiezOkno(); }); b2.setAttribute("aria-pressed", widokRankingu[pole] === wartosc); return b2; }));

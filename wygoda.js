@@ -4,7 +4,7 @@
 
 // ustawienia.klawisze: { klawisz domyślny: klawisz gracza }. Reszta gry zna tylko klawisze domyślne.
 const GRUPY_KLAWISZY = {
-  "Ruch i kamera": { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyV: "Wierzchowiec" },
+  "Ruch i kamera": { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyV: "Wierzchowiec", KeyH: "Powrót do miasta" },
   Walka: { Space: "Atak", ShiftLeft: "Przewrót", Tab: "Następny cel", KeyR: "Mikstura życia", KeyT: "Mikstura energii", KeyF: "Bomba", KeyG: "Walka automatyczna", KeyE: "Rozmowa, wejście, skrzynia" },
   Umiejętności: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => ["Digit" + n, `${n || 10}. miejsce na pasku`])),
   Okna: { KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyB: "Bestiariusz", KeyP: "Pupil", KeyJ: "Nagrody", KeyN: "Niebo", KeyO: "Osiągnięcia", KeyZ: "Zestawy" },
@@ -34,7 +34,7 @@ function zmienKlawisz(domyslny, kod) {
 // Nowe klawisze trafiają na wszystkie przyciski na ekranie i do ich podpowiedzi.
 function podpiszKlawisze() {
   for (const [id, k] of Object.entries({ mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", obok: "KeyE" })) element(id).querySelector("kbd").textContent = nazwaKlawisza(k);
-  const podpisy = { mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", "przycisk-auto": "KeyG", mapka: "KeyM" };
+  const podpisy = { mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", "przycisk-auto": "KeyG", "przycisk-powrot": "KeyH", mapka: "KeyM" };
   for (const [id, k] of Object.entries(podpisy)) element(id).title = element(id).title.replace(/\([^)]*\)/, () => `(${nazwaKlawisza(k)})`);
   for (const b2 of document.querySelectorAll("#menu [data-okno]")) { const k = { postac: "KeyC", rozwoj: "KeyL", ekwipunek: "KeyI", umiejetnosci: "KeyK", mapa: "KeyM", bestiariusz: "KeyB", niebo: "KeyN", sezon: "KeyJ" }[b2.dataset.okno]; if (k) b2.title = b2.title.replace(/\([^)]*\)/, () => `(${nazwaKlawisza(k)})`); }
 }

@@ -221,11 +221,11 @@ const BLEDY_LOGOWANIA = {
 const bladLogowania = (b2) => { chmura.blad = BLEDY_LOGOWANIA[b2?.code] || `Logowanie się nie udało (${b2?.code || "nieznany błąd"}).`; rysujChmure(); };
 // Okno Google musi się otworzyć od razu po kliknięciu, inaczej przeglądarka je zablokuje.
 function zaloguj() { chmura.blad = ""; firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(bladLogowania); }
-async function wyloguj() { if (wGrze) { zapiszGre(); chmura.ostatnio = 0; await wyslijGrana(true); } await firebase.auth().signOut(); pamiecChmury.wylogowany = true; zapiszPamiecChmury(); chmura.blad = ""; rysujChmure(); }
+async function wyloguj() { zakonczWspolna(); if (wGrze) { zapiszGre(); chmura.ostatnio = 0; await wyslijGrana(true); } await firebase.auth().signOut(); pamiecChmury.wylogowany = true; zapiszPamiecChmury(); chmura.blad = ""; rysujChmure(); }
 async function usunKonto() {
   try {
     await chmura.gracz.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
-    chmura.wstrzymana = true;
+    chmura.wstrzymana = true; zakonczWspolna();
     const { documents = [] } = await zapytajChmure("?pageSize=100");
     for (const d of documents) await zapytajChmure("/" + d.name.split("/").pop(), { method: "DELETE" });
     await usunWpisy(mojRanking().slady).catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
@@ -245,7 +245,7 @@ function trescChmury() {
   if (!chmura.gracz) return [
     el("p", "Zaloguj się, a swoje postacie znajdziesz na każdym urządzeniu. Bez logowania gra zapisuje się tylko w tej przeglądarce."),
     guzik(chmura.gotowa ? "Zaloguj przez Google" : chmura.wczytuje ? "Wczytuję logowanie…" : "Włącz logowanie", () => (chmura.gotowa ? zaloguj() : wczytajLogowanie()), Boolean(chmura.wczytuje) && !chmura.gotowa, "glowny"), ...uwaga,
-    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą tylko do logowania i zapisu gry. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik, a do gildii to samo. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
+    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą tylko do logowania i zapisu gry. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik, a do gildii to samo. Przy wspólnej grze na chwilę łączenia zapisujemy adresy sieciowe potrzebne do połączenia, a potem je kasujemy. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
   let pewny = false;
   const usun = guzik("Usuń konto", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Zapisy z chmury znikną na zawsze"; return; } usunKonto(); }, chmura.trwa, "usun");
   const stan = wGrze && pamiecChmury.uid !== chmura.gracz.uid ? "Kliknij „Zmień postać”, żeby połączyć zapisy z chmurą." : chmura.trwa ? "Łączę zapisy z chmurą…" : chmura.blad ? "" : chmura.ostatnio ? "Zapisy w chmurze są aktualne." : "";

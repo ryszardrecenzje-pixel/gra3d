@@ -285,6 +285,7 @@ function zran(w, d, kolor = "#ffffff", duze = false) {
 function zranBohatera(ile, w, opis = "") {
   const b2 = bohater;
   if (b2.martwy) return;
+  przerwijPowrot("Powrót przerwany!"); // także uniknięty cios
   b2.wWalce = 6;
   if (b2.nietykalny > 0) {
     if (b2.przewrot >= 0) { postac.licznik.uniki++; b2.energia = Math.min(maksEnergia(), b2.energia + 10); cwicz("garda"); sprawdzOsiagniecia(); }

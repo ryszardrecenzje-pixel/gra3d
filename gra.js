@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 27;
+const WERSJA = 28;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -103,7 +103,7 @@ function nastepnyCel() {
 }
 const przelaczAutomat = () => { automat = !automat; dziennik(automat ? `Walka automatyczna włączona (${nazwaKlawisza("KeyG")})` : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
-  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
+  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
   KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyJ: () => otworzOkno("sezon"), KeyZ: () => otworzOkno("zestawy"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 // Naciśnięty klawisz albo przycisk myszy. Zwraca true, gdy gra go użyła.
@@ -170,6 +170,7 @@ function przygotujSterowanie() {
   element("mikstura-energii").onclick = () => wypijEnergie();
   element("bomba").onclick = () => rzucBombe();
   element("jazda").onclick = () => wsiadz();
+  element("przycisk-powrot").onclick = () => zacznijPowrot();
   element("przycisk-auto").onclick = przelaczAutomat;
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
   przygotujDotyk(); podpiszKlawisze(); ustawWielkosc();
@@ -198,16 +199,17 @@ function krokGry(dt) {
   if (klawisze.has("KeyQ")) widok.kat -= dt * 1.8;
   if (klawisze.has("KeyX")) widok.kat += dt * 1.8;
   const reka = sx || sz || klawisze.has("Space") || myszAtakuje;
-  if (automat && !reka && !lowienie) { myslAutomat(dt); [sx, sz] = ruchAutomatu = uwazajNaPily(ruchAutomatu); }
+  if (automat && !reka && !lowienie && !powrot) { myslAutomat(dt); [sx, sz] = ruchAutomatu = uwazajNaPily(ruchAutomatu); }
   if (lowienie) { ruszLowienie(dt, klawisze.has("Space") || myszAtakuje, sx || sz); sx = sz = 0; }
   else if (klawisze.has("Space") || myszAtakuje) atakuj();
   krokWalki(dt, sx, sz);
+  if (bohater) ruszPowrot(dt, sx || sz);
   if (miejsce && bohater) ruszDary(dt);
   if (!miejsce) return;
   ruszNpc(dt);
   if (!bohater || okno) return;
   ruszWspomnienia(); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujDomu(); pilnujSezonu(); odkryjOkna(); }
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujDomu(); pilnujSezonu(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);
@@ -217,6 +219,7 @@ function petla(teraz) {
   ostatniCzas = teraz;
   ruszPada(dt);
   krokGry(dt);
+  ruszWspolna(dt);
   if (bohater) ruszSamouczek(okno ? 0 : dt);
   narysujKlatke(dt);
   ruszMuzyke(dt);

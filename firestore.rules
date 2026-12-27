@@ -51,6 +51,37 @@ service cloud.firestore {
         && (resource == null || request.resource.data.punkty > resource.data.punkty);
     }
 
+    // Wspólna gra: pokój z kodem, w którym dwie przeglądarki wymieniają dane do bezpośredniego połączenia. Listy pokoi nikt nie pobierze.
+    match /pokoje/{kod} {
+      function pokoj() { return get(/databases/$(database)/documents/pokoje/$(kod)).data; }
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && kod.matches('[A-HJ-NP-Z2-9]{8}')
+        && request.resource.data.keys().hasOnly(['zalozyl', 'wygasa'])
+        && request.resource.data.zalozyl == request.auth.uid
+        && request.resource.data.wygasa is timestamp
+        && request.resource.data.wygasa < request.time + duration.value(13, 'h');
+      allow delete: if request.auth != null && resource.data.zalozyl == request.auth.uid;
+
+      // Wpis gościa widzi tylko on i gospodarz, bo są w nim adresy sieciowe.
+      match /goscie/{uid} {
+        function oferta(w) {
+          return w.keys().hasOnly(['oferta', 'odpowiedz']) && w.keys().hasAll(['oferta', 'odpowiedz'])
+            && w.oferta is string && w.oferta.size() < 20000 && w.odpowiedz == '';
+        }
+        allow get: if request.auth != null && (request.auth.uid == uid || pokoj().zalozyl == request.auth.uid);
+        allow list: if request.auth != null && request.query.limit <= 10 && pokoj().zalozyl == request.auth.uid;
+        allow create: if request.auth != null && request.auth.uid == uid && pokoj().wygasa > request.time && oferta(request.resource.data);
+        // Gość może zapukać jeszcze raz, a gospodarz tylko dopisać odpowiedź.
+        allow update: if request.auth != null
+          && ((request.auth.uid == uid && pokoj().wygasa > request.time && oferta(request.resource.data))
+            || (pokoj().zalozyl == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['odpowiedz'])
+              && request.resource.data.odpowiedz is string && request.resource.data.odpowiedz.size() < 20000));
+        allow delete: if request.auth != null && (request.auth.uid == uid || pokoj().zalozyl == request.auth.uid);
+      }
+    }
+
     // Gildie. Bez kodu nie da się ich znaleźć, bo listy gildii nikt nie może pobrać.
     match /gildie/{kod} {
       function opis() { return get(/databases/$(database)/documents/gildie/$(kod)).data; }

@@ -6,10 +6,11 @@ PRZECIWNICY.rywal = { ...PRZECIWNICY.krolCiszy, nazwa: "Rywal", slabosc: [], odp
 WYGLADY.rywal = WYGLADY.upadly;
 
 const doKodu = (x) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x))));
-function kodBohatera() {
-  const p = postac, sprzet = {};
+// w: strój, czyli barwnik, peleryna i skórka broni.
+function kodBohatera(p = postac) {
+  const sprzet = {};
   for (const m of MIEJSCA_WYGLADU) if (p.ekwipunek[m]) sprzet[m] = [p.ekwipunek[m].typ, p.ekwipunek[m].jakosc];
-  return ZNAK_BOHATERA + doKodu({ k: p.klasa, i: p.imie, p: p.poziom, s: sprzet });
+  return ZNAK_BOHATERA + doKodu({ k: p.klasa, i: p.imie, p: p.poziom, s: sprzet, w: p.wyglad || {} });
 }
 // Kod pochodzi od obcej osoby, więc bierzemy z niego tylko to, co gra dobrze zna.
 function odczytajBohatera(kod) {
@@ -20,7 +21,9 @@ function odczytajBohatera(kod) {
     if (!Object.hasOwn(KLASY, d.k) || !Number.isFinite(d.p)) return null;
     const ekwipunek = {};
     for (const m of MIEJSCA_WYGLADU) { const [typ, jakosc] = Array.isArray(d.s?.[m]) ? d.s[m] : []; if (Object.hasOwn(SPRZET[d.k], typ) && SPRZET[d.k][typ].miejsce === m && Object.hasOwn(JAKOSCI, jakosc)) ekwipunek[m] = { typ, jakosc }; }
-    return { klasa: d.k, imie: String(d.i || "Rywal").replace(/[^\p{L}\p{N} '-]/gu, "").slice(0, 18) || "Rywal", poziom: ogranicz(Math.round(d.p), 1, 9999), ekwipunek };
+    const wyglad = { bezHelmu: d.w?.bezHelmu === true };
+    for (const dzial of Object.keys(DZIALY_STROJU)) { const id = d.w?.[dzial]; if (typeof id === "string" && Object.hasOwn(STROJE, id) && STROJE[id].dzial === dzial) wyglad[dzial] = id; }
+    return { wyglad, klasa: d.k, imie: String(d.i || "Rywal").replace(/[^\p{L}\p{N} '-]/gu, "").slice(0, 18) || "Rywal", poziom: ogranicz(Math.round(d.p), 1, 9999), ekwipunek };
   } catch { return null; }
 }
 // Rywal dostaje poziom gracza, żeby szanse były równe. Lepszy sprzęt i wyższy poziom dają mu tylko małą przewagę.

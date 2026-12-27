@@ -13,6 +13,8 @@ const DZWIEKI = {
   trucizna: [{ od: 320, do: 210, czas: 0.1, typ: "sine", sila: 0.35 }, { od: 260, do: 170, czas: 0.1, start: 0.08, typ: "sine", sila: 0.35 }],
   leczenie: [{ od: 520, do: 660, czas: 0.14, typ: "sine", sila: 0.35 }, { od: 780, do: 880, czas: 0.18, start: 0.1, typ: "sine", sila: 0.3 }],
   tarcza: [{ od: 420, do: 480, czas: 0.22, typ: "triangle", sila: 0.4 }, { od: 840, do: 900, czas: 0.18, typ: "sine", sila: 0.2 }],
+  // Kolejne sekundy powrotu do miasta: coraz wyższy pomruk.
+  ...Object.fromEntries([1, 2, 3, 4].map((n) => ["moc" + n, [{ od: 50 + n * 25, do: 75 + n * 25, czas: 1.05, typ: "sawtooth", sila: 0.1 + n * 0.04 }, { od: 100 + n * 50, do: 150 + n * 50, czas: 1.05, typ: "triangle", sila: 0.12 }, { szum: 300 + n * 350, czas: 1, sila: 0.12 + n * 0.06 }]])),
   krytyk: [{ od: 880, do: 440, czas: 0.12, typ: "square", sila: 0.18 }],
   bol: [{ od: 150, do: 70, czas: 0.13, typ: "square", sila: 0.25 }],
   smierc: [{ od: 220, do: 50, czas: 0.3, typ: "sawtooth", sila: 0.25 }],
