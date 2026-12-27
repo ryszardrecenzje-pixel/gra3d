@@ -49,11 +49,13 @@ function przygotujWezly(u) {
   return w;
 }
 // Najbliższy punkt pośredni na drodze do celu. Zapamiętany na chwilę, bo liczenie trasy trochę trwa.
+// Na punkcie pośrednim może coś stać (broniony kryształ), więc wtedy wystarczy podejść obok.
+const minal = (kto, w) => odleglosc(kto, w) <= (wolneMiejsce(w.x, w.z, 0.5) ? 1.2 : 2.6);
 function naDrodze(kto, cel) {
   const t = kto.trasa, uparty = kto.uparty > czasGry; // uparty: utknął, więc idzie pewną drogą przez środki sal i jej nie zmienia
-  if (uparty && t && t.pewna && odleglosc(kto, t.przez) > 1.2 && miejsce.wezly.includes(t.przez)) return t.przez;
+  if (uparty && t && t.pewna && !minal(kto, t.przez) && miejsce.wezly.includes(t.przez)) return t.przez;
   if (!miejsce.odcinki || miejsce.odcinki.length === 1 && !miejsce.duze.length || widac(kto, cel)) { kto.trasa = null; return cel; }
-  if (t && t.do > czasGry && odleglosc(kto, t.przez) > 1.2) return t.przez;
+  if (t && t.do > czasGry && !minal(kto, t.przez)) return t.przez;
   // Dijkstra na kilku węzłach: najpierw od celu, potem wybór najlepszego widocznego węzła.
   const w = miejsce.wezly, koszt = new Map(w.map((x) => [x, widac(cel, x) ? odleglosc(cel, x) : Infinity])), czekaja = new Set(w);
   while (czekaja.size) {
@@ -62,8 +64,10 @@ function naDrodze(kto, cel) {
     czekaja.delete(x);
     for (const [y, d] of x.obok) if (koszt.get(x) + d < koszt.get(y)) koszt.set(y, koszt.get(x) + d);
   }
+  // Z miniętego punktu idzie tylko do bliższych celu, nigdy z powrotem.
+  const tu = Math.min(...w.filter((x) => minal(kto, x)).map((x) => koszt.get(x)));
   let przez = null, wynik = Infinity;
-  for (const x of w) { const d = odleglosc(kto, x) * (uparty ? 3 : 1) + koszt.get(x); if (d < wynik && odleglosc(kto, x) > 1.2 && widac(kto, x)) { wynik = d; przez = x; } }
+  for (const x of w) { const d = odleglosc(kto, x) * (uparty ? 3 : 1) + koszt.get(x); if (d < wynik && koszt.get(x) < tu && !minal(kto, x) && widac(kto, x)) { wynik = d; przez = x; } }
   if (!przez) return cel;
   kto.trasa = { przez, do: czasGry + 0.5, pewna: uparty };
   return przez;
