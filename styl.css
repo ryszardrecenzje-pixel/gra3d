@@ -147,6 +147,25 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 }
 @media (prefers-reduced-motion: reduce) { #ogloszenie { transition: none; } }
 
+/* Telefon: boss nie nachodzi na panel postaci ani zadanie, a wycięcie w ekranie niczego nie zasłania */
+#hud { left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); }
+@media (max-width: 760px) and (orientation: portrait) {
+  #hud-postac .rzad { flex-wrap: nowrap; } #kim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #boss { top: 148px; width: calc(100vw - 124px); left: 104px; transform: none; } #boss strong { font-size: 15px; } #boss .miernik { height: 12px; }
+  #hud:has(#boss:not([hidden])) #sledzone { display: none; } #ogloszenie { top: 218px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  /* Przycisk rozmowy i skrzyń stoi nad czarami, żeby nic go nie zasłaniało. */
+  #obok { position: absolute; bottom: 362px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 70vw; padding: 11px 16px; }
+  #dziennik p:nth-last-child(n+4) { display: none; } #zloto { white-space: nowrap; }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 760px) { #menu { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } }
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) { #obok { bottom: 194px; } }
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  #hud-postac .rzad { flex-wrap: nowrap; } #kim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #menu { top: 98px; } #dziennik p:nth-last-child(n+3) { display: none; }
+  #ogloszenie { top: 62px; } #ogloszenie strong { font-size: 22px; } #ogloszenie span { font-size: 14px; } #boss { width: 38vw; top: 8px; } #boss strong { font-size: 15px; } #boss .miernik { height: 11px; }
+}
+
 /* Klawisze, dary i bestiariusz */
 .klawiatura .dzialy section { gap: 4px; } .klawiatura h4 { margin: 8px 0 2px; color: var(--zloty); } .klawisz button.czeka { background: var(--zloty); color: #221a10; } .klawisz button.zmieniony { border-color: var(--zloty); }
 .dary-wybor { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }

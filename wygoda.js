@@ -146,3 +146,14 @@ function ruszSamouczek(dt) {
   ustaw(pole, "ukryte", Boolean(okno));
   if (krok.czy(s)) { if (wstep) postac.widziane.krokPoczatku = nr + 1; else postac.samouczek++; zagrajDzwiek("moneta"); }
 }
+
+// ---------- Telefon ----------
+
+// Ekran nie gaśnie, gdy gra bohater automatyczny. Przeglądarka odbiera blokadę po zmianie karty, więc prosimy o nią ponownie.
+let blokadaEkranu = null;
+async function pilnujEkranu() {
+  if (!doDotyku || !wGrze || document.hidden || blokadaEkranu || !navigator.wakeLock) return;
+  try { blokadaEkranu = await navigator.wakeLock.request("screen"); blokadaEkranu.addEventListener("release", () => { blokadaEkranu = null; }); } catch { blokadaEkranu = null; }
+}
+for (const n of ["pointerup", "visibilitychange"]) document.addEventListener(n, pilnujEkranu);
+if (doDotyku) { element("scena-pomin").textContent = "Pomiń"; element("scena-dalej").textContent = "Dalej"; }
