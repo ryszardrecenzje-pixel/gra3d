@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 14;
+const WERSJA = 15;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -104,14 +104,14 @@ function nastepnyCel() {
 const przelaczAutomat = () => { automat = !automat; dziennik(automat ? `Walka automatyczna włączona (${nazwaKlawisza("KeyG")})` : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
   ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
-  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
+  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 // Naciśnięty klawisz albo przycisk myszy. Zwraca true, gdy gra go użyła.
 function wcisnijKlawisz(fizyczny, powtorka = false) {
   if (czekaNaKlawisz) { const k = czekaNaKlawisz; czekaNaKlawisz = null; if (fizyczny !== "Escape") zmienKlawisz(k, fizyczny); odswiezOkno(); return true; }
   const kod = domyslnyKlawisz(fizyczny), numer = /^(Digit|Numpad)(\d)$/.exec(kod);
   if (okno === "rozmowa" && darPokazany && wyprawa?.doWyboru && numer) { if (!powtorka) wezDar(wyprawa.doWyboru[numer[2] - 1]); return true; }
-  if (okno && (!AKCJE[kod] || !/^(Key[BCIKLMNOE]|Escape)$/.test(kod))) return false;
+  if (okno && (!AKCJE[kod] || !/^(Key[BCIKLMNOPE]|Escape)$/.test(kod))) return false;
   if (okno && kod === "KeyE") { zamknijOkno(); return true; }
   const znany = Boolean(AKCJE[kod] || KIERUNKI[kod] || kod === "Space" || numer);
   if (powtorka || !kod) return znany;
@@ -206,7 +206,7 @@ function krokGry(dt) {
   ruszNpc(dt);
   if (!bohater || okno) return;
   ruszWspomnienia(); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); }
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);
@@ -264,6 +264,7 @@ function zacznij(id, zapis) {
   postac = zapis || { ...nowaPostac(id), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)) };
   if (zapis) zrobKopie(zapis);
   const { trwa } = postac;
+  dolozMoce(postac);
   przeliczPostac();
   if (!zapis) { const bron = Object.keys(SPRZET[id]).find((t) => SPRZET[id][t].miejsce === "bron"); postac.ekwipunek.bron = stworzPrzedmiot(bron, 1, "zwykly"); postac.punktyUmiejetnosci = 1; }
   element("start").hidden = true; element("hud").hidden = false;

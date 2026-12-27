@@ -215,6 +215,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   for (const x of [miejsce.portal, miejsce.portal2]) if (x) kolo(x.x, x.z, 4, "#ffffff");
   // Drogowskazy: gdy cel jest poza minimapą, gwiazdka stoi na jej brzegu.
   if (!wyprawa) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
+  { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
   if (!wyprawa) {
     for (const o of miejsce.sekrety || []) if (o.znaleziony) podpis(p, { skrzynia: "🎁", krag: "🗿", jaskinia: "🕳️" }[o.rodzaj], X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 15 : 12);
@@ -273,8 +274,8 @@ function podpowiedz(e, tresc) {
 
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
-  postac: ["Postać", "C", () => [...rysujPostac(), ...rysujMojeDary()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
-  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
+  postac: ["Postać", "C", () => [...rysujPostac(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
+  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", rysujPupila], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
   if (okno === nazwa) return zamknijOkno();
@@ -361,7 +362,7 @@ function rysujUmiejetnosci() {
 
 function kartaRzeczy(p) {
   const w = el("div", "", "karta-rzeczy j-" + p.jakosc), zestaw = p.zestaw ? ZESTAWY[p.zestaw] : null, ile = zestaw ? czesciZestawu()[p.zestaw] || 0 : 0;
-  w.append(ikonaSprzetu(p.typ === "krotkiLuk" ? "luk" : p.typ, wzor(p).miejsce, p.jakosc), el("div", "", "", [el("strong", tytulPrzedmiotu(p)), el("small", `${JAKOSCI[p.jakosc].nazwa}, ${MIEJSCA[wzor(p).miejsce].toLowerCase()}, ranga ${p.stopien}`), el("span", opisPremii(premieRazem(p))), Object.keys(p.efekty).length ? el("span", opisEfektow(p), "efekt") : null, p.runy?.length ? el("span", "◆ " + p.runy.map((id) => opisRuny(id, p.stopien)).join(", "), "efekt") : null,
+  w.append(ikonaSprzetu(p.typ === "krotkiLuk" ? "luk" : p.typ, wzor(p).miejsce, p.jakosc), el("div", "", "", [el("strong", tytulPrzedmiotu(p)), el("small", `${JAKOSCI[p.jakosc].nazwa}, ${MIEJSCA[wzor(p).miejsce].toLowerCase()}, ranga ${p.stopien}`), el("span", opisPremii(premieRazem(p))), Object.keys(p.efekty).length ? el("span", opisEfektow(p), "efekt") : null, wierszMocy(p) || null, p.runy?.length ? el("span", "◆ " + p.runy.map((id) => opisRuny(id, p.stopien)).join(", "), "efekt") : null,
     zestaw ? el("small", `◈ ${zestaw.nazwa} (${ile} cz.): ` + Object.entries(zestaw.progi).map(([n, x]) => `${ile >= n ? "✔" : ""}${n} cz. ${x.opis}`).join("; ")) : null]));
   return w;
 }

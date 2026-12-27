@@ -7,7 +7,7 @@ const GRUPY_KLAWISZY = {
   "Ruch i kamera": { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyV: "Wierzchowiec" },
   Walka: { Space: "Atak", ShiftLeft: "Przewrót", Tab: "Następny cel", KeyR: "Mikstura życia", KeyT: "Mikstura energii", KeyF: "Bomba", KeyG: "Walka automatyczna", KeyE: "Rozmowa, wejście, skrzynia" },
   Umiejętności: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => ["Digit" + n, `${n || 10}. miejsce na pasku`])),
-  Okna: { KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyB: "Bestiariusz", KeyN: "Niebo", KeyO: "Osiągnięcia" },
+  Okna: { KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyB: "Bestiariusz", KeyP: "Pupil", KeyN: "Niebo", KeyO: "Osiągnięcia" },
 };
 const DO_ZMIANY = Object.assign({}, ...Object.values(GRUPY_KLAWISZY));
 const NAZWY_KLAWISZY = { Space: "Spacja", ShiftLeft: "Shift", ShiftRight: "Prawy Shift", Enter: "Enter", Tab: "Tab", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Backquote: "~", CapsLock: "Caps", Backspace: "⌫", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", IntlBackslash: "\\", Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/", Insert: "Ins", Delete: "Del", Home: "Home", End: "End", PageUp: "PgUp", PageDown: "PgDn", Mouse1: "Mysz 3", Mouse3: "Mysz 4", Mouse4: "Mysz 5" };

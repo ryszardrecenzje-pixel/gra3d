@@ -13,7 +13,7 @@ const nowaPostac = (klasa) => ({
   druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: 0, decyzje: {},
   koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tropy: 0, tytani: {}, relikwie: [], rekordOtchlani: 0,
   samouczek: 0, rywale: [], ostatniPojedynek: "", widziane: {}, kolejka: [], wspomnienia: [], watki: {},
-  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, mapyLochow: {}, bestiariusz: {}, stajnia: [], wierzchowiec: null,
+  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, mapyLochow: {}, bestiariusz: {}, pupil: null, stajnia: [], wierzchowiec: null,
   imie: losowy(IMIONA), miejsceZapisu: 0, czasZapisu: 0, trwa: null,
 });
 
@@ -139,7 +139,7 @@ function wydajnoscCiosow() {
 const ocenaPostaci = () => {
   const cios = 1 + szansaKrytyka() * (ZASADY.mnoznikKrytyka - 1 + premia("mnoznikKrytyka"));
   return silaAtaku() * szansaTrafienia() * cios * (1 + premia("wampiryzm") * 2 + premia("zatrucie") * 0.6)
-    * (maksZycie() / (1 - pancerz()) / (1 - szansaUniku() * 0.8)) ** 0.8 * wydajnoscCiosow() * maksEnergia() ** 0.1;
+    * (maksZycie() / (1 - pancerz()) / (1 - szansaUniku() * 0.8)) ** 0.8 * wydajnoscCiosow() * maksEnergia() ** 0.1 * (1 + aktywneMoce().length * 0.07);
 };
 // Rozdaje punkty tak, żeby postać była jak najsilniejsza. Przy wielu punktach naraz dokłada po kilka.
 function rozdajAutomatycznie() {
@@ -314,6 +314,7 @@ function stworzPrzedmiot(typ, stopien, jakosc, zestaw) {
   for (const [id, ile] of Object.entries(SPRZET[postac.klasa][typ].premie)) premie[id] = ile < 0 ? Math.round(ile * wzrost) : Math.max(1, Math.round(ile * wzrost * mnoznik));
   const p = { typ, stopien, jakosc, premie, efekty };
   dodajLosowe(p, dodatki, ileEfektow);
+  dajMoc(p);
   if (zestaw && !["zwykly", "solidny"].includes(jakosc)) p.zestaw = zestaw;
   return p;
 }

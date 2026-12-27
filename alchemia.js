@@ -42,10 +42,11 @@ function podniesJakosc(p) {
   for (const id of Object.keys(wzor(p).premie)) if (p.premie[id] > 0) p.premie[id] = Math.max(p.premie[id] + 1, Math.round(p.premie[id] * nowe.mnoznik / stare.mnoznik));
   dodajLosowe(p, nowe.dodatki - stare.dodatki, nowe.efekty - stare.efekty);
   p.jakosc = nowa;
+  dajMoc(p);
 }
 function przekuj(p) {
-  const { premie, efekty } = stworzPrzedmiot(p.typ, p.stopien, p.jakosc);
-  Object.assign(p, { premie, efekty });
+  const { premie, efekty, moc } = stworzPrzedmiot(p.typ, p.stopien, p.jakosc);
+  Object.assign(p, { premie, efekty, ...(moc ? { moc } : {}) });
 }
 function wyjmijRuny(p) {
   for (const id of p.runy || []) postac.runy[id] = (postac.runy[id] || 0) + 1;

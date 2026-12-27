@@ -48,14 +48,18 @@ const lochZDarami = () => wyprawa && !["otchlan", "wyzwanie", "jaskinia", "tytan
 // Wołane po pokonaniu straży piętra.
 function przygotujDary() {
   if (!lochZDarami() || wyprawa.komnata >= ileKomnat() - 1 || wyprawa.komnata % DAR.coIle[wyprawa.rozmiar]) return;
-  const los = losowanie(wyprawa.ziarno * 13 + wyprawa.komnata * 101 + 7), wolne = Object.keys(DARY).filter((id) => stopienDaru(id) < DAR.maks), wybrane = [];
+  const nowe = losujDary(losowanie(wyprawa.ziarno * 13 + wyprawa.komnata * 101 + 7));
+  if (wyprawa.doWyboru) wyprawa.zOltarza = nowe; else wyprawa.doWyboru = nowe; // dar z ołtarza jeszcze czeka na wybór
+}
+function losujDary(los) {
+  const wolne = Object.keys(DARY).filter((id) => stopienDaru(id) < DAR.maks), wybrane = [];
   while (wybrane.length < 3 && wolne.length) {
     const suma = wolne.reduce((s, id) => s + DAR.wagi[DARY[id].jakosc] / Object.values(DARY).filter((d) => d.jakosc === DARY[id].jakosc).length, 0);
     let x = los() * suma, i = 0;
     while (i < wolne.length - 1 && (x -= DAR.wagi[DARY[wolne[i]].jakosc] / Object.values(DARY).filter((d) => d.jakosc === DARY[wolne[i]].jakosc).length) > 0) i++;
     wybrane.push(...wolne.splice(i, 1));
   }
-  wyprawa.doWyboru = wybrane;
+  return wybrane;
 }
 let darPokazany = false; // okno wyboru wraca dopiero po ponownym wejściu w portal
 function pokazDary() {
@@ -75,13 +79,13 @@ function wezDar(id) {
   if (!wyprawa?.doWyboru?.includes(id)) return;
   const przed = Object.keys(POLACZENIA).filter(polaczenie), d = DARY[id];
   (wyprawa.dary ||= []).push(id);
-  wyprawa.doWyboru = null; darPokazany = false;
+  wyprawa.doWyboru = wyprawa.zOltarza || null; wyprawa.zOltarza = null; darPokazany = false; // dar z ołtarza nie zabiera tego z portalu
   przeliczPostac();
   if (d.premie?.zycieProc > 0) ulecz(maksZycie() * d.premie.zycieProc);
   bohater.zycie = Math.min(bohater.zycie, maksZycie());
   const nowe = Object.keys(POLACZENIA).find((p) => polaczenie(p) && !przed.includes(p));
   // Dar trafia też do zapisu wyprawy, żeby nie przepadł po zamknięciu gry.
-  if (postac.trwa) { postac.trwa.dary = [...wyprawa.dary]; postac.trwa.doWyboru = null; }
+  if (postac.trwa) { postac.trwa.dary = [...wyprawa.dary]; postac.trwa.doWyboru = wyprawa.doWyboru; }
   if (okno === "rozmowa") zamknijOkno();
   slup(bohater.x, bohater.z, "swiatlo", 1.3); zagrajDzwiek("awans");
   if (nowe) { const p = POLACZENIA[nowe]; oglos(`${p.ikona} ${p.nazwa}!`, p.opis); dziennik(`Połączenie darów: ${p.nazwa}. ${p.opis}.`, "#ffc04a"); }

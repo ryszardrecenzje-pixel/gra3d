@@ -38,7 +38,7 @@ function przewrot(dx, dz) {
   if (dx || dz) b2.kat = Math.atan2(dx, dz);
   b2.przewrot = 0; b2.atak = -1; b2.energia -= RUCH.energiaPrzewrotu;
   b2.przewrotOd = RUCH.odnowieniePrzewrotu; b2.nietykalny = Math.max(b2.nietykalny, RUCH.przewrot + 0.05);
-  daryPrzewrotu();
+  daryPrzewrotu(); mocPrzewrotu();
   zagrajDzwiek("unik");
   return true;
 }
@@ -72,6 +72,7 @@ function atakuj() {
   poCzasie(k.tempo * RUCH.krokiAtaku, () => {
     if (b2 !== bohater || b2.martwy || b2.przewrot >= 0) return;
     const ile = silaAtaku() * k.tempo;
+    mocZwyklego(ile);
     if (daleko) {
       wystrzel({ cel: w, ile, styl: k.strzala ? "strzala" : "atak", kolor: k.pocisk, strzala: k.strzala });
       zagrajDzwiek(k.strzala ? "strzal" : "unik");
@@ -106,7 +107,7 @@ function blokadaCiosu(cios) {
   if (bohater.martwy) return "";
   if (bohater.uciszony > 0) return "Cisza odbiera ci głos";
   if (bohater.odnowienia[cios.id] > 0) return "Jeszcze się odnawia";
-  if (bohater.energia < cios.energia) return "Za mało energii";
+  if (bohater.energia < cios.energia && !zaKrew(cios)) return "Za mało energii";
   return null;
 }
 function uzyjCiosu(cios) {
@@ -116,8 +117,7 @@ function uzyjCiosu(cios) {
   const forma = formaCiosu(cios), daleko = klasa().zasieg > 5, zasieg = forma === "skok" ? 9 : daleko ? 14 : 8;
   const w = forma === "siebie" ? null : celAtaku(zasieg);
   if (["pocisk", "skok", "lancuch"].includes(forma) && !w) { napisNad(b2, "Brak celu w zasięgu", "#c8c4d8", 14); return false; }
-  b2.energia -= cios.energia;
-  b2.odnowienia[cios.id] = cios.odnowienie * TURA;
+  cios = zaplacZaCios(cios);
   if (w) b2.kat = katDo(b2, w);
   const wid = widowiskoCiosu(cios), za = wid ? wid[1] : 0.12, uderzen = cios.mnoznik ? cios.uderzenia : 1;
   // Ruch umiejętności (b2.pokaz) jest osobno od odliczania ataku, więc długa animacja nie opóźnia zwykłych ciosów.
@@ -153,6 +153,7 @@ function uderzCiosem(cios, forma, w, daleko, ktory, wid = null, m = null) {
   const [jasny, ciemny] = KOLORY_EFEKTOW[styl] || KOLORY_EFEKTOW.uderzenie;
   const trafWszystkich = (lista) => lista.forEach((x) => zadaj(x, ile * (x === w || !w ? 1 : bok), cios));
   if (w && !w.martwy) b2.kat = katDo(b2, w);
+  if (!ktory) mocUderzenia(cios, forma, w, ile, jasny);
   if (forma === "luk") {
     if (!wid) smuga(b2.x, y, b2.z, b2.kat, 3.8, 2.4, jasny, ktory % 2);
     rozprysnij(b2.x + Math.sin(b2.kat) * 2, y, b2.z + Math.cos(b2.kat) * 2, styl, wid ? 8 : 16);
@@ -253,7 +254,7 @@ function zadaj(w, ile, cios) {
   if (wampiryzm > 0) bohater.zycie = Math.min(maksZycie(), bohater.zycie + Math.min(maksZycie() * 0.06, d * wampiryzm * 0.35));
   const jad = (cios?.trucizna || 0) + premia("zatrucie");
   if (jad > 0) { w.trucizna = 4.5; w.truciznaIle = Math.max(w.truciznaIle || 0, silaAtaku() * jad * (1 + premia("mocTrucizny")) / 4.5); }
-  daryPoCiosie(w);
+  daryPoCiosie(w); mocTrafienia(w, cios, krytyk);
   if (w.martwy || !cios) return;
   if (cios.ogluszenie && w.rodzaj !== "odlamek" && !(w.odporny > 0)) { w.ogluszony = cios.ogluszenie * TURA * (w.rodzaj === "boss" ? 0.5 : 1); w.odporny = w.ogluszony + 5; przerwijZamach(w); }
   if (cios.kruchosc) { w.kruchosc = cios.kruchosc.tury * TURA; w.kruchoscIle = cios.kruchosc.ile; }
@@ -520,7 +521,7 @@ function zabij(w) {
   const slabszy = postac.poziom - w.poziom, nauka = w.doswiadczenie * (slabszy > 8 ? Math.max(0.05, 1 - (slabszy - 8) * 0.12) : 1) * naukaZObozu();
   if (slabszy < 15) naukaDruzyny({ boss: 10, elita: 4 }[w.rodzaj] || 1);
   postac.licznik.zabici++;
-  zapiszWBestiariuszu(w); daryPoZabojstwie(w);
+  zapiszWBestiariuszu(w); daryPoZabojstwie(w); naukaPupila(w);
   ulecz(maksZycie() * premia("leczenieProc"));
   dajDoswiadczenie(nauka);
   if (w.rodzaj === "odlamek") { postac.licznik.odlamki++; odnotuj("odlamek", w.strefa, w.strefa); oglos("Odłamek Głosu rozbity", "Potwory w okolicy tracą siły."); for (const x of wrogowie) if (!x.martwy && x.strefa === w.strefa && odleglosc(x, w) < 14) x.ogluszony = 2.5; }
@@ -721,6 +722,7 @@ function krokWalki(dt, sx, sz) {
   ruszWierzchowca();
   ruszSluge(dt);
   ruszDruzyne(dt);
+  ruszPupila(dt);
   for (const w of [...wrogowie]) ruszWroga(w, dt);
   ruszOstrzezenia(dt);
   ruszPola(dt);
