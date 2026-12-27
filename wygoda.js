@@ -1,0 +1,128 @@
+// Wygoda: samouczek, własne klawisze, pad, dotyk na telefonie i wielkość interfejsu.
+
+// ---------- Własne klawisze ----------
+
+// ustawienia.klawisze: { klawisz domyślny: klawisz gracza }. Reszta gry zna tylko klawisze domyślne.
+const DO_ZMIANY = { KeyW: "Do przodu", KeyS: "Do tyłu", KeyA: "W lewo", KeyD: "W prawo", Space: "Atak", ShiftLeft: "Przewrót", KeyE: "Rozmowa, wejście, zbieranie", KeyR: "Mikstura życia", KeyT: "Mikstura energii", KeyF: "Bomba", KeyV: "Wierzchowiec", KeyG: "Walka automatyczna", Tab: "Następny cel", KeyQ: "Obrót kamery w lewo", KeyX: "Obrót kamery w prawo", KeyC: "Postać", KeyL: "Rozwój", KeyI: "Ekwipunek", KeyK: "Umiejętności", KeyM: "Mapa", KeyN: "Niebo", KeyO: "Osiągnięcia" };
+const NAZWY_KLAWISZY = { Space: "Spacja", ShiftLeft: "Shift", ShiftRight: "Prawy Shift", ControlLeft: "Ctrl", AltLeft: "Alt", Enter: "Enter", Tab: "Tab", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Backquote: "~", CapsLock: "Caps Lock" };
+const naKlawiszu = (domyslny) => ustawienia.klawisze?.[domyslny] || domyslny;
+const nazwaKlawisza = (domyslny) => { const k = naKlawiszu(domyslny); return NAZWY_KLAWISZY[k] || k.replace(/^(Key|Digit|Numpad)/, ""); };
+// Zamienia naciśnięty klawisz na domyślny odpowiednik. Puste, gdy ta czynność mieszka teraz gdzie indziej.
+function domyslnyKlawisz(kod) {
+  const z = ustawienia.klawisze || {}, d = Object.keys(z).find((x) => z[x] === kod);
+  return d || (z[kod] ? "" : kod);
+}
+let czekaNaKlawisz = null;
+function zmienKlawisz(domyslny, kod) {
+  if (/^(Escape|Digit\d|Meta)/.test(kod)) return dziennik("Ten klawisz jest zajęty na stałe.", "#ff9a8a");
+  const z = { ...ustawienia.klawisze }, stary = naKlawiszu(domyslny), zajety = Object.keys(DO_ZMIANY).find((x) => x !== domyslny && naKlawiszu(x) === kod);
+  z[domyslny] = kod;
+  if (zajety) z[zajety] = stary; // zamiana miejscami, żeby żadna czynność nie zginęła
+  for (const x of Object.keys(z)) if (z[x] === x) delete z[x];
+  ustawienia.klawisze = z;
+  zapiszKonto(); podpiszKlawisze();
+}
+const podpiszKlawisze = () => { for (const [id, k] of Object.entries({ mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", obok: "KeyE" })) element(id).querySelector("kbd").textContent = nazwaKlawisza(k); };
+function panelKlawiszy() {
+  const p = el("div", "", "uklad");
+  for (const [k, opis] of Object.entries(DO_ZMIANY)) {
+    const b2 = guzik(nazwaKlawisza(k), () => { czekaNaKlawisz = k; for (const x of p.querySelectorAll("button")) x.textContent = x === b2 ? "Naciśnij…" : x.dataset.nazwa; });
+    b2.dataset.nazwa = nazwaKlawisza(k); b2.setAttribute("aria-label", `${opis}: ${nazwaKlawisza(k)}, zmień`);
+    p.append(el("div", "", "klawisz", [el("span", opis), b2]));
+  }
+  return el("details", "", "kafel", [el("summary", "Zmień klawisze"), el("p", "Kliknij przycisk, a potem naciśnij nowy klawisz. Strzałki zawsze ruszają postacią, cyfry używają umiejętności, a Esc zamyka okna.", "ciche"), p, guzik("Przywróć domyślne", () => { ustawienia.klawisze = {}; zapiszKonto(); podpiszKlawisze(); odswiezOkno(); })]);
+}
+
+// ---------- Pad ----------
+
+// Pad udaje klawisze. Z przytrzymanym spustem przyciski A B X Y dają umiejętności: prawy 1–4, lewy 5–8.
+const PRZYCISKI_PADA = { 0: "Space", 1: "ShiftLeft", 2: "KeyE", 3: "KeyR", 4: "KeyF", 5: "Tab", 8: "KeyM", 9: "Escape", 11: "KeyG", 12: "KeyT", 13: "KeyV", 14: "KeyC", 15: "KeyI" };
+let pad = { x: 0, z: 0, wcisniete: new Set(), jest: false };
+function ruszPada(dt) {
+  const p = [...(navigator.getGamepads?.() || [])].find((x) => x?.connected);
+  if (!p) { if (pad.jest) pad = { x: 0, z: 0, wcisniete: new Set(), jest: false }; return; }
+  if (!pad.jest) { pad.jest = true; dziennik("Pad podłączony. Opis przycisków jest w Pomocy.", "#a8d8ff"); }
+  const os = (i) => (Math.abs(p.axes[i] || 0) > 0.18 ? p.axes[i] : 0), teraz = new Set(p.buttons.map((b2, i) => (b2.pressed || b2.value > 0.4 ? i : -1)).filter((i) => i >= 0));
+  pad.x = os(0); pad.z = os(1);
+  widok.kat -= os(2) * dt * 2.4; widok.odleglosc = ogranicz(widok.odleglosc + os(3) * dt * 9, 4.5, 30);
+  const nowe = [...teraz].filter((i) => !pad.wcisniete.has(i)), puszczone = [...pad.wcisniete].filter((i) => !teraz.has(i));
+  pad.wcisniete = teraz;
+  for (const i of nowe) wcisnietyPad(i, teraz);
+  for (const i of puszczone) if (i === 0) klawisze.delete("Space");
+}
+function wcisnietyPad(i, teraz) {
+  if (trwaScena || okno) {
+    const pole = trwaScena ? element("scena") : element("okno"), lista = [...pole.querySelectorAll("button:not(:disabled), input, select, summary")].filter((x) => x.offsetParent), nr = lista.indexOf(document.activeElement);
+    if ([12, 14].includes(i)) lista.at(nr > 0 ? nr - 1 : -1)?.focus();
+    else if ([13, 15].includes(i)) lista[(nr + 1) % lista.length]?.focus();
+    else if (i === 0) { if (nr >= 0) lista[nr].click(); else if (trwaScena) dalejScena(); }
+    else if (i === 1 || i === 9) { if (trwaScena) pominScene(); else zamknijOkno(); }
+    return;
+  }
+  const spust = teraz.has(7) ? 0 : teraz.has(6) ? 4 : -1;
+  if (i < 4 && spust >= 0) { const c1 = pasekCiosow[spust + i]; if (c1) uzyjCiosu(c1); return; }
+  const k = PRZYCISKI_PADA[i];
+  if (k === "Space") klawisze.add(k); else if (k) AKCJE[k]?.();
+}
+
+// ---------- Telefon ----------
+
+// Jeden palec na świecie obraca kamerę, dwa palce przybliżają, a stuknięcie wybiera wroga albo rozmówcę.
+function przygotujDotyk() {
+  const pole = element("swiat"), palce = new Map();
+  let rozstaw = 0, ruch = 0;
+  const odstep = () => { const [a, b2] = [...palce.values()]; return Math.hypot(a.x - b2.x, a.y - b2.y); };
+  pole.addEventListener("pointerdown", (z) => { if (z.pointerType !== "touch") return; palce.set(z.pointerId, { x: z.clientX, y: z.clientY }); ruch = palce.size > 1 ? 99 : 0; if (palce.size === 2) rozstaw = odstep(); });
+  addEventListener("pointermove", (z) => {
+    const p = palce.get(z.pointerId);
+    if (!p) return;
+    const dx = z.clientX - p.x, dy = z.clientY - p.y;
+    p.x = z.clientX; p.y = z.clientY; ruch += Math.hypot(dx, dy);
+    if (palce.size === 1 && ruch > 8) widok.kat -= dx * 0.008;
+    if (palce.size === 2) { const d = odstep(); widok.odleglosc = ogranicz(widok.odleglosc * rozstaw / Math.max(1, d), 4.5, 30); rozstaw = d; }
+  });
+  addEventListener("pointerup", (z) => { if (!palce.delete(z.pointerId) || ruch > 8 || !wGrze) return; wskazCel(z); if (!cel) rzeczPodPalcem(z); });
+  addEventListener("pointercancel", (z) => palce.delete(z.pointerId));
+}
+function rzeczPodPalcem(z) {
+  const e = naEkran(bohater.x, bohater.y + 1, bohater.z), r = rzeczObok();
+  if (r && e && Math.hypot(e[0] - z.clientX, e[1] - z.clientY) < 190) r.zrob();
+}
+const pelnyEkran = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape")).catch(() => {}); };
+
+// ---------- Wielkość interfejsu ----------
+
+const wielkosc = () => ustawienia.wielkosc || 1;
+function ustawWielkosc() { for (const id of ["hud", "okno", "scena-pole", "ogloszenie"]) element(id).style.zoom = wielkosc(); }
+function wyborWielkosci() {
+  const w = el("div", "", "wybor", [el("span", "Wielkość napisów i przycisków")]);
+  for (const [n, t] of [[0.85, "Mała"], [1, "Zwykła"], [1.2, "Duża"], [1.4, "Największa"]]) { const b2 = guzik(t, () => { ustawienia.wielkosc = n; zapiszKonto(); ustawWielkosc(); odswiezOkno(); }); b2.setAttribute("aria-pressed", wielkosc() === n); w.append(b2); }
+  return w;
+}
+
+// ---------- Samouczek ----------
+
+// Każdy krok znika sam, gdy gracz zrobi to, o co prosi. dotyk: treść dla telefonu.
+const doDotyku = matchMedia("(hover: none) and (pointer: coarse)").matches;
+const K = (k) => nazwaKlawisza(k);
+const SAMOUCZEK = [
+  { tekst: () => `Ruszaj się: ${K("KeyW")} ${K("KeyA")} ${K("KeyS")} ${K("KeyD")} albo strzałki.`, dotyk: "Ruszaj się lewym drążkiem.", czy: (s) => s.droga > 9 },
+  { tekst: () => `Obróć kamerę: ${K("KeyQ")} i ${K("KeyX")} albo prawy przycisk myszy. Kółko przybliża.`, dotyk: "Przesuń palcem po ekranie, żeby się rozejrzeć. Dwa palce przybliżają.", czy: (s) => Math.abs(s.obrot) > 0.5 },
+  { tekst: () => `Nad sołtys Bogną wisi żółty „!”. Podejdź do niej i naciśnij ${K("KeyE")}.`, dotyk: "Nad sołtys Bogną wisi żółty „!”. Podejdź i stuknij przycisk rozmowy.", czy: () => zadaniePrzyjete() || postac.zadanie > 0 },
+  { tekst: () => "Idź za złotą strzałką. Prowadzi do celu zadania, a gwiazdki widać też na mapie.", czy: () => !wBezpiecznym() },
+  { tekst: () => `Atakuj: ${K("Space")} albo lewy przycisk myszy. Możesz przytrzymać. Pokonaj pierwszego wroga.`, dotyk: "Atakuj czerwonym przyciskiem. Możesz go przytrzymać. Pokonaj pierwszego wroga.", czy: () => postac.licznik.zabici > 0 },
+  { tekst: () => `Czerwone pole na ziemi to zapowiedź ciosu. Uciekaj z niego przewrotem: ${K("ShiftLeft")}.`, dotyk: "Czerwone pole na ziemi to zapowiedź ciosu. Uciekaj z niego niebieskim przyciskiem.", czy: (s) => s.przewrot },
+  { tekst: () => `Umiejętności są pod klawiszami 1–9. Nowe kupisz w oknie Umiejętności (${K("KeyK")}).`, dotyk: "Umiejętności to kafle na dole. Nowe kupisz w oknie Umiejętności (drzewko po lewej).", czy: () => Object.keys(bohater.odnowienia).some((k) => bohater.odnowienia[k] > 0 && k !== "bomba") || Object.keys(postac.umiejetnosci).length > 0 },
+  { tekst: () => `Po awansie rozdaj punkty w oknie Postać (${K("KeyC")}). Jest tam przycisk, który zrobi to za ciebie.`, dotyk: "Po awansie rozdaj punkty w oknie Postać. Jest tam przycisk, który zrobi to za ciebie.", czy: () => postac.poziom > 1 && !postac.punkty },
+  { tekst: () => `Gdy zostanie mało życia, wypij miksturę: ${K("KeyR")}. Świat jest pełen sekretów, więc zbaczaj z drogi. Powodzenia!`, dotyk: "Gdy zostanie mało życia, stuknij serce. Świat jest pełen sekretów, więc zbaczaj z drogi. Powodzenia!", czy: (s) => s.czas > 14 },
+];
+let stanSamouczka = null;
+function ruszSamouczek(dt) {
+  const pole = element("samouczek"), krok = SAMOUCZEK[postac.samouczek];
+  if (!krok || odlozonaPostac) return ustaw(pole, "ukryte", true);
+  if (!stanSamouczka || stanSamouczka.nr !== postac.samouczek) { stanSamouczka = { nr: postac.samouczek, droga: 0, obrot: 0, czas: 0, przewrot: false, x: bohater.x, z: bohater.z, kat: widok.kat }; element("samouczek-tekst").textContent = doDotyku && krok.dotyk || krok.tekst(); element("samouczek-krok").textContent = `${postac.samouczek + 1} / ${SAMOUCZEK.length}`; }
+  const s = stanSamouczka;
+  s.droga += Math.min(1, Math.hypot(bohater.x - s.x, bohater.z - s.z)); s.x = bohater.x; s.z = bohater.z; s.obrot = widok.kat - s.kat; s.czas += dt; s.przewrot ||= bohater.przewrot >= 0;
+  ustaw(pole, "ukryte", Boolean(okno));
+  if (krok.czy(s)) { postac.samouczek++; zagrajDzwiek("moneta"); }
+}

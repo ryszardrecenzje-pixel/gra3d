@@ -23,11 +23,22 @@ function naEkran(x, y, z) {
   rzut.set(x, y, z).project(kamera);
   return rzut.z > 1 ? null : [(rzut.x + 1) / 2 * innerWidth, (1 - rzut.y) / 2 * innerHeight];
 }
-function napisNad(o, tekst, kolor, rozmiar) {
-  if (napisy.length > 70) napisy.shift();
-  napisy.push({ x: o.x + (Math.random() - 0.5) * 0.7, y: o.y + 1.9 * (o.skala || 1), z: o.z, tekst, kolor, rozmiar, t: 0 });
+// ile: liczba do sumowania. Szybkie ciosy w ten sam cel łączą się w jeden napis.
+function napisNad(o, tekst, kolor, rozmiar, ile = 0) {
+  const stary = ile && napisy.find((n) => n.cel === o && n.ile && n.kolor === kolor && n.t < 0.3);
+  if (stary) { stary.ile += ile; stary.tekst = liczba(stary.ile) + (/!$/.test(tekst) ? "!" : ""); stary.rozmiar = Math.min(34, Math.max(stary.rozmiar, rozmiar) + 1); stary.t = Math.min(stary.t, 0.08); return; }
+  if (napisy.length > 40) napisy.shift();
+  napisy.push({ x: o.x + (Math.random() - 0.5) * 0.7, y: o.y + 1.9 * (o.skala || 1), z: o.z, tekst, kolor, rozmiar, t: 0, cel: o, ile });
+}
+// Miejsca zajęte przez napisy w tej klatce. Kolejny napis odsuwa się w górę, zamiast wchodzić na poprzedni.
+let zajete = [];
+function wolnaWysokosc(x, y, szer, wys) {
+  for (let i = 0; i < 7; i++) { const q = zajete.find((k) => Math.abs(k[0] - x) < (k[2] + szer) / 2 && Math.abs(k[1] - y) < (k[3] + wys) / 2); if (!q) break; y = q[1] - (q[3] + wys) / 2 - 1; }
+  zajete.push([x, y, szer, wys]);
+  return y;
 }
 function podpis(p, tekst, x, y, kolor, rozmiar, gruby = 600) {
+  rozmiar *= wielkosc();
   p.font = `${gruby} ${rozmiar}px "Segoe UI", system-ui, sans-serif`;
   p.lineWidth = 3.5; p.strokeStyle = "#120e18d0"; p.strokeText(tekst, x, y);
   p.fillStyle = kolor; p.fillText(tekst, x, y);
@@ -43,12 +54,14 @@ function rysujWarstwe(dt) {
   p.setTransform(g, 0, 0, g, 0, 0);
   p.clearRect(0, 0, innerWidth, innerHeight);
   p.textAlign = "center"; p.lineJoin = "round";
+  zajete = [];
   if (miejsce.rodzaj === "kraina" && !okno) rysujStrzalke(p);
   for (const o of miejsce.sekrety || []) if (o.rodzaj === "krag" && odleglosc(o, bohater) < 16) o.kamienie.forEach((k) => { const e = naEkran(k.x, miejsce.wysokosc(k.x, k.z) + 2.5, k.z), jasny = o.znaleziony || o.kolejnosc.indexOf(k.symbol) < o.dotkniete; if (e) { p.globalAlpha = jasny ? 1 : 0.72; podpis(p, SYMBOLE[k.symbol][0], e[0], e[1], "#ffffff", jasny ? 30 : 23); p.globalAlpha = 1; } });
   for (const n of miejsce.npc) if (n.id && odleglosc(n, bohater) < 32) {
     const e = naEkran(n.x, n.y + 2.5, n.z);
     if (!e) continue;
-    podpis(p, n.nazwa, e[0], e[1], "#a8ffb8", 14); podpis(p, n.rola, e[0], e[1] + 15, "#d8d4e4", 12, 400);
+    e[1] = wolnaWysokosc(e[0], e[1], Math.max(n.nazwa.length * 7.6, n.rola.length * 6.2) * wielkosc(), 33 * wielkosc());
+    podpis(p, n.nazwa, e[0], e[1], "#a8ffb8", 14); podpis(p, n.rola, e[0], e[1] + 15 * wielkosc(), "#d8d4e4", 12, 400);
     const znak = znakNpc(n.id);
     if (znak) podpis(p, znak, e[0], e[1] - 18 + Math.sin(czasGry * 4) * 3, "#ffd24a", 32, 800);
   }
@@ -74,7 +87,7 @@ function rysujWarstwe(dt) {
     const e = naEkran(n.x, n.y + n.t * 1.5, n.z);
     if (!e) continue;
     p.globalAlpha = ogranicz(2.6 - n.t * 2.6, 0, 1);
-    podpis(p, n.tekst, e[0], e[1], n.kolor, n.rozmiar * (n.t < 0.12 ? 1.35 - n.t * 2.9 : 1), 700);
+    podpis(p, n.tekst, e[0], wolnaWysokosc(e[0], e[1], n.tekst.length * n.rozmiar * 0.56, n.rozmiar), n.kolor, n.rozmiar * (n.t < 0.12 ? 1.35 - n.t * 2.9 : 1), 700);
   }
   p.globalAlpha = 1;
   napisy = napisy.filter((n) => n.t < 1);
@@ -378,13 +391,20 @@ function rysujOknoMapy() {
 function rysujOsiagniecia() {
   return [el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];
 }
+// Suwak ustawienia od 0 do 1.
+function suwak(pole, wartosc, po) {
+  const s = el("input"); s.type = "range"; s.min = 0; s.max = 100; s.value = wartosc * 100;
+  s.oninput = () => { ustawienia[pole] = s.value / 100; if (pole === "muzyka" && s.value > 0) ustawienia.cisza = false; zapiszKonto(); po?.(); };
+  return s;
+}
 function rysujUstawienia() {
-  const klawisze = [["W S A D albo strzałki", "ruch"], ["Spacja albo lewy przycisk myszy", "atak (można przytrzymać)"], ["1–9, 0", "umiejętności"], ["Shift", "przewrót: w jego trakcie nic cię nie trafi"], ["E", "rozmowa, wejście, skrzynia"], ["R / T", "mikstura życia / energii"], ["F", "rzut bombą"], ["Tab", "następny cel"], ["G", "walka automatyczna"], ["Q / X albo prawy przycisk myszy", "obrót kamery"], ["Kółko myszy", "przybliżenie"], ["C L I K M O", "okna: postać, rozwój, ekwipunek, umiejętności, mapa, osiągnięcia"]];
-  const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = glos.value === "0"; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");
+  const klawisze = [["W S A D albo strzałki", "ruch"], ["Spacja albo lewy przycisk myszy", "atak (można przytrzymać)"], ["1–9, 0", "umiejętności"], ["Shift", "przewrót: w jego trakcie nic cię nie trafi"], ["E", "rozmowa, wejście, skrzynia"], ["R / T", "mikstura życia / energii"], ["F", "rzut bombą"], ["V", "wsiadanie na wierzchowca i zsiadanie"], ["Tab", "następny cel"], ["G", "walka automatyczna"], ["Q / X albo prawy przycisk myszy", "obrót kamery"], ["Kółko myszy", "przybliżenie"], ["C L I K M N O", "okna: postać, rozwój, ekwipunek, umiejętności, mapa, niebo, osiągnięcia"]];
+  const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = false; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");
   const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
   return [el("h3", "Sterowanie"), el("dl", "", "klawisze", klawisze.flatMap(([k, o]) => [el("dt", k), el("dd", o)])), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno."].map((t) => el("li", t))),
-    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Głośność"), glos]), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
-    el("div", "", "rzad", [guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
+    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), panelKlawiszy(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
+    el("details", "", "kafel", [el("summary", "Pad i telefon"), el("p", "Pad: lewa gałka rusza postacią, prawa kamerą. A atak, B przewrót, X rozmowa, Y mikstura życia, LB bomba, RB następny cel. Z przytrzymanym prawym spustem A B X Y to umiejętności 1–4, z lewym 5–8. Krzyżak: energia, wierzchowiec, postać, ekwipunek. W oknach krzyżak wybiera, A zatwierdza, B zamyka."), el("p", "Telefon: drążek rusza postacią, palec na świecie obraca kamerę, dwa palce przybliżają, a stuknięcie we wroga wybiera cel.")]),
+    el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
 }
 
 function pokazPorazke(kto, strata) {

@@ -237,7 +237,7 @@ function zran(w, d, kolor = "#ffffff", duze = false) {
   if (w.martwy) return;
   w.zycie -= d;
   w.blysk = 0.09;
-  napisNad(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17);
+  napisNad(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
   zagrajDzwiek(duze ? "krytyk" : "cios");
   if (w.rodzaj === "odlamek") {

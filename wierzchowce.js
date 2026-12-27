@@ -70,7 +70,7 @@ function ruszWierzchowca() {
   g.position.y += siedziNa.w.siodlo - 0.62 + Math.abs(krok) * 0.06 * idzie;
   if (c1.lydkaL) {
     c1.nogaL.rotation.set(-1.0, 0, 0.62); c1.nogaP.rotation.set(-1.0, 0, -0.62); c1.lydkaL.rotation.x = c1.lydkaP.rotation.x = 1.15;
-    c1.korpus.rotation.x = 0.05 + idzie * 0.12;
+    c1.korpus.rotation.x = 0.05 + idzie * 0.12; c1.spodnica?.scale.set(1.5, 0.7, 1.5);
     c1.rekaL.rotation.set(-0.7, 0, 0.05); c1.rekaP.rotation.set(-0.7, 0, -0.05);
   }
   if (idzie > 0.6 && Math.random() < 0.25) czastka(bohater.x + (Math.random() - 0.5) * 0.6, bohater.y + 0.1, bohater.z + (Math.random() - 0.5) * 0.6, 0, 0.8, 0, siedziNa.w.wyglad[1].swieci ? "#ffe89a" : "#a89878", 0.5, 1);

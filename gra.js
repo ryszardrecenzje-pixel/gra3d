@@ -22,8 +22,15 @@ function pilnujPlynnosci(dt) {
   if (++plynnosc.klatki < 60) return;
   const srednio = plynnosc.czas / plynnosc.klatki;
   plynnosc = { czas: 0, klatki: 0 };
-  if (srednio > 0.023 && ostrosc > 0.6) rysownik.setPixelRatio(ostrosc = Math.max(0.6, ostrosc * 0.85));
+  const cel1 = ustawienia.prosto ? 1 : Math.min(1.5, devicePixelRatio || 1);
+  odOstatniej += srednio * 60;
+  if (srednio > 0.023 && ostrosc > 0.6) {
+    // Jeśli zwolniło zaraz po wyostrzeniu, następna próba będzie dużo później.
+    if (odOstatniej < 8) probaZa = Math.min(300, probaZa * 3);
+    rysownik.setPixelRatio(ostrosc = Math.max(0.6, ostrosc * 0.85)); spokojnych = 0;
+  } else if (srednio < 0.0185 && ostrosc < cel1 && (spokojnych += srednio * 60) > probaZa) { rysownik.setPixelRatio(ostrosc = Math.min(cel1, ostrosc / 0.85)); spokojnych = odOstatniej = 0; }
 }
+let spokojnych = 0, odOstatniej = 99, probaZa = 12; // sekundy płynnej gry, po których obraz znów się wyostrza
 function dopasujEkran() {
   rysownik.setSize(innerWidth, innerHeight);
   kamera.aspect = innerWidth / innerHeight;
@@ -84,6 +91,7 @@ function kierunekRuchu() {
   let x = 0, z = 0;
   for (const [k, [kx, kz]] of Object.entries(KIERUNKI)) if (klawisze.has(k)) { x += kx; z += kz; }
   if (drazek) { x += drazek.x; z += drazek.z; }
+  x += pad.x; z += pad.z;
   const dl = Math.hypot(x, z);
   if (!dl) return [0, 0];
   const s = Math.min(1, dl) / dl, c1 = Math.cos(widok.kat), s1 = Math.sin(widok.kat);
@@ -103,15 +111,16 @@ function przygotujSterowanie() {
   document.addEventListener("keydown", (z) => {
     if (trwaScena) return klawiszSceny(z);
     if (!wGrze || z.ctrlKey || z.altKey || z.metaKey || ["SELECT", "INPUT"].includes(z.target.tagName) && z.code !== "Escape") return;
-    const numer = /^(Digit|Numpad)(\d)$/.exec(z.code);
-    if (okno && (!AKCJE[z.code] || !/^(Key[CIKLMNOE]|Escape)$/.test(z.code))) return;
-    if (okno && z.code === "KeyE") return zamknijOkno();
-    if (AKCJE[z.code] || KIERUNKI[z.code] || z.code === "Space" || numer) z.preventDefault();
-    if (z.repeat) return;
-    klawisze.add(z.code);
-    if (numer) { const c1 = pasekCiosow[(Number(numer[2]) + 9) % 10]; if (c1) uzyjCiosu(c1); } else AKCJE[z.code]?.();
+    if (czekaNaKlawisz) { z.preventDefault(); const k = czekaNaKlawisz; czekaNaKlawisz = null; if (z.code !== "Escape") zmienKlawisz(k, z.code); return odswiezOkno(); }
+    const kod = domyslnyKlawisz(z.code), numer = /^(Digit|Numpad)(\d)$/.exec(kod);
+    if (okno && (!AKCJE[kod] || !/^(Key[CIKLMNOE]|Escape)$/.test(kod))) return;
+    if (okno && kod === "KeyE") return zamknijOkno();
+    if (AKCJE[kod] || KIERUNKI[kod] || kod === "Space" || numer) z.preventDefault();
+    if (z.repeat || !kod) return;
+    klawisze.add(kod);
+    if (numer) { const c1 = pasekCiosow[(Number(numer[2]) + 9) % 10]; if (c1) uzyjCiosu(c1); } else AKCJE[kod]?.();
   });
-  document.addEventListener("keyup", (z) => klawisze.delete(z.code));
+  document.addEventListener("keyup", (z) => klawisze.delete(domyslnyKlawisz(z.code)));
   addEventListener("blur", () => { klawisze.clear(); myszAtakuje = false; });
   document.addEventListener("visibilitychange", () => { if (document.hidden && wGrze) zapiszGre(); });
   addEventListener("pagehide", () => { if (wGrze) zapiszGre(); });
@@ -148,6 +157,8 @@ function przygotujSterowanie() {
   element("jazda").onclick = () => wsiadz();
   element("przycisk-auto").onclick = przelaczAutomat;
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
+  przygotujDotyk(); podpiszKlawisze(); ustawWielkosc();
+  element("samouczek-pomin").onclick = () => { postac.samouczek = 99; zapiszGre(); };
   element("okno-zamknij").onclick = zamknijOkno;
   element("scena").onclick = (z) => { if (!z.target.closest("button")) dalejScena(); };
   element("scena-dalej").onclick = dalejScena; element("scena-pomin").onclick = pominScene;
@@ -187,8 +198,11 @@ function petla(teraz) {
   const dt = ogranicz((teraz - ostatniCzas) / 1000 || 0, 0, 0.05);
   pilnujPlynnosci((teraz - ostatniCzas) / 1000 || 0);
   ostatniCzas = teraz;
+  ruszPada(dt);
   krokGry(dt);
+  if (bohater) ruszSamouczek(okno ? 0 : dt);
   narysujKlatke(dt);
+  ruszMuzyke(dt);
 }
 function narysujKlatke(dt) {
   WSPOLNE.czas.value += dt;
@@ -243,6 +257,7 @@ function zacznij(id, zapis) {
   odswiezPasek();
   obudzDzwiek();
   if (!zapis) zaplanujScene("prolog"); else postac.widziane.prolog ||= 1;
+  if (postac.poziom > 3 || postac.obieg) postac.samouczek = 99;
   if (trwa) { postac.trwa = trwa; zapytajOWyprawe(); }
 }
 

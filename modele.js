@@ -269,7 +269,8 @@ const BUDOWY = {
           } else for (let i = 0; i < 5; i++) b2.dodaj(kula(0.009, 0), STAL, [0, 0.16 + i * 0.075, 0.127 * S + Math.sin((i + 1) * 0.5) * 0.02]);
         }
         if (w.szata) b2.dodaj(toczony([[0, -0.86], [0.27, -0.855], [0.285, -0.82], [0.235, -0.5], [0.19, -0.2], [0.168, 0], [0.15, 0.08], [0, 0.1]], 36, 0.12), tunika, [], [], [S, 1, 0.84 * S]).dodaj(toczony([[0.268, -0.864], [0.29, -0.855], [0.292, -0.825], [0.284, -0.79]], 36, -0.116), w.obszycie || ciemna(tunika, 0.3), [], [], [S, 1, 0.84 * S]);
-        else if (!kosc) b2.dodaj(toczony([[0.17, -0.265], [0.215, -0.26], [0.21, -0.2], [0.18, -0.05], [0.16, 0.05], [0, 0.07]], 30, 0.1), plyty ? ciemna(tunika, 0.15) : tunika, [], [], [S, 1, 0.76 * S]);
+        // Kule w barkach zakrywają łączenie rękawa z tunikiem.
+        if (!kosc) for (const k of [-1, 1]) b2.dodaj(kula(0.066 * S), rekaw, [k * (ramie + 0.004), 0.468, 0], [], [1, 0.95, 0.95]);
         if (w.obszycie && !zbroja && !w.brzuch) b2.dodaj(obly([[0, 0.5, 0.075 * S, 0.006], [0, 0.4, 0.134 * S, 0.007], [0, 0.25, 0.12 * S, 0.007], [0, 0.1, 0.106 * S, 0.006]], 6, 3), w.obszycie);
         if (w.symbol) b2.dodaj(kolko(0.022, 0.005), ZLOTO, [0, 0.36, 0.152 * S]) && s.dodaj(kula(0.014, 0), w.symbol, [0, 0.36, 0.154 * S]);
         if (w.druga === "kolczan" || strzela) {
@@ -314,6 +315,8 @@ const BUDOWY = {
         if (w.chusta) b2.dodaj(toczony([[G * 0.9, -0.05], [G * 1.02, -0.03], [G * 0.98, 0], [G * 0.86, 0.022], [G * 0.6, 0.03]], 20, 0.07), w.chusta, [0, -G * 1.02, -0.005], [0.12, 0, 0], [1, 1.2, 0.86]);
         if (w.glowa) KSZTALT_GLOWY[w.glowa]?.(b2, s, w.czapka || (lukowa ? STAL : metal), magia, G);
       }],
+      // Dół tuniki to osobna część: rozszerza się z krokiem, więc nogi jej nie przebijają.
+      ...(w.szata || kosc ? [] : [["spodnica", "korpus", [0, 0.05, 0], (b2) => b2.dodaj(toczony([[0.17, -0.315], [0.215, -0.31], [0.21, -0.25], [0.18, -0.1], [0.16, 0], [0, 0.02]], 30, 0.1), plyty ? ciemna(tunika, 0.15) : tunika, [], [], [S, 1, 0.76 * S])]]),
       ["nogaL", "", [0.088 * S, 0.93, 0], noga], ["nogaP", "", [-0.088 * S, 0.93, 0], noga], ["lydkaL", "nogaL", [0, -0.43, 0], lydka], ["lydkaP", "nogaP", [0, -0.43, 0], lydka],
       ["rekaL", "korpus", [ramie + 0.018 * S, 0.466, 0], reka(1)], ["rekaP", "korpus", [-ramie - 0.018 * S, 0.466, 0], reka(-1)],
       ["przedramieL", "rekaL", [0, -0.29, 0], przedramie(1)], ["przedramieP", "rekaP", [0, -0.29, 0], przedramie(-1)],
@@ -552,6 +555,7 @@ function ruszModel(model, r) {
     const m = lata ? Math.sin(t * (model.rodzaj === "zywaKsiega" ? 8 : 13)) * 0.6 : Math.sin(t * 2.2) * 0.16 + 0.1;
     c1.skrzydloL.rotation.z = m; c1.skrzydloP.rotation.z = -m;
   }
+  if (c1.spodnica) c1.spodnica.scale.set(1 + Math.abs(krok) * 0.08, 1, 1 + Math.abs(krok) * 0.85);
   if (c1.ogon) c1.ogon.rotation.set(0, Math.sin(t * 3.2) * 0.3, 0);
   if (c1.plaszcz) c1.plaszcz.rotation.x = 0.1 + r.idzie * 0.45 + Math.sin(t * 3) * 0.05;
   if (c1.rekaL) {
