@@ -31,6 +31,7 @@ const zeSchowka = async (co, opcje) => {
 self.addEventListener("fetch", (z) => {
   const { request: q } = z;
   if (q.method !== "GET" || !q.url.startsWith(STRONA)) return;
-  if (q.mode === "navigate") z.respondWith(fetch(q).catch(async () => (await zeSchowka(STRONA)) || Response.error()));
+  // no-cache: serwer pozwala trzymać stronę 10 minut, więc bez tego po wydaniu widać byłoby starą wersję.
+  if (q.mode === "navigate") z.respondWith(fetch(q, { cache: "no-cache" }).catch(async () => (await zeSchowka(STRONA)) || Response.error()));
   else z.respondWith(zeSchowka(q).then((o) => o || fetch(q)));
 });

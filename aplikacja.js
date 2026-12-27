@@ -20,6 +20,23 @@ function pokazInstalacje() {
   const b2 = guzik("📲 Zainstaluj grę na tym urządzeniu", async () => { const z = zaproszenie; zaproszenie = null; b2.remove(); z.prompt(); });
   b2.id = "instalacja"; element("klasy").before(b2);
 }
+// Karta potrafi być otwarta całymi dniami, więc gra sama pyta o nową wersję. Na ekranie wyboru postaci odświeża się od razu, a w trakcie gry pokazuje przycisk w menu.
+let ostatniePytanie = 0, nowaWersja = 0;
+async function sprawdzWersje() {
+  if (!naStronie || document.hidden || Date.now() - ostatniePytanie < 60000) return;
+  ostatniePytanie = Date.now();
+  try {
+    // Dopisek w adresie omija schowek sw.js, który oddałby zapamiętaną starą stronę.
+    const odp = await fetch(location.pathname + "?wersja=" + Date.now(), { cache: "no-store" }), nr = Number(/data-wersja="(\d+)"/.exec(odp.ok ? await odp.text() : "")?.[1]);
+    if (!(nr > WERSJA) || nr === nowaWersja) return;
+    nowaWersja = nr;
+    // Znak w pamięci karty chroni przed odświeżaniem w kółko, gdyby serwer dalej podawał starą stronę.
+    if (!wGrze && sessionStorage.getItem("rozwoj3d-odswiezone") !== String(nr)) { sessionStorage.setItem("rozwoj3d-odswiezone", nr); return location.reload(); }
+    element("przycisk-wersja").hidden = false;
+    if (wGrze) dziennik("Jest nowa wersja gry. Kliknij 🔄 w menu, żeby ją wczytać. Postęp się zapisze.", "#ffd86a");
+  } catch { /* brak sieci: spróbuje później */ }
+}
+function wczytajNowaWersje() { if (wGrze) zapiszGre(); location.reload(); }
 function przygotujAplikacje() {
   if (!naStronie || !("serviceWorker" in navigator)) return;
   const opis = el("link"); opis.rel = "manifest"; opis.href = "manifest.webmanifest"; document.head.append(opis);
@@ -32,6 +49,8 @@ function przygotujAplikacje() {
       active.postMessage({ wersja: String(WERSJA), adresy });
     } catch { /* tryb prywatny albo brak miejsca: gra działa dalej, tylko nie bez sieci */ }
   };
+  addEventListener("load", () => { sprawdzWersje(); element("przycisk-wersja").onclick = wczytajNowaWersje; });
+  document.addEventListener("visibilitychange", sprawdzWersje); setInterval(sprawdzWersje, 5 * 60000);
   if (document.readyState === "complete") zapamietaj(); else addEventListener("load", zapamietaj);
 }
 przygotujAplikacje();
