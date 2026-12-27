@@ -21,6 +21,8 @@ const DZWIEKI = {
   zwyciestwo: [392, 523, 659, 784].map((f, i) => ({ od: f, do: f, czas: 0.24, start: i * 0.13, typ: "triangle", sila: 0.4 })),
   porazka: [330, 262, 196].map((f, i) => ({ od: f, do: f * 0.97, czas: 0.3, start: i * 0.2, typ: "triangle", sila: 0.4 })),
   moneta: [{ od: 990, do: 990, czas: 0.06, typ: "square", sila: 0.12 }, { od: 1320, do: 1320, czas: 0.16, start: 0.06, typ: "square", sila: 0.12 }],
+  litera: [{ od: 620, do: 600, czas: 0.02, typ: "sine", sila: 0.035 }],
+  wspomnienie: [523, 659, 988, 1319].map((f, i) => ({ od: f, do: f, czas: 0.9 - i * 0.1, start: i * 0.16, typ: "sine", sila: 0.2 })),
   skrzynia: [{ szum: 500, czas: 0.12, sila: 0.4 }, { od: 660, do: 990, czas: 0.25, start: 0.1, typ: "triangle", sila: 0.35 }],
 };
 const PRZERWA_DZWIEKU = 60; // ten sam dźwięk najwyżej raz na tyle milisekund

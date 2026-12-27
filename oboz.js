@@ -47,7 +47,7 @@ function plonyObozu() {
 function zacznijNowyObieg() {
   if (!postac.ukonczone.tron) return;
   postac.obieg++;
-  Object.assign(postac, { progObiegu: Math.max(OBIEG.najmniej, postac.poziom), dawnePunkty: postac.dawnePunkty + punktyZLochow(), ukonczone: {}, rozmiary: {}, zadanie: 0, postep: {}, zlecenie: null, decyzje: {}, reputacja: 0, zloto: Math.floor(postac.zloto * OBIEG.zostaje) });
+  Object.assign(postac, { progObiegu: Math.max(OBIEG.najmniej, postac.poziom), dawnePunkty: postac.dawnePunkty + punktyZLochow(), ukonczone: {}, rozmiary: {}, zadanie: 0, postep: {}, zlecenie: null, decyzje: {}, widziane: { prolog: 1 }, kolejka: [], watki: {}, reputacja: 0, zloto: Math.floor(postac.zloto * OBIEG.zostaje) });
   for (const id of Object.keys(postac.materialy)) postac.materialy[id] = Math.floor(postac.materialy[id] * OBIEG.zostaje);
   sprawdzDruzyne();
   zamknijOkno();

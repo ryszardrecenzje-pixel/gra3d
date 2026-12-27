@@ -47,7 +47,7 @@ function rysujWarstwe(dt) {
     const e = naEkran(n.x, n.y + 2.5, n.z);
     if (!e) continue;
     podpis(p, n.nazwa, e[0], e[1], "#a8ffb8", 14); podpis(p, n.rola, e[0], e[1] + 15, "#d8d4e4", 12, 400);
-    const znak = n.id === "soltys" && obecneZadanie() && krainaLochu(obecneZadanie().strefa) === miejsce.kraina ? (zadanieGotowe() ? "?" : zadaniePrzyjete() ? "" : "!") : n.id === "tropicielka" && postac.zlecenie?.ile >= postac.zlecenie?.cel.ile ? "?" : "";
+    const znak = znakNpc(n.id);
     if (znak) podpis(p, znak, e[0], e[1] - 18 + Math.sin(czasGry * 4) * 3, "#ffd24a", 32, 800);
   }
   for (const n of miejsce.mieszkancy || []) if (n.dymek && odleglosc(n, bohater) < 14) { const e = naEkran(n.x, n.y + 2.3 * n.skala, n.z); if (e) podpis(p, n.dymek.tekst, e[0], e[1], "#fff8e4", 13, 500); }
@@ -62,6 +62,7 @@ function rysujWarstwe(dt) {
     if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom} ${w.rola ? ROLE[w.rola].ikona : ""}${ikonyCech(w)}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
     pasek(p, e[0], e[1], s, 5, w.zycie / w.maks, w.trucizna > 0 ? "#8fd84a" : w.rodzaj === "elita" ? "#ff9a3a" : "#e0483c");
   }
+  if (podopieczny) { const e = naEkran(podopieczny.x, podopieczny.y + (podopieczny.typ === "obrona" ? 4.3 : 2.9), podopieczny.z); if (e) { podpis(p, podopieczny.nazwa, e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 76, 6, podopieczny.zycie / podopieczny.maks, "#5fc8ff"); if (podopieczny.dymek) podpis(p, podopieczny.dymek.tekst, e[0], e[1] - 24, "#fff8e4", 14, 500); } }
   const krysztal = miejsce.komnata?.krysztal;
   if (krysztal?.zycie > 0) { const e = naEkran(krysztal.x, 3.6, krysztal.z); if (e) { podpis(p, "Kryształ", e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 70, 6, krysztal.zycie / krysztal.maks, "#5fc8ff"); } }
   for (const x of [miejsce.portal, miejsce.portal2]) if (x?.dokad) { const e = naEkran(x.x, 3.8, x.z), o = RODZAJE_KOMNAT[x.dokad]; if (e) podpis(p, `${o.ikona} ${o.nazwa}`, e[0], e[1], "#ffe8b0", 14); }
@@ -75,6 +76,18 @@ function rysujWarstwe(dt) {
   }
   p.globalAlpha = 1;
   napisy = napisy.filter((n) => n.t < 1);
+  if (iskra?.t > 0) { const g0 = iskra.model.grupa.position, e = naEkran(g0.x, g0.y + 1.1, g0.z); if (e) dymek(p, iskra.tekst, e[0], e[1] - (podopieczny ? 75 : 0)); }
+}
+
+// Słowa Iskry: zawijany tekst w ramce.
+function dymek(p, tekst, x, y) {
+  p.font = `500 14px "Segoe UI", system-ui, sans-serif`;
+  const wiersze = [""];
+  for (const s of tekst.split(" ")) { const n = wiersze.at(-1) ? wiersze.at(-1) + " " + s : s; if (p.measureText(n).width > 230) wiersze.push(s); else wiersze[wiersze.length - 1] = n; }
+  const szer = Math.max(...wiersze.map((w) => p.measureText(w).width)) + 22, wys = wiersze.length * 18 + 12, lewo = ogranicz(x - szer / 2, 6, innerWidth - szer - 6), gora = y - wys;
+  p.fillStyle = "#241c38e8"; p.strokeStyle = "#ffd86a"; p.lineWidth = 1.5;
+  p.beginPath(); p.roundRect(lewo, gora, szer, wys, 9); p.fill(); p.stroke();
+  p.fillStyle = "#fff6d8"; wiersze.forEach((w, i) => p.fillText(w, lewo + szer / 2, gora + 20 + i * 18));
 }
 
 // ---------- Paski i przyciski ----------
@@ -151,6 +164,9 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   if (opisy) for (const s of miejsce.strefy) { podpis(p, LOCHY[s.id].nazwa, X(s.x), Z(s.z) - 6, "#ffffff", 13); podpis(p, `poziom ${s.poziom}`, X(s.x), Z(s.z) + 10, s.poziom > postac.poziom + 3 ? "#ff9a8a" : "#a8ffb8", 12, 400); if (postac.ukonczone[s.id]) podpis(p, "✔", X(s.x), Z(s.z) + 27, "#ffe08a", 14); }
   if (opisy) podpis(p, MIASTA[miejsce.kraina], X(0), Z(0) + 4, "#ffffff", 13);
   for (const x of [miejsce.portal, miejsce.portal2]) if (x) kolo(x.x, x.z, 4, "#ffffff");
+  // Drogowskazy: gdy cel jest poza minimapą, gwiazdka stoi na jej brzegu.
+  if (!wyprawa) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
+  if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
   if (miejsce.skrzynia && !miejsce.skrzynia.otwarta) kolo(miejsce.skrzynia.x, miejsce.skrzynia.z, 3.5, "#ffd24a");
   p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-bohater.kat + Math.PI); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
 }
@@ -164,7 +180,8 @@ function odswiezZadania() {
     else z.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.postep.ile[i]} / ${c2.ile}`, postac.postep.ile[i] >= c2.ile ? "gotowe" : "")));
   }
   const q = postac.zlecenie;
-  if (q) lista.push(el("strong", "Zlecenie Sawy"), el("span", q.ile >= q.cel.ile ? "Gotowe! Odbierz nagrodę" : `${nazwaCelu(q.cel)}: ${q.ile} / ${q.cel.ile}`, q.ile >= q.cel.ile ? "gotowe" : ""));
+  if (q && !odlozonaPostac) lista.push(el("strong", "Zlecenie Sawy"), el("span", q.ile >= q.cel.ile ? "Gotowe! Odbierz nagrodę" : `${nazwaCelu(q.cel)}: ${q.ile} / ${q.cel.ile}${q.zostalo ? ` · ${Math.ceil(q.zostalo)} s` : ""}`, q.ile >= q.cel.ile ? "gotowe" : ""));
+  if (!odlozonaPostac) for (const id of Object.keys(postac.watki)) if (watekPrzyjety(id)) { const e = etapWatku(id); lista.push(el("strong", WATKI[id].nazwa)); if (watekGotowy(id)) lista.push(el("span", `Wróć: ${NPC[id].nazwa}`, "gotowe")); else e.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.watki[id].ile[i] || 0} / ${c2.ile}${krainaLochu(c2.co) !== postac.kraina ? ` (${MIASTA[krainaLochu(c2.co)]})` : ""}`))); }
   element("sledzone").replaceChildren(...lista);
 }
 
@@ -202,7 +219,7 @@ function podpowiedz(e, tresc) {
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
   postac: ["Postać", "C", rysujPostac], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
-  mapa: ["Mapa", "M", rysujOknoMapy], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], ustawienia: ["Pomoc i ustawienia", "Esc", rysujUstawienia],
+  mapa: ["Mapa", "M", rysujOknoMapy], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Pomoc i ustawienia", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
   if (okno === nazwa) return zamknijOkno();

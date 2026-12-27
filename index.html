@@ -37,6 +37,7 @@
     <button type="button" data-okno="ekwipunek" title="Ekwipunek (I)">🎒<span>Ekwipunek</span></button>
     <button type="button" data-okno="umiejetnosci" title="Umiejętności (K)">🌳<span>Umiejętności</span><i id="kropka-umiejetnosci" hidden></i></button>
     <button type="button" data-okno="mapa" title="Mapa (M)">🗺️<span>Mapa</span></button>
+    <button type="button" data-okno="niebo" title="Niebo: zebrane wspomnienia (N)">✨<span>Niebo</span></button>
     <button type="button" data-okno="ustawienia" title="Pomoc i ustawienia (Esc)">⚙️<span>Pomoc</span></button>
     <button type="button" id="przycisk-auto" title="Walka automatyczna (G)" aria-pressed="false">🤖<span>Auto</span></button>
   </nav>
@@ -57,6 +58,12 @@
 </div>
 <div id="ogloszenie" role="status"></div>
 <div id="blad-zapisu" role="alert" hidden>⚠️ Gra nie może zapisać postępu. Przeglądarka blokuje zapis albo skończyło się miejsce. Otwórz Pomoc (Esc) i pobierz plik z zapisem.</div>
+
+<section id="scena" hidden aria-live="polite" aria-label="Rozmowa">
+  <img id="scena-portret" alt="" hidden>
+  <div id="scena-pole"><strong id="scena-kto"></strong><p id="scena-tekst"></p><div id="scena-wybor"></div></div>
+  <div id="scena-przyciski"><button type="button" id="scena-pomin">Pomiń (Esc)</button><button type="button" id="scena-dalej" class="glowny">Dalej (Spacja)</button></div>
+</section>
 
 <div id="zaslona" hidden>
   <section id="okno" role="dialog" aria-modal="true" aria-labelledby="okno-tytul" tabindex="-1">
@@ -106,6 +113,9 @@
 <script src="automat.js?v=4"></script>
 <script src="mieszkancy.js?v=4"></script>
 <script src="npc.js?v=4"></script>
+<script src="opowiesc.js?v=4"></script>
+<script src="sceny.js?v=4"></script>
+<script src="cele.js?v=4"></script>
 <script src="interfejs.js?v=4"></script>
 <script src="gra.js?v=4"></script>
 </body>

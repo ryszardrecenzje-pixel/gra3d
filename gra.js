@@ -45,6 +45,10 @@ function wejdzDoKrainy(kraina, odLochu = null) {
   postac.kraina = kraina;
   Object.assign(widok, { x: bohater.x, z: bohater.z, y: bohater.y });
   rozstawWydarzenia();
+  postawWspomnienia();
+  podopieczny = null; miejsce.cele = [];
+  odswiezCele();
+  if (kraina !== "poludnie") zaplanujScene("kraina-" + kraina);
   odswiezZadania();
   zapiszGre();
 }
@@ -87,14 +91,15 @@ function nastepnyCel() {
 const przelaczAutomat = () => { automat = !automat; dziennik(automat ? "Walka automatyczna włączona (G)" : "Walka automatyczna wyłączona", "#a8d8ff"); };
 const AKCJE = {
   ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: przelaczAutomat, KeyF: () => rzucBombe(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
-  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyO: () => otworzOkno("osiagniecia"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
+  KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 function przygotujSterowanie() {
   for (const z of ["pointerup", "keydown"]) document.addEventListener(z, obudzDzwiek);
   document.addEventListener("keydown", (z) => {
+    if (trwaScena) return klawiszSceny(z);
     if (!wGrze || z.ctrlKey || z.altKey || z.metaKey || ["SELECT", "INPUT"].includes(z.target.tagName) && z.code !== "Escape") return;
     const numer = /^(Digit|Numpad)(\d)$/.exec(z.code);
-    if (okno && (!AKCJE[z.code] || !/^(Key[CIKLMOE]|Escape)$/.test(z.code))) return;
+    if (okno && (!AKCJE[z.code] || !/^(Key[CIKLMNOE]|Escape)$/.test(z.code))) return;
     if (okno && z.code === "KeyE") return zamknijOkno();
     if (AKCJE[z.code] || KIERUNKI[z.code] || z.code === "Space" || numer) z.preventDefault();
     if (z.repeat) return;
@@ -138,6 +143,8 @@ function przygotujSterowanie() {
   element("przycisk-auto").onclick = przelaczAutomat;
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
   element("okno-zamknij").onclick = zamknijOkno;
+  element("scena").onclick = (z) => { if (!z.target.closest("button")) dalejScena(); };
+  element("scena-dalej").onclick = dalejScena; element("scena-pomin").onclick = pominScene;
   element("zaslona").onpointerdown = (z) => { if (z.target === element("zaslona")) zamknijOkno(); };
 }
 // Kliknięcie we wroga wybiera go na cel, a kliknięcie obok obraca postać.
@@ -160,7 +167,10 @@ function krokGry(dt) {
   if (automat && !reka) { myslAutomat(dt); [sx, sz] = ruchAutomatu; }
   if (klawisze.has("Space") || myszAtakuje) atakuj();
   krokWalki(dt, sx, sz);
+  if (!miejsce) return;
   ruszNpc(dt);
+  if (!bohater || okno) return;
+  ruszWspomnienia(); ruszCele(dt); ruszOpowiesc(dt);
 }
 function petla(teraz) {
   requestAnimationFrame(petla);
@@ -223,7 +233,7 @@ function zacznij(id, zapis) {
   wejdzDoKrainy(krainaOtwarta(postac.kraina) ? postac.kraina : "poludnie");
   odswiezPasek();
   obudzDzwiek();
-  if (!zapis) oglos(MIASTA.poludnie, "Porozmawiaj z sołtys Bogną: podejdź i naciśnij E");
+  if (!zapis) zaplanujScene("prolog"); else postac.widziane.prolog ||= 1;
   if (trwa) { postac.trwa = trwa; zapytajOWyprawe(); }
 }
 

@@ -5,6 +5,8 @@ Przeglądarkowa gra RPG z walką w czasie rzeczywistym, widziana z góry pod sko
 - 9 klas: wojownik, zabójca, mag, łowca, paladyn oraz premium za osiągnięcia: nekromanta, mnich, szaman burzy, smoczy rycerz
 - 4 krainy z miastami, 17 stref i lochów, każdy loch w trzech długościach (5, 10 i 20 komnat)
 - uniki, czerwone pola zapowiadające ciosy, bossowie z fazami, zadania, handel i kuźnia
+- opowieść z wyborami, które zmieniają zakończenie, towarzyszka Iskra i 17 zagubionych wspomnień do odnalezienia
+- śledztwa, eskorty, obrony i osobne wątki mieszkańców
 - specjalizacje, talenty i biegłości, runy, eliksiry i bomby, towarzysze, obóz, reputacja i wydarzenia z wyborem
 - po głównej opowieści: Nowa gra plus, Koszmar bez końca, Otchłań, łowy na tytanów i wyzwanie dnia
 - bujny świat rysowany w kodzie: trawa na wietrze, lasy, stawy i miasta pełne mieszkańców i zwierząt

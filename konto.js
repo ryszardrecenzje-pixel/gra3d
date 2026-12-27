@@ -19,6 +19,9 @@ const OSIAGNIECIA = {
   gleboko: { ikona: "🕳️", nazwa: "Bez dna", opis: "Zejdź na 25. piętro Otchłani", warunek: (p) => p.rekordOtchlani >= 25 },
   koszmar: { ikona: "😈", nazwa: "Nie budź mnie", opis: "Ukończ loch w Koszmarze 5", warunek: (p) => Object.values(p.koszmary).some((n) => n >= 5) },
   tytan: { ikona: "👣", nazwa: "Większy pada głośniej", opis: "Pokonaj tytana", warunek: (p) => Object.keys(p.tytani).length >= 1 },
+  imiona: { ikona: "✨", nazwa: "Nikt nie zginie", opis: "Zbierz wszystkie 17 wspomnień", warunek: (p) => p.wspomnienia.length >= 17 },
+  sasiad: { ikona: "🏡", nazwa: "Dobre sąsiedztwo", opis: "Doprowadź do końca 5 wątków mieszkańców", warunek: (p) => Object.values(p.watki).filter((w) => w.koniec).length >= 5 },
+  bezAutomatu: { ikona: "🎯", nazwa: "Własnymi rękami", opis: "Pokonaj 10 bossów bez walki automatycznej", warunek: (p) => (p.licznik.wlasnoreczne || 0) >= 10 },
   gwiazdy: { ikona: "🌠", nazwa: "Ktoś patrzy w górę", opis: "Pokonaj Królową Gwiazd", warunek: (p) => p.ukonczone.korona },
 };
 

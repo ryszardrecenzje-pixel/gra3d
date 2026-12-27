@@ -234,7 +234,8 @@ function rozmowaWydarzenie(w) {
 
 // Zakończenie opowieści po Tronie Ciszy zależy od tego, jak gracz traktował innych.
 function zakonczenie() {
-  const { reputacja } = postac;
+  const { reputacja, decyzje } = postac;
+  if (decyzje.korona) return { rozbita: "„Słyszysz?” pyta Bogna. Na placu ktoś się kłóci, ktoś śpiewa, ktoś woła psa. „Najładniejszy hałas na świecie.”", oddana: "„Bogumił” powtarza Bogna. „Mój dziadek też był Bogumił. Zapytam go, czy lubi rosół.”", zalozona: "Bogna patrzy na koronę i cofa się o krok. „Głosy wróciły” mówi ostrożnie. „Wszyscy jednak wolą na razie szeptać. Przy tobie.”" }[decyzje.korona];
   if (reputacja >= 20) return "Wypowiadasz imię Króla, a on płacze pierwszy raz od stu lat. Oddaje ci koronę, ale ty oddajesz głosy ludziom. W Rozdrożu śpiewają o tobie do rana.";
   if (reputacja <= -20) return "Wypowiadasz imię Króla i zabierasz mu koronę. Głosy wracają do ludzi, lecz nikt nie śmie odezwać się pierwszy. Na Tronie Ciszy znów ktoś siedzi. Ty.";
   return "Wypowiadasz imię Króla i cisza pęka. Ludzie odzyskują głosy, ale nikt nie wie, komu dziękować. Odchodzisz tą samą drogą, a wiatr znowu szumi.";

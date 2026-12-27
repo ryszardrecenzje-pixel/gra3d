@@ -437,7 +437,7 @@ function idzDo(w, d, krok) {
 function polujWrog(w, dt) {
   if (w.cel?.obiekt ? w.cel.zycie <= 0 : w.cel === sluga ? !sluga : w.cel !== bohater) w.cel = bohater;
   const c1 = w.cel, d = odleglosc(w, c1), zDomu = Math.hypot(w.x - w.domX, w.z - w.domZ), boss = w.rodzaj === "boss";
-  if (bohater.martwy || (miejsce.rodzaj === "kraina" && (zDomu > 32 || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
+  if (bohater.martwy || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
   if (w.zamachCzas > 0) {
     // Zamach trwa: wróg stoi, a gracz ma czas na unik.
     w.zamach += dt / w.zamachIle; w.zamachCzas -= dt;
@@ -493,6 +493,8 @@ function zabij(w) {
   dajDoswiadczenie(nauka);
   if (w.rodzaj === "odlamek") { postac.licznik.odlamki++; odnotuj("odlamek", w.strefa, w.strefa); oglos("Odłamek Głosu rozbity", "Potwory w okolicy tracą siły."); for (const x of wrogowie) if (!x.martwy && x.strefa === w.strefa && odleglosc(x, w) < 14) x.ogluszony = 2.5; }
   else if (w.strefa) odnotuj("wrog", w.id, w.strefa);
+  if (w.okaz) { odnotuj("elita", w.okaz, w.okaz); polozLup(w, { sprzet: losowyLup(w.poziom, w.strefa, "rzadki") }); }
+  if (w.rodzaj === "boss" && iskra) iskraMowi(losowy(GADANIE_ISKRY.zwyciestwo));
   wyrzucLupy(w);
   if (w.gniazdo) { w.gniazdo.zywi--; if (w.gniazdo.zywi <= 0) w.gniazdo.czas = w.gniazdo.odnowienie; }
   if (w.rodzaj === "boss") { wstrzasnij(0.7); pierscien(w.x, w.z, 9, "swiatlo", 0.8); if (PRZECIWNICY[w.id].tajny || Object.values(LOCHY).some((l) => l.tajny?.boss === w.id)) postac.licznik.tajni++; }

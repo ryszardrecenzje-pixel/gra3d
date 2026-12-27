@@ -43,7 +43,10 @@ function ruszNpc(dt) {
 // To, z czym można teraz wejść w interakcję klawiszem E.
 function rzeczObok() {
   if (bohater.martwy) return null;
-  for (const n of miejsce.npc) if (n.id && odleglosc(n, bohater) < 3.2) return { opis: `Porozmawiaj: ${n.nazwa}`, zrob: () => { zagrajDzwiek("moneta"); n.otworz(); } };
+  for (const n of miejsce.npc) if (n.id && odleglosc(n, bohater) < 3.2) return { opis: `Porozmawiaj: ${n.nazwa}`, zrob: () => { zagrajDzwiek("moneta"); if (!rozmowaWatku(n)) n.otworz(); } };
+  const wsp = miejsce.wspomnienie, c1 = celObok();
+  if (wsp && odleglosc(wsp, bohater) < 2.6) return { opis: "Posłuchaj wspomnienia", zrob: () => zbierzWspomnienie(wsp) };
+  if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni")) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
   const s = miejsce.skrzynia;
@@ -64,7 +67,7 @@ function rozmowaSoltys() {
   const n = nagrodaZadania(z), lista = el("ul", "", "cele");
   z.cele.forEach((c2, i) => lista.append(el("li", `${nazwaCelu(c2)}: ${zadaniePrzyjete() ? postac.postep.ile[i] : 0} / ${c2.ile}`, zadaniePrzyjete() && postac.postep.ile[i] >= c2.ile ? "gotowe" : "")));
   const uwaga = poziomLochu(z.strefa) > postac.poziom + 2 ? el("p", `Ta strefa jest dla poziomu ${poziomLochu(z.strefa)}. Zrób najpierw kilka zleceń tropicielki.`, "ostrzezenie") : null;
-  if (!zadaniePrzyjete()) return pokazRozmowe("Sołtys Bogna", [el("h3", z.nazwa), `„${z.tekst}”`, lista, el("p", `Nagroda: ${opisNagrody(n)}, przedmiot i 2 mikstury`, "nagroda"), uwaga], [["Przyjmuję", () => { przyjmijZadanie(); zapiszGre(); odswiezZadania(); zamknijOkno(); oglos("Nowe zadanie", z.nazwa); }]]);
+  if (!zadaniePrzyjete()) return pokazRozmowe("Sołtys Bogna", [el("h3", z.nazwa), `„${z.tekst}”`, lista, el("p", `Nagroda: ${opisNagrody(n)}, przedmiot i 2 mikstury`, "nagroda"), uwaga], [["Przyjmuję", () => { przyjmijZadanie(); zapiszGre(); odswiezZadania(); odswiezCele(); zamknijOkno(); oglos("Nowe zadanie", z.nazwa); }]]);
   if (!zadanieGotowe()) return pokazRozmowe("Sołtys Bogna", [el("h3", z.nazwa), "„Jeszcze nie skończone. Uważaj na siebie: czerwone pole na ziemi to znak, że trzeba uciekać.”", lista], []);
   pokazRozmowe("Sołtys Bogna", [el("h3", z.nazwa), z.id === "tron-3" ? zakonczenie() : z.koniec || "„Dobra robota. Ludzie znów wychodzą przed domy.”", lista, el("p", `Nagroda: ${opisNagrody(n)}, przedmiot i 2 mikstury`, "nagroda")], [["Odbierz nagrodę", () => {
     if (plecakPelny()) return dziennik("Najpierw zrób miejsce w plecaku.", "#ff9a8a");
@@ -72,14 +75,14 @@ function rozmowaSoltys() {
     zagrajDzwiek("zwyciestwo");
     dziennik(`Nagroda: ${tytulPrzedmiotu(w.przedmiot)}`, BARWY_JAKOSCI[w.przedmiot.jakosc]);
     dajDoswiadczenie(w.doswiadczenie);
-    zapiszGre(); odswiezZadania(); rozmowaSoltys();
+    zapiszGre(); odswiezZadania(); odswiezCele(); rozmowaSoltys();
   }]]);
 }
 
 function rozmowaTropicielka() {
-  if (!postac.zlecenie) noweZlecenie();
+  if (!postac.zlecenie?.rodzaj) noweZlecenie();
   const z = postac.zlecenie, n = nagrodaZlecenia(), gotowe = z.ile >= z.cel.ile;
-  pokazRozmowe("Tropicielka Sawa", ["„Zawsze jest na kogo polować. Płacę od sztuki, dowolnych wrogów z tej strefy.”", el("ul", "", "cele", [el("li", `${nazwaCelu(z.cel)}: ${z.ile} / ${z.cel.ile}`, gotowe ? "gotowe" : "")]), el("p", `Nagroda: ${opisNagrody(n)}`, "nagroda")],
+  pokazRozmowe("Tropicielka Sawa", [`„${RODZAJE_ZLECEN[z.rodzaj].opis}”`, el("p", `Strefa: ${LOCHY[z.cel.co].nazwa}, poziom ${poziomLochu(z.cel.co)}.`), el("ul", "", "cele", [el("li", `${nazwaCelu(z.cel)}: ${z.ile} / ${z.cel.ile}`, gotowe ? "gotowe" : "")]), el("p", `Nagroda: ${opisNagrody(n)}`, "nagroda")],
     [gotowe ? ["Odbierz nagrodę", () => { postac.zloto += n.zloto; postac.licznik.zlecenia++; dajDoswiadczenie(n.doswiadczenie); noweZlecenie(); zapiszGre(); odswiezZadania(); zagrajDzwiek("zwyciestwo"); rozmowaTropicielka(); }] : ["Inne zlecenie", () => { noweZlecenie(); odswiezZadania(); rozmowaTropicielka(); }]]);
 }
 
@@ -108,7 +111,7 @@ function rozmowaBrama(id) {
 }
 
 function rozmowaKupiec() {
-  const p = postac, cenaM = Math.round((12 + p.poziom * 3) * mnoznikCen()), cenaE = Math.round((9 + p.poziom * 2) * mnoznikCen()), cenaS = Math.round((60 + rangaPoziomu(p.poziom) * 45) * mnoznikCen()), cenaSprzedazy = (x) => Math.round(cenaRzeczy(x) * mnoznikPasera());
+  const p = postac, cenaM = Math.round((12 + p.poziom * 3) * mnoznikCen() * rabatMikstur()), cenaE = Math.round((9 + p.poziom * 2) * mnoznikCen()), cenaS = Math.round((60 + rangaPoziomu(p.poziom) * 45) * mnoznikCen()), cenaSprzedazy = (x) => Math.round(cenaRzeczy(x) * mnoznikPasera());
   const kup = (tekst, cena, zrob) => [`${tekst} · ${liczba(cena)} zł`, () => { if (p.zloto < cena) return dziennik("Za mało złota.", "#ff9a8a"); p.zloto -= cena; zrob(); zagrajDzwiek("moneta"); zapiszGre(); rozmowaKupiec(); }];
   const zwykle = p.plecak.filter((x) => !x.blokada && ["zwykly", "solidny"].includes(x.jakosc)), suma = zwykle.reduce((s, x) => s + cenaSprzedazy(x), 0);
   const lista = el("div", "", "siatka-rzeczy");

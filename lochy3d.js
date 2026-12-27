@@ -62,6 +62,7 @@ function wejdzDoKomnaty() {
   if (t.elitaSkarbu) dodaj(t.elitaSkarbu, 0, 1, { rodzaj: "elita" });
   if (t.skrzynia) postawSkrzynie(...u.skrzynia);
   if (!wyprawa.tajny && !tytan && !wyzwanie && komnata % 5 === 1) postawWydarzenie(...u.wydarzenie, poziom, loch);
+  if (t.boss && !tytan && !otchlan && !wyzwanie && !wyprawa.tajny) zaplanujScene("boss-" + loch);
   miejsce.silaKomnaty = sila;
   urzadzKomnate(rodzaj, u, poziom, sila);
   if (RODZAJE_KOMNAT[rodzaj].opis) oglos(`${RODZAJE_KOMNAT[rodzaj].ikona} ${RODZAJE_KOMNAT[rodzaj].nazwa}`, RODZAJE_KOMNAT[rodzaj].opis);
@@ -133,6 +134,7 @@ function ukonczLoch() {
   }
   plonyObozu();
   odnotuj("loch", loch, loch);
+  zaplanujScene("po-" + loch);
   oglos(`${r.ikona} Loch ukończony!`, pierwszy ? Object.entries(KLUCZ_KRAINY).filter(([, k]) => k === loch).map(([k]) => `Otwiera się nowa kraina: ${KRAINY[k]}. Zapytaj przewoźnika.`)[0] || "Wróć do miasta po nagrodę." : "Droga stoi otworem.");
   zagrajDzwiek("zwyciestwo");
   sprawdzOsiagniecia();
