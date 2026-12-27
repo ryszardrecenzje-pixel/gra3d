@@ -147,7 +147,7 @@ function odswiezHud() {
     ustaw(e, "--u", (od / (c1.odnowienie * TURA)).toFixed(2)); ustaw(e.lastChild, "tekst", od > 0 ? (od < 1 ? od.toFixed(1).replace(".", ",") : String(Math.ceil(od))) : "");
     e.classList.toggle("brak", b2.energia < c1.energia);
   });
-  const boss = wrogowie.find((w) => w.rodzaj === "boss" && !w.martwy);
+  const boss = bossObok();
   ustaw(element("boss"), "ukryte", !boss);
   if (boss) { ustaw(element("boss-nazwa"), "tekst", `${boss.nazwa}, poziom ${boss.poziom} ${ikonyCech(boss)}`); ustaw(element("boss-zycie"), "--u", (boss.zycie / boss.maks).toFixed(3)); }
   const obok = okno ? null : rzeczObok();
@@ -157,6 +157,7 @@ function odswiezHud() {
   ustaw(element("strefa"), "tekst", nazwaMiejsca() + (miejsce.rodzaj === "kraina" && !odlozonaPostac ? ` · ${opisPory()}` : ""));
   ustaw(element("jazda"), "ukryte", !postac.stajnia.length || miejsce.rodzaj !== "kraina"); if (siedziNa || postac.stajnia.length) ustaw(element("jazda-znak"), "tekst", WIERZCHOWCE[maWierzchowca(postac.wierzchowiec) ? postac.wierzchowiec : postac.stajnia[0]].ikona);
   element("przycisk-auto").setAttribute("aria-pressed", automat);
+  ustaw(element("kropka-sezon"), "ukryte", !czekaPowrot() && !czekaSezon());
   ustaw(element("kropka-postac"), "ukryte", !postac.punkty); ustaw(element("kropka-rozwoj"), "ukryte", !(UMIEJETNOSCI[postac.klasa].slice(0, 4).some((_, i) => mozliwaSpecjalizacja(i)) || wolneTalenty() > 0 && Object.keys(TALENTY).some(talentDostepny)));
   const bomba = wybranaBomba(), oB = b2.odnowienia.bomba || 0;
   ustaw(element("bomba"), "ukryte", !bomba); if (bomba) { ustaw(element("bomba-znak"), "tekst", BOMBY[bomba].ikona); ustaw(element("m-bomba"), "tekst", oB > 0 ? String(Math.ceil(oB)) : String(postac.bomby[bomba])); } ustaw(element("kropka-umiejetnosci"), "ukryte", !postac.punktyUmiejetnosci);
@@ -218,6 +219,9 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
   if (!wyprawa) {
+    const o1 = dzialka(), b1 = znakBossaSwiata();
+    if (o1 && !odlozonaPostac) podpis(p, mamDom() ? "🏡" : "🪧", X(o1.x), Z(o1.z) + 5, "#ffffff", opisy ? 17 : 13);
+    if (b1) { podpis(p, "👹", X(b1.x), Z(b1.z) + 6, "#ffffff", opisy ? 22 : 16); if (opisy) podpis(p, b1.opis, X(b1.x), Z(b1.z) + 21, "#ffb0a0", 12); }
     for (const o of miejsce.sekrety || []) if (o.znaleziony) podpis(p, { skrzynia: "🎁", krag: "🗿", jaskinia: "🕳️" }[o.rodzaj], X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 15 : 12);
     if (!opisy) for (const z of miejsce.zbiory || []) if (widacZbior(z) && odleglosc(z, bohater) < 60) kolo(z.x, z.z, 2, { ziele: "#a8ff7a", ruda: "#e0a070", krysztal: "#8ad8ff", kwiatNocy: "#c8a0ff" }[z.rodzaj]);
     const m = postac.mapaSkarbu;
@@ -275,7 +279,7 @@ function podpowiedz(e, tresc) {
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
   postac: ["Postać", "C", () => [...rysujPostac(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci],
-  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", rysujPupila], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
+  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", rysujPupila], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
   if (okno === nazwa) return zamknijOkno();
@@ -466,6 +470,7 @@ function rysujOknoMapy() {
   const w = !bohater.wWalce;
   return [el("p", nazwaMiejsca()), ...mapa, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else wejdzDoKrainy(miejsce.kraina); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
     !wyprawa && el("h3", "Szybka podróż"), !wyprawa && el("div", "", "wybor", miejsce.strefy.map((s) => guzik(postac.odwiedzone[s.id] ? LOCHY[s.id].nazwa : "🔒 Nieodkryte", () => podrozuj(s), !postac.odwiedzone[s.id] || !w || Boolean(podopieczny)))),
+    !wyprawa && !odlozonaPostac && mamDom() && el("div", "", "rzad", [guzik("🏡 Wróć do swojego domu", () => wrocDoDomu(), !w || Boolean(podopieczny))]), !wyprawa && el("h3", "Bossowie świata"), ...(wyprawa ? [] : kafleBossowSwiata()),
     !wyprawa && el("p", `Sekrety tej krainy: ${sekretyKrainy().filter((s) => s.znaleziony).length} z ${sekretyKrainy().length}. Szukaj w dziczy i na krańcach świata: skrzyń, kamiennych kręgów i jaskiń.`),
     el("h3", "Stajnia"), kafleStajni(), el("p", miejsce.mgla ? `🚩 wejście, 🚪 przejście w dół, żółte kropki to skrzynie, a błękitne to wydarzenia. ${wyprawa.mapa ? "Szary zarys pochodzi z kupionej mapy." : "Resztę planu odkryjesz, zwiedzając."} Znak „?” to miejsce, w którym coś się nie zgadza.` : "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
 }

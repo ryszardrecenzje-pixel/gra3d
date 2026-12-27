@@ -18,7 +18,8 @@ const wygladOsoby = (kto) => {
 // Portret to zdjęcie prawdziwego modelu, robione raz i zapamiętane.
 const portrety = {};
 let sztaluga = null;
-function portret(kto) {
+// caly: pokazuje całą postać, a nie samą głowę.
+function portret(kto, caly = false) {
   if (kto !== "Ty" && portrety[kto]) return portrety[kto];
   const wyglad = kto === "Ty" ? null : wygladOsoby(kto);
   if (kto !== "Ty" && !wyglad) return null;
@@ -32,9 +33,9 @@ function portret(kto) {
   ruszModel(m, { t: 1, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
   m.grupa.position.set(0, -300, 0); m.grupa.rotation.y = 0.35;
   s.add(m.grupa); m.grupa.updateMatrixWorld(true);
-  const g = m.czesci.glowa, srodek = new THREE.Vector3(), pudlo = new THREE.Box3().setFromObject(g || m.grupa);
+  const g = !caly && m.czesci.glowa, srodek = new THREE.Vector3(), pudlo = new THREE.Box3().setFromObject(g || m.grupa);
   pudlo.getCenter(srodek);
-  const r = Math.max(0.35, Math.min(g ? 1.5 : 2.6, pudlo.getSize(new THREE.Vector3()).length() * 0.5));
+  const r = Math.max(0.35, caly ? 0.85 : Math.min(g ? 1.5 : 2.6, pudlo.getSize(new THREE.Vector3()).length() * 0.5));
   k.position.set(srodek.x + r * 0.6, srodek.y + r * 0.35, srodek.z + r * 6.4); k.lookAt(srodek.x, srodek.y - r * 0.25, srodek.z); k.updateMatrixWorld();
   const mglaWojny = WSPOLNE.mglaZasieg.value;
   WSPOLNE.mglaZasieg.value = 0; // portret stoi poza mapą lochu, więc mgła wojny by go zaciemniła

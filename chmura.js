@@ -93,7 +93,12 @@ function polaczKonta(tu, tam) {
   for (const id in tu.osiagniecia) osiagniecia[id] = Math.min(osiagniecia[id], tu.osiagniecia[id]);
   for (const d in tu.historia) if (tu.historia[d].punkty > historia[d].punkty) historia[d] = tu.historia[d];
   const lepsze = [tu.wyzwanie, tam.wyzwanie].filter(Boolean).sort((x, y) => (x.dzien === y.dzien ? y.punkty - x.punkty : x.dzien < y.dzien ? 1 : -1))[0];
-  return { ...tam, ...tu, osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
+  const stroje = { ...tu.stroje, ...tam.stroje }, [p1, p2] = [tu.powroty, tam.powroty], [s1, s2] = [tu.sezon, tam.sezon], wieksze = (x = [], y = []) => x.map((n, i) => Math.max(n, y[i] || 0));
+  const powroty = p1 && p2 ? { dzien: p1.dzien > p2.dzien ? p1.dzien : p2.dzien, ile: Math.max(p1.ile, p2.ile) } : p1 || p2;
+  // Ten sam sezon: lepszy postęp z obu urządzeń. Różne: ten nowszy.
+  const laczSezon = () => { const [a, d] = s1.tydzien >= s2.tydzien ? [s1, s2] : [s2, s1], e = s1.dzien >= s2.dzien ? [s1, s2] : [s2, s1]; return { id: a.id, punkty: Math.max(a.punkty, d.punkty), odebrane: Math.max(a.odebrane, d.odebrane), tydzien: a.tydzien, t: a.tydzien === d.tydzien ? wieksze(a.t, d.t) : a.t, dzien: e[0].dzien, d: s1.dzien === s2.dzien ? wieksze(s1.d, s2.d) : e[0].d }; };
+  const sezonWspolny = s1 && s2 ? (s1.id === s2.id ? laczSezon() : s1.id > s2.id ? s1 : s2) : s1 || s2;
+  return { ...tam, ...tu, ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
 }
 async function synchronizujKonto(tam) {
   if (tam && !tam.tekst) return;

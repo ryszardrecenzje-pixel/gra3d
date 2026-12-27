@@ -23,7 +23,7 @@ const OBIEG = { najmniej: 45, rozstaw: 0.45, zostaje: 0.5 }; // rozstaw: o tyle 
 
 const poziomBudynku = (id) => postac.oboz[id] || 0;
 const silaZKoszar = () => 1 + 0.05 * poziomBudynku("koszary");
-const naukaZObozu = () => 1 + 0.03 * poziomBudynku("biblioteka");
+const naukaZObozu = () => (1 + 0.03 * poziomBudynku("biblioteka")) * (postac.dom.wypoczety > 0 ? 1 + DOM.nauka : 1); // także po odpoczynku we własnym domu
 const zlotoZObozu = () => 1 + 0.05 * poziomBudynku("skarbiec");
 const miejscaWPlecaku = () => 40 + 2 * poziomBudynku("skarbiec");
 ZRODLA_PREMII.push((dodaj) => { for (const [id, x] of Object.entries(BUDYNKI_OBOZU)) if (x.premie) dodaj(x.premie, poziomBudynku(id)); for (const id of postac.znamiona) dodaj(ZNAMIONA[id].premie); });

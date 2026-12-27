@@ -104,7 +104,7 @@ function wybierzNastroj() {
   if (!wGrze || !bohater || !miejsce) return ["poludnie", "scena"];
   const { kraina } = miejsce, kr = kraina || krainaLochu(wyprawa.loch);
   if (okno === "scena") return [kr, "scena"];
-  if (wrogowie.some((w) => w.rodzaj === "boss" && !w.martwy)) return [kr, "boss"];
+  if (bossObok()) return [kr, "boss"];
   if (!bohater.martwy && bohater.wWalce > 0.5) nastrojOd = 5;
   if (nastrojOd > 0) return [kr, "walka"];
   return [kr, wyprawa ? "loch" : wBezpiecznym() ? "miasto" : pora() === "noc" ? "noc" : "dzicz"];

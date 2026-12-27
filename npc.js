@@ -49,7 +49,7 @@ function rzeczObok() {
   if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni")) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
-  const q = zdarzenieObok() || sekretObok() || plonObok();
+  const q = zdarzenieObok() || sekretObok() || domObok() || plonObok();
   if (q) return q;
   const s = skrzyniaObok(), { ukryta } = miejsce.mgla?.plan || {};
   if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };
@@ -86,7 +86,7 @@ function rozmowaTropicielka() {
   if (!postac.zlecenie?.rodzaj) noweZlecenie();
   const z = postac.zlecenie, n = nagrodaZlecenia(), gotowe = z.ile >= z.cel.ile;
   pokazRozmowe("Tropicielka Sawa", [`„${RODZAJE_ZLECEN[z.rodzaj].opis}”`, el("p", `Strefa: ${LOCHY[z.cel.co].nazwa}, poziom ${poziomLochu(z.cel.co)}.`), el("ul", "", "cele", [el("li", `${nazwaCelu(z.cel)}: ${z.ile} / ${z.cel.ile}`, gotowe ? "gotowe" : "")]), el("p", `Nagroda: ${opisNagrody(n)}`, "nagroda")],
-    [gotowe ? ["Odbierz nagrodę", () => { postac.zloto += n.zloto; postac.licznik.zlecenia++; dajDoswiadczenie(n.doswiadczenie); noweZlecenie(); zapiszGre(); odswiezZadania(); zagrajDzwiek("zwyciestwo"); rozmowaTropicielka(); }] : ["Inne zlecenie", () => { noweZlecenie(); odswiezZadania(); rozmowaTropicielka(); }]]);
+    [gotowe ? ["Odbierz nagrodę", () => { postac.zloto += n.zloto; postac.licznik.zlecenia++; sezonowo("zlecenie"); dajDoswiadczenie(n.doswiadczenie); noweZlecenie(); zapiszGre(); odswiezZadania(); zagrajDzwiek("zwyciestwo"); rozmowaTropicielka(); }] : ["Inne zlecenie", () => { noweZlecenie(); odswiezZadania(); rozmowaTropicielka(); }]]);
 }
 
 function rozmowaMistrz() {

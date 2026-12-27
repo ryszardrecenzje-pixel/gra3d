@@ -40,7 +40,7 @@ function malujPortrety() {
 }
 function rysujBestiariusz() {
   const razem = gwiazdkiRazem(), wszystkie = SPIS_WROGOW.size * 4, poznane = [...SPIS_WROGOW.keys()].filter((id) => postac.bestiariusz[id]).length, grupy = new Map();
-  for (const wpis of SPIS_WROGOW.values()) { const g = wpis[1] ? LOCHY[wpis[1]].nazwa : "Ukryte komnaty"; if (!grupy.has(g)) grupy.set(g, []); grupy.get(g).push(wpis); }
+  for (const wpis of SPIS_WROGOW.values()) { const g = wpis[4] || (wpis[1] ? LOCHY[wpis[1]].nazwa : "Ukryte komnaty"); if (!grupy.has(g)) grupy.set(g, []); grupy.get(g).push(wpis); }
   kolejkaPortretow = [];
   const karta = ([id, , boss, tajny]) => {
     const ile = postac.bestiariusz[id] || 0, p = PRZECIWNICY[id], g = gwiazdkiWroga(id), nastepny = progiWroga(id)[g];

@@ -268,7 +268,7 @@ function zbudujKraine(kraina) {
     const dl = Math.hypot(s.x, s.z), kx = s.x / dl, kz = s.z / dl;
     for (let d = 32; d < dl - SWIAT.strefa * 0.9; d += 1.7) {
       const bok = (los() < 0.5 ? -1 : 1) * (4 + los() ** 1.5 * 9), x = kx * d - kz * bok, z = kz * d + kx * bok, wysoki = Math.abs(bok) > 6.5 && los() < 0.45;
-      if (strefy.some((q) => odlegloscOdDrogi(x, z, q) < 3.6) || !wolneMiejsce(x, z, 1)) continue;
+      if (strefy.some((q) => odlegloscOdDrogi(x, z, q) < 3.6) || wDomu(x, z, 1) || !wolneMiejsce(x, z, 1)) continue;
       ozdoby.dodaj("droga" + s.id, losuj(wysoki ? wysokie : niskie), x, z, 0.75 + los() * 0.6, los() * 6.3, barwa("#ffffff").multiplyScalar(0.85 + los() * 0.25).getStyle());
     }
     const naga = nagaZiemia[s.id] ?? 0.12;
@@ -380,6 +380,7 @@ function zbudujMiasto(k, strefy, ozdoby, los) {
   miejsce.npc = [];
   for (let i = 0; i < 74; i++) { const a = i * 0.0849; if (!przyDrodze(a, 0.17)) ozdoby.dodaj("miasto", "plot", Math.sin(a) * 29, Math.cos(a) * 29, 1, a, "#ffffff"); }
   urzadzPlac(k, ozdoby, los, przyDrodze);
+  ozdobPlac(przyDrodze);
 }
 
 // Dom z dachem krytym rzędami dachówek, belkami, oknami i zielenią przy ścianach.

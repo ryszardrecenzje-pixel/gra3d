@@ -30,7 +30,7 @@ function odswiezModel() {
   bohater.model = modelBohatera(postac);
   scena.add(bohater.model.grupa);
 }
-const wBezpiecznym = () => miejsce.rodzaj === "kraina" && Math.hypot(bohater.x, bohater.z) < SWIAT.miasto;
+const wBezpiecznym = () => miejsce.rodzaj === "kraina" && (Math.hypot(bohater.x, bohater.z) < SWIAT.miasto || mamDom() && wDomu(bohater.x, bohater.z));
 
 function przewrot(dx, dz) {
   const b2 = bohater;
@@ -438,10 +438,10 @@ function ruszWroga(w, dt) {
     if (w.wedruje < 0) { w.wedruje = 3 + Math.random() * 6; w.dokad = { x: w.domX + (Math.random() - 0.5) * 7, z: w.domZ + (Math.random() - 0.5) * 7 }; }
     if (w.dokad && odleglosc(w, w.dokad) > 0.5) { idzie = 0.45; idzDo(w, w.dokad, 1.8 * dt); }
     // Dużo słabsi wrogowie boją się zacząć walkę.
-    const wzrok = miejsce.rodzaj === "loch" ? ({ boss: 15, elita: 9 }[w.rodzaj] || 7.5) * (1 - premia("cichyKrok")) : w.rodzaj === "boss" ? 40 : postac.poziom > w.poziom + 12 ? 0 : w.poziom <= 2 ? 5 : 9;
+    const wzrok = miejsce.rodzaj === "loch" ? ({ boss: 15, elita: 9 }[w.rodzaj] || 7.5) * (1 - premia("cichyKrok")) : w.swiatowy ? BOSS_SWIATA.widzi : w.rodzaj === "boss" ? 40 : postac.poziom > w.poziom + 12 ? 0 : w.poziom <= 2 ? 5 : 9;
     if (!bohater.martwy && doBohatera < wzrok && !wBezpiecznym() && widac(w, bohater)) rozzlosc(w, bohater);
   } else if (w.stan === "wraca") {
-    idzie = 1; idzDo(w, { x: w.domX, z: w.domZ }, 8 * dt); w.zycie = Math.min(w.maks, w.zycie + w.maks * 0.3 * dt);
+    idzie = 1; idzDo(w, { x: w.domX, z: w.domZ }, 8 * dt); w.zycie = Math.min(w.maks, w.zycie + w.maks * (w.swiatowy ? 0.04 : 0.3) * dt);
     if (Math.hypot(w.x - w.domX, w.z - w.domZ) < 1) w.stan = "stoi";
   } else { idzie = polujWrog(w, dt); if (!wrogowie.includes(w)) return; }
   // Rozsuwa tłum.
@@ -469,7 +469,7 @@ function polujWrog(w, dt) {
   if (w.cel?.obiekt ? w.cel.zycie <= 0 : w.cel === sluga ? !sluga : w.cel !== bohater) w.cel = bohater;
   const c1 = w.cel, d = odleglosc(w, c1), zDomu = Math.hypot(w.x - w.domX, w.z - w.domZ), boss = w.rodzaj === "boss";
   // W labiryncie pościg kończy się, gdy ofiara zniknie za murami, więc nie ciągnie się za nią cały loch.
-  if (bohater.martwy || (miejsce.mgla && d > 24 && !widac(w, c1)) || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
+  if (bohater.martwy || (miejsce.mgla && d > 24 && !widac(w, c1)) || (miejsce.rodzaj === "kraina" && (zDomu > (w.napad || w.swiatowy ? 60 : 32) || wBezpiecznym()))) { przerwijZamach(w); w.stan = "wraca"; return 0; }
   if (w.zamachCzas > 0) {
     // Zamach trwa: wróg stoi, a gracz ma czas na unik.
     w.zamach += dt / w.zamachIle; w.zamachCzas -= dt;
@@ -522,6 +522,7 @@ function zabij(w) {
   if (slabszy < 15) naukaDruzyny({ boss: 10, elita: 4 }[w.rodzaj] || 1);
   postac.licznik.zabici++;
   zapiszWBestiariuszu(w); daryPoZabojstwie(w); naukaPupila(w);
+  sezonowo("wrog"); if (["boss", "elita", "odlamek"].includes(w.rodzaj)) sezonowo(w.rodzaj);
   ulecz(maksZycie() * premia("leczenieProc"));
   dajDoswiadczenie(nauka);
   if (w.rodzaj === "odlamek") { postac.licznik.odlamki++; odnotuj("odlamek", w.strefa, w.strefa); oglos("Odłamek Głosu rozbity", "Potwory w okolicy tracą siły."); for (const x of wrogowie) if (!x.martwy && x.strefa === w.strefa && odleglosc(x, w) < 14) x.ogluszony = 2.5; }

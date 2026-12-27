@@ -555,6 +555,7 @@ function wygladBohatera(p) {
   if (e.rekawice) w.rekawice = skorzane(e.rekawice, "#5a3c28");
   if (e.buty) w.buty = skorzane(e.buty, "#4e3424");
   if (e.amulet) w.symbol = BARWY_JAKOSCI[e.amulet.jakosc] || ZLOTO;
+  ubierzStroj(w, p);
   return [rodzaj, w];
 }
 function modelBohatera(p, skala = 1) {
