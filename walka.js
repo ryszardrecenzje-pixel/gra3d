@@ -276,6 +276,7 @@ function zranBohatera(ile, w, opis = "") {
   const strata = Math.min(postac.doswiadczenie, Math.round(progPoziomu() * 0.04));
   postac.doswiadczenie -= strata;
   zagrajDzwiek("porazka");
+  wyprawaPoPorazce();
   pokazPorazke(w ? w.nazwa : opis, strata);
 }
 

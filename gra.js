@@ -34,7 +34,7 @@ function dopasujEkran() {
 
 function wejdzDoKrainy(kraina, odLochu = null) {
   posprzatajWalke();
-  wyprawa = null;
+  wyprawa = null; postac.trwa = null;
   przeliczPostac();
   zbudujKraine(kraina);
   ustawDrobinki(KLIMATY[kraina].drobinki);
@@ -103,7 +103,8 @@ function przygotujSterowanie() {
   });
   document.addEventListener("keyup", (z) => klawisze.delete(z.code));
   addEventListener("blur", () => { klawisze.clear(); myszAtakuje = false; });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) zapiszGre(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && wGrze) zapiszGre(); });
+  addEventListener("pagehide", () => { if (wGrze) zapiszGre(); });
   addEventListener("resize", dopasujEkran);
 
   const pole = element("swiat");
@@ -189,15 +190,18 @@ function narysujKlatke(dt) {
 let podgladPostaci = null;
 function rysujWybor() {
   element("klasy").replaceChildren(...Object.entries(KLASY).map(([id, k]) => {
-    const zapis = odczytajZapis(id), otwarta = klasaOtwarta(id), o = OSIAGNIECIA[k.premium], b2 = guzik("", () => zacznij(id, zapis), !otwarta, "klasa" + (k.premium ? " premium" : ""));
-    b2.append(el("span", otwarta ? k.ikona : "🔒", "znak"), el("strong", k.nazwa), el("small", k.opis.replace("Premium. ", "")), el("em", !otwarta ? `Odblokuj: ${o.opis}` : zapis ? `Kontynuuj: poziom ${zapis.poziom}` : "Nowa postać"));
+    const zapisy = zapisyKlasy(id), [zapis] = zapisy, otwarta = klasaOtwarta(id), o = OSIAGNIECIA[k.premium], b2 = guzik("", () => zacznij(id, zapis), !otwarta, "klasa" + (k.premium ? " premium" : ""));
+    b2.append(el("span", otwarta ? k.ikona : "🔒", "znak"), el("strong", k.nazwa), el("small", k.opis.replace("Premium. ", "")), el("em", !otwarta ? `Odblokuj: ${o.opis}` : zapis ? `Graj dalej: ${zapis.imie}, poziom ${zapis.poziom}` : "Nowa postać"));
     b2.onmouseenter = b2.onfocus = () => pokazPodglad(id, zapis);
     const w = el("div", "", "wpis", [b2]);
-    if (zapis) {
+    for (const z of zapisy) {
       let pewny = false;
-      const usun = guzik("Usuń postać", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Kliknij jeszcze raz"; return; } localStorage.removeItem(kluczZapisu(id)); rysujWybor(); }, false, "usun");
-      w.append(usun);
+      const graj = guzik(`${z.imie}, poziom ${z.poziom}`, () => zacznij(id, z), false, "usun"), usun = guzik("Usuń", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Kliknij jeszcze raz"; return; } usunZapis(id, z.miejsceZapisu); rysujWybor(); }, false, "usun");
+      usun.setAttribute("aria-label", `Usuń postać ${z.imie}`);
+      graj.onmouseenter = graj.onfocus = () => pokazPodglad(id, z);
+      w.append(el("div", "", "zapis", zapisy.length > 1 ? [graj, usun] : [usun]));
     }
+    if (zapis && zapisy.length < MIEJSCA_ZAPISU) w.lastChild.prepend(guzik("+ Nowa postać", () => zacznij(id, null), false, "usun"));
     return w;
   }));
 }
@@ -208,7 +212,9 @@ function pokazPodglad(id, zapis) {
 }
 function zacznij(id, zapis) {
   if (podgladPostaci) scena.remove(podgladPostaci.grupa);
-  postac = zapis || nowaPostac(id);
+  postac = zapis || { ...nowaPostac(id), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)) };
+  if (zapis) zrobKopie(zapis);
+  const { trwa } = postac;
   przeliczPostac();
   if (!zapis) { const bron = Object.keys(SPRZET[id]).find((t) => SPRZET[id][t].miejsce === "bron"); postac.ekwipunek.bron = stworzPrzedmiot(bron, 1, "zwykly"); postac.punktyUmiejetnosci = 1; }
   element("start").hidden = true; element("hud").hidden = false;
@@ -218,6 +224,7 @@ function zacznij(id, zapis) {
   odswiezPasek();
   obudzDzwiek();
   if (!zapis) oglos(MIASTA.poludnie, "Porozmawiaj z sołtys Bogną: podejdź i naciśnij E");
+  if (trwa) { postac.trwa = trwa; zapytajOWyprawe(); }
 }
 
 function uruchom() {
@@ -252,6 +259,8 @@ function uruchom() {
     rysownik.shadowMap.needsUpdate = true;
     rysownik.render(scena, kamera);
   };
+  const przenies = el("details", "", "", [el("summary", "Przenieś zapis z innego komputera"), panelPrzenoszenia()]);
+  element("start").append(przenies);
   requestAnimationFrame(tlo);
   requestAnimationFrame(petla);
 }

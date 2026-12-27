@@ -95,7 +95,7 @@ function odswiezHud() {
   ustaw(element("tarcza"), "--u", Math.min(1, b2.tarcza / mz).toFixed(3));
   ustaw(element("energia"), "--u", (b2.energia / me).toFixed(3)); ustaw(element("energia-tekst"), "tekst", `${Math.floor(b2.energia)} / ${Math.round(me)}`);
   ustaw(element("nauka"), "--u", (postac.doswiadczenie / progPoziomu()).toFixed(3)); ustaw(element("nauka-tekst"), "tekst", `Poziom ${postac.poziom} · ${Math.floor(postac.doswiadczenie / progPoziomu() * 100)}%`);
-  ustaw(element("kim"), "tekst", `${nazwaSpecjalizacji()}, poziom ${postac.poziom}`); ustaw(element("zloto"), "tekst", `🪙 ${liczba(postac.zloto)}`);
+  ustaw(element("kim"), "tekst", `${odlozonaPostac ? "" : postac.imie + " · "}${nazwaSpecjalizacji()}, poziom ${postac.poziom}`); ustaw(element("zloto"), "tekst", `🪙 ${liczba(postac.zloto)}`);
   ustaw(element("m-zycie"), "tekst", b2.miksturaOd > 0 ? String(Math.ceil(b2.miksturaOd)) : `${postac.mikstury}`); ustaw(element("m-energia"), "tekst", b2.energiaOd > 0 ? String(Math.ceil(b2.energiaOd)) : `${postac.miksturyEnergii}`);
   [...element("pasek").children].forEach((e, i) => {
     const c1 = pasekCiosow[i];
@@ -248,7 +248,8 @@ function rysujPostac() {
   }
   for (const [n, w] of opisPochodnych()) poch.append(el("dt", n), el("dd", w));
 
-  return [el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), staty, el("h3", "Z czego to wynika"), poch];
+  const imie = el("input"); imie.type = "text"; imie.maxLength = 18; imie.value = p.imie; imie.onchange = () => { p.imie = imie.value.trim() || losowy(IMIONA); imie.value = p.imie; zapiszGre(); };
+  return [odlozonaPostac ? null : el("label", "", "przelacznik", [el("span", "Imię postaci"), imie]), el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), staty, el("h3", "Z czego to wynika"), poch];
 }
 
 let otwartaDroga = 0;
@@ -336,12 +337,13 @@ function rysujUstawienia() {
   const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
   return [el("h3", "Sterowanie"), el("dl", "", "klawisze", klawisze.flatMap(([k, o]) => [el("dt", k), el("dd", o)])), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno."].map((t) => el("li", t))),
     el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Głośność"), glos]), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
-    el("div", "", "rzad", [guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("p", "Gra zapisuje się sama w tej przeglądarce.", "ciche")];
+    el("div", "", "rzad", [guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
 }
 
 function pokazPorazke(kto, strata) {
   setTimeout(() => {
     pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, el("p", "Wskazówka: patrz na czerwone pola i używaj przewrotu (Shift). Miksturę pijesz klawiszem R.", "ciche")], []);
-    element("okno-akcje").replaceChildren(guzik("Wstań w mieście", () => { const k = miejsce.kraina; okno = null; element("zaslona").hidden = true; if (wyprawa?.wyzwanie) return zakonczWyzwanie(); bohater = (scena.remove(bohater.model.grupa), null); wyprawa = null; wejdzDoKrainy(k || postac.kraina); }, false, "glowny"));
+    const punkt = postac.trwa && !wyprawa?.wyzwanie ? guzik(`Wstań przy strażniku, komnata ${postac.trwa.komnata + 1} · ${liczba(postac.trwa.oplata)} zł`, wrocDoWyprawy, false, "glowny") : "";
+    element("okno-akcje").replaceChildren(punkt, guzik("Wstań w mieście", () => { const k = miejsce.kraina; okno = null; element("zaslona").hidden = true; if (wyprawa?.wyzwanie) return zakonczWyzwanie(); bohater = (scena.remove(bohater.model.grupa), null); wyprawa = null; wejdzDoKrainy(k || postac.kraina); }, false, "glowny"));
   }, 1100);
 }

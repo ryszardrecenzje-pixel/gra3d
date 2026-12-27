@@ -54,6 +54,7 @@ function wejdzDoKomnaty() {
   if (t.skrzynia) { const model = zbudujModel("skrzynia", ["skrzynia", {}], 1.2); model.grupa.position.set(0, 0, -15); scena.add(model.grupa); miejsce.skrzynia = { x: 0, z: -15, model }; miejsce.grupa.add(model.grupa); dodajPrzeszkode(0, -15, 0.9); }
   if (!wyprawa.tajny && !tytan && !wyzwanie && komnata % 5 === 1) postawWydarzenie(12, 2, poziom, loch);
   wyprawa.stan = "walka";
+  zapamietajWyprawe();
   odswiezZadania();
 }
 
@@ -73,6 +74,7 @@ function komnataCzysta() {
   if (otchlan) koniecPietra();
   if (wyzwanie) komnataWyzwania();
   if (tytan) pokonanyTytan();
+  if (!wyzwanie && !tytan && komnata % 5 === 4 && !ostatnia) { wyprawa.punkt = komnata + 1; dziennik("Punkt powrotu: gdy padniesz, możesz wrócić tutaj.", "#8fe08a"); }
   if (zwykly && komnata % 5 === 4 && !ostatnia) { ulecz(maksZycie() * 0.6); bohater.energia = maksEnergia(); postac.mikstury++; oglos("Strażnik pokonany", "Chwila odpoczynku: odzyskujesz siły i znajdujesz miksturę."); }
   if (zwykly && ostatnia && !wyprawa.tajny) {
     ukonczLoch();
