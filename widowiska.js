@@ -109,7 +109,15 @@ function ruszWidowiska(dt) {
 const przepedzZjawy = () => { for (const e of zjawy) { scena.remove(e.m); wolneMaterialy[e.typ].push(e.mat); } zjawy.length = 0; };
 
 // Karta graficzna przygotowuje każdy rodzaj materiału przy pierwszym użyciu, a to zacina obraz. Dlatego przy wejściu do nowego miejsca pokazujemy po jednej niewidocznej drobince.
+// Materiały ostrzeżeń powstają i znikają w trakcie walki. Te dwa zostają na zawsze, więc karta graficzna nie przygotowuje ich od nowa przy każdym ciosie.
+const STALE_MATERIALY = [true, false].map((fog) => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.01, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog }));
+let staleGotowe = false;
 function rozgrzejWidowiska(x, y, z) {
+  if (!staleGotowe) {
+    staleGotowe = true;
+    const siatka = new THREE.PlaneGeometry(0.001, 0.001), m = STALE_MATERIALY.map((material) => { const q = new THREE.Mesh(siatka, material); q.position.set(x, y, z); q.frustumCulled = false; scena.add(q); return q; });
+    poCzasie(0.5, () => { m.forEach((q) => scena.remove(q)); siatka.dispose(); });
+  }
   for (const typ of ["blask", "swiatlo", "lita", "mgla"]) for (const barwne of typ === "lita" ? [false, true] : [false]) zjawa(barwne ? "miecz" : "kula", "#ffffff", { typ, barwne, x, y, z, skala: 0.001, czas: 0.2, krycie: 0.01 });
 }
 

@@ -213,5 +213,5 @@ function ustawOdbicia(niebo, ziemia, slonce) {
     odbiciaNieba[klucz] = pmrem.fromScene(s, 0.03).texture;
     pmrem.dispose();
   }
-  for (const m of [MATERIAL_POSTACI, MATERIAL_WODY]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
+  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_WODY]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
 }
