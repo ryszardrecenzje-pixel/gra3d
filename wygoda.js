@@ -156,4 +156,4 @@ async function pilnujEkranu() {
   try { blokadaEkranu = await navigator.wakeLock.request("screen"); blokadaEkranu.addEventListener("release", () => { blokadaEkranu = null; }); } catch { blokadaEkranu = null; }
 }
 for (const n of ["pointerup", "visibilitychange"]) document.addEventListener(n, pilnujEkranu);
-if (doDotyku) { element("scena-pomin").textContent = "Pomiń"; element("scena-dalej").textContent = "Dalej"; }
+if (doDotyku) { document.getElementById("scena-pomin").textContent = "Pomiń"; document.getElementById("scena-dalej").textContent = "Dalej"; } // element() powstaje dopiero w interfejs.js

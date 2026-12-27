@@ -30,7 +30,8 @@ service cloud.firestore {
       function wGranicach(punkty) {
         return (rodzaj == 'wyzwanie' && punkty <= 10850
             && request.time > poczatek() - duration.value(1, 'd') + duration.value((punkty - 1) / 1550, 'd'))
-          || (rodzaj == 'otchlan' && punkty <= 500);
+          || (rodzaj == 'otchlan' && punkty <= 500)
+          || (rodzaj == 'tydzien' && punkty <= 2200);
       }
       allow get: if request.auth != null;
       allow list: if request.auth != null && request.query.limit <= 50;
@@ -48,6 +49,54 @@ service cloud.firestore {
         && wGranicach(request.resource.data.punkty)
         // Wynik może tylko rosnąć.
         && (resource == null || request.resource.data.punkty > resource.data.punkty);
+    }
+
+    // Gildie. Bez kodu nie da się ich znaleźć, bo listy gildii nikt nie może pobrać.
+    match /gildie/{kod} {
+      function opis() { return get(/databases/$(database)/documents/gildie/$(kod)).data; }
+      function czlonek() { return exists(/databases/$(database)/documents/gildie/$(kod)/czlonkowie/$(request.auth.uid)); }
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && kod.matches('[A-HJ-NP-Z2-9]{8}')
+        && request.resource.data.keys().hasOnly(['nazwa', 'zalozyl'])
+        && request.resource.data.nazwa is string
+        && request.resource.data.nazwa.matches('[\\p{L}0-9][\\p{L}0-9 _-]{2,23}')
+        && request.resource.data.zalozyl == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.zalozyl == request.auth.uid;
+
+      match /czlonkowie/{uid} {
+        function poczatek(t) {
+          let d = t.split('-');
+          return timestamp.date(int(d[0]), int(d[1]), int(d[2]));
+        }
+        // Bieżący tydzień i najwyżej 600 punktów za każdy zaczęty dzień, z zapasem doby na strefy czasowe.
+        function dobry(w) {
+          return w.keys().hasOnly(['imie', 'klasa', 'tydzien', 'punkty', 'dawnyTydzien', 'dawne'])
+            && w.keys().hasAll(['imie', 'klasa', 'tydzien', 'punkty', 'dawnyTydzien', 'dawne'])
+            && w.imie is string && w.imie.matches('[\\p{L}0-9][\\p{L}0-9 _-]{1,17}')
+            && w.klasa is string && w.klasa.matches('[a-z]{3,12}')
+            && w.tydzien is string && w.tydzien.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && w.punkty is int && w.punkty >= 0 && w.punkty <= 4200
+            && poczatek(w.tydzien).dayOfWeek() == 1
+            && request.time < poczatek(w.tydzien) + duration.value(8, 'd')
+            && request.time > poczatek(w.tydzien) - duration.value(1, 'd')
+            && (w.punkty == 0 || request.time > poczatek(w.tydzien) - duration.value(1, 'd') + duration.value((w.punkty - 1) / 600, 'd'));
+        }
+        // Punkty z tygodnia tylko rosną, a w nowym tygodniu poprzedni wynik przechodzi do pola dawne.
+        function ciagDalszy(w, przed) {
+          return (w.tydzien == przed.tydzien && w.punkty >= przed.punkty && w.dawne == przed.dawne && w.dawnyTydzien == przed.dawnyTydzien)
+            || (w.tydzien > przed.tydzien && w.dawne == przed.punkty && w.dawnyTydzien == przed.tydzien);
+        }
+        allow get: if request.auth != null && (request.auth.uid == uid || czlonek());
+        allow list: if request.auth != null && request.query.limit <= 30 && czlonek();
+        allow delete: if request.auth != null && (request.auth.uid == uid || opis().zalozyl == request.auth.uid);
+        allow create: if request.auth != null && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/gildie/$(kod))
+          && dobry(request.resource.data)
+          && request.resource.data.dawne == 0 && request.resource.data.dawnyTydzien == '';
+        allow update: if request.auth != null && request.auth.uid == uid
+          && dobry(request.resource.data) && ciagDalszy(request.resource.data, resource.data);
+      }
     }
   }
 }

@@ -184,3 +184,6 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 /* Nowe okno w menu miga, żeby było je widać */
 #menu button.nowe { border-color: var(--zloty); animation: nowe-okno 1s ease-in-out 6 alternate; } @keyframes nowe-okno { to { box-shadow: 0 0 16px 2px var(--zloty); } } #instalacja { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { #menu button.nowe { animation: none; } }
+.ranking li strong { overflow-wrap: anywhere; } .ranking li span { white-space: nowrap; } .ranking li button { padding: 4px 10px; }
+.kafle + .rzad { margin-top: 12px; }
+@media (max-width: 480px) { .ranking li { flex-wrap: wrap; } .ranking li small { order: 1; flex-basis: 100%; padding-left: 40px; } }
