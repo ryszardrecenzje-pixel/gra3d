@@ -162,7 +162,7 @@ function ukonczLoch() {
     if (rozmiar < 2) dziennik(`Otwarty wariant: ${ROZMIARY[rozmiar + 1].ikona} ${ROZMIARY[rozmiar + 1].nazwa}`, "#ffd86a");
   }
   plonyObozu();
-  odnotuj("loch", loch, loch); sezonowo("loch");
+  odnotuj("loch", loch, loch); sezonowo("loch"); zdobyczMebla(loch);
   zaplanujScene("po-" + loch);
   oglos(`${r.ikona} Loch ukończony!`, pierwszy ? Object.entries(KLUCZ_KRAINY).filter(([, k]) => k === loch).map(([k]) => `Otwiera się nowa kraina: ${KRAINY[k]}. Zapytaj przewoźnika.`)[0] || "Wróć do miasta po nagrodę." : "Droga stoi otworem.");
   zagrajDzwiek("zwyciestwo");

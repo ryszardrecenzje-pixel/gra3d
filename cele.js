@@ -125,7 +125,8 @@ function koniecPodopiecznego(udalo) {
   podopieczny = null;
   for (const w of napastnicy()) if (w.cel === p) w.cel = bohater;
   usunCel(p.c1);
-  if (udalo) { zagrajDzwiek("zwyciestwo"); slup(p.x, p.z, "swiatlo", 1.4); odnotuj(p.typ, p.c1.c2.co); } else { oglos("Nie udało się", "Wróć na początek i spróbuj jeszcze raz."); zagrajDzwiek("porazka"); }
+  if (udalo) { zagrajDzwiek("zwyciestwo"); slup(p.x, p.z, "swiatlo", 1.4); if (!p.poKoncu) odnotuj(p.typ, p.c1.c2.co); } else { if (!p.poKoncu) oglos("Nie udało się", "Wróć na początek i spróbuj jeszcze raz."); zagrajDzwiek("porazka"); }
+  p.poKoncu?.(udalo, p);
   odswiezCele();
 }
 function ruszPodopiecznego(dt) {
@@ -136,14 +137,17 @@ function ruszPodopiecznego(dt) {
   if (p.typ === "obrona") {
     if (napastnicy().length) return;
     if ((p.czas -= dt) > 0) return;
-    if (p.fala === 3) return koniecPodopiecznego(true);
+    const fale = p.fale || 3;
+    if (p.fala === fale) return koniecPodopiecznego(true);
     p.fala++; p.czas = 2.5;
-    oglos(`Fala ${p.fala} z 3`, p.fala === 3 ? "To już ostatnia!" : "Idą!");
+    oglos(`Fala ${p.fala} z ${fale}`, p.fala === fale ? "To już ostatnia!" : "Idą!");
     return napad(2 + p.fala, 13);
   }
   // Eskorta idzie tylko wtedy, gdy ktoś jest obok i nie ma walki.
-  const zostalo = Math.hypot(p.celX - p.x, p.celZ - p.z), u = 1 - zostalo / p.droga, idzie = odleglosc(p, bohater) < 13 && !napastnicy().length;
-  if (zostalo < 2) return koniecPodopiecznego(true);
+  const doCelu = Math.hypot(p.celX - p.x, p.celZ - p.z), zostalo = doCelu + (p.punkty?.length ? Math.hypot(p.punkty[0][0] - p.celX, p.punkty[0][1] - p.celZ) : 0), u = 1 - zostalo / p.droga, idzie = odleglosc(p, bohater) < 13 && !napastnicy().length;
+  // Karawana ma jeszcze zakręt po drodze.
+  if (doCelu < 2 && p.punkty?.length) { [p.celX, p.celZ] = p.punkty.shift(); return; }
+  if (doCelu < 2) return koniecPodopiecznego(true);
   if (p.zasadzki.length && u > p.zasadzki[0]) { p.zasadzki.shift(); p.dymek = { tekst: "Napadają nas!", t: 3 }; return napad(3, 9); }
   if (idzie) {
     p.kat = Math.atan2(p.celX - p.x, p.celZ - p.z);
@@ -167,6 +171,7 @@ function ruszCele(dt) {
 // Wszystkie miejsca, do których prowadzą teraz zadania. Rysuje je mapa.
 function drogowskazy() {
   const r = (miejsce.cele || []).map((c1) => ({ x: c1.x, z: c1.z }));
+  if (miejsce.wolanie) r.push(miejsce.wolanie);
   for (const [cele, ile] of trwajaceCele()) cele.forEach((c2, i) => {
     if ((ile[i] || 0) >= c2.ile) return;
     if (c2.typ === "loch") { const b2 = miejsce.bramy.find((x) => x.loch === c2.co); if (b2) r.push(b2); }

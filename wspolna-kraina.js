@@ -61,7 +61,7 @@ function padaOdZnajomego(w) {
 }
 // Czy wróg w krainie może dalej gonić znajomego. Jego postać na tym ekranie nie dostaje obrażeń: liczy je gra znajomego.
 const goniZnajomego = (w) => !wyprawa && Boolean(w.cel?.osoba);
-const znajomyUciekl = (o) => wspolna?.osoby.get(o.nr) !== o || !widzeOsobe(o) || o.lezy || Math.hypot(o.x, o.z) < SWIAT.miasto;
+const znajomyUciekl = (o) => wspolna?.osoby.get(o.nr) !== o || !widzeOsobe(o) || o.lezy || Math.hypot(o.x, o.z) < SWIAT.miasto || wWiosce(o.x, o.z);
 
 // ---------- Wiadomości do jednej osoby ----------
 

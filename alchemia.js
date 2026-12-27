@@ -82,11 +82,10 @@ const BOMBY = {
   swietlna: { nazwa: "Słoneczna flara", ikona: "🌟", poziom: 8, opis: "Rani światłem i leczy 15% życia", koszt: { ziele: 4, klejnot: 1 }, cios: { efekt: "swiatlo", mnoznik: 3, leczenie: 0.15 } },
 };
 // postac.wypite: [{ id, zostalo }], także posiłek z karczmy.
-const PREMIA_POSILKU = { zycieProc: 0.15 };
-const premieWypitego = (id) => (id === "posilek" ? PREMIA_POSILKU : ELIKSIRY[id].premie);
+const premieWypitego = (id) => (POSILKI[id] || ELIKSIRY[id]).premie;
 ZRODLA_PREMII.push((dodaj) => postac.wypite.forEach(({ id }) => dodaj(premieWypitego(id))));
 function wypijEliksir(id) {
-  const dziala = postac.wypite.filter((w) => w.id !== id && w.id !== "posilek");
+  const dziala = postac.wypite.filter((w) => w.id !== id && !jestPosilkiem(w.id));
   if (!postac.eliksiry[id] || dziala.length >= MAKS_ELIKSIROW) return false;
   postac.eliksiry[id]--;
   zacznijDzialac(id);
@@ -164,7 +163,7 @@ function rozmowaZielarka() {
 // Eliksiry, bomby i runy w oknie Ekwipunek.
 function rysujTorbe() {
   const eliksiry = Object.entries(postac.eliksiry).filter(([, n]) => n > 0), bomby = Object.entries(postac.bomby).filter(([, n]) => n > 0), runy = Object.entries(postac.runy).filter(([, n]) => n > 0);
-  return [el("h3", "Eliksiry i bomby"), postac.wypite.length ? el("p", "Działa: " + postac.wypite.map((w) => `${w.id === "posilek" ? "ciepły posiłek" : ELIKSIRY[w.id].nazwa.toLowerCase()} (${Math.ceil(w.zostalo / 60)} min)`).join(", "), "nagroda") : null,
+  return [el("h3", "Eliksiry i bomby"), postac.wypite.length ? el("p", "Działa: " + postac.wypite.map((w) => `${(POSILKI[w.id] || ELIKSIRY[w.id]).nazwa.toLowerCase()} (${Math.ceil(w.zostalo / 60)} min)`).join(", "), "nagroda") : null,
     eliksiry.length || bomby.length ? el("div", "", "wybor", [...eliksiry.map(([id, n]) => guzik(`🧪 Wypij: ${ELIKSIRY[id].nazwa} ×${n}`, () => { if (!wypijEliksir(id)) dziennik("Działają już dwa eliksiry.", "#ff9a8a"); poZmianie(); })),
       ...bomby.map(([id, n]) => { const b2 = guzik(`${BOMBY[id].ikona} ${BOMBY[id].nazwa} ×${n}`, () => { postac.bomba = id; poZmianie(); }); b2.setAttribute("aria-pressed", wybranaBomba() === id); return b2; })]) : el("p", "Uwarzysz je u zielarki Miry.", "ciche"),
     runy.length ? el("p", "Runy: " + runy.map(([id, n]) => `${RUNY[id].nazwa} ×${n}`).join(", ")) : null];

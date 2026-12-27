@@ -69,11 +69,11 @@ Object.assign(OZDOBY, {
 const OSADY_KRAIN = { poludnie: ["wiatrak", "kosciolek", "tartak", "oboz", "ruina", "oboz"], polnoc: ["kopalnia", "wieza", "oboz", "ruina", "tartak"], zaswiaty: ["ruina", "kosciolek", "wieza", "ruina"], gwiazdy: ["wieza", "ruina", "oboz", "ruina"], glebia: ["ruina", "wieza", "ruina", "oboz"] };
 // Wybiera miejsca, zanim powstanie teren, bo pod budowlą musi on być płaski.
 function zaplanujOsady(kraina, strefy, stawy, wysokosc) {
-  const los = losowanie(kraina.length * 313 + 11), wynik = [];
+  const los = losowanie(kraina.length * 313 + 11), wynik = [miejsceWioski(kraina, strefy, stawy, wysokosc)].filter(Boolean);
   for (const co of OSADY_KRAIN[kraina]) for (let i = 0, dom = co === "dom"; i < (dom ? 4000 : 500); i++) {
     // Działka gracza leży blisko miasta.
     const a = los() * 6.3, d = dom ? 46 + los() * 34 : 42 + los() * (SWIAT.granica - 58), x = Math.sin(a) * d, z = Math.cos(a) * d, { r } = OSADY[co], droga = Math.min(...strefy.map((s) => odlegloscOdDrogi(x, z, s)));
-    if (droga < r + 5 || droga > r + 26 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + r + 5) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 12) || wynik.some((o) => Math.hypot(x - o.x, z - o.z) < (dom ? 26 : 38))) continue;
+    if (droga < r + 5 || droga > r + 26 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + r + 5) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 12) || wynik.some((o) => Math.hypot(x - o.x, z - o.z) < (dom ? 26 : 38) + (o.co === "wioska" ? 12 : 0))) continue;
     // Frontem do najbliższej drogi.
     const s = strefy.reduce((n, q) => (odlegloscOdDrogi(x, z, q) < odlegloscOdDrogi(x, z, n) ? q : n)), t = (x * s.x + z * s.z) / (s.x ** 2 + s.z ** 2);
     wynik.push({ co, x, z, r, poziom: wysokosc(x, z), kat: Math.atan2(s.x * t - x, s.z * t - z) });

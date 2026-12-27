@@ -27,10 +27,11 @@ function postawNpc() {
     dodajPrzeszkode(x, z, 0.5);
     return { id, ...n, x, z, y: miejsce.wysokosc(x, z), model, obrot: kat + Math.PI };
   });
+  postawWioske();
   postawMieszkancow();
 }
 function ruszNpc(dt) {
-  if (miejsce.rodzaj !== "kraina" || Math.hypot(bohater.x, bohater.z) > 60) return;
+  if (miejsce.rodzaj !== "kraina" || Math.hypot(bohater.x, bohater.z) > 60 && !wWiosce(bohater.x, bohater.z, 45)) return;
   for (const n of miejsce.npc) {
     const blisko = odleglosc(n, bohater) < 7, g = n.model.grupa;
     g.rotation.y += roznicaKatow(blisko ? katDo(n, bohater) : n.obrot, g.rotation.y) * Math.min(1, dt * 5);
@@ -43,13 +44,13 @@ function ruszNpc(dt) {
 // To, z czym można teraz wejść w interakcję klawiszem E.
 function rzeczObok() {
   if (bohater.martwy) return null;
-  for (const n of miejsce.npc) if (n.id && odleglosc(n, bohater) < 3.2) return { opis: `Porozmawiaj: ${n.nazwa}`, zrob: () => { zagrajDzwiek("moneta"); if (!rozmowaWatku(n)) n.otworz(); } };
+  for (const n of miejsce.npc) if (n.id && !wWnetrzu() && odleglosc(n, bohater) < 3.2) return { opis: `Porozmawiaj: ${n.nazwa}`, zrob: () => { zagrajDzwiek("moneta"); if (!rozmowaWatku(n)) n.otworz(); } };
   const wsp = miejsce.wspomnienie, c1 = celObok();
   if (wsp && odleglosc(wsp, bohater) < 2.6) return { opis: "Posłuchaj wspomnienia", zrob: () => zbierzWspomnienie(wsp) };
   if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni" && odleglosc(x, bohater) < 11)) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
-  const q = zagadkaObok() || zdarzenieObok() || sekretObok() || domObok() || plonObok();
+  const q = szlakObok() || zagadkaObok() || zdarzenieObok() || sekretObok() || domObok() || plonObok();
   if (q) return q;
   const s = skrzyniaObok(), { ukryta } = miejsce.mgla?.plan || {};
   if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };

@@ -1,6 +1,6 @@
 // Świat 3D: pięć krain z miastem w środku, strefy łowów wokół niego i komnaty lochów.
 
-const SWIAT = { granica: 172, miasto: 30, strefa: 34 };
+const SWIAT = { granica: 215, miasto: 30, strefa: 34 };
 const smukle = (a, b2, x) => { const t = ogranicz((x - a) / (b2 - a), 0, 1); return t * t * (3 - 2 * t); };
 // Losowość z ziarna: ta sama kraina wygląda zawsze tak samo.
 function losowanie(ziarno) {
@@ -144,7 +144,7 @@ const wolneMiejsce = (x, z, r) => (miejsce.pokoje ? wPokojach(x, z, r) : miejsce
 
 // ---------- Kraina ----------
 
-const polozenieStrefy = (id) => ({ x: (LOCHY[id].x - 50) * 3.1, z: (LOCHY[id].y - 51) * 3.3 });
+const polozenieStrefy = (id) => ({ x: (LOCHY[id].x - 50) * 3.95, z: (LOCHY[id].y - 51) * 4.2 });
 const odlegloscOdDrogi = (x, z, s) => { const t = ogranicz((x * s.x + z * s.z) / (s.x ** 2 + s.z ** 2), 0, 1); return Math.hypot(x - s.x * t, z - s.z * t); };
 
 // Zbiera ozdoby w paczki, żeby setki drzew rysować jednym poleceniem.
@@ -197,8 +197,8 @@ function zbudujKraine(kraina) {
   const pagorki = (x, z) => (Math.sin(x * 0.045 + 1) * Math.cos(z * 0.05) + Math.sin(x * 0.021 - z * 0.03 + 2) * 1.3) * 1.5;
   // Stawy w dziczy, z dala od dróg i stref.
   const stawy = [];
-  for (let i = 0; i < 400 && stawy.length < 5; i++) {
-    const a = los() * 6.3, d = 48 + los() * 95, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 5 + los() * 4;
+  for (let i = 0; i < 600 && stawy.length < 7; i++) {
+    const a = los() * 6.3, d = 48 + los() * 130, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 5 + los() * 4;
     if (strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 16 || odlegloscOdDrogi(x, z, s) < 17) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < 40)) continue;
     stawy.push({ x, z, r, poziom: pagorki(x, z) - 0.2 });
   }
@@ -215,7 +215,7 @@ function zbudujKraine(kraina) {
   ustawKlimat(k);
 
   // Teren z kolorami: trawa, drogi, plac w mieście i barwa każdej strefy.
-  const teren = new THREE.PlaneGeometry(430, 430, 230, 230).rotateX(-Math.PI / 2), p = teren.attributes.position, barwy = new Float32Array(p.count * 3), wagi = new Float32Array(p.count);
+  const teren = new THREE.PlaneGeometry(520, 520, 278, 278).rotateX(-Math.PI / 2), p = teren.attributes.position, barwy = new Float32Array(p.count * 3), wagi = new Float32Array(p.count);
   const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : kraina === "glebia" ? "#2f5a66" : "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : kraina === "glebia" ? "#c8bc94" : "#8a86a0"), c1 = new THREE.Color();
   WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : kraina === "glebia" ? "#c0b48c" : "#8e7450");
   WSPOLNE.bruk.value.set(kraina === "gwiazdy" ? "#a8a6c8" : "#a89e90");
@@ -231,6 +231,8 @@ function zbudujKraine(kraina) {
       drogi = Math.max(drogi, 1 - smukle(0.9, 3.7, odlegloscOdDrogi(x, z, s) + Math.sin(x * 0.35) * Math.cos(z * 0.41) * 0.7));
     }
     for (const q of stawy) { const w = 1 - smukle(q.r - 1, q.r + 2.5, Math.hypot(x - q.x, z - q.z)); if (w) { kolor.lerp(piach, w); naga = Math.max(naga, w); } }
+    const wies = osady.find((o) => o.co === "wioska");
+    if (wies) { const w = Math.max(1 - smukle(1.4, 3.4, naSciezce(x, z) + Math.sin(x * 0.4) * 0.4), 0.85 * (1 - smukle(5, 9.5, Math.hypot(x - wies.x, z - wies.z)))); if (w) { kolor.lerp(piach, w * 0.9); naga = Math.max(naga, w); } }
     const d = Math.hypot(x, z);
     return [1 - smukle(15.5, 21, d), drogi, naga, d];
   };
@@ -263,9 +265,9 @@ function zbudujKraine(kraina) {
   for (const o of osady) { o.ozdoby = ozdoby; OSADY[o.co].postaw(o); }
   // Dzicz między strefami. Drzewa rosną gęściej w zagajnikach, a pod nimi krzewy i paprocie.
   const zagajnik = (x, z) => Math.sin(x * 0.061 + 1.3) * Math.cos(z * 0.057 - 0.4) + 0.5 * Math.sin(x * 0.13 - z * 0.11);
-  for (const [rodzaj, gestosc] of k.drzewa) for (let i = 0; i < 460 * gestosc; i++) {
+  for (const [rodzaj, gestosc] of k.drzewa) for (let i = 0; i < 700 * gestosc; i++) {
     const a = los() * Math.PI * 2, d = 33 + Math.sqrt(los()) * (SWIAT.granica + 16 - 33), x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (los() > 0.66 + zagajnik(x, z) * 0.6 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 3 || odlegloscOdDrogi(x, z, s) < (OZDOBY[rodzaj]?.r ? 5 : 3.6)) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2) || osady.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 0.5)) continue;
+    if (los() > 0.66 + zagajnik(x, z) * 0.6 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 3 || odlegloscOdDrogi(x, z, s) < (OZDOBY[rodzaj]?.r ? 5 : 3.6)) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2) || osady.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 0.5) || naSciezce(x, z) < 4) continue;
     ozdoby.dodaj(`${Math.floor(x / 48)},${Math.floor(z / 48)}`, rodzaj, x, z, 0.8 + los() * 0.75, los() * 6.3, barwa(OZDOBY[rodzaj]?.liscie ? "#ffffff" : k.barwa).multiplyScalar(0.82 + los() * 0.3).getStyle());
   }
   // Pobocza dróg i zieleń w strefach.
@@ -274,11 +276,11 @@ function zbudujKraine(kraina) {
     const dl = Math.hypot(s.x, s.z), kx = s.x / dl, kz = s.z / dl;
     for (let d = 32; d < dl - SWIAT.strefa * 0.9; d += 1.7) {
       const bok = (los() < 0.5 ? -1 : 1) * (4 + los() ** 1.5 * 9), x = kx * d - kz * bok, z = kz * d + kx * bok, wysoki = Math.abs(bok) > 6.5 && los() < 0.45;
-      if (strefy.some((q) => odlegloscOdDrogi(x, z, q) < 3.6) || wDomu(x, z, 1) || !wolneMiejsce(x, z, 1)) continue;
+      if (strefy.some((q) => odlegloscOdDrogi(x, z, q) < 3.6) || wDomu(x, z, 1) || naSciezce(x, z) < 3.5 || !wolneMiejsce(x, z, 1)) continue;
       ozdoby.dodaj("droga" + s.id, losuj(wysoki ? wysokie : niskie), x, z, 0.75 + los() * 0.6, los() * 6.3, barwa("#ffffff").multiplyScalar(0.85 + los() * 0.25).getStyle());
     }
     const naga = nagaZiemia[s.id] ?? 0.12;
-    for (let i = 0; i < 90 * (1 - naga); i++) { const a = los() * 6.3, d = Math.sqrt(los()) * SWIAT.strefa * 1.1, x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d; if (odlegloscOdDrogi(x, z, s) > 4 && Math.hypot(x - s.x - kx * SWIAT.strefa * 0.72, z - s.z - kz * SWIAT.strefa * 0.72) > 5 && wolneMiejsce(x, z, 0.8)) ozdoby.dodaj(s.id, losuj(d > SWIAT.strefa * 0.75 && los() < 0.4 ? wysokie : niskie), x, z, 0.6 + los() * 0.6, los() * 6.3, "#ffffff"); }
+    for (let i = 0; i < 90 * (1 - naga); i++) { const a = los() * 6.3, d = Math.sqrt(los()) * SWIAT.strefa * 1.1, x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d; if (odlegloscOdDrogi(x, z, s) > 4 && naSciezce(x, z) > 3.5 && Math.hypot(x - s.x - kx * SWIAT.strefa * 0.72, z - s.z - kz * SWIAT.strefa * 0.72) > 5 && wolneMiejsce(x, z, 0.8)) ozdoby.dodaj(s.id, losuj(d > SWIAT.strefa * 0.75 && los() < 0.4 ? wysokie : niskie), x, z, 0.6 + los() * 0.6, los() * 6.3, "#ffffff"); }
   }
   ozdoby.gotowe(grupa);
   if (k.gwiazdy) grupa.add(niebieskieGwiazdy(los));
@@ -288,7 +290,7 @@ function zbudujKraine(kraina) {
 
 function niebieskieGwiazdy(los) {
   const n = 900, p = new Float32Array(n * 3), g = new THREE.BufferGeometry();
-  for (let i = 0; i < n; i++) { const a = los() * 6.3, h = los() * 0.9 - 0.25; p.set([Math.cos(a) * 260, h * 220, Math.sin(a) * 260], i * 3); }
+  for (let i = 0; i < n; i++) { const a = los() * 6.3, h = los() * 0.9 - 0.25; p.set([Math.cos(a) * 320, h * 270, Math.sin(a) * 320], i * 3); }
   g.setAttribute("position", new THREE.BufferAttribute(p, 3));
   miejsce.doZwolnienia.push(g);
   return new THREE.Points(g, new THREE.PointsMaterial({ color: "#fff6d8", size: 2.4, sizeAttenuation: false, fog: false }));
@@ -332,6 +334,7 @@ function zbudujStrefe(s, ozdoby, los) {
   for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.4, x = s.x + Math.cos(a) * SWIAT.strefa * 0.8, z = s.z + Math.sin(a) * SWIAT.strefa * 0.8; if (wolne(x, z, 0.4)) pochodnia(ozdoby, s.id, x, z, m.pochodnie); }
 }
 function pochodnia(ozdoby, kawalek, x, z, kolor) {
+  if (miejsce.osady && naSciezce(x, z) < 2) return;
   ozdoby.dodaj(kawalek, "pochodnia", x, z, 1, 0, "#ffffff");
   ozdoby.dodaj(kawalek, "plomien", x, z, 1, 0, kolor);
   miejsce.blaski?.push([x, z, 4.2, kolor]);
