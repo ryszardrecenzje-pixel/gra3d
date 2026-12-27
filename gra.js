@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 29;
+const WERSJA = 30;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -170,6 +170,7 @@ function przygotujSterowanie() {
   element("mikstura-energii").onclick = () => wypijEnergie();
   element("bomba").onclick = () => rzucBombe();
   element("jazda").onclick = () => wsiadz();
+  element("przycisk-wspolna").onclick = () => { if (okno === "ranking" && widokRankingu.dzial === "wspolna") return zamknijOkno(); widokRankingu.dzial = "wspolna"; if (okno === "ranking") odswiezOkno(); else otworzOkno("ranking"); };
   element("przycisk-powrot").onclick = () => zacznijPowrot();
   element("przycisk-auto").onclick = przelaczAutomat;
   document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
