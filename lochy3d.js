@@ -138,6 +138,7 @@ function komnataCzysta() {
     if (rozmiar === 2 && LOCHY[loch].tajny) { wyprawa.tajny = true; wyprawa.czekaTajny = true; }
   } else if (wyprawa.tajny) wyprawa.czekaTajny = false;
   const koniec = ostatnia && !wyprawa.czekaTajny;
+  posunWyprawe(koniec);
   if (wyprawa.czekaTajny) { wyprawa.komnata--; oglos("Coś jeszcze oddycha w ciemności", "Portal prowadzi głębiej. Czeka tam ktoś ukryty."); }
   const kolor = koniec ? "#8affb0" : wyprawa.czekaTajny ? "#ff6a8a" : MOTYWY[loch].pochodnie, [px, pz] = miejsce.plan.wy, dwa = koniec || ostatnia ? null : rozwidlenie();
   const postaw = (x, barwa1, dane) => {

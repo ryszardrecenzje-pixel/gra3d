@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 54;
+const WERSJA = 55;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -304,6 +304,9 @@ function zacznij(id, zapis, zgoda = false) {
   const pytania = zapis || zgoda ? [] : [id === "odmieniec" && ostrzezPrzedOdmiencem, wybraneJedno && ostrzezPrzedJednym].filter(Boolean);
   if (pytania.length) return void (async () => { for (const pytaj of pytania) if (!await pytaj()) return; zacznij(id, null, true); })();
   if (podgladPostaci) scena.remove(podgladPostaci.grupa);
+  // Ekran wyboru mógł czekać długo, a postać grała w innej karcie.
+  const swiezy = zapis && odczytajZapis(id, zapis.miejsceZapisu);
+  if ((swiezy?.czasZapisu || 0) > (zapis?.czasZapisu || 0)) zapis = swiezy;
   const pierwsza = !zapis && pierwszaGra();
   postac = zapis || { ...nowaPostac(id, wybranaPlec()), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)), jednoZycie: wybraneJedno };
   if (zapis) zrobKopie(zapis);

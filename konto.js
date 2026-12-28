@@ -32,11 +32,15 @@ const OSIAGNIECIA = {
 };
 
 let konto = { osiagniecia: {}, ustawienia: {} };
-try { konto = { ...konto, ...JSON.parse(localStorage.getItem(KLUCZ_KONTA) || "{}") }; } catch { /* zapis uszkodzony albo zablokowany: zaczynamy od nowa */ }
+let kontoNaDysku = null; // co ta karta ostatnio czytała albo zapisała
+try { kontoNaDysku = localStorage.getItem(KLUCZ_KONTA); konto = { ...konto, ...JSON.parse(kontoNaDysku || "{}") }; } catch { /* zapis uszkodzony albo zablokowany: zaczynamy od nowa */ }
 const ustawienia = konto.ustawienia;
 
 function zapiszKonto() {
-  try { localStorage.setItem(KLUCZ_KONTA, JSON.stringify(konto)); } catch { /* przeglądarka blokuje zapis */ }
+  if (przejeta) return;
+  // Druga karta zmieniła wspólne dane: łączymy je, zamiast nadpisywać.
+  try { const tam = localStorage.getItem(KLUCZ_KONTA); if (tam && tam !== kontoNaDysku) { const w = polaczKonta(konto, JSON.parse(tam)); Object.assign(ustawienia, w.ustawienia); Object.assign(konto, w, { ustawienia }); } } catch { /* tamten zapis jest uszkodzony */ }
+  try { const tekst = JSON.stringify(konto); localStorage.setItem(KLUCZ_KONTA, tekst); kontoNaDysku = tekst; } catch { /* przeglądarka blokuje zapis */ }
 }
 const klasaOtwarta = (id) => !KLASY[id].premium || Boolean(konto.osiagniecia[KLASY[id].premium]);
 

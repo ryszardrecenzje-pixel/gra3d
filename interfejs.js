@@ -345,6 +345,7 @@ function pokazRozmowe(tytul, tresc, przyciski) {
   if (ta_sama) element("okno-tresc").scrollTop = y; else { element("okno-tresc").scrollTop = 0; element("okno").focus(); }
 }
 function zamknijOkno() {
+  if (przejeta) return; // gra działa w innej karcie
   if (bohater?.martwy && !graWspolnie()) return;
   okno = null; czekaNaKlawisz = null;
   element("zaslona").hidden = true; element("podpowiedz").hidden = true;

@@ -18,12 +18,41 @@ const zapisyKlasy = (id) => Array.from({ length: MIEJSCA_ZAPISU }, (_, m) => odc
 const wolneMiejsceZapisu = (id) => { for (let m = 0; m < MIEJSCA_ZAPISU; m++) if (!odczytajZapis(id, m)) return m; return -1; };
 
 let bladZapisu = false;
+// Ta sama postać w dwóch kartach: gra należy do tej, która zapisała ostatnia. Druga niczego już nie zapisuje i prosi o wczytanie gry od nowa.
+let przejeta = false, zapisanyKlucz = "";
+function nowszyZapis(p) {
+  const klucz = kluczZapisu(p.klasa, p.miejsceZapisu);
+  let stan = null;
+  try { stan = localStorage.getItem(klucz); } catch { return false; }
+  // Postać z jednym życiem, która zniknęła z pamięci, poległa w innej karcie.
+  if (!stan) return Boolean(p.jednoZycie) && zapisanyKlucz === klucz;
+  return Number(/"czasZapisu":(\d+)/.exec(stan)?.[1] || 0) > (p.czasZapisu || 0);
+}
+function pilnujKarty() {
+  const p = odlozonaPostac || postac;
+  if (przejeta) return true;
+  if (!p || p.polegla || !nowszyZapis(p)) return false;
+  przejeta = true; wGrze = false;
+  if (wspolna) zakonczWspolna();
+  if (trwaScena) pominScene();
+  pokazRozmowe("Gra działa w innej karcie", [`${p.imie} gra teraz w innej karcie albo oknie i tam jest nowszy zapis.`, el("p", "Ta karta niczego już nie zapisuje, żeby nie cofnąć postępu. Możesz ją zamknąć.")], []);
+  element("okno-akcje").replaceChildren(guzik("Graj tutaj od ostatniego zapisu", () => location.reload(), false, "glowny"));
+  element("okno-zamknij").hidden = true;
+  return true;
+}
+addEventListener("storage", (z) => { const p = odlozonaPostac || postac; if (wGrze && p && z.key === kluczZapisu(p.klasa, p.miejsceZapisu)) pilnujKarty(); });
+// Życie i energia zostają w zapisie wyprawy, żeby odświeżenie strony nie leczyło.
+function zapamietajSily() {
+  if (wyprawa && !odlozonaPostac && postac.trwa && bohater && !bohater.martwy && bohater.zycie > 0) Object.assign(postac.trwa, { zycie: bohater.zycie, energia: bohater.energia, szansaOd: bohater.drugaSzansaOd || 0 });
+}
 function zapiszGre() {
   const prawdziwa = odlozonaPostac || postac; // bohatera dnia nigdy nie zapisujemy
   if (!prawdziwa || prawdziwa.polegla) return; // poległego z jednym życiem już nie zapisujemy
-  prawdziwa.czasZapisu = Date.now();
+  if (pilnujKarty()) return;
+  prawdziwa.czasZapisu = Math.max(Date.now(), (prawdziwa.czasZapisu || 0) + 1); // zawsze rośnie, także po cofnięciu zegara
+  zapamietajSily();
   let blad = false;
-  try { localStorage.setItem(kluczZapisu(prawdziwa.klasa, prawdziwa.miejsceZapisu), JSON.stringify({ wersja: WERSJA_ZAPISU, postac: prawdziwa })); } catch { blad = true; }
+  try { const klucz = kluczZapisu(prawdziwa.klasa, prawdziwa.miejsceZapisu); localStorage.setItem(klucz, JSON.stringify({ wersja: WERSJA_ZAPISU, postac: prawdziwa })); zapisanyKlucz = klucz; } catch { blad = true; }
   if (blad !== bladZapisu) { bladZapisu = blad; element("blad-zapisu").hidden = !blad; }
 }
 function zrobKopie(p) {
@@ -46,20 +75,32 @@ const kosztPowrotu = () => Math.round(postac.zloto * 0.1);
 // Po porażce zostaje tylko droga od ostatniego strażnika. oplata: zapłata przy powrocie, także po ponownym otwarciu gry.
 function wyprawaPoPorazce() {
   if (wyprawa?.wyzwanie) return;
+  if (postac.trwa) for (const k of ["zycie", "energia", "szansaOd"]) delete postac.trwa[k]; // po porażce wstaje się zdrowym
   if (wyprawa?.spotkanieRywala) poSpotkaniu(false);
   postac.trwa = wyprawa?.krater ? { ...postac.trwa, oplata: 0 } : wyprawa?.punkt ? { ...postac.trwa, komnata: wyprawa.punkt, tajny: false, czekaTajny: false, oplata: kosztPowrotu() } : null;
   zapiszGre();
 }
 function wrocDoWyprawy() {
-  const { oplata = 0, ...opis } = postac.trwa;
+  const { oplata = 0, zycie, energia, szansaOd = 0, ...opis } = postac.trwa;
   postac.zloto = Math.max(0, postac.zloto - oplata);
   if (bohater) { scena.remove(bohater.model.grupa); bohater = null; }
   okno = null; element("zaslona").hidden = true;
   zacznijWyprawe(opis);
+  if (zycie > 0) { Object.assign(bohater, { zycie: Math.min(zycie, maksZycie()), energia: Math.min(energia ?? maksEnergia(), maksEnergia()), drugaSzansaOd: szansaOd }); zapiszGre(); }
   oglos("Wracasz na szlak", nazwaMiejsca());
 }
+// Po ukończonym lochu nie ma do czego wracać, a po strażniku wraca się za niego. Dzięki temu nikt nie pokona tego samego bossa dwa razy.
+function posunWyprawe(koniec) {
+  if (!postac.trwa || wyprawa.krater) return;
+  const { komnata, tajny, czekaTajny, otchlan, rajd, punkt } = wyprawa;
+  if (koniec) postac.trwa = null;
+  else if (czekaTajny) Object.assign(postac.trwa, { komnata, punkt, tajny: Boolean(tajny), czekaTajny: false, wybrana: null });
+  else if (komnata % 5 === 4 || rajd && komnata % 3 === 2) Object.assign(postac.trwa, { komnata: komnata + 1, punkt, wybrana: null, ...(otchlan ? { otchlan: structuredClone(otchlan) } : {}) });
+  else return;
+  zapiszGre();
+}
 function zapytajOWyprawe() {
-  const t = postac.trwa, gdzie = t.pojedynek ? `pojedynek, ${t.pojedynek.imie}` : t.tydzien ? `loch tygodnia, piętro ${t.komnata + 1}` : t.rajd ? `rajd, piętro ${t.komnata + 1}` : t.jaskinia ? "ukryta jaskinia" : t.otchlan ? `Otchłań, piętro ${t.komnata + 1}` : t.tytan ? `legowisko: ${PRZECIWNICY[t.tytan].nazwa}` : `${LOCHY[t.loch].nazwa}, komnata ${t.komnata + 1}`;
+  const t = postac.trwa, gdzie = t.pojedynek ? `pojedynek, ${t.pojedynek.imie}` : t.tydzien ? `loch tygodnia, piętro ${t.komnata + 1}` : t.rajd ? `rajd, piętro ${t.komnata + 1}` : t.jaskinia ? "ukryta jaskinia" : t.tajny ? `${LOCHY[t.loch].nazwa}, ukryta komnata` : t.otchlan ? `Otchłań, piętro ${t.komnata + 1}` : t.tytan ? `legowisko: ${PRZECIWNICY[t.tytan].nazwa}` : `${LOCHY[t.loch].nazwa}, komnata ${t.komnata + 1}`;
   pokazRozmowe("Niedokończona wyprawa", [`Ostatnio przerwano ją tutaj: ${gdzie}.`, t.oplata ? el("p", `Powrót kosztuje ${liczba(t.oplata)} złota.`, "ciche") : null], [["Wróć do lochu", wrocDoWyprawy], ["Zostań w mieście", () => { postac.trwa = null; zamknijOkno(); }]]);
 }
 
