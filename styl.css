@@ -65,6 +65,9 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #ciosy { display: flex; gap: 12px; align-items: center; } #pasek { display: flex; gap: 5px; }
 .miejsce { position: relative; width: 50px; height: 50px; padding: 0; background: #221d2ee8; overflow: hidden; --u: 0; }
 .miejsce .znak { font-size: 25px; } .miejsce kbd { position: absolute; left: 2px; top: 2px; z-index: 2; font-size: 10px; padding: 0 3px; opacity: 0.9; }
+.ikona-um { display: block; width: 44px; height: 44px; border-radius: 8px; } .ikona-um.medalion { border-radius: 50%; } .miejsce .ikona-um { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.kafel.umiejetnosc { display: grid; grid-template-columns: 50px 1fr; column-gap: 10px; align-content: center; } .umiejetnosc .ikona-um { grid-row: 1 / span 3; width: 50px; height: 50px; align-self: center; } .umiejetnosc > :not(.ikona-um) { grid-column: 2; } .umiejetnosc.zamkniety:not(.mam) .ikona-um { filter: saturate(0.35) brightness(0.75); }
+.uklad .ikona-um { width: 34px; height: 34px; flex: none; } .ikona-um.pusta { border: 1px dashed var(--krawedz); } .naglowek-um { display: flex; gap: 9px; align-items: center; }
 .miejsce i { position: absolute; inset: 0; background: #0a0810c0; transform: scaleY(var(--u)); transform-origin: top; }
 .miejsce em { position: absolute; right: 3px; bottom: 1px; font: 700 14px "Segoe UI", sans-serif; text-shadow: 0 1px 3px #000, 0 0 3px #000; }
 #pasek .miejsce em { inset: 0; line-height: 50px; font-size: 18px; }

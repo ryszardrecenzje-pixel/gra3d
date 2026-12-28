@@ -129,9 +129,9 @@ function odswiezPasek() {
   pasekCiosow = Array.from({ length: 10 }, (_, i) => ciosy.find((c1) => c1.id === postac.pasek[i]) || null);
   element("pasek").replaceChildren(...pasekCiosow.map((c1, i) => {
     const b2 = guzik("", () => c1 && uzyjCiosu(c1), false, "miejsce" + (c1 ? "" : " puste"));
-    b2.append(el("kbd", nazwaKlawisza("Digit" + (i + 1) % 10)), el("span", c1?.ikona || "", "znak"), el("i"), el("em"));
+    b2.append(el("kbd", nazwaKlawisza("Digit" + (i + 1) % 10)), c1 ? ikonaUmiejetnosci(c1) : el("span", "", "znak"), el("i"), el("em"));
     b2.setAttribute("aria-label", c1 ? c1.nazwa : "Puste miejsce");
-    if (c1) podpowiedz(b2, () => [el("strong", `${c1.ikona} ${c1.nazwa}`), el("p", opisCiosu(c1))], true);
+    if (c1) podpowiedz(b2, () => [el("div", "", "naglowek-um", [ikonaUmiejetnosci(c1), el("strong", c1.nazwa)]), el("p", opisCiosu(c1))], true);
     return b2;
   }));
   schowajOpisSieroty();
@@ -376,7 +376,7 @@ function rysujUmiejetnosci() {
   const karty = el("div", "", "wybor", drogi.map((d, i) => { const b2 = guzik(`${d.galaz} ${punktyWDrodze(i)}`, () => { otwartaDroga = i; odswiezOkno(true); }); b2.setAttribute("aria-pressed", i === otwartaDroga); return b2; }));
   g.lista.forEach((u, i) => {
     const ma = mamUmiejetnosc(u), blokada = blokadaUmiejetnosci(otwartaDroga, i);
-    const k = el("button", "", "kafel umiejetnosc" + (ma ? " mam" : "") + (blokada ? " zamkniety" : ""), [el("strong", `${u.ikona} ${u.nazwa} ${ma}/${u.maks}`), el("small", u.cios ? opisCiosu(u.cios) : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : "")), blokada && ma < u.maks ? el("small", blokada, "brak") : null]);
+    const k = el("button", "", "kafel umiejetnosc" + (ma ? " mam" : "") + (blokada ? " zamkniety" : ""), [ikonaUmiejetnosci(u, postac.klasa, otwartaDroga), el("strong", `${u.nazwa} ${ma}/${u.maks}`), el("small", u.cios ? opisCiosu(u.cios) : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : "")), blokada && ma < u.maks ? el("small", blokada, "brak") : null]);
     k.type = "button"; k.setAttribute("aria-disabled", Boolean(blokada));
     k.onclick = () => { if (!blokada && rozwinUmiejetnosc(otwartaDroga, i, ileNaraz(postac.punktyUmiejetnosci))) { zagrajDzwiek("moneta"); poZmianie(); } };
     (dzialy[dzialUmiejetnosci(u)] ||= []).push(k);
@@ -390,10 +390,11 @@ function rysujUmiejetnosci() {
   const ciosy = listaCiosow(), uklad = el("div", "", "uklad");
   for (let i = 0; i < 10; i++) {
     const s = el("select");
-    s.append(new Option("(puste)", ""), ...ciosy.map((c1) => new Option(`${c1.ikona} ${c1.nazwa}`, c1.id)));
+    s.append(new Option("(puste)", ""), ...ciosy.map((c1) => new Option(c1.nazwa, c1.id)));
     s.value = postac.pasek[i] || ""; s.setAttribute("aria-label", `Cios pod klawiszem ${nazwaKlawisza("Digit" + (i + 1) % 10)}`);
     s.onchange = () => { const inny = postac.pasek.indexOf(s.value); if (s.value && inny >= 0) postac.pasek[inny] = postac.pasek[i] || null; postac.pasek[i] = s.value || null; poZmianie(); };
-    uklad.append(el("label", "", "", [el("kbd", String((i + 1) % 10)), s]));
+    const wybrany = ciosy.find((c1) => c1.id === postac.pasek[i]);
+    uklad.append(el("label", "", "", [el("kbd", String((i + 1) % 10)), wybrany ? ikonaUmiejetnosci(wybrany) : el("span", "", "ikona-um pusta"), s]));
   }
   return [...tresc, el("h3", "Ciosy pod cyframi"), uklad];
 }
