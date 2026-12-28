@@ -119,7 +119,7 @@ function ruszMieszkancow(dt) {
     }
     // Od czasu do czasu ktoś się odezwie.
     const mowi = ["dorosly", "sprzedawca", "siedzi", "dziecko"].includes(n.rodzaj);
-    if (mowi && !n.dymek && doBohatera < 9 && Math.random() < dt * 0.045) n.dymek = { t: 3.2, tekst: losowyZ(Math.random, miejsce.swieto && Math.random() < 0.4 ? miejsce.swieto.gada : n.rodzaj === "dziecko" ? POWIEDZONKA_DZIECI : Math.random() < 0.5 && POWIEDZONKA_PORY[p] || POWIEDZONKA) };
+    if (mowi && !n.dymek && doBohatera < 9 && Math.random() < dt * 0.045) n.dymek = { t: 3.2, tekst: losowyZ(Math.random, odmieniec() ? szeptyOdmienca(n.rodzaj === "dziecko") : miejsce.swieto && Math.random() < 0.4 ? miejsce.swieto.gada : n.rodzaj === "dziecko" ? POWIEDZONKA_DZIECI : Math.random() < 0.5 && POWIEDZONKA_PORY[p] || POWIEDZONKA) };
     if (!g.visible) continue;
     g.position.set(n.x, n.y, n.z);
     g.rotation.y = n.kat;

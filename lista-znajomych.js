@@ -132,6 +132,7 @@ async function przyjmijZaproszenie() {
   const z1 = zaproszenieDoGry;
   zaproszenieDoGry = null; rysujZaproszenie();
   if (!z1) return;
+  if (tylkoSolo()) return dziennik(TYLKO_SOLO, "#ff9a8a");
   if (wspolna) zakonczWspolna();
   widokRankingu.dzial = "wspolna";
   if (okno !== "ranking") otworzOkno("ranking");

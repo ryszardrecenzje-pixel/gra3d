@@ -47,7 +47,8 @@ function rzeczObok() {
   const swieta1 = swietoObok();
   if (swieta1 && miejsce.npc.every((n) => odleglosc(n, bohater) > odleglosc(miejsce.ozdobaSwieta, bohater))) return swieta1;
   for (const n of miejsce.npc) if (n.id && !wWnetrzu() && odleglosc(n, bohater) < 3.2) return { opis: `Porozmawiaj: ${n.nazwa}`, zrob: () => { zagrajDzwiek("moneta"); if (!rozmowaWatku(n)) n.otworz(); } };
-  const wsp = miejsce.wspomnienie, c1 = celObok();
+  const wsp = miejsce.wspomnienie, c1 = celObok(), oswajany = oswojObok();
+  if (oswajany) return oswajany;
   if (wsp && odleglosc(wsp, bohater) < 2.6) return { opis: "Posłuchaj wspomnienia", zrob: () => zbierzWspomnienie(wsp) };
   if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
@@ -63,7 +64,7 @@ function rzeczObok() {
 
 // ---------- Rozmowy ----------
 
-const opisNagrody = (n) => `${liczba(n.doswiadczenie)} doświadczenia, ${liczba(n.zloto)} złota`;
+const opisNagrody = (n) => `${liczba(n.doswiadczenie * mnoznikNauki())} doświadczenia, ${liczba(n.zloto)} złota`;
 function rozmowaSoltys() {
   const z = obecneZadanie();
   if (!z) return pokazRozmowe("Sołtys Bogna", ["„Zrobiło się cicho. Ale to dobra cisza, taka, w której słychać ptaki i dzwony. Dziękuję ci za wszystko.”", el("p", "Opowieść jest skończona. Zostały ekstremalne lochy, zlecenia tropicielki i klasy premium.")], []);
@@ -94,7 +95,7 @@ function rozmowaTropicielka() {
 }
 
 function rozmowaMistrz() {
-  const cena = Math.round(postac.poziom * postac.poziom * 3);
+  const cena = Math.round(postac.poziom * postac.poziom * 3 * drozyzna());
   const przycisk = (tekst, zrob) => [`${tekst} · ${liczba(cena)} zł`, () => { if (postac.zloto < cena) return dziennik("Za mało złota.", "#ff9a8a"); postac.zloto -= cena; zrob(); zapiszGre(); zagrajDzwiek("awans"); rozmowaMistrz(); }];
   pokazRozmowe("Mistrz Ciszko", ["„Każdą drogę można przejść od nowa. Statystyki i umiejętności cofam osobno, więc jedno nie rusza drugiego.”", el("p", `Wolne punkty: statystyki ${postac.punkty}, umiejętności ${postac.punktyUmiejetnosci}. Reset statystyk oddaje też talenty.`)],
     [przycisk("Cofnij statystyki", statystykiOdNowa), przycisk("Cofnij umiejętności", () => { umiejetnosciOdNowa(); odswiezPasek(); })]);
@@ -142,7 +143,7 @@ function rozmowaKowal() {
     if (!p) tresc.push(el("p", "Nic tu nie masz na sobie.", "ciche"));
     else {
       tresc.push(kartaRzeczy(p));
-      if ((p.hart || 0) >= MAKS_HART) tresc.push(el("p", "To już szczyt możliwości: +9.", "nagroda"));
+      if ((p.hart || 0) >= maksHart()) tresc.push(el("p", `To już szczyt możliwości: +${maksHart()}.`, "nagroda"));
       else {
         const koszt = kosztHartu(p);
         tresc.push(el("p", "", "koszt", opisKosztu(koszt)));
@@ -156,7 +157,7 @@ function rozmowaKowal() {
     const koszt = { ...kosztWyrobu(w.miejsce, w.jakosc), ...(zZestawem && w.zestaw ? { [SUROWCE_LOCHOW[w.zestaw]]: 3 } : {}) }, brak = JAKOSCI_WYROBU[w.jakosc] > poziomRzemiosla();
     tresc.push(rzad(Object.entries(MIEJSCA), "miejsce"), rzad(KOLEJNOSC_JAKOSCI.map((j) => [j, JAKOSCI[j].nazwa]), "jakosc"));
     if (zZestawem) tresc.push(el("p", "Za 3 surowce z ukończonego lochu przedmiot należy do jego zestawu.", "ciche"), rzad([["", "Bez zestawu"], ...lochy.map((id) => [id, ZESTAWY[id].nazwa])], "zestaw"));
-    tresc.push(el("p", `Powstanie losowy przedmiot, ranga ${rangaPoziomu(postac.poziom)}. Wymaga poziomu rzemiosła ${JAKOSCI_WYROBU[w.jakosc]}.`, brak ? "ostrzezenie" : ""), el("p", "", "koszt", opisKosztu(koszt)));
+    tresc.push(el("p", `Powstanie losowy przedmiot, ranga ${rangaWyrobu()}. Wymaga poziomu rzemiosła ${JAKOSCI_WYROBU[w.jakosc]}.`, brak ? "ostrzezenie" : ""), el("p", "", "koszt", opisKosztu(koszt)));
     przyciski.push(["Wykuj", () => {
       if (plecakPelny()) return dziennik("Plecak jest pełny.", "#ff9a8a");
       const zestaw = zZestawem ? w.zestaw : "", p = wykuj(w.miejsce, w.jakosc, zestaw || null);

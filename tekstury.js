@@ -130,6 +130,9 @@ const MATERIAL = materialBryl(true), MATERIAL_POSTACI = materialBryl(false);
 // Trafiona postać na chwilę się rozjaśnia, ale nadal widać jej kształt i kolory.
 const MATERIAL_TRAFIENIA = materialBryl(false);
 MATERIAL_TRAFIENIA.emissive.set("#ff9a78"); MATERIAL_TRAFIENIA.emissiveIntensity = 0.55;
+// Skamieniały wróg (Petryfikacja): własna szarość zagłusza kolory. Ten sam program co MATERIAL_POSTACI, więc nic się nie przycina.
+const MATERIAL_KAMIENIA = materialBryl(false);
+MATERIAL_KAMIENIA.color.set("#6a6e68"); MATERIAL_KAMIENIA.emissive.set("#8a8e86"); MATERIAL_KAMIENIA.emissiveIntensity = 0.42;
 const MATERIAL_SWIATLA = dopisz(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), "swiatla", () => {});
 
 // Posadzki lochów. Numer na liście plus 2 to wartość „naga”, a pierwsza wolna liczba za listą to skały za murami.
@@ -218,5 +221,5 @@ function ustawOdbicia(niebo, ziemia, slonce) {
     odbiciaNieba[klucz] = pmrem.fromScene(s, 0.03).texture;
     pmrem.dispose();
   }
-  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_WODY]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
+  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_WODY]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
 }

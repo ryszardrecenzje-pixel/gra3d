@@ -58,6 +58,12 @@ const SPECJALIZACJE = {
     { nazwa: "Mistrz glewii", premie: { krytyk: 0.05, obrazenia: 0.05 }, arcy: "Smoczy kieł", mistrz: { mnoznikKrytyka: 0.5, obrazenia: 0.08 } },
     { nazwa: "Smoczy książę", premie: { zastraszenie: 0.05, zdobycz: 0.15 }, arcy: "Król smoków", mistrz: { obrazenia: 0.12, zastraszenie: 0.05, energia: 15 } },
   ], polaczenia: { "0-1": "Wulkan", "0-2": "Płonące ostrze", "0-3": "Podniebna trwoga", "1-2": "Smocza gwardia", "1-3": "Strażnik skarbu", "2-3": "Pogromca królów" } },
+  odmieniec: { drogi: [
+    { nazwa: "Truciciel studni", premie: { zatrucie: 0.12, oslabienie: 0.05 }, arcy: "Władca zarazy", mistrz: { zatrucie: 0.12, mocTrucizny: 0.4 } },
+    { nazwa: "Kamienny strażnik", premie: { pancerz: 0.06, zycieProc: 0.08 }, arcy: "Serce bazaltu", mistrz: { zycieProc: 0.18, kolce: 0.3 } },
+    { nazwa: "Zaklinacz bestii", premie: { silaBestii: 0.35, zdobycz: 0.15 }, arcy: "Król legowiska", mistrz: { silaBestii: 0.5, zdobycz: 0.2, obrazenia: 0.08 } },
+    { nazwa: "Wygnaniec", premie: { obrazenia: 0.08, unik: 0.04 }, arcy: "Zmora ze wsi", mistrz: { obrazenia: 0.12, wampiryzm: 0.05 } },
+  ], polaczenia: { "0-1": "Zimnokrwisty", "0-2": "Szczurołap", "0-3": "Morowy oddech", "1-2": "Pasterz potworów", "1-3": "Samotnik", "2-3": "Wilcza dola" } },
 };
 
 const drogaRozwoju = (i) => SPECJALIZACJE[postac.klasa].drogi[i];

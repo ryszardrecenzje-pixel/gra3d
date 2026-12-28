@@ -103,7 +103,7 @@ const WATKI = {
     { tekst: "Trzy kropki obok siebie… Wiesz, co to znaczy? To nie jest koniec zdania. To znaczy, że ciąg dalszy nastąpi.", wybor: [["…", "kropki", 5, "Wróżbita śmieje się pierwszy raz, odkąd go znasz. Gdzieś, w miejscu, którego nie ma, ktoś odkłada pióro i też się uśmiecha."]] },
   ] },
 };
-const watekOtwarty = (id) => { const w = WATKI[id]; return w && !postac.watki[id]?.koniec && postac.poziom >= w.od && (!w.po || przeszedl(w.po)); };
+const watekOtwarty = (id) => { const w = WATKI[id]; return w && !odtracony() && !postac.watki[id]?.koniec && postac.poziom >= w.od && (!w.po || przeszedl(w.po)); };
 const etapWatku = (id) => WATKI[id].etapy[postac.watki[id]?.etap || 0];
 const watekPrzyjety = (id) => Boolean(postac.watki[id]) && !postac.watki[id].koniec;
 const watekGotowy = (id) => watekPrzyjety(id) && (!etapWatku(id).cele || etapWatku(id).cele.every((c2, i) => (postac.watki[id].ile[i] || 0) >= c2.ile));

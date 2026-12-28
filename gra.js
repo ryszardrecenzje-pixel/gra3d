@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 51;
+const WERSJA = 52;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -12,7 +12,7 @@ function ustawJakosc() {
   rysownik.shadowMap.enabled = !ustawienia.prosto;
   slonce.castShadow = !ustawienia.prosto;
   WSPOLNE.zasiegTrawy.value = ustawienia.oszczednie ? 11 : ustawienia.prosto ? 20 : 34;
-  const materialy = new Set([MATERIAL, MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_SWIATLA, MATERIAL_TERENU, MATERIAL_TRAWY, MATERIAL_WODY, MATERIAL_KRYSZTALU, ...Object.values(MATERIALY_LISCI)]);
+  const materialy = new Set([MATERIAL, MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_SWIATLA, MATERIAL_TERENU, MATERIAL_TRAWY, MATERIAL_WODY, MATERIAL_KRYSZTALU, ...Object.values(MATERIALY_LISCI)]);
   scena.traverse((o) => { if (o.material) for (const m of [o.material].flat()) materialy.add(m); });
   for (const m of materialy) m.needsUpdate = true;
 }
@@ -277,7 +277,7 @@ function rysujWybor() {
   const plec = wybranaPlec();
   kolejkaKart.length = 0; rysujWyborPlci();
   element("klasy").replaceChildren(...Object.entries(KLASY).map(([id, k]) => {
-    const zapisy = zapisyKlasy(id), [zapis] = zapisy, otwarta = klasaOtwarta(id), o = OSIAGNIECIA[k.premium], b2 = guzik("", () => zacznij(id, zapis), !otwarta, "klasa" + (k.premium ? " premium" : ""));
+    const zapisy = zapisyKlasy(id), [zapis] = zapisy, otwarta = klasaOtwarta(id), o = OSIAGNIECIA[k.premium], b2 = guzik("", () => zacznij(id, zapis), !otwarta, "klasa" + (k.premium ? " premium" : "") + (k.ostrzezenie ? " ryzyko" : ""));
     const znak = el("span", otwarta ? k.ikona : "🔒", "znak"), kto = zapis || nowaPostac(id, plec);
     if (otwarta) portretNaKarte(znak, kto);
     b2.append(znak, el("strong", `${otwarta ? k.ikona + " " : ""}${nazwaKlasy(kto)}`), el("small", k.opis.replace("Premium. ", "")), el("em", !otwarta ? `Odblokuj: ${o.opis}` : zapis ? `Graj dalej: ${zapis.imie}, poziom ${zapis.poziom}` : `Nowa postać: ${PLCI[plec][1].toLowerCase()}`));
@@ -300,7 +300,8 @@ function pokazPodglad(id, zapis) {
   podgladPostaci = modelBohatera(zapis || nowaPostac(id, wybranaPlec()), 1);
   scena.add(podgladPostaci.grupa);
 }
-function zacznij(id, zapis) {
+function zacznij(id, zapis, zgoda = false) {
+  if (id === "odmieniec" && !zapis && !zgoda) return ostrzezPrzedOdmiencem().then((tak) => { if (tak) zacznij(id, null, true); });
   if (podgladPostaci) scena.remove(podgladPostaci.grupa);
   const pierwsza = !zapis && pierwszaGra();
   postac = zapis || { ...nowaPostac(id, wybranaPlec()), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)) };

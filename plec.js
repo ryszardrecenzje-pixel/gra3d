@@ -13,6 +13,7 @@ const WYGLADY_KOBIET = {
   mnich: { szer: 4.4, lysy: false, wlosy: "#2a1c18", fryzura: "koki" },
   szaman: { szer: 4.4, wlosy: "#2a2330", fryzura: "warkocze" },
   smoczy: { szer: 5.1, wlosy: "#8a1c26", fryzura: "kucyk" },
+  odmieniec: { szer: 4.6, wlosy: "#c9cdb6", fryzura: "rozpuszczone", kly: false },
 };
 const FORMY_KOBIET = {
   "Wojownik": "Wojowniczka", "Zabójca": "Zabójczyni", "Mag": "Magini", "Nekromanta": "Nekromantka", "Łowca": "Łowczyni", "Paladyn": "Paladynka", "Mnich": "Mniszka", "Szaman burzy": "Szamanka burzy", "Smoczy rycerz": "Smocza rycerka",
@@ -25,6 +26,7 @@ const FORMY_KOBIET = {
   "Mistrz pięści": "Mistrzyni pięści", "Tancerz wiatru": "Tancerka wiatru", "Pustelnik": "Pustelnica", "Oświecony": "Oświecona", "Strażnik ducha": "Strażniczka ducha", "Żelazny opat": "Żelazna opatka", "Wędrowny mędrzec": "Wędrowna mędrczyni", "Strażnik świątyni": "Strażniczka świątyni",
   "Gromowładny": "Gromowładna", "Kamienny szaman": "Kamienna szamanka", "Szaman deszczu": "Szamanka deszczu", "Pan przypływów": "Pani przypływów", "Zaklinacz duchów": "Zaklinaczka duchów", "Przyjaciel przodków": "Przyjaciółka przodków", "Władca pogody": "Władczyni pogody", "Posłaniec gromu": "Posłanniczka gromu", "Strażnik źródeł": "Strażniczka źródeł",
   "Pancerny smok": "Pancerna smoczyca", "Mistrz glewii": "Mistrzyni glewii", "Smoczy książę": "Smocza księżna", "Król smoków": "Królowa smoków", "Strażnik skarbu": "Strażniczka skarbu", "Pogromca królów": "Pogromczyni królów",
+  "Odmieniec": "Odmienica", "Truciciel studni": "Trucicielka studni", "Władca zarazy": "Władczyni zarazy", "Kamienny strażnik": "Kamienna strażniczka", "Zaklinacz bestii": "Zaklinaczka bestii", "Król legowiska": "Królowa legowiska", "Wygnaniec": "Wygnana", "Zimnokrwisty": "Zimnokrwista", "Pasterz potworów": "Pasterka potworów", "Szczurołap": "Szczurołapka", "Samotnik": "Samotnica",
   "Ochotnik": "Ochotniczka", "Rycerz Świtu": "Rycerka Świtu", "Obrońca Świtu": "Obrończyni Świtu", "Złodziej głosów": "Złodziejka głosów", "Mistrz zasłony": "Mistrzyni zasłony", "Pan Zmierzchu": "Pani Zmierzchu", "Opiekun lasu": "Opiekunka lasu", "Bohater ludu": "Bohaterka ludu",
 };
 const odmien = (nazwa, plec = postac?.plec) => (plec === "k" && FORMY_KOBIET[nazwa]) || nazwa;

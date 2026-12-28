@@ -123,6 +123,7 @@ function ruszDruzyne(dt) {
 // ---------- Karczma ----------
 
 function rozmowaKarczma() {
+  if (odmieniec()) return karczmaOdmienca();
   const cena = Math.round((15 + postac.poziom * 5) * mnoznikCen()), kafle = el("div", "", "kafle");
   for (const [id, t] of Object.entries(TOWARZYSZE)) {
     const ja = postac.towarzysze[id], idzie = postac.druzyna.includes(id), pasuje = pasujeReputacja(t), po = () => { poDruzynie(); rozmowaKarczma(); };

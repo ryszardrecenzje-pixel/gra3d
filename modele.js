@@ -138,6 +138,8 @@ const plyta = (punkty, grubosc = 0.03) => {
 
 // Broń leży wzdłuż osi +z, a dłoń jest w punkcie 0. b: zwykłe bryły, s: części, które świecą.
 const LEZY = [Math.PI / 2, 0, 0];
+const szponyDloni = (b2, m, dl, gr) => { for (const [x, k] of [[-0.031, 0.86], [-0.011, 1], [0.011, 1], [0.031, 0.88]]) b2.dodaj(obly([[x, -0.02, 0.018, gr * 1.15], [x * 1.25, 0.012, 0.03 + dl * 0.4 * k, gr], [x * 1.5, -0.008, 0.02 + dl * 0.75 * k, gr * 0.66], [x * 1.6, -0.055, 0.02 + dl * k, 0.0008]], 7), m); };
+const DWIE_DLONIE = ["piesci", "szpon", "pazury", "pazuryJadu", "pazurySkaly"]; // to nosi się od razu na obu rękach
 const KSZTALT_BRONI = {
   miecz: (b2, s, m) => { klinga(b2, m, 0.1, 0.86, 0.062); b2.dodaj(walec(0.016, 0.016, 0.24), m, [0, 0, 0.09], [0, 0, Math.PI / 2]).dodaj(walec(0.017, 0.019, 0.17), "#5a3b26", [0, 0, 0], LEZY).dodaj(kula(0.028), m, [0, 0, -0.1]); },
   topor: (b2, s, m) => { b2.dodaj(obly([[0, 0, -0.35, 0.018], [0, 0.01, 0.1, 0.02], [0, 0, 0.72, 0.022]]), DREWNO).dodaj(plyta([[0.02, -0.035], [0.13, -0.05], [0.21, -0.15], [0.245, 0], [0.21, 0.13], [0.13, 0.05], [0.02, 0.04], [-0.06, 0.02], [-0.06, -0.02]], 0.028), m, [0, 0, 0.64], [Math.PI / 2, 0, Math.PI / 2]); },
@@ -160,6 +162,9 @@ const KSZTALT_BRONI = {
   pastoral: (b2, s, m, z) => { b2.dodaj(obly([[0, 0, -0.75, 0.02], [0.012, 0, -0.2, 0.023], [-0.012, 0.008, 0.5, 0.022], [0, 0, 1.08, 0.028]]), ZLOTO).dodaj(kolko(0.085, 0.014, Math.PI * 1.6, 12), ZLOTO, [0, 0.05, 1.16], [0, Math.PI / 2, 0]); s.dodaj(kula(0.032), z, [0, 0.05, 1.16]); },
   luk: (b2, s, m) => { b2.dodaj(obly([[0, 0.76, -0.2, 0.006], [0, 0.69, -0.25, 0.01], [0, 0.42, -0.08, 0.016], [0, 0.12, 0.015, 0.02], [0, -0.12, 0.015, 0.02], [0, -0.42, -0.08, 0.016], [0, -0.69, -0.25, 0.01], [0, -0.76, -0.2, 0.006]], 8), m).dodaj(walec(0.024, 0.024, 0.15), "#5a3b26", [0, 0, 0.012]).dodaj(new THREE.CylinderGeometry(0.0035, 0.0035, 1.46, 4), "#e8e0cc", [0, 0, -0.225]); },
   kusza: (b2, s, m) => { b2.dodaj(obly([[0, -0.06, -0.3, 0.035], [0, -0.01, -0.05, 0.026], [0, 0, 0.3, 0.024], [0, 0, 0.62, 0.02]]), DREWNO).dodaj(obly([[-0.4, 0.02, 0.36, 0.008], [-0.2, 0.02, 0.52, 0.015], [0, 0.02, 0.57, 0.018], [0.2, 0.02, 0.52, 0.015], [0.4, 0.02, 0.36, 0.008]], 8), STAL).dodaj(new THREE.CylinderGeometry(0.004, 0.004, 0.8, 4), "#e8e0cc", [0, 0.03, 0.36], [0, 0, Math.PI / 2]).dodaj(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 5), DREWNO, [0, 0.04, 0.42], LEZY).dodaj(kolko(0.05, 0.007), STAL, [0, 0, 0.68], LEZY); },
+  // Pazury odmieńca: gołe dłonie, z których wyrastają szpony, więc nie ma tu żadnej rękojeści.
+  pazury: (b2, s, m) => szponyDloni(b2, m, 0.15, 0.0095), pazurySkaly: (b2, s, m) => szponyDloni(b2, m, 0.19, 0.015),
+  pazuryJadu: (b2, s, m) => { szponyDloni(b2, m, 0.17, 0.0095); for (const x of [-0.03, -0.01, 0.01, 0.03]) s.dodaj(kula(0.0085, 0), "#b8ff4a", [x * 1.5, -0.035, 0.175]); },
   piesci: (b2, s, m) => { b2.dodaj(kostka(0.085, 0.09, 0.09), "#4a3426", [0, 0, 0]).dodaj(kostka(0.092, 0.03, 0.05), m, [0, -0.02, 0.035]); for (const x of [-0.03, -0.01, 0.01, 0.03]) b2.dodaj(stozek(0.009, 0.03), m, [x, -0.02, 0.07], LEZY); },
 };
 Object.assign(KSZTALT_BRONI, { krotkiMiecz: KSZTALT_BRONI.krotki, sztylety: KSZTALT_BRONI.krotki, noze: KSZTALT_BRONI.krotki, krotkiLuk: KSZTALT_BRONI.luk });
@@ -328,7 +333,7 @@ const BUDOWY = {
     ];
     const chwyt = [0, -0.285, 0.008];
     if (w.bron) czesci.push([lukowa ? "luk" : "bron", lukowa ? "przedramieL" : "przedramieP", chwyt, (b2, s) => KSZTALT_BRONI[w.bron](b2, s, w.metal || (lukowa ? "#7a4a28" : STAL), magia)]);
-    const dwieSztuki = strzela ? null : ["piesci", "szpon"].includes(w.bron) ? w.bron : KSZTALT_BRONI[w.druga] ? w.druga : null;
+    const dwieSztuki = strzela ? null : DWIE_DLONIE.includes(w.bron) ? w.bron : KSZTALT_BRONI[w.druga] ? w.druga : null;
     if (dwieSztuki) czesci.push(["druga", "przedramieL", chwyt, (b2, s) => KSZTALT_BRONI[dwieSztuki](b2, s, w.metalDrugiej || w.metal || STAL, magia)]);
     else if (w.druga && !lukowa && !NA_PLECACH[w.druga] && KSZTALT_DRUGIEJ[w.druga]) czesci.push(["druga", "przedramieL", [0, -0.22, 0.03], (b2, s) => KSZTALT_DRUGIEJ[w.druga](b2, s, w.metalDrugiej || metal, magia)]);
     if (w.plaszcz) czesci.push(["plaszcz", "korpus", [0, 0.5, -0.1 * S], (b2) => { b2.dodaj(obly([[-0.17 * S, -0.03, 0.03, 0.03], [-0.08, 0.035, 0, 0.034], [0.08, 0.035, 0, 0.034], [0.17 * S, -0.03, 0.03, 0.03]], 8), w.plaszcz); tkanina(b2, 0.2 * S, 0.36 * S, 1.26, w.plaszcz); }]);
@@ -540,10 +545,10 @@ function zbudujModel(klucz, wyglad, skala = 1) {
     czesci[nazwa] = w;
   }
   grupa.scale.setScalar(skala * (1 + (wyglad[1].wzrost || 0) * 0.045));
-  if (czesci.druga && !["piesci", "szpon"].includes(wyglad[1].bron) && KSZTALT_DRUGIEJ[wyglad[1].druga]) czesci.druga.userData.tarcza = true;
+  if (czesci.druga && !DWIE_DLONIE.includes(wyglad[1].bron) && KSZTALT_DRUGIEJ[wyglad[1].druga]) czesci.druga.userData.tarcza = true;
   return { grupa, srodek, czesci, bryly, rodzaj: wyglad[0], wyglad: wyglad[1], faza: Math.random() * 6 };
 }
-const blysnij = (model, biale) => { for (const m of model.bryly) m.material = biale ? MATERIAL_TRAFIENIA : MATERIAL_POSTACI; };
+const blysnij = (model, biale, kamien) => { for (const m of model.bryly) m.material = biale ? MATERIAL_TRAFIENIA : kamien ? MATERIAL_KAMIENIA : MATERIAL_POSTACI; };
 
 // Wygląd bohatera wynika z założonego sprzętu.
 const kolorSprzetu = (p) => barwa(TKANINY[p.typ] || STAL, BARWY_JAKOSCI[p.jakosc] || STAL, BARWY_JAKOSCI[p.jakosc] ? 0.2 : 0).getStyle();

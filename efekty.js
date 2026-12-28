@@ -3,9 +3,9 @@
 const KOLORY_EFEKTOW = {
   uderzenie: ["#fff0d0", "#ffb35a"], wir: ["#ffffff", "#c8d8f0"], fala: ["#ffe8b0", "#e0a860"], gwiazdy: ["#fff6a8", "#ffd24a"], tarcza: ["#a8d8ff", "#5fa8f0"], swiatlo: ["#fffbe0", "#ffe07a"],
   piasek: ["#f0d8a0", "#c9a060"], egzekucja: ["#ff6a5a", "#c2202c"], dym: ["#d8d4e4", "#8a84a0"], trucizna: ["#c8ff7a", "#6fc23a"], podwojne: ["#ffffff", "#ffc8a0"], wybuch: ["#fff0a8", "#ff6a1c"],
-  ogien: ["#ffe07a", "#ff5a1c"], lod: ["#ffffff", "#7fd0ff"], mrok: ["#d0a0ff", "#6a2fd0"], dusze: ["#b8ffd0", "#3fd08a"], strzala: ["#fff6d8", "#d8b070"], blyskawica: ["#ffffff", "#7ab8ff"], leczenie: ["#d8ffd8", "#5fe08a"], krew: ["#ff7a6a", "#a81c2c"],
+  ogien: ["#ffe07a", "#ff5a1c"], lod: ["#ffffff", "#7fd0ff"], mrok: ["#d0a0ff", "#6a2fd0"], dusze: ["#b8ffd0", "#3fd08a"], strzala: ["#fff6d8", "#d8b070"], blyskawica: ["#ffffff", "#7ab8ff"], leczenie: ["#d8ffd8", "#5fe08a"], ziemia: ["#d8dccc", "#7c847c"], krew: ["#ff7a6a", "#a81c2c"],
 };
-const DZWIEK_STYLU = { uderzenie: "mocny", wir: "mocny", fala: "mocny", egzekucja: "mocny", gwiazdy: "mocny", podwojne: "cios", ogien: "ogien", wybuch: "ogien", lod: "lod", mrok: "mrok", dusze: "mrok", trucizna: "trucizna", swiatlo: "leczenie", leczenie: "leczenie", tarcza: "tarcza", dym: "strzal", strzala: "strzal", blyskawica: "piorun" };
+const DZWIEK_STYLU = { ziemia: "mocny", uderzenie: "mocny", wir: "mocny", fala: "mocny", egzekucja: "mocny", gwiazdy: "mocny", podwojne: "cios", ogien: "ogien", wybuch: "ogien", lod: "lod", mrok: "mrok", dusze: "mrok", trucizna: "trucizna", swiatlo: "leczenie", leczenie: "leczenie", tarcza: "tarcza", dym: "strzal", strzala: "strzal", blyskawica: "piorun" };
 
 const ILE_CZASTEK = 1400;
 let czastki = null, wstrzas = 0;

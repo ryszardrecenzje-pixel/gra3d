@@ -70,6 +70,7 @@ const PROSBY = [
 const UROK_DLA_GOSCI = 8;
 // Najwyżej jeden nowy gość dziennie, a niezałatwiona prośba czeka.
 function zaprosGoscia() {
+  if (odtracony()) return; // do odmieńca nikt nie przychodzi
   const d = postac.dom, dzis = dzisiaj();
   if (d.gosc && (!d.gosc.gotowe || d.gosc.dzien === dzis) || urokDomu() < UROK_DLA_GOSCI) return;
   const mozliwe = PROSBY.map((x, i) => i).filter((i) => PROSBY[i].od <= postac.poziom);

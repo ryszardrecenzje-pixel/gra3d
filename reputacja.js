@@ -8,11 +8,12 @@ const NAZWY_REPUTACJI = [
 ];
 const stopienReputacji = () => NAZWY_REPUTACJI.find((s) => postac.reputacja >= s.od);
 const zeZnakiem = (ile) => (ile > 0 ? "+" : ile < 0 ? "−" : "") + Math.abs(ile);
-const mnoznikCen = () => 1 - postac.reputacja / REPUTACJA.maks * REPUTACJA.rabat;
-const mnoznikPasera = () => 1 + Math.max(0, -postac.reputacja) / REPUTACJA.maks * REPUTACJA.paser;
+const mnoznikCen = () => (1 - postac.reputacja / REPUTACJA.maks * REPUTACJA.rabat) * drozyzna();
+const mnoznikPasera = () => (stopienOdmienca()?.skup || 1) + Math.max(0, -postac.reputacja) / REPUTACJA.maks * REPUTACJA.paser * (odmieniec() ? 0 : 1);
 function zmienReputacje(ile) {
   const przed = stopienReputacji();
-  postac.reputacja = ogranicz(postac.reputacja + ile, -REPUTACJA.maks, REPUTACJA.maks);
+  if (odtracony() && ile > 0) ile = Math.max(1, Math.round(ile * ODMIENIEC.wdziecznosc)); // zasługi przypisuje się komuś innemu
+  postac.reputacja = ogranicz(postac.reputacja + ile, -REPUTACJA.maks, odtracony() ? ODMIENIEC.najlepsza : REPUTACJA.maks);
   dziennik(`Reputacja ${zeZnakiem(ile)} (teraz ${zeZnakiem(postac.reputacja)})`, ile > 0 ? "#8fe08a" : "#ff9a8a");
   if (stopienReputacji() !== przed) oglos(`${stopienReputacji().ikona} ${odmien(stopienReputacji().nazwa)}`, "Ludzie mówią o tobie inaczej.");
   sprawdzDruzyne();

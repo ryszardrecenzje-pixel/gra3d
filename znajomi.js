@@ -1,7 +1,7 @@
 // Gra ze znajomymi bez serwera: kod bohatera, z którym można stoczyć pojedynek, i wynik wyzwania do wysłania.
 
 const ZNAK_BOHATERA = "BOHATER1:", MIEJSCA_WYGLADU = ["bron", "druga", "glowa", "zbroja", "rekawice", "buty", "amulet"];
-const CIOSY_BOHATERA = { wojownik: ["zamach", "szarza", "kolo"], zabojca: ["skok", "szarza", "kolo"], mag: ["deszcz", "krag", "fala"], nekromanta: ["deszcz", "krag", "kolo"], lowca: ["krag", "deszcz", "szarza"], paladyn: ["zamach", "fala", "skok"], mnich: ["skok", "zamach", "szarza"], szaman: ["deszcz", "fala", "krag"], smoczy: ["fala", "zamach", "skok"] };
+const CIOSY_BOHATERA = { wojownik: ["zamach", "szarza", "kolo"], zabojca: ["skok", "szarza", "kolo"], mag: ["deszcz", "krag", "fala"], nekromanta: ["deszcz", "krag", "kolo"], lowca: ["krag", "deszcz", "szarza"], paladyn: ["zamach", "fala", "skok"], mnich: ["skok", "zamach", "szarza"], szaman: ["deszcz", "fala", "krag"], smoczy: ["fala", "zamach", "skok"], odmieniec: ["skok", "zamach", "krag"] };
 PRZECIWNICY.rywal = { ...PRZECIWNICY.krolCiszy, nazwa: "Rywal", slabosc: [], odpornosc: [], sztuczka: null, faza: "szal", rozmiar: 0.76, tajny: false, lupy: {} };
 WYGLADY.rywal = WYGLADY.upadly;
 
@@ -32,6 +32,7 @@ function silaRywala(r) {
   return ogranicz(1.2 + jakosc * 0.09 + (r.poziom - postac.poziom) * 0.005, 1, 2);
 }
 function zacznijPojedynek(rywal) {
+  if (tylkoSolo()) return dziennik(TYLKO_SOLO, "#ff9a8a");
   zamknijOkno();
   postac.rywale = [rywal, ...postac.rywale.filter((x) => x.imie !== rywal.imie || x.klasa !== rywal.klasa)].slice(0, 6);
   zacznijWyprawe({ loch: "korona", rozmiar: 0, pojedynek: rywal });

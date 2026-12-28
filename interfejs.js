@@ -313,8 +313,8 @@ function podpowiedz(e, tresc, dwa = false) {
 
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
-  postac: ["Postać", "C", () => [...rysujPostac(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci], zestawy: ["Zestawy", "Z", rysujStyle],
-  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", rysujPupila], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Gracze", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
+  postac: ["Postać", "C", () => [...rysujPostac(), ...rysujOdmienca(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci], zestawy: ["Zestawy", "Z", rysujStyle],
+  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", () => [...rysujBestie(), ...rysujPupila()]], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Gracze", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
   if (okno === nazwa) return zamknijOkno();
@@ -333,6 +333,7 @@ function odswiezOkno(przewin = false) {
 }
 function pokazRozmowe(tytul, tresc, przyciski) {
   const ta_sama = okno === "rozmowa" && element("okno-tytul").textContent === tytul, y = element("okno-tresc").scrollTop;
+  tresc = slowaDoOdmienca(tytul, tresc, ta_sama);
   okno = "rozmowa";
   element("okno-tytul").textContent = tytul;
   element("okno-karty").replaceChildren();
@@ -376,12 +377,12 @@ function rysujUmiejetnosci() {
   const karty = el("div", "", "wybor", drogi.map((d, i) => { const b2 = guzik(`${d.galaz} ${punktyWDrodze(i)}`, () => { otwartaDroga = i; odswiezOkno(true); }); b2.setAttribute("aria-pressed", i === otwartaDroga); return b2; }));
   g.lista.forEach((u, i) => {
     const ma = mamUmiejetnosc(u), blokada = blokadaUmiejetnosci(otwartaDroga, i);
-    const k = el("button", "", "kafel umiejetnosc" + (ma ? " mam" : "") + (blokada ? " zamkniety" : ""), [ikonaUmiejetnosci(u, postac.klasa, otwartaDroga), el("strong", `${u.nazwa} ${ma}/${u.maks}`), el("small", u.cios ? opisCiosu(u.cios) : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : "")), blokada && ma < u.maks ? el("small", blokada, "brak") : null]);
+    const k = el("button", "", "kafel umiejetnosc" + (ma ? " mam" : "") + (blokada ? " zamkniety" : ""), [ikonaUmiejetnosci(u, postac.klasa, otwartaDroga), el("strong", `${u.nazwa} ${ma}/${maksUmiejetnosci(u)}`), el("small", u.cios ? opisCiosu(u.cios) : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : "")), blokada && ma < maksUmiejetnosci(u) ? el("small", blokada, "brak") : null]);
     k.type = "button"; k.setAttribute("aria-disabled", Boolean(blokada));
     k.onclick = () => { if (!blokada && rozwinUmiejetnosc(otwartaDroga, i, ileNaraz(postac.punktyUmiejetnosci))) { zagrajDzwiek("moneta"); poZmianie(); } };
     (dzialy[dzialUmiejetnosci(u)] ||= []).push(k);
   });
-  const tresc = [el("p", `Punkty umiejętności: ${postac.punktyUmiejetnosci}. Każdy poziom daje ${ZASADY.punktyDrzewka}.`, postac.punktyUmiejetnosci ? "nagroda" : "ciche"), rzadKrokow(), karty, el("p", g.opis, "ciche"), el("div", "", "dzialy", Object.entries(dzialy).map(([n, l]) => el("section", "", "", [el("h3", n), ...l])))];
+  const tresc = [el("p", `Punkty umiejętności: ${postac.punktyUmiejetnosci}. Każdy poziom daje ${ZASADY.punktyDrzewka + (przebudzony() ? 1 : 0)}.`, postac.punktyUmiejetnosci ? "nagroda" : "ciche"), rzadKrokow(), karty, el("p", g.opis, "ciche"), el("div", "", "dzialy", Object.entries(dzialy).map(([n, l]) => el("section", "", "", [el("h3", n), ...l])))];
   if (otwartaDroga < 4) {
     const ma = postac.mistrzostwo[otwartaDroga] || 0, pelna = drogaPelna(otwartaDroga), ile = ileNaraz(postac.punktyUmiejetnosci) || 1;
     tresc.push(el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `♾️ Mistrzostwo drogi: ${ma}`), el("small", `Każdy poziom: ${opisRodzajow(premiaMistrzostwa(otwartaDroga))}. Bez końca.`), pelna ? guzik(`+${ile}`, () => { postac.mistrzostwo[otwartaDroga] = ma + ile; postac.punktyUmiejetnosci -= ile; poZmianie(); }, !postac.punktyUmiejetnosci) : el("small", "Najpierw rozwiń w pełni 8 pierwszych umiejętności tej drogi", "brak")]));

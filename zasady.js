@@ -10,10 +10,10 @@ const nowaPostac = (klasa, plec = "m") => ({
   zadanie: 0, postep: {}, zlecenie: null, ukonczone: {}, rozmiary: {}, kraina: "poludnie",
   licznik: { zabici: 0, odlamki: 0, uniki: 0, hart: 0, ekstremalne: 0, tajni: 0, smierci: 0, zlecenia: 0 },
   specjalizacja: [], bieglosci: {}, runy: {}, szkielet: {}, eliksiry: {}, bomby: {}, bomba: null, wypite: [],
-  druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: 0, decyzje: {}, frakcja: null,
+  druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: klasa === "odmieniec" ? ODMIENIEC.reputacja : 0, decyzje: {}, frakcja: null,
   koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tropy: 0, tytani: {}, relikwie: [], rekordOtchlani: 0,
   samouczek: 0, rywale: [], ostatniPojedynek: "", widziane: {}, kolejka: [], wspomnienia: [], watki: {},
-  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, mapyLochow: {}, bestiariusz: {}, pupil: null, paczki: [], wioski: {}, rajdy: {}, swieta: null, karczma: null, przebiegi: [], dom: { stopien: 0, grzadki: [], trofea: [], wypoczety: 0 }, wyglad: {}, bossSwiata: "", styleGry: [], odkryte: [], stajnia: [], wierzchowiec: null,
+  godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, mapaSkarbu: null, mapyLochow: {}, bestiariusz: {}, pupil: null, bestie: [], bestia: -1, paczki: [], wioski: {}, rajdy: {}, swieta: null, karczma: null, przebiegi: [], dom: { stopien: 0, grzadki: [], trofea: [], wypoczety: 0 }, wyglad: {}, bossSwiata: "", styleGry: [], odkryte: [], stajnia: [], wierzchowiec: null,
   imie: losowy(plec === "k" ? IMIONA_KOBIET : IMIONA), miejsceZapisu: 0, czasZapisu: 0, trwa: null,
 });
 
@@ -40,6 +40,7 @@ const RODZAJE_PREMII = {
   mocTrucizny: "siła trucizny", oslabienie: "osłabienie zatrutych", zastraszenie: "szansa, że wróg się zawaha", zdobycz: "lepsze znaleziska", leczenieProc: "leczenie po zabójstwie",
   zMagii: "magia dodana do ataku", zSily: "siła dodana do ataku", mnoznikCiosu: "siła ciosu klasy", uderzenia: "uderzenia ciosu klasy", odepchniecie: "odepchnięcie ciosem klasy",
   odnowienie: "czas odnowienia ciosu klasy", drugaSzansa: "przeżywasz śmiertelny cios (raz na 3 minuty)", rzemioslo: "poziom rzemiosła", tansze: "tańsze rzemiosło", arcydzielo: "szansa na lepszą jakość",
+  silaBestii: "siła oswojonej bestii",
   slugaAtak: "atak szkieletu", slugaZycie: "życie szkieletu", slugaPancerz: "pancerz szkieletu", slugaOslona: "ściąganie wrogów na szkielet",
   rozbrajanie: "mniejsza szansa na mimika", zwiad: "zasięg wzroku w lochach", cichyKrok: "wrogowie w lochach zauważają cię później o",
 };
@@ -87,7 +88,7 @@ const maksZycie = () => Math.round((ZASADY.zycieBazowe + statystyka("wytrzymalos
 
 function mocKlasy() {
   const { start, przelom, poPrzelomie, poKresie = 0 } = klasa().moc, poziom = Math.min(postac.poziom, ZASADY.kresMocy);
-  return start + poPrzelomie * Math.max(0, poziom - przelom) + poKresie * Math.max(0, Math.min(postac.poziom, ZASADY.szczytMocy) - ZASADY.kresMocy);
+  return (start + poPrzelomie * Math.max(0, poziom - przelom) + poKresie * Math.max(0, Math.min(postac.poziom, ZASADY.szczytMocy) - ZASADY.kresMocy)) * (stopienOdmienca()?.moc || 1);
 }
 function silaAtaku() {
   const podstawa = Object.entries(klasa().obrazeniaZ).reduce((s, [id, czesc]) => s + statystyka(id) * czesc, 0);
@@ -114,7 +115,7 @@ function dodajDoswiadczenie(ile) {
     postac.doswiadczenie -= progPoziomu();
     postac.poziom++;
     postac.punkty += ZASADY.punktyZaPoziom;
-    postac.punktyUmiejetnosci += ZASADY.punktyDrzewka;
+    postac.punktyUmiejetnosci += ZASADY.punktyDrzewka + punktyPrzebudzenia() - punktyPrzebudzenia(postac.poziom - 1);
     awanse++;
   }
   if (awanse) przeliczPostac();
@@ -138,7 +139,7 @@ function wydajnoscCiosow() {
 }
 const ocenaPostaci = () => {
   const cios = 1 + szansaKrytyka() * (ZASADY.mnoznikKrytyka - 1 + premia("mnoznikKrytyka"));
-  return silaAtaku() * szansaTrafienia() * cios * (1 + premia("wampiryzm") * 2 + premia("zatrucie") * 0.6)
+  return silaAtaku() * szansaTrafienia() * cios * (1 + premia("wampiryzm") * 2 + premia("zatrucie") * (odmieniec() ? 1 + premia("mocTrucizny") : 0.6))
     * (maksZycie() / (1 - pancerz()) / (1 - szansaUniku() * 0.8)) ** 0.8 * wydajnoscCiosow() * maksEnergia() ** 0.1 * (1 + aktywneMoce().length * 0.07);
 };
 // Rozdaje punkty według podziału klasy: każdy punkt idzie tam, gdzie najwięcej brakuje do wzoru.
@@ -161,7 +162,7 @@ function umiejetnosciOdNowa() {
   postac.mistrzostwo = {};
   postac.specjalizacja = [];
   postac.pasek = ["klasowy"];
-  postac.punktyUmiejetnosci = 1 + (postac.poziom - 1) * ZASADY.punktyDrzewka + postac.dawnePunkty + punktyZLochow() + punktyBestiariusza();
+  postac.punktyUmiejetnosci = 1 + (postac.poziom - 1) * ZASADY.punktyDrzewka + postac.dawnePunkty + punktyZLochow() + punktyBestiariusza() + punktyPrzebudzenia();
   przeliczPostac();
 }
 const PUNKTY_ZA_ROZMIAR = [0, 1, 2];
@@ -172,7 +173,7 @@ const punktyZLochow = () => Object.values(postac.rozmiary).reduce((s, r) => s + 
 const punktyWDrodze = (i) => UMIEJETNOSCI[postac.klasa][i].lista.reduce((s, u) => s + mamUmiejetnosc(u), 0);
 function blokadaUmiejetnosci(droga, numer) {
   const { lista } = UMIEJETNOSCI[postac.klasa][droga], u = lista[numer];
-  if (mamUmiejetnosc(u) >= u.maks) return "Rozwinięta w pełni";
+  if (mamUmiejetnosc(u) >= maksUmiejetnosci(u)) return "Rozwinięta w pełni";
   if (u.poziom && postac.poziom < u.poziom) return `Wymaga ${u.poziom}. poziomu postaci`;
   const inna = rywalka(lista, u);
   if (inna) return `Wybrano już: ${inna.nazwa}`;
@@ -224,6 +225,7 @@ function opisCiosu(cios) {
   if (cios.mnoznik) o.push(`Rani ${FORMY[formaCiosu(cios)]}: ${cios.uderzenia > 1 ? cios.uderzenia + " × " : ""}${procent(cios.mnoznik)} ataku`);
   if (cios.egzekucja) o.push("podwójnie, gdy wróg ma mniej niż 35% życia");
   if (cios.ogluszenie) o.push(`ogłusza na ${sekundy(cios.ogluszenie)}`);
+  if (cios.kamien) o.push("zamienia w kamień");
   if (cios.trucizna) o.push(`zatruwa na ${procent(cios.trucizna)} ataku`);
   if (cios.kruchosc) o.push(`cel przez ${sekundy(cios.kruchosc.tury)} dostaje +${procent(cios.kruchosc.ile)} obrażeń`);
   if (cios.odepchniecie) o.push("odpycha");
@@ -378,8 +380,9 @@ function zdobadzWprawe(ile) {
     postac.warsztat.poziom++;
   }
 }
-const taniej = (koszt) => Object.fromEntries(Object.entries(koszt).map(([id, ile]) => [id, Math.max(1, Math.round(ile * (1 - Math.min(0.6, premia("tansze")))))]));
-const MAKS_HART = 9;
+const taniej = (koszt) => Object.fromEntries(Object.entries(koszt).map(([id, ile]) => [id, Math.max(1, Math.round(ile * (1 - Math.min(0.6, premia("tansze"))) * (id === "zloto" ? drozyzna() : 1)))]));
+const maksHart = () => stopienOdmienca()?.hart || 9;
+const rangaWyrobu = () => rangaPoziomu(postac.poziom) + (stopienOdmienca()?.ranga || 0);
 const kosztHartu = (p) => {
   const n = (p.hart || 0) + 1;
   return taniej({ zloto: Math.round((20 + p.stopien * 9) * n), ruda: n * 2, krysztal: Math.ceil(n * 1.5), ...(n > 3 ? { esencja: n - 3 } : {}), ...(n > 6 ? { serce: n - 6 } : {}) });
@@ -388,7 +391,7 @@ const kosztHartu = (p) => {
 const szansaHartu = (p) => ogranicz(1 - Math.max(0, (p.hart || 0) - 2) * 0.12 + poziomRzemiosla() * 0.01, 0.2, 1);
 function hartuj(p) {
   const koszt = kosztHartu(p);
-  if ((p.hart || 0) >= MAKS_HART || !maMaterialy(koszt)) return null;
+  if ((p.hart || 0) >= maksHart() || !maMaterialy(koszt)) return null;
   zaplac(koszt);
   zdobadzWprawe(2);
   const udane = Math.random() < szansaHartu(p);
@@ -408,7 +411,7 @@ function wykuj(miejsce, jakosc, loch) {
   if (plecakPelny() || poziomRzemiosla() < JAKOSCI_WYROBU[jakosc] || !maMaterialy(koszt)) return null;
   zaplac(koszt);
   const i = KOLEJNOSC_JAKOSCI.indexOf(jakosc), lepszy = Math.random() < 0.05 + premia("arcydzielo");
-  const p = stworzPrzedmiot(losowy(Object.keys(SPRZET[postac.klasa]).filter((t) => SPRZET[postac.klasa][t].miejsce === miejsce)), rangaPoziomu(postac.poziom), KOLEJNOSC_JAKOSCI[Math.min(5, i + (lepszy ? 1 : 0))], loch);
+  const p = stworzPrzedmiot(losowy(Object.keys(SPRZET[postac.klasa]).filter((t) => SPRZET[postac.klasa][t].miejsce === miejsce)), rangaWyrobu(), KOLEJNOSC_JAKOSCI[Math.min(5, i + (lepszy ? 1 : 0))], loch);
   postac.plecak.push(p);
   zdobadzWprawe(3 + i * 2);
   return p;

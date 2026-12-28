@@ -59,6 +59,13 @@ const KLASY = {
     obrazeniaZ: { sila: 0.85, wytrzymalosc: 0.15 }, moc: { start: 1.12, naPoziom: 0, przelom: 10, poPrzelomie: 0.015, poKresie: 0.023 }, cechy: { zycieProc: 0.08 },
     cios: { nazwa: "Smoczy oddech", ikona: "🐲", efekt: "ogien", forma: "stozek", mnoznik: 1.8, uderzenia: 1, rozprysk: 1, trucizna: 0.3, odnowienie: 4, energia: 18 },
   },
+  // Tylko do gry solo i celowo trudniejszy: kary, przebudzenie i rozmowy są w odmieniec.js.
+  odmieniec: {
+    nazwa: "Odmieniec", opis: "Wybierasz na własną odpowiedzialność. Wszyscy tą postacią gardzą, więc na początku jest trudniej. Walczy zatrutymi pazurami, oswaja potwory i gra tylko solo.", ostrzezenie: true,
+    statystyki: { sila: 6, zrecznosc: 6, celnosc: 4, obrona: 3, wytrzymalosc: 5, kondycja: 5, charyzma: 2, inteligencja: 1 },
+    obrazeniaZ: { sila: 0.5, zrecznosc: 0.5 }, moc: { start: 0.92, naPoziom: 0, przelom: 8, poPrzelomie: 0.018, poKresie: 0.021 }, cechy: { zatrucie: 0.25 },
+    cios: { nazwa: "Rozszarpanie", ikona: "🐾", efekt: "trucizna", forma: "luk", mnoznik: 0.9, uderzenia: 2, rozprysk: 0.5, trucizna: 0.25, odnowienie: 3, energia: 14 },
+  },
 };
 
 // Jak klasy walczą w czasie rzeczywistym.
@@ -67,6 +74,7 @@ const STYL_WALKI = {
   mag: { ikona: "🔮", zasieg: 11, tempo: 0.75, pocisk: "#ff8b3b" }, nekromanta: { ikona: "💀", zasieg: 10.5, tempo: 0.8, pocisk: "#5dff8f" },
   lowca: { ikona: "🏹", zasieg: 13.5, tempo: 0.62, pocisk: "#ffe9b0", strzala: true }, paladyn: { ikona: "⚜️", zasieg: 3, tempo: 0.68 },
   mnich: { ikona: "🥋", zasieg: 2.6, tempo: 0.36 }, szaman: { ikona: "⚡", zasieg: 10.5, tempo: 0.78, pocisk: "#8fd0ff" }, smoczy: { ikona: "🐲", zasieg: 3.6, tempo: 0.72 },
+  odmieniec: { ikona: "🧟", zasieg: 2.7, tempo: 0.46 },
 };
 for (const id in KLASY) Object.assign(KLASY[id], STYL_WALKI[id]);
 KLASY.nekromanta.premium = "pogromcaSmoka";
@@ -83,6 +91,7 @@ const ROZDANIE = {
   mnich: { zalecane: ["sila", "zrecznosc", "kondycja"], udzial: { sila: 28, zrecznosc: 28, kondycja: 17, wytrzymalosc: 16, celnosc: 11 } },
   szaman: { zalecane: ["inteligencja", "kondycja", "celnosc"], udzial: { inteligencja: 40, kondycja: 22, celnosc: 14, wytrzymalosc: 16, obrona: 8 } },
   smoczy: { zalecane: ["sila", "wytrzymalosc", "obrona"], udzial: { sila: 35, wytrzymalosc: 26, obrona: 15, kondycja: 14, celnosc: 10 } },
+  odmieniec: { zalecane: ["sila", "zrecznosc", "wytrzymalosc"], udzial: { sila: 28, zrecznosc: 27, wytrzymalosc: 19, kondycja: 14, celnosc: 12 } },
 };
 
 const OPISY_STATYSTYK = {

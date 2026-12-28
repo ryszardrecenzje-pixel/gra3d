@@ -148,6 +148,7 @@ function dolacz(id) {
 function rozmowaStrony() {
   if (odlozonaPostac) return pokazRozmowe("Herold Wit", ["„Bohaterowie dnia nie wybierają stron. Mają na to za mało czasu.”"], []);
   if (postac.poziom < FRAKCJA.odPoziomu) return pokazRozmowe("Herold Wit", ["„Trzy chorągwie, jeden plac i ja pośrodku. Straż Świtu, Bractwo Zmierzchu, Krąg Korzeni. Każda strona chce Głosów i każda po co innego.”", el("p", `Będzie można wybrać stronę od ${FRAKCJA.odPoziomu}. poziomu.`, "ostrzezenie")], []);
+  if (odtracony()) return pokazRozmowe("Herold Wit", [...ODMOWA_STRON, el("p", `Strony zmienią zdanie dopiero po przebudzeniu na ${ODMIENIEC.przebudzenie}. poziomie.`, "ostrzezenie")], []);
   if (!postac.frakcja) postac.widziane.strony = 1;
   if (!postac.frakcja) return pokazRozmowe("Herold Wit", ["„Wszyscy trzej pytają, po czyjej jesteś stronie. Możesz też nie wybierać wcale, wtedy nikt cię nie zaczepi. Ale jak wybierzesz, to na dobre: pozostałe dwie drogi się zamkną.”",
     ...Object.values(FRAKCJE).map((x) => el("div", "", "kafel", [el("strong", `${x.ikona} ${x.nazwa}`), el("small", `${x.kto}. „${x.haslo}”`), el("small", `Każdy stopień: ${x.opis}. Własny zestaw sprzętu i trzy stroje.`)])),

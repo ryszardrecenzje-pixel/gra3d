@@ -174,9 +174,43 @@ const NOWE_DRZEWKA = {
       ["📯", "Fanfary", { zastraszenie: 0.03, obrazenia: 0.03 }], ["💰", "Dziesięcina", { zdobycz: 0.15 }], ["👑", "Panowanie", { obrazenia: 0.025, zdobycz: 0.02 }],
       ["🐉", "Zstąpienie króla", { efekt: "wybuch", forma: "skok", mnoznik: 5.6, rozprysk: 1, ogluszenie: 1, odnowienie: 11, energia: 40 }], ["⛓️", "Zimny tyran", { zastraszenie: 0.12, zycieProc: -0.1 }]]],
   ],
+  odmieniec: [
+    ["Jad", "Trucizna z pazurów", [
+      ["🧪", "Gęstszy jad", { zatrucie: 0.06 }, 3], ["🐾", "Zatrute szramy", { efekt: "trucizna", forma: "luk", mnoznik: 0.8, uderzenia: 3, rozprysk: 0.5, trucizna: 0.4, odnowienie: 4, energia: 18 }],
+      ["🦂", "Żądło pod paznokciem", { mocTrucizny: 0.15 }, 3], ["🤮", "Żrąca plwocina", { efekt: "trucizna", forma: "pocisk", mnoznik: 1.6, rozprysk: 0.6, trucizna: 1, odnowienie: 5, energia: 20 }],
+      ["🥀", "Więdnięcie", { oslabienie: 0.05, zatrucie: 0.02 }, 3], ["☣️", "Chmura zarazy", { efekt: "trucizna", forma: "wokol", mnoznik: 1.6, rozprysk: 1, trucizna: 1.2, odnowienie: 7, energia: 26 }],
+      ["🧫", "Zakażenie", { zatrucie: 0.04, obrazenia: 0.03 }, 3], ["🐍", "Czarna krew", { efekt: "trucizna", forma: "wokol", mnoznik: 2.4, rozprysk: 1, trucizna: 2, kruchosc: { ile: 0.25, tury: 3 }, odnowienie: 10, energia: 34 }],
+    ], [
+      ["💚", "Zielone żyły", { zatrucie: 0.06 }], ["🦠", "Szczep bez nazwy", { mocTrucizny: 0.12 }], ["⚗️", "Alchemia ciała", { zatrucie: 0.025, obrazenia: 0.015 }],
+      ["🌫️", "Mór", { efekt: "trucizna", forma: "wokol", mnoznik: 4, rozprysk: 1, trucizna: 3.5, odnowienie: 11, energia: 40 }], ["🧬", "Sam jestem trucizną", { zatrucie: 0.3, zycieProc: -0.12 }]]],
+    ["Kamień", "Twarda skóra i zastygłe spojrzenie", [
+      ["🪨", "Szorstka skóra", { pancerz: 0.03, zycieProc: 0.02 }, 3], ["👀", "Zimne spojrzenie", { efekt: "ziemia", forma: "stozek", mnoznik: 1.2, rozprysk: 1, ogluszenie: 1, odnowienie: 6, energia: 20 }],
+      ["🧱", "Zrogowacenie", { zycieProc: 0.06 }, 3], ["🛡️", "Kamienna skorupa", { efekt: "ziemia", mnoznik: 0, tarcza: 0.3, wzmocnienie: { premie: { pancerz: 0.2 }, tury: 4 }, odnowienie: 9, energia: 20 }],
+      ["🔪", "Odłupane krawędzie", { kolce: 0.12, obrazenia: 0.03 }, 3], ["🏔️", "Kolce z ziemi", { efekt: "ziemia", forma: "linia", mnoznik: 2.6, rozprysk: 1, trucizna: 0.4, odnowienie: 7, energia: 26 }],
+      ["🧊", "Zastygłe serce", { pancerz: 0.015, leczenieProc: 0.02 }, 3], ["🗿", "Posąg gniewu", { efekt: "ziemia", forma: "wokol", mnoznik: 3, rozprysk: 1, odepchniecie: 1, tarcza: 0.2, odnowienie: 10, energia: 34 }],
+    ], [
+      ["🌋", "Bazaltowe żebra", { zycieProc: 0.06 }], ["⛓️", "Ciężki krok", { pancerz: 0.025 }], ["🏛️", "Pomnik niechcianych", { zycieProc: 0.025, obrazenia: 0.015 }],
+      ["😶", "Petryfikacja", { efekt: "ziemia", forma: "stozek", mnoznik: 3, rozprysk: 1, ogluszenie: 2, kamien: true, odnowienie: 10, energia: 38 }], ["🪦", "Skała nie płacze", { pancerz: 0.12, unik: -0.08 }]]],
+    ["Bestia", "Oswojone potwory i dziki szał", [
+      ["🦴", "Język warknięć", { silaBestii: 0.12 }, 3], ["🐺", "Dziki skok", { efekt: "uderzenie", forma: "skok", mnoznik: 1.8, rozprysk: 0.6, odnowienie: 4, energia: 18 }],
+      ["🍖", "Smak zaufania", { zdobycz: 0.08 }, 3], ["📢", "Zew stada", { efekt: "uderzenie", mnoznik: 0, wzmocnienie: { premie: { obrazenia: 0.25, silaBestii: 0.5 }, tury: 5 }, odnowienie: 9, energia: 22 }],
+      ["🌑", "Nocne polowanie", { krytyk: 0.03, obrazenia: 0.03 }, 3], ["🩸", "Krwawa uczta", { efekt: "egzekucja", forma: "luk", mnoznik: 2.6, egzekucja: true, leczenie: 0.12, odnowienie: 7, energia: 26 }],
+      ["🐻", "Przywódca stada", { silaBestii: 0.1, zycieProc: 0.03 }, 3], ["🌕", "Szał bestii", { efekt: "egzekucja", forma: "luk", mnoznik: 0.8, uderzenia: 7, rozprysk: 0.6, trucizna: 0.3, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🪺", "Wspólne legowisko", { silaBestii: 0.2 }], ["🍀", "Szczęście odrzuconych", { zdobycz: 0.12 }], ["🦣", "Krew pradawnych", { obrazenia: 0.03, silaBestii: 0.03 }],
+      ["🐗", "Przebudzona bestia", { efekt: "egzekucja", forma: "skok", mnoznik: 5, rozprysk: 1, leczenie: 0.15, odnowienie: 10, energia: 38 }], ["🌲", "Dzicz woła", { silaBestii: 0.6, pancerz: -0.06 }]]],
+    ["Wygnaniec", "Przetrwać bez niczyjej pomocy", [
+      ["🧥", "Ulotna sylwetka", { unik: 0.04 }, 3], ["🕳️", "Zejść z oczu", { efekt: "dym", forma: "wokol", mnoznik: 1.4, rozprysk: 0.8, nietykalnosc: true, odnowienie: 5, energia: 16 }],
+      ["🧛", "Głód", { wampiryzm: 0.025 }, 3], ["😱", "Krzyk potwora", { efekt: "mrok", forma: "wokol", mnoznik: 1.6, rozprysk: 1, ogluszenie: 0.8, odnowienie: 7, energia: 24 }],
+      ["🪓", "Pamięć widłów", { kontra: 0.2, obrazenia: 0.03 }, 3], ["🫀", "Złość, która leczy", { efekt: "mrok", mnoznik: 0, leczenie: 0.35, wzmocnienie: { premie: { obrazenia: 0.2 }, tury: 4 }, odnowienie: 9, energia: 24 }],
+      ["🚷", "Nikt nie czeka", { obrazenia: 0.05, energia: 5 }, 3], ["⚫", "Noc bez okien", { efekt: "mrok", forma: "obszar", mnoznik: 3.6, rozprysk: 1, trucizna: 0.6, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🌚", "Druga skóra", { unik: 0.03 }], ["🫙", "Zachowana złość", { obrazenia: 0.06 }], ["🛤️", "Tysiąc mil", { obrazenia: 0.025, zycieProc: 0.012 }],
+      ["👹", "Czego się baliście", { efekt: "mrok", forma: "wokol", mnoznik: 4.6, rozprysk: 1, ogluszenie: 1, leczenie: 0.2, odnowienie: 11, energia: 40 }], ["🖤", "Już mi nie zależy", { obrazenia: 0.3, zycieProc: -0.12 }]]],
+  ],
 };
 
-const NAZWY_WARSZTATU = { lowca: ["Łuczarstwo", "🏹"], paladyn: ["Zakonna kuźnia", "🔨"], mnich: ["Prace klasztorne", "🪵"], szaman: ["Rzeźbienie totemów", "🪓"], smoczy: ["Smocza kuźnia", "🔥"] };
+const NAZWY_WARSZTATU = { lowca: ["Łuczarstwo", "🏹"], paladyn: ["Zakonna kuźnia", "🔨"], mnich: ["Prace klasztorne", "🪵"], szaman: ["Rzeźbienie totemów", "🪓"], smoczy: ["Smocza kuźnia", "🔥"], odmieniec: ["Zakazane rzemiosło", "🪝"] };
 
 for (const [id, drogi] of Object.entries(NOWE_DRZEWKA)) {
   const pozycja = (prefiks) => ([ikona, nazwa, co, maks = 1], i) => ({ id: `${prefiks}-${i}`, ikona, nazwa, wymaga: 1, ...(co.efekt ? { maks: 1, cios: { uderzenia: 1, ...co } } : { maks, premie: co }) });
@@ -216,6 +250,10 @@ Object.assign(SPRZET, {
   smoczy: { ...bezMiejsc(SPRZET.wojownik, "bron", "druga"), ...sprzet(
     ["glewia", "bron", "Smocza glewia", "S2 W1"], ["wlocznia", "bron", "Włócznia jeźdźca", "S2 C1"], ["topor", "bron", "Topór z kła", "S3 O-1"],
     ["smoczaTarcza", "druga", "Tarcza z łuski", "O2 W1"], ["sztandar", "druga", "Sztandar smoka", "S1 H1"], ["pawez", "druga", "Ciężka pawęż", "O3 Z-1"]) },
+  // Odmieniec walczy gołymi łapami, więc „broń” to tylko to, co zrobiono z pazurami.
+  odmieniec: { ...bezMiejsc(SPRZET.zabojca, "bron", "druga"), ...sprzet(
+    ["pazury", "bron", "Ostrzone pazury", "S1 Z1"], ["pazuryJadu", "bron", "Pazury moczone w jadzie", "Z1 C1"], ["pazurySkaly", "bron", "Skamieniałe pazury", "S2 W1 Z-1"],
+    ["koraliki", "druga", "Sznur cudzych kłów", "S1 H1"], ["fiolki", "druga", "Fiolki z własnym jadem", "Z1 C1"], ["czaszka", "druga", "Czaszka z legowiska", "W1 H1"]) },
 });
 BRONIE.krotkiLuk = BRONIE.luk;
 
@@ -226,5 +264,6 @@ Object.assign(WYGLADY, {
   paladyn: ["czlowiek", { szer: 5.4, wlosy: "#e5c878", tunika: "#e8eef8", spodnie: "#5a6078", obszycie: "#f0c04a", zbroja: "uswiecona", metal: "#d8e4f4", naramienniki: "#f0c04a", plaszcz: "#2f5a9c", bron: "miecz", druga: "pawez" }],
   mnich: ["czlowiek", { szer: 5, lysy: true, tunika: "#d9782c", spodnie: "#8a3f1c", rekaw: "#e0a878", obszycie: "#f0c04a", bron: "piesci", druga: "koraliki" }],
   szaman: ["czlowiek", { szer: 4.8, szata: true, skora: "#b87a50", wlosy: "#2a2330", tunika: "#2f6f86", obszycie: "#ffe08a", glowa: "rogaty", magia: "#8fd0ff", bron: "kostur", druga: "beben" }],
+  odmieniec: ["czlowiek", { szer: 5.3, skora: "#8f9c78", rekaw: "#8f9c78", wlosy: "#23261f", uszy: true, kly: true, oczy: "#c8ff5a", tunika: "#4b4538", spodnie: "#38342c", obszycie: "#6b7a45", buty: "#8f9c78", bron: "pazury" }],
   smoczy: ["czlowiek", { szer: 5.8, wlosy: "#1d1826", tunika: "#7a1f2c", spodnie: "#2c2638", zbroja: "pancerz", metal: "#a8323c", naramienniki: "#ffb03b", plaszcz: "#3a1420", glowa: "rogaty", bron: "glewia", druga: "smoczaTarcza" }],
 });

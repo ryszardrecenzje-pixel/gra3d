@@ -31,7 +31,7 @@ function zZiarnem(tekst, dzialanie) {
 const planWyzwania = (dzien) => zZiarnem("wyzwanie 3d " + dzien, () => {
   const lochy = Object.keys(LOCHY), id = losowy(lochy), zwykli = lochy.flatMap(mieszkancy);
   const komnaty = Array.from({ length: WYZWANIE.komnaty }, (_, i) => (i === WYZWANIE.komnaty - 1 ? { boss: bossLochu(id) } : i === 3 ? { elita: losowy(zwykli), ids: [losowy(zwykli)] } : { ids: Array.from({ length: 3 + i % 3 }, () => losowy(zwykli)) }));
-  return { dzien, klasa: losowy(Object.keys(KLASY)), loch: id, komnaty, utrudnienie: losowy(Object.keys(UTRUDNIENIA)), ulatwienie: losowy(Object.keys(ULATWIENIA)), droga: losuj(0, 3) };
+  return { dzien, klasa: losowy(Object.keys(KLASY).filter((k) => k !== "odmieniec")), loch: id, komnaty, utrudnienie: losowy(Object.keys(UTRUDNIENIA)), ulatwienie: losowy(Object.keys(ULATWIENIA)), droga: losuj(0, 3) };
 });
 function bohaterWyzwania(plan) {
   zZiarnem("bohater " + plan.dzien, () => {

@@ -98,7 +98,7 @@ const ROLE_DRUZYNY = {
   mistyk: { ikona: "🔮", nazwa: "Mistyk", opis: "Wróg trafiony twoją umiejętnością przez 4 sekundy dostaje o 12% więcej obrażeń od wszystkich." },
   lowczy: { ikona: "🎯", nazwa: "Łowczy", opis: "Po twojej umiejętności drużyna obok ma przez 5 sekund o 8% większą szansę na cios krytyczny." },
 };
-const ROLA_KLASY = { wojownik: "obronca", smoczy: "obronca", paladyn: "opiekun", szaman: "opiekun", mnich: "opiekun", mag: "mistyk", nekromanta: "mistyk", lowca: "lowczy", zabojca: "lowczy" };
+const ROLA_KLASY = { wojownik: "obronca", smoczy: "obronca", paladyn: "opiekun", szaman: "opiekun", mnich: "opiekun", mag: "mistyk", nekromanta: "mistyk", lowca: "lowczy", zabojca: "lowczy", odmieniec: "lowczy" };
 const ROLA = { zasieg: 12, sciaganie: 8, naIle: 4, inni: 0.4 }; // inni: jaką część leczenia, tarczy i wzmocnienia dostaje drużyna, gdy rzuca je ktoś, kto nie jest opiekunem
 const WSPOLNE_PREMIE = { obrazenia: 0.25, krytyk: 0.2, pancerz: 0.2, unik: 0.15, wampiryzm: 0.06 }; // najwyższe wartości przyjmowane od innych
 

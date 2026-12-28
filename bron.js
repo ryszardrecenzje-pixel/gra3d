@@ -92,11 +92,15 @@ const ZBROJE = {
 const BARWY_JAKOSCI = { zwykly: null, solidny: "#8fc48a", rzadki: "#7db4f2", epicki: "#bd8cf5", legendarny: "#ffce52", mityczny: "#ff5f8f" };
 const TKANINY = { kurta: "#8a5a34", utwardzana: "#6e4a30", wezowa: "#4f9a58", szata: "#4f6fc4", plaszczGwiazd: "#2c3470", kaptur: "#3d3550", kapelusz: "#6b49b8", turban: "#e8e2d0", kosciana: KOSC, calun: "#26343a" };
 
+// Łapa odmieńca: dłoń i cztery zakrzywione pazury.
+const pazurySzkic = (o, p, m, skora = "#8f9c78", gr = 1.3) => { elipsa(o, ...p(3), 4.6, 4.2, skora); for (const x of [-4.5, -1.5, 1.5, 4.5]) { kreska(o, ...p(5, x), ...p(8, x * 1.15), 1.7, skora); kreska(o, ...p(8, x * 1.15), ...p(12, x * 1.35 + 0.6), gr, m); kreska(o, ...p(12, x * 1.35 + 0.6), ...p(16, x * 1.2 + 2), gr * 0.6, m); } };
+Object.assign(TKANINY, { pazury: "#d8ceb0", pazuryJadu: "#8fa860", pazurySkaly: "#7c8488" });
 // Broń i dodatki nowych klas.
 Object.assign(BRONIE, {
   luk: (o, p, m) => { for (let i = 0; i < 10; i++) { const k = (t) => p(4 + Math.sin(t) * 9, 6 - Math.cos(t) * 9 + 3); kreska(o, ...k(-0.3 + i * 0.34), ...k(-0.3 + (i + 1) * 0.34), 1.1, m); } kreska(o, ...p(1, 0), ...p(8, 16), 0.4, "#f4efe2"); },
   kusza: (o, p, m) => { drzewce(o, p, -5, 9); kreska(o, ...p(7, -8), ...p(10, 0), 1.2, m); kreska(o, ...p(7, 8), ...p(10, 0), 1.2, m); kreska(o, ...p(7, -8), ...p(7, 8), 0.4, "#f4efe2"); },
   piesci: (o, p, m) => { elipsa(o, ...p(6), 5, 4.5, m); for (const x of [-3, 0, 3]) elipsa(o, ...p(11, x), 1.4, 1.4, ZLOTO); },
+  pazury: (o, p, m) => pazurySzkic(o, p, m), pazurySkaly: (o, p, m) => pazurySzkic(o, p, m, "#9aa09a", 1.9), pazuryJadu: (o, p, m) => { pazurySzkic(o, p, m); for (const [a, k] of [[14, -4], [10, 6], [16, 2]]) elipsa(o, ...p(a, k), 1, 1.4, "#a8f04a"); },
   kij: (o, p, m) => { drzewce(o, p, -10, 14); kreska(o, ...p(10), ...p(14), 1.5, m); kreska(o, ...p(-10), ...p(-7), 1.5, m); },
   glewia: (o, p, m) => { drzewce(o, p, -9, 8); wielokat(o, [p(7, -1), p(8, 4), p(15, 3), p(18, 0), p(14, -1)], m); },
 });

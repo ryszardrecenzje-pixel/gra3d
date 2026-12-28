@@ -117,21 +117,29 @@ const MOTYWY_IKON = {
   plus: ["#e8ffd8", ["@", "M-11 -38H11V-11H38V11H11V38H-11V11H-38V-11H-11Z"]],
   slady: ["#ffd8a0", ["@", "M0 -36Q24 -30 26 0Q26 30 0 36Q-26 30 -26 0Q-24 -30 0 -36Z", 6]],
   moneta: ["#f0bc48", ["@", kolko2(0, 0, 38)], ["-", kolko2(0, 0, 28), 4], ["+", "M-6 -18H6V18H-6Z"]],
+  pazury: ["#e8f0c8", ["@", "M-36 -40Q-14 -14 -30 42Q-46 0 -36 -40Z"], ["@", "M-10 -46Q12 -16 -4 46Q-20 2 -10 -46Z"], ["@", "M18 -42Q42 -10 26 40Q10 0 18 -42Z"]],
+  posag: ["#9aa29c", ["-", "M-30 34H30V46H-30Z"], ["@", "M-16 34L-20 -2Q-22 -14 -10 -16H10Q22 -14 20 -2L16 34Z"], ["@", kolko2(0, -29, 13)], ["#2a2e2c", kolko2(-5, -30, 2.4) + kolko2(5, -30, 2.4)], ["#2a2e2c", "M4 -16L-3 -4L6 6L-2 18", 2.5]],
   klucz: ["#f0bc48", ["@", kolko2(0, -26, 14), 9], ["@", "M-4 -12H4V44H-4ZM4 24H18V32H4ZM4 36H14V44H4Z"]],
   zamek: ["#b8c0cc", ["@", "M-18 -4V-20Q-18 -40 0 -40Q18 -40 18 -20V-4", 8], [ZLOTO_IKON, "M-30 -6H30V38H-30Z"], ["#2a1a10", kolko2(0, 12, 6) + "M-3 14H3V28H-3Z"]],
 };
 // Znaczek w rogu medalionu mówi, co daje umiejętność.
 const ZNACZKI_PREMII = {
   obrazenia: "miecz", krytyk: "pistacel", mnoznikKrytyka: "wybuch", zycieProc: "serce", pancerz: "tarcza", energia: "blyskawica", leczenieProc: "plus", zastraszenie: "czaszka", wampiryzm: "kropla:#d82a3a", unik: "podmuch", zdobycz: "moneta", rzemioslo: "mlot", mnoznikCiosu: "piesc", arcydzielo: "gwiazda", kolce: "sopel:#9ab86a",
-  kontra: "ciecie", mocTrucizny: "fiolka", celnosc: "oko", zatrucie: "kropla:#7ae03a", zwiad: "ksiezyc", tansze: "moneta:#c8d0dc", oslabienie: "grzyb", rozbrajanie: "klucz", cichyKrok: "slady", zMagii: "iskra4", drugaSzansa: "skrzydla", slugaAtak: "kosc", zSily: "topor", slugaZycie: "kosc:#f08a8a", uderzenia: "sztylet", slugaPancerz: "tarcza:#d8cfae", slugaOslona: "tarcza:#d8cfae", odnowienie: "wir", odepchniecie: "fala",
+  silaBestii: "lapa", kontra: "ciecie", mocTrucizny: "fiolka", celnosc: "oko", zatrucie: "kropla:#7ae03a", zwiad: "ksiezyc", tansze: "moneta:#c8d0dc", oslabienie: "grzyb", rozbrajanie: "klucz", cichyKrok: "slady", zMagii: "iskra4", drugaSzansa: "skrzydla", slugaAtak: "kosc", zSily: "topor", slugaZycie: "kosc:#f08a8a", uderzenia: "sztylet", slugaPancerz: "tarcza:#d8cfae", slugaOslona: "tarcza:#d8cfae", odnowienie: "wir", odepchniecie: "fala",
 };
 const TLA_DROG = { // barwa każdej drogi
   wojownik: ["krew", "stal", "swiatlo", "zmierzch"], zabojca: ["krew", "cien", "jad", "swiatlo"], mag: ["ogien", "lod", "mrok", "magia"], nekromanta: ["kosc", "duch", "jad", "krew"], lowca: ["stal", "ogien", "zycie", "wiatr"],
-  paladyn: ["swiatlo", "stal", "zycie", "burza"], mnich: ["zmierzch", "wiatr", "roz", "magia"], szaman: ["burza", "ziemia", "woda", "duch"], smoczy: ["ogien", "zycie", "stal", "mrok"],
+  paladyn: ["swiatlo", "stal", "zycie", "burza"], mnich: ["zmierzch", "wiatr", "roz", "magia"], szaman: ["burza", "ziemia", "woda", "duch"], smoczy: ["ogien", "zycie", "stal", "mrok"], odmieniec: ["jad", "ziemia", "krew", "cien"],
 };
 const TLA_WSPOLNE = ["ziemia", "krew", "zycie", "noc"]; // rzemiosło, przetrwanie, wędrówka, sztuka walki
 
 const IKONY_CIOSOW = {
+  odmieniec: {
+    klasowy: "jad smugi pazury:0,0,1.05,18", "odmieniec-0-1": "krew krople pazury:0,0,1,18,#a8f04a kropla:30,28,.35,0,#7ae03a", "odmieniec-0-3": "jad krople wybuch:6,-4,.8,0,#7ae03a kropla:-26,26,.4,40,#c8ff7a", "odmieniec-0-5": "jad chmury chmura:0,-20,.9,0,#8ac83a chmura:-8,16,.8,0,#5a8a2a czaszka:8,2,.5", "odmieniec-0-7": "mrok krople kropla:0,0,1,0,#1c2a16 krag6/kropla:0,0,.24,0,#8ae03a", "szczyt-0-3": "jad wir wir:0,0,1.05,0,#d8ff8a czaszka:0,0,.62",
+    "odmieniec-1-1": "ziemia promienie oko:0,0,1,0,#d8d8c8", "odmieniec-1-3": "ziemia pekniecia tarcza:0,0,1,0,#8a908c", "odmieniec-1-5": "ziemia pekniecia sopel:-24,8,.7,-14,#a89880 sopel:0,-2,.95,0,#c0b098 sopel:24,8,.7,14,#a89880", "odmieniec-1-7": "krew pekniecia posag:0,0,1.02", "szczyt-1-3": "kosc promienie posag:-22,8,.62 posag:22,8,.62 oko:0,-26,.62,0,#e8ffc0",
+    "odmieniec-2-1": "krew smugi wilk:0,0,.98,0,#6a7a5a", "odmieniec-2-3": "zmierzch luki lapa:-14,4,.8 dzwiek:26,-8,.62,0,#ffd8a0", "odmieniec-2-5": "krew krople serce:0,4,.9 pazury:0,0,.8,18,#ffe0d0", "odmieniec-2-7": "noc promienie ksiezyc:0,-6,1.02,0,#ffd8a8 pazury:4,8,.75,18,#ff6a4a", "szczyt-2-3": "krew promienie niedzwiedz:0,0,1.02,0,#6a7a4a pazury:26,24,.45,18",
+    "odmieniec-3-1": "cien chmury kaptur:0,0,1,0,#3a4234", "odmieniec-3-3": "mrok luki twarzKrzyk:0,0,1,0,#a8c08a", "odmieniec-3-5": "mrok promienie serce:0,2,1,0,#5a8a4a plus:0,0,.42", "odmieniec-3-7": "noc gwiazdki swiatynia:0,8,.8,0,#2a2c44 dziura:0,-20,.6", "szczyt-3-3": "krew luki masce:0,0,1.05,0,#8f9c78",
+  },
   wojownik: {
     klasowy: "stal promienie mlot:4,-2,.95,35 wybuch:-22,24,.5", wir: "stal wir krag4/miecz:0,0,.62,0", skok: "zmierzch promienie orzel:0,-12,.95 pekniecie:0,36,.8", szal: "krew promienie krag4/topor:0,0,.5,0 czaszka:0,0,.5,0,#ff9a8a", "szczyt-0-3": "ogien pekniecia topor:6,-8,1.05,-25 pekniecie:0,36,.95",
     tarczownik: "stal gwiazdki tarcza:-6,2,.9,-12 gwiazda:28,-24,.45 gwiazda:32,8,.28", zaslona: "stal promienie tarcza:-22,4,.62 tarcza:22,4,.62 tarcza:0,0,.85,0,#c84a3a", trzesienie: "ziemia pekniecia pekniecie:0,22,1.05 stopa:0,-14,.8,30", "szczyt-1-3": "stal promienie swiatynia:0,-6,.9 tarcza:0,16,.6,0,#d8a83a",

@@ -189,6 +189,7 @@ const NIE_LACZY = "Nie udało się połączyć ani bezpośrednio, ani przez serw
 const bladWspolnejGry = (b2) => (b2.rodzaj === "reguly" ? "Wspólna gra ruszy wkrótce: serwer jeszcze jej nie przyjmuje." : b2 instanceof BladChmury ? b2.message : "Nie udało się połączyć. Spróbuj jeszcze raz.");
 
 async function stworzWspolna() {
+  if (tylkoSolo()) throw new BladChmury("poza", TYLKO_SOLO);
   const kod = losowyKod(), stary = localStorage.getItem(KLUCZ_POKOJU);
   if (stary && DOBRY_KOD.test(stary)) await zapytajBaze("pokoje/" + stary, { method: "DELETE" }).catch(() => { /* pokój już zniknął */ });
   await zapytajBaze("pokoje/" + kod, { method: "PATCH", body: JSON.stringify({ fields: { zalozyl: { stringValue: chmura.gracz.uid }, wygasa: { timestampValue: new Date(Date.now() + WSPOLNA.godzin * 36e5).toISOString() } } }) });
@@ -239,6 +240,7 @@ async function wpuscPrzezSerwer(w, uid, oferta, nr) {
   } catch { const l = w.lacza.get(uid); if (l?.oferta === oferta) rozlacz(l); }
 }
 async function dolaczDoWspolnej(kod) {
+  if (tylkoSolo()) throw new BladChmury("poza", TYLKO_SOLO);
   if (!await pobierzDokument("pokoje/" + kod)) throw new BladChmury("poza", "Nie ma gry o takim kodzie. Poproś o nowy.");
   mojaKarta = nazwaKarty(); bladWspolnej = "";
   const w = wspolna = { kod, gospodarz: false, nr: null, stan: "laczy", lacza: new Map(), osoby: new Map(), od: Date.now() };
@@ -394,6 +396,7 @@ function podpiszOsoby(p) {
 const odswiezWspolna = () => { if (okno === "ranking" && widokRankingu.dzial === "wspolna") odswiezOkno(); };
 const adresZaproszenia = (kod) => `${location.origin}${location.pathname}#gra=${kod}`;
 function rysujWspolna() {
+  if (tylkoSolo()) return [el("p", TYLKO_SOLO, "ostrzezenie"), el("p", "Każdą inną klasą można grać razem.", "ciche")];
   const uwaga = el("p", bladWspolnej, "ostrzezenie"), w = wspolna;
   const proba = async (b2, zrob) => { b2.disabled = true; uwaga.textContent = "Łączę…"; try { await zrob(); odswiezWspolna(); } catch (e) { bladWspolnej = bladWspolnejGry(e); uwaga.textContent = bladWspolnej; b2.disabled = false; } };
   if (!w) {
