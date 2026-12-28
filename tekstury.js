@@ -91,15 +91,19 @@ if (mglaZasieg > 0.) { float odk = texture2D(mglaWojny, vMgla / mglaZasieg + .5)
   vec3 kolorM = gl_FragColor.rgb; float jasnosc = dot(kolorM, vec3(.3, .59, .11)); kolorM = mix(mix(vec3(jasnosc), kolorM, .55) * .5, kolorM, smoothstep(.46, .95, odk));
   gl_FragColor.rgb = mix(vec3(.05, .046, .075) + dym * vec3(.03, .028, .05), kolorM, smoothstep(.03, .43, odk)); }`;
 function dopisz(material, nazwa, zmien) {
-  material.onBeforeCompile = (s) => { Object.assign(s.uniforms, { czas: WSPOLNE.czas, bohaterGry: WSPOLNE.bohater, zasiegTrawy: WSPOLNE.zasiegTrawy, mglaWojny: WSPOLNE.mglaWojny, mglaZasieg: WSPOLNE.mglaZasieg, mglaCzas: WSPOLNE.czas }); zmien(s);
+  // Oszczędna grafika ma własne, krótsze programy: bez wzorów powierzchni i wypukłości.
+  material.onBeforeCompile = (s) => { if (ustawienia.oszczednie) s.defines = { ...s.defines, OSZCZEDNIE: 1 }; Object.assign(s.uniforms, { czas: WSPOLNE.czas, bohaterGry: WSPOLNE.bohater, zasiegTrawy: WSPOLNE.zasiegTrawy, mglaWojny: WSPOLNE.mglaWojny, mglaZasieg: WSPOLNE.mglaZasieg, mglaCzas: WSPOLNE.czas }); zmien(s);
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vMgla;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvec4 wMgle = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwMgle = instanceMatrix * wMgle;\n#endif\nvMgla = (modelMatrix * wMgle).xz;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vMgla; uniform sampler2D mglaWojny; uniform float mglaZasieg, mglaCzas;").replace("#include <fog_fragment>", "#include <fog_fragment>" + MGLA_GLSL); };
-  material.customProgramCacheKey = () => nazwa;
+  material.customProgramCacheKey = () => nazwa + (ustawienia.oszczednie ? "-oszczednie" : "");
   return material;
 }
 
 // Wzory powierzchni: 0 kamień, 1 tkanina, 2 skóra, 3 skóra garbowana, 4 metal, 5 włosy i futro, 6 łuska, 7 drewno.
 const WZORY_GLSL = `
+#ifdef OSZCZEDNIE
+float szum = .5, wys = 0.; diffuseColor.rgb *= .86 + .22 * los3(floor(vLokalnie * 14.));
+#else
 int wz = int(vCecha.z + .5); vec3 L = vLokalnie; float szum = szum3(L * 9.), wys = 0., jasno = .84 + .32 * szum, blisko = smoothstep(13., 4., length(vViewPosition));
 if (wz == 0) { wys = szum * .022; jasno = .74 + .5 * szum; }
 else if (wz == 1) { float fald = szum3(L * vec3(15., 5.5, 15.)); wys = fald * .02; jasno = .76 + .4 * fald; if (blisko > 0.) { float splot = sin((L.x + L.z) * 700.) * sin(L.y * 700.); jasno += splot * .07 * blisko; } }
@@ -109,7 +113,8 @@ else if (wz == 4) { float rysy = szum3(L * vec3(130., 12., 130.)); jasno = .72 +
 else if (wz == 5) { float pasma = szum3(L * vec3(75., 11., 75.)); wys = pasma * .008; jasno = .76 + .36 * pasma; }
 else if (wz == 6) { vec2 q = vec2(atan(L.x, L.y + .25) * 5., L.z * 15. + L.y * 5.); q.x += step(1., mod(q.y, 2.)) * .5; vec2 f = fract(q) - vec2(.5, .15); float l = 1. - smoothstep(.2, .75, length(f)); wys = l * .01; jasno = .72 + .3 * l + .2 * szum; }
 else { float slo = szum3(L * vec3(26., 3.5, 26.)); wys = slo * .007; jasno = .66 + .55 * slo; }
-diffuseColor.rgb *= jasno;`;
+diffuseColor.rgb *= jasno;
+#endif`;
 
 // Wspólny materiał postaci, budynków i skał: gładki, z delikatną nierówną fakturą.
 const materialBryl = (znika) => dopisz(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }), "model" + znika, (s) => {
@@ -118,7 +123,7 @@ const materialBryl = (znika) => dopisz(new THREE.MeshStandardMaterial({ vertexCo
     .replace("#include <color_fragment>", `#include <color_fragment>${znika ? ODSLON_GLSL : ""}\n${WZORY_GLSL}`)
     .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(vCecha.y + (szum - .5) * .25, .12, 1.);")
     .replace("#include <metalnessmap_fragment>", "float metalnessFactor = vCecha.x;")
-    .replace("#include <normal_fragment_maps>", "normal = wypukla(normal, -vViewPosition, wys);");
+    .replace("#include <normal_fragment_maps>", "#ifndef OSZCZEDNIE\nnormal = wypukla(normal, -vViewPosition, wys);\n#endif");
 });
 // Budynki i skały rozrzedzają się, gdy zasłaniają bohatera. Postacie i wrogowie nigdy.
 const MATERIAL = materialBryl(true), MATERIAL_POSTACI = materialBryl(false);

@@ -153,6 +153,8 @@ function paczkaOzdob() {
   return {
     dodaj(kawalek, nazwa, x, z, skala, obrot, kolor) {
       const o = ODMIANY[nazwa], rodzaj = o ? o[Math.floor(Math.abs(x * 7.3 + z * 3.1)) % o.length] : nazwa;
+      // Oszczędna grafika pomija połowę drobiazgów, ale nigdy tego, na co można wpaść.
+      if (ustawienia.oszczednie && kawalek !== "miasto" && !OZDOBY[rodzaj].r && !OZDOBY[rodzaj].swieci && Math.floor(Math.abs(x * 5.1 + z * 7.7)) % 2) return;
       const k = kawalek + "|" + rodzaj;
       if (!listy.has(k)) listy.set(k, []);
       listy.get(k).push([x, miejsce.wysokosc(x, z), z, skala, obrot, kolor]);

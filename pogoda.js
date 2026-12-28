@@ -24,7 +24,8 @@ function oswietlSwiat() {
   K1.set(k.niebo).lerp(SZARY, c1 * 0.6).lerp(K2.set(NOCNE_NIEBO[miejsce.kraina]), 1 - d).lerp(ZORZA, zorza * 0.35);
   scena.background.copy(K1); scena.fog.color.copy(K1);
   const mgla = 1 - c1 * (pogoda.rodzaj === "mgla" || pogoda.rodzaj === "zamiec" ? 0.5 : 0.22);
-  scena.fog.near = k.mgla[0] * mgla; scena.fog.far = k.mgla[1] * mgla;
+  const blizej = ustawienia.oszczednie ? 0.55 : 1;
+  scena.fog.near = k.mgla[0] * mgla * blizej; scena.fog.far = k.mgla[1] * mgla * blizej;
   niebo.color.set(k.swiatlo[0]).lerp(KSIEZYC, (1 - d) * 0.7); niebo.groundColor.set(k.swiatlo[1]).lerp(K2.set("#141a30"), (1 - d) * 0.6);
   niebo.intensity = k.swiatlo[2] * (0.52 + 0.48 * d) + blysk;
   slonce.color.set(k.slonce[0]).lerp(ZORZA, zorza * 0.75).lerp(KSIEZYC, 1 - d);

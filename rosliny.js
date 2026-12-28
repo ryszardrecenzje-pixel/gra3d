@@ -93,7 +93,7 @@ function kepka(kwiat) {
 const BARWY_KWIATOW = { poludnie: ["#ffffff", "#ffd84a", "#ff7a8a", "#8a9aff", "#e08aff"], polnoc: ["#ffffff", "#a8c8ff"], zaswiaty: ["#e0a8ff", "#ff9ad8", "#a8fff0"], gwiazdy: ["#ffe9a0", "#8ff0ff"], glebia: ["#ff9ab0", "#ffd86a", "#8ff0ff"] };
 // Trawa powstaje kawałkami tylko w pobliżu bohatera, a dalekie kawałki znikają.
 function lan(i, j) {
-  const los = losowanie(i * 7919 + j * 104729 + 17), B = ZIELEN.kawalek, trawa = [], kwiaty = [], kolor = new THREE.Color(), gestosc = ZIELEN.gestosc * (ustawienia.prosto ? 0.5 : 1);
+  const los = losowanie(i * 7919 + j * 104729 + 17), B = ZIELEN.kawalek, trawa = [], kwiaty = [], kolor = new THREE.Color(), gestosc = ZIELEN.gestosc * (ustawienia.oszczednie ? 0.3 : ustawienia.prosto ? 0.5 : 1);
   for (let q = 0; q < B * B * gestosc; q++) {
     const x = (i + los()) * B, z = (j + los()) * B, l1 = los(), l2 = los(), l3 = los(), ile = miejsce.porost(x, z, kolor);
     if (l1 > ile || Math.hypot(x, z) > miejsce.granica + 12) continue;

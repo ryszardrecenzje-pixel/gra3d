@@ -1,36 +1,53 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 45;
+const WERSJA = 46;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
 let myszAtakuje = false, drazek = null;
 
 function ustawJakosc() {
-  ostrosc = ustawienia.prosto ? 1 : Math.min(1.5, devicePixelRatio || 1);
+  ostrosc = najostrzej(); zaWolno = 0;
   rysownik.setPixelRatio(ostrosc);
   rysownik.shadowMap.enabled = !ustawienia.prosto;
   slonce.castShadow = !ustawienia.prosto;
-  WSPOLNE.zasiegTrawy.value = ustawienia.prosto ? 20 : 34;
-  scena.traverse((o) => { if (o.material) for (const m of [o.material].flat()) m.needsUpdate = true; });
+  WSPOLNE.zasiegTrawy.value = ustawienia.oszczednie ? 11 : ustawienia.prosto ? 20 : 34;
+  const materialy = new Set([MATERIAL, MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_SWIATLA, MATERIAL_TERENU, MATERIAL_TRAWY, MATERIAL_WODY, MATERIAL_KRYSZTALU, ...Object.values(MATERIALY_LISCI)]);
+  scena.traverse((o) => { if (o.material) for (const m of [o.material].flat()) materialy.add(m); });
+  for (const m of materialy) m.needsUpdate = true;
 }
+const najostrzej = () => (ustawienia.oszczednie ? 0.85 : ustawienia.prosto ? 1 : Math.min(1.5, devicePixelRatio || 1)), najmniejOstro = () => (ustawienia.oszczednie ? 0.5 : 0.6);
+let zaWolno = 0; // ile razy z rzędu gra zwalniała mimo najmniejszej ostrości; wtedy rada proponuje oszczędną grafikę
 // Gdy komputer nie nadąża, obraz robi się odrobinę mniej ostry, za to gra zostaje płynna.
 let ostrosc = 1, plynnosc = { czas: 0, klatki: 0 }, parzysta = false;
 function pilnujPlynnosci(dt) {
+  licznikKlatek(dt);
   if (dt > 0.25 || document.hidden) return void (plynnosc = { czas: 0, klatki: 0 });
   plynnosc.czas += dt;
   if (++plynnosc.klatki < 60) return;
   const srednio = plynnosc.czas / plynnosc.klatki;
   plynnosc = { czas: 0, klatki: 0 };
-  const cel1 = ustawienia.prosto ? 1 : Math.min(1.5, devicePixelRatio || 1);
+  const cel1 = najostrzej(), dol = najmniejOstro();
+  zaWolno = srednio > 0.031 && ostrosc <= dol + 0.01 ? zaWolno + 1 : 0;
   odOstatniej += srednio * 60;
-  if (srednio > 0.023 && ostrosc > 0.6) {
+  if (srednio > 0.023 && ostrosc > dol) {
     // Jeśli zwolniło zaraz po wyostrzeniu, następna próba będzie dużo później.
     if (odOstatniej < 8) probaZa = Math.min(300, probaZa * 3);
-    rysownik.setPixelRatio(ostrosc = Math.max(0.6, ostrosc * 0.85)); spokojnych = 0;
+    rysownik.setPixelRatio(ostrosc = Math.max(dol, ostrosc * 0.85)); spokojnych = 0;
   } else if (srednio < 0.0185 && ostrosc < cel1 && (spokojnych += srednio * 60) > probaZa) { rysownik.setPixelRatio(ostrosc = Math.min(cel1, ostrosc / 0.85)); spokojnych = odOstatniej = 0; }
 }
 let spokojnych = 0, odOstatniej = 99, probaZa = 12; // sekundy płynnej gry, po których obraz znów się wyostrza
+// Licznik klatek (w ustawieniach): średnia z sekundy, najdłuższa klatka i ostrość obrazu.
+let klatki1 = { ile: 0, czas: 0, najdluzsza: 0 };
+function licznikKlatek(dt) {
+  const p = element("klatki");
+  p.hidden = !ustawienia.licznik;
+  if (p.hidden || !dt) return;
+  klatki1.ile++; klatki1.czas += dt; klatki1.najdluzsza = Math.max(klatki1.najdluzsza, dt);
+  if (klatki1.czas < 1) return;
+  p.textContent = `${Math.round(klatki1.ile / klatki1.czas)} kl./s · najdłuższa ${Math.round(klatki1.najdluzsza * 1000)} ms · ostrość ${Math.round(ostrosc * 100)}%`;
+  klatki1 = { ile: 0, czas: 0, najdluzsza: 0 };
+}
 function dopasujEkran() {
   rysownik.setSize(innerWidth, innerHeight);
   kamera.aspect = innerWidth / innerHeight;
@@ -243,6 +260,9 @@ function narysujKlatke(dt) {
   // Cienie liczymy co drugą klatkę: różnicy nie widać, a to połowa ich kosztu.
   parzysta = !parzysta;
   if (parzysta) rysownik.shadowMap.needsUpdate = true;
+  // Oszczędna grafika: to, co i tak ginie we mgle, w ogóle się nie rysuje.
+  const daleko = ustawienia.oszczednie && miejsce.rodzaj === "kraina" ? Math.ceil(scena.fog.far / 5) * 5 + 5 : 420;
+  if (kamera.far !== daleko) { kamera.far = daleko; kamera.updateProjectionMatrix(); }
   rysownik.render(scena, kamera);
   rysujWarstwe(okno && !graWspolnie() ? 0 : dt);
   zegarHud -= dt; zegarZapisu += dt;

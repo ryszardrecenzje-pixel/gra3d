@@ -103,6 +103,8 @@ function polaczGildie(g1, g2) {
   return { ...a, tydzien: nowszy.tydzien, punkty: razem ? Math.max(a.punkty, b2.punkty) : nowszy.punkty, wyslane: razem ? Math.max(a.wyslane, b2.wyslane) : nowszy.wyslane, odebrane, pelne: Math.max(a.pelne || 0, b2.pelne || 0) };
 }
 // Osiągnięcia i kalendarz się sumują, a ustawienia zostają takie, jakie są na tym urządzeniu.
+// Grafika i licznik klatek należą do urządzenia: telefon nie może pogorszyć obrazu na komputerze.
+const bezGrafiki = ({ prosto, oszczednie, licznik, ...reszta } = {}) => reszta;
 function polaczKonta(tu, tam) {
   const osiagniecia = { ...tu.osiagniecia, ...tam.osiagniecia }, historia = { ...tu.historia, ...tam.historia };
   for (const id in tu.osiagniecia) osiagniecia[id] = Math.min(osiagniecia[id], tu.osiagniecia[id]);
@@ -116,7 +118,7 @@ function polaczKonta(tu, tam) {
   const r1 = tu.ranking, r2 = tam.ranking, ranking = r1 && r2 ? polaczRanking(r1, r2) : r1 || r2;
   const gildia = polaczGildie(tu.gildia, tam.gildia), znajomi = polaczZnajomych(tu.znajomi, tam.znajomi);
   const lochTygodnia = [tu.tydzien, tam.tydzien].filter(Boolean).sort((x, y) => (x.id === y.id ? y.punkty - x.punkty : x.id < y.id ? 1 : -1)), tydzien = lochTygodnia[0] && { ...lochTygodnia[0], ukonczony: lochTygodnia.some((x) => x.id === lochTygodnia[0].id && x.ukonczony) };
-  return { ...tam, ...tu, ...(tydzien ? { tydzien } : {}), ...(gildia ? { gildia } : {}), ...(znajomi ? { znajomi } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
+  return { ...tam, ...tu, ...(tydzien ? { tydzien } : {}), ...(gildia ? { gildia } : {}), ...(znajomi ? { znajomi } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...bezGrafiki(tam.ustawienia), ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
 }
 async function synchronizujKonto(tam) {
   if (tam && !tam.tekst) return;

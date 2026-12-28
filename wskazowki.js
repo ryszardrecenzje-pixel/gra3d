@@ -37,6 +37,7 @@ function odswiezMenu() { document.querySelectorAll("#menu [data-grupa]").forEach
 
 // Pierwsza pasująca rada: [czy, tekst, co otworzyć]. Znika, gdy gracz zrobi to, o co chodzi.
 const RADY = [
+  [() => zaWolno >= 4 && !ustawienia.oszczednie, () => "Gra zwalnia: włącz oszczędną grafikę", "ustawienia"],
   [() => postac.punkty > 0, () => `Rozdaj punkty statystyk (${postac.punkty})`, "postac"],
   [() => postac.punktyUmiejetnosci > 0 && postac.poziom < 40, () => `Wybierz umiejętność (punkty: ${postac.punktyUmiejetnosci})`, "umiejetnosci"],
   [() => lepszeRzeczy(), () => "Załóż lepszy sprzęt z plecaka", "ekwipunek"],
