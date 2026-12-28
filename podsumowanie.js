@@ -11,7 +11,7 @@ function policz(co, ile = 1) { if (wyprawa) statLochu()[co] += ile; }
 // Woła to ukonczLoch. Każdy gracz wysyła reszcie własne liczby.
 function podsumujLoch() {
   const s = statLochu(), w = wyprawa, osob = w.wspolny ? Math.max(1, w.ilu || 1, 1 + wLochuZeMna().length) : 1;
-  const wpis = { kiedy: dzisiaj(), klasa: postac.klasa, poziom: postac.poziom, loch: w.loch, rozmiar: w.rozmiar, koszmar: w.koszmar || 0, osob, sila: osob > 1 ? w.silaDruzyny ?? 1 : 1, porazki: w.porazki || 0, zycie: Math.round(maksZycie()), czas: Math.round(s.czas) };
+  const wpis = { kiedy: dzisiaj(), klasa: postac.klasa, poziom: postac.poziom, loch: w.loch, rozmiar: w.rozmiar, koszmar: w.koszmar || 0, osob, sila: osob > 1 ? w.silaDruzyny ?? 1 : 1, porazki: w.porazki || 0, rajd: w.rajd ? 1 : 0, zycie: Math.round(maksZycie()), czas: Math.round(s.czas) };
   for (const k of POLA_STATYSTYK) wpis[k] = Math.round(s[k]);
   postac.przebiegi = [...(postac.przebiegi || []), wpis].slice(-PRZEBIEGI.ile);
   const wczesniej = wynikiLochu?.pietro === w.pietro && w.wspolny ? wynikiLochu.gracze : new Map();
@@ -55,7 +55,7 @@ function ruszWynikLochu(dt) {
 
 // ---------- Historia w oknie „Osiągnięcia” ----------
 
-const opisPrzebiegu = (p) => `${LOCHY[p.loch]?.nazwa || p.loch}, ${ROZMIARY[p.rozmiar].nazwa.toLowerCase()}${p.koszmar ? `, koszmar ${p.koszmar}` : ""}`;
+const opisPrzebiegu = (p) => (p.rajd ? "Rajd: " : "") + `${LOCHY[p.loch]?.nazwa || p.loch}, ${ROZMIARY[p.rozmiar].nazwa.toLowerCase()}${p.koszmar ? `, koszmar ${p.koszmar}` : ""}`;
 const tekstPrzebiegow = () => ["RPG Rozwój 3D, wersja " + WERSJA, ...(postac.przebiegi || []).map((p) => [p.kiedy, KLASY[p.klasa]?.nazwa || p.klasa, `poziom ${p.poziom}`, opisPrzebiegu(p), `osób ${p.osob}`, `siła ${SILY_DRUZYNY[p.sila].nazwa}`, `czas ${czasSlownie(p.czas)}`, `porażki ${p.porazki}`, `śmierci ${p.smierci}`, `zadane ${p.zadane}`, `otrzymane ${p.otrzymane}`, `życie ${p.zycie}`].join("; "))].join("\n");
 function rysujPrzebiegi() {
   const lista = postac.przebiegi || [];

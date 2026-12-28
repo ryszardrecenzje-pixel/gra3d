@@ -4,7 +4,7 @@
 // Walka w krainach, odwiedziny i podarunki: wspolna-kraina.js. Lochy: wspolny-loch.js.
 // Dane przychodzą z cudzego komputera, więc każda wiadomość przechodzi przez sprawdzRuch lub odczytajBohatera.
 
-const WSPOLNA = { osob: 4, wersja: 5, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
+const WSPOLNA = { osob: 4, wersja: 6, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
 const ZNAKI_GRACZA = { hej: "👋 Hej!", chodz: "🏃 Chodź za mną", pomoc: "🆘 Pomocy!", dobrze: "👍 Dobra", nie: "✋ Czekaj", smiech: "😂", brawo: "👏 Brawo!", loch: "🚪 Do lochu?" };
 const SERWERY_ADRESOW = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
 const KLUCZ_POKOJU = "rozwoj3d-pokoj";
@@ -424,10 +424,10 @@ function rysujWspolna() {
     el("div", "", "ranking", [el("ol", "", "", lista)]), el("p", `Twoja rola we wspólnym lochu: ${opisRoli(postac.klasa).ikona} ${opisRoli(postac.klasa).nazwa}. ${opisRoli(postac.klasa).opis}`, "nagroda"), ...panelLochu(w), dokad.length ? el("div", "", "wybor", dokad) : null, osoby.length ? el("h3", "Znajomi") : null, osoby.length ? el("div", "", "wybor", osoby.flatMap((o) => [guzik(`🏡 Odwiedź: ${o.imie}`, () => odwiedzZnajomego(o.nr), !mogeOdwiedzic() || miejsce.cudzy?.nr === o.nr), guzik(`🎁 Podaruj: ${o.imie}`, () => { daruje = o.nr; odswiezWspolna(); }, Boolean(odlozonaPostac))])) : null, osoby.length ? el("h3", "Rozmowa") : null, osoby.length ? guzik(`💬 Otwórz czat (${nazwaKlawisza("Enter")})`, otworzCzat, false, "glowny") : null, osoby.length ? el("h3", "Daj znak") : null, osoby.length ? el("div", "", "wybor", Object.entries(ZNAKI_GRACZA).map(([id, t]) => guzik(t, () => mojZnak(id)))) : null, uwaga, el("div", "", "rzad", [wyjdz])];
 }
 function panelLochu(w) {
-  if (w.gospodarz) return [el("h3", "Siła wrogów we wspólnych lochach"), el("div", "", "wybor", SILY_DRUZYNY.map((s, i) => guzik(s.nazwa, () => { ustawienia.silaDruzyny = i; zapiszKonto(); odswiezWspolna(); }, i === (ustawienia.silaDruzyny ?? 1)))), el("p", `${SILY_DRUZYNY[ustawienia.silaDruzyny ?? 1].opis} Zmiana działa od następnego lochu.`, "ciche"), el("p", !w.osoby.size ? "" : prowadze() ? "⚔️ Prowadzisz wspólny loch. Kto dołączy, trafi na to samo piętro." : wyprawa ? "Ten loch zaczął się bez drużyny. Zaproszenia wyjdą przy następnym wejściu." : "⚔️ Żeby zacząć wspólny loch, wejdź do dowolnej bramy. Znajomi dostaną zaproszenie.", "nagroda")];
+  if (w.gospodarz) return [...(prowadze() ? [] : panelRajdu()), el("h3", "Siła wrogów we wspólnych lochach"), el("div", "", "wybor", SILY_DRUZYNY.map((s, i) => guzik(s.nazwa, () => { ustawienia.silaDruzyny = i; zapiszKonto(); odswiezWspolna(); }, i === (ustawienia.silaDruzyny ?? 1)))), el("p", `${SILY_DRUZYNY[ustawienia.silaDruzyny ?? 1].opis} Zmiana działa od następnego lochu.`, "ciche"), el("p", !w.osoby.size ? "" : prowadze() ? "⚔️ Prowadzisz wspólny loch. Kto dołączy, trafi na to samo piętro." : wyprawa ? "Ten loch zaczął się bez drużyny. Zaproszenia wyjdą przy następnym wejściu." : "⚔️ Żeby zacząć wspólny loch, wejdź do dowolnej bramy. Znajomi dostaną zaproszenie.", "nagroda")];
   if (!w.loch || goscLochu()) return [];
   const r = ROZMIARY[w.loch.rozmiar];
-  return [el("h3", "⚔️ Wspólny loch"), el("p", `${LOCHY[w.loch.loch].nazwa}, ${r.ikona} ${r.nazwa}, piętro ${w.loch.komnata + 1} z ${r.komnaty}. Wrogowie: poziom ${w.loch.poziom}.`), el("div", "", "rzad", [guzik("Dołącz do lochu", dolaczDoLochu, !mogeDolaczyc(), "glowny")]), mogeDolaczyc() ? null : el("p", wyprawa ? "Najpierw wyjdź ze swojego lochu." : "Dołączysz, gdy skończy się walka.", "ciche")];
+  return [el("h3", "⚔️ Wspólny loch"), el("p", `${nazwaWspolnego(w.loch)}${w.loch.rajd ? "" : `, ${r.ikona} ${r.nazwa}`}, piętro ${w.loch.komnata + 1} z ${w.loch.rajd ? RAJD.komnaty : r.komnaty}. Wrogowie: poziom ${w.loch.poziom}.`), el("div", "", "rzad", [guzik("Dołącz do lochu", dolaczDoLochu, !mogeDolaczyc(), "glowny")]), mogeDolaczyc() ? null : el("p", wyprawa ? "Najpierw wyjdź ze swojego lochu." : "Dołączysz, gdy skończy się walka.", "ciche")];
 }
 // Kto wszedł przez link z zaproszeniem, od razu widzi okno z wpisanym kodem.
 function pokazZaproszenie() {

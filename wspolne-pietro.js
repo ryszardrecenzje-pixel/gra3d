@@ -8,7 +8,7 @@ let budujePietro = false, ostatniStan = "", proszeni = new Map(); // proszeni: n
 
 function stanPietra() {
   const z = miejsce.zagadka, k = miejsce.zdarzenie;
-  return { u: miejsce.mgla?.plan.ukryta?.otwarta ? 1 : 0, m: miejsce.mimik ? 1 : 0, k: k?.rodzaj !== "przekleta" ? 0 : k.klatwa ? 1 : k.wynik || 0,
+  return { rj: stanRajdu(), u: miejsce.mgla?.plan.ukryta?.otwarta ? 1 : 0, m: miejsce.mimik ? 1 : 0, k: k?.rodzaj !== "przekleta" ? 0 : k.klatwa ? 1 : k.wynik || 0,
     z: z ? { k: z.klucz ? 1 : 0, o: z.otwarta ? 1 : 0, d: z.dzwignie?.map((d) => (d.w ? 1 : 0)), p: z.plyty?.map((p) => (p.w ? 1 : 0)), n: z.potrzeba } : null };
 }
 // Co gość musi wiedzieć, zanim zbuduje piętro.
@@ -28,6 +28,7 @@ function wczytajStanPietra(s, spokojnie = false) {
     if (s.k === 1 && !k.klatwa && !k.koniec) { k.klatwa = { czas: 40, straz: [{ martwy: 0 }] }; if (!spokojnie) { zagrajDzwiek("sztuczka"); oglos("☠️ Klątwa zbudzona!", "Pokonajcie strażników w 40 sekund, a skarb będzie lepszy."); } }
     if (s.k > 1 && !k.koniec) { if (k.klatwa && !spokojnie) { k.klatwa.czas = s.k === 2 ? 1 : 0; otworzPrzekleta(k); } else { k.koniec = true; k.klatwa = null; k.model.czesci.wieko.rotation.x = -1.6; } }
   }
+  wczytajStanRajdu(s.rj);
   if (!z || !s.z || typeof s.z !== "object") return;
   if (s.z.k && !z.klucz) { z.klucz = true; if (z.znak) z.znak.visible = false; if (!spokojnie) oglos("🗝️ Macie klucz!", "Pasuje do kraty na tym piętrze."); }
   if (z.dzwignie && Array.isArray(s.z.d)) z.dzwignie.forEach((d, i) => { if (d.w !== Boolean(s.z.d[i])) pociagnijDzwignie(z, d); });

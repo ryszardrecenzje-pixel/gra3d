@@ -95,6 +95,8 @@ function myslAutomat(dt) {
   if (b2.energia < maksEnergia() * 0.15) wypijEnergie();
   const u = kierunekUcieczki();
   if (u) { ruchAutomatu = [Math.sin(u.kat), Math.cos(u.kat)]; if (u.pilne) przewrot(...ruchAutomatu); return; }
+  const rj = celRajdu();
+  if (rj && odleglosc(b2, rj) > 1.2) { ruchAutomatu = kuCelowi(rj); return; }
   const daleko = klasa().zasieg > 5;
   let w = wskazany() ? cel : najblizszyCel(28) || (cel && !cel.martwy && !(cel.ukryty > 0) ? cel : null);
   if (w?.swiatowy && w !== cel && w.stan !== "goni") w = null; // bossa świata zaczepia tylko gracz
@@ -114,7 +116,7 @@ function myslAutomat(dt) {
   if (!w || (!wyprawa && postac.poziom + 6 < w.poziom && w.stan !== "goni")) { ruchAutomatu = [0, 0]; return; }
   cel = w;
   const zaMurem = miejsce.odcinki && !miejsce.plan.most && !widac(b2, w), d = odleglosc(b2, w) - w.r + (zaMurem ? 40 : 0), zasieg = klasa().zasieg;
-  ruchAutomatu = d > zasieg * 0.85 ? kuCelowi(w) : daleko && d < 3.5 && w.stan === "goni" && b2.atak < 0 && maGdzieCofnac(w) ? kuCelowi({ x: 2 * b2.x - w.x, z: 2 * b2.z - w.z }) : [0, 0];
+  ruchAutomatu = rj ? [0, 0] : d > zasieg * 0.85 ? kuCelowi(w) : daleko && d < 3.5 && w.stan === "goni" && b2.atak < 0 && maGdzieCofnac(w) ? kuCelowi({ x: 2 * b2.x - w.x, z: 2 * b2.z - w.z }) : [0, 0];
   if (czarAutomatu(w, d, dt)) return;
   if (d <= zasieg) atakuj();
 }

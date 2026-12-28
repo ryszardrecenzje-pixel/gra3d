@@ -273,6 +273,7 @@ function zadaj(w, ile, cios) {
 }
 function zran(w, d, kolor = "#ffffff", duze = false) {
   if (w.martwy) return;
+  if (oslonietyRajdem(w)) return void (czasGry - (w.odbil ?? -9) > 0.5 && (w.odbil = czasGry, napisNad(w, "osłona", "#ffe08a", 16)));
   w.blysk = 0.09;
   napisNad(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);

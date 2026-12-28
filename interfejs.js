@@ -174,6 +174,7 @@ function nazwaMiejsca() {
   if (wyprawa?.jaskinia) return "Ukryta jaskinia";
   if (wyprawa?.krater) return "Piwnica pod kraterem";
   if (wyprawa?.tydzien) return `Loch tygodnia ${wyprawa.tydzien.zasady.map((id) => ZASADY_TYGODNIA[id].ikona).join("")}: piętro ${wyprawa.komnata + 1} z ${ileKomnat()}`;
+  if (wyprawa?.rajd) return `🐉 Rajd, ${LOCHY[wyprawa.loch].nazwa}: piętro ${wyprawa.komnata + 1} z ${RAJD.komnaty}`;
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;
   if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `piętro ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
   if (miejsce.pokoje) return `${miejsce.cudzy ? `Dom gracza ${miejsce.cudzy.imie}` : "Twój dom"}: ${pokojW(bohater.x, bohater.z)[0]}`;
@@ -228,6 +229,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   { const o = wioska(); if (o) { if (!opisy) kolo(o.x, o.z, o.r * skala * 0.75, "#b0a89c"); podpis(p, "🏘️", X(o.x), Z(o.z) + 6, "#ffffff", opisy ? 20 : 14); if (opisy) podpis(p, WIOSKI[miejsce.kraina], X(o.x), Z(o.z) + 21, "#ffffff", 13); } if (miejsce.wolanie) podpis(p, "🆘", X(miejsce.wolanie.x), Z(miejsce.wolanie.z) - 8, "#ffffff", opisy ? 18 : 14); }
   for (const o of osobyObok()) { kolo(o.x, o.z, opisy ? 6 : 4.5, "#17131f"); kolo(o.x, o.z, opisy ? 5 : 3.5, WSPOLNA.kolory[o.nr]); if (opisy) podpis(p, o.imie, X(o.x), Z(o.z) - 8, WSPOLNA.kolory[o.nr], 13); }
   for (const x of [miejsce.portal, miejsce.portal2]) if (x) kolo(x.x, x.z, 4, "#ffffff");
+  if (miejsce.rajd) for (const x of [...miejsce.rajd.plyty.filter((p) => p.czynna), ...miejsce.rajd.kola]) kolo(x.x, x.z, 6, "#ffd24a");
   // Drogowskazy: gdy cel jest poza minimapą, gwiazdka stoi na jej brzegu.
   if (!wyprawa && !miejsce.pokoje) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
