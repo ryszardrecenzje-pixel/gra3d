@@ -14,7 +14,7 @@ function zmienReputacje(ile) {
   const przed = stopienReputacji();
   postac.reputacja = ogranicz(postac.reputacja + ile, -REPUTACJA.maks, REPUTACJA.maks);
   dziennik(`Reputacja ${zeZnakiem(ile)} (teraz ${zeZnakiem(postac.reputacja)})`, ile > 0 ? "#8fe08a" : "#ff9a8a");
-  if (stopienReputacji() !== przed) oglos(`${stopienReputacji().ikona} ${stopienReputacji().nazwa}`, "Ludzie mówią o tobie inaczej.");
+  if (stopienReputacji() !== przed) oglos(`${stopienReputacji().ikona} ${odmien(stopienReputacji().nazwa)}`, "Ludzie mówią o tobie inaczej.");
   sprawdzDruzyne();
 }
 const pamietaj = (co, jak) => { postac.decyzje[co] = jak; };

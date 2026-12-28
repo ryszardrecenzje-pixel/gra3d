@@ -52,7 +52,8 @@ function rysujWyglad() {
     return el("div", "", "kafel stroj" + (ten ? " mam" : mam ? "" : " zamkniety"), [el("div", "", "rzad", [probka, el("strong", x.nazwa)]), !mam && skadStroj(x) ? el("small", skadStroj(x)) : null, przycisk]);
   };
   const obraz = el("img", "", "przymierzalnia"), helm = guzik(s.bezHelmu ? "Pokaż nakrycie głowy" : "Ukryj nakrycie głowy", () => { s.bezHelmu = !s.bezHelmu; po(); });
+  const [znak, inna] = PLCI[postac.plec === "k" ? "m" : "k"], plec = guzik(`${znak} Zmień płeć na: ${inna.toLowerCase()}`, () => { postac.plec = postac.plec === "k" ? "m" : "k"; po(); });
   obraz.src = portret("Ty", true); obraz.alt = "Twoja postać";
-  return [el("div", "", "przebieralnia", [obraz, el("div", "", "", [el("p", "Wygląd nie zmienia siły postaci. Zdobyte rzeczy są wspólne dla wszystkich twoich postaci."), helm])]),
+  return [el("div", "", "przebieralnia", [obraz, el("div", "", "", [el("p", "Wygląd nie zmienia siły postaci. Zdobyte rzeczy są wspólne dla wszystkich twoich postaci."), el("div", "", "wybor", [helm, plec])])]),
     ...Object.entries(DZIALY_STROJU).flatMap(([dzial, nazwa]) => { const lista = Object.entries(STROJE).filter(([, x]) => x.dzial === dzial); return [el("h3", `${nazwa}: ${lista.filter(([id]) => maStroj(id)).length} z ${lista.length}`), el("div", "", "kafle", lista.map(kafel))]; })];
 }

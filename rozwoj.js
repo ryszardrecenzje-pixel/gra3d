@@ -65,9 +65,9 @@ const punktyNaSpecjalizacje = (i) => ROZWOJ.punkty[postac.specjalizacja.length &
 const wyborSpecjalizacji = () => postac.specjalizacja.length < 2 && postac.poziom >= ROZWOJ.poziomy[postac.specjalizacja.length];
 const mozliwaSpecjalizacja = (i) => wyborSpecjalizacji() && punktyWDrodze(i) >= punktyNaSpecjalizacje(i);
 function nazwaSpecjalizacji([i, j] = postac.specjalizacja) {
-  if (i === undefined) return klasa().nazwa;
-  if (j === undefined) return drogaRozwoju(i).nazwa;
-  return i === j ? drogaRozwoju(i).arcy : SPECJALIZACJE[postac.klasa].polaczenia[[i, j].sort().join("-")];
+  if (i === undefined) return odmien(klasa().nazwa);
+  if (j === undefined) return odmien(drogaRozwoju(i).nazwa);
+  return odmien(i === j ? drogaRozwoju(i).arcy : SPECJALIZACJE[postac.klasa].polaczenia[[i, j].sort().join("-")]);
 }
 const premieSpecjalizacji = () => postac.specjalizacja.map((i, n) => drogaRozwoju(i)[n && i === postac.specjalizacja[0] ? "mistrz" : "premie"]);
 function wybierzSpecjalizacje(i) {

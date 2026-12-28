@@ -19,7 +19,7 @@ const wygladOsoby = (kto) => {
 const portrety = {};
 let sztaluga = null;
 // caly: pokazuje całą postać, a nie samą głowę.
-function portret(kto, caly = false) {
+function portret(kto, caly = false, kogo = postac) {
   if (kto !== "Ty" && portrety[kto]) return portrety[kto];
   const wyglad = kto === "Ty" ? null : wygladOsoby(kto);
   if (kto !== "Ty" && !wyglad) return null;
@@ -29,13 +29,15 @@ function portret(kto, caly = false) {
     sw.position.set(-2, 3, 4); s.add(sw, new THREE.HemisphereLight("#cfd8ff", "#4a3a50", 2)); s.background = new THREE.Color("#2a2140"); s.environment = scena.environment;
     sztaluga = { s, k, cel: new THREE.WebGLRenderTarget(N, N, { samples: 4 }) };
   }
-  const { s, k, cel: plotno } = sztaluga, m = kto === "Ty" ? modelBohatera(postac) : zbudujModel("portret-" + kto, wyglad, 1);
+  const { s, k, cel: plotno } = sztaluga, m = kto === "Ty" ? modelBohatera(kogo) : zbudujModel("portret-" + kto, wyglad, 1);
   ruszModel(m, { t: 1, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
   m.grupa.position.set(0, -300, 0); m.grupa.rotation.y = 0.35;
   s.add(m.grupa); m.grupa.updateMatrixWorld(true);
   const g = !caly && m.czesci.glowa, srodek = new THREE.Vector3(), pudlo = new THREE.Box3().setFromObject(g || m.grupa);
   pudlo.getCenter(srodek);
-  const r = Math.max(0.35, caly ? 0.85 : Math.min(g ? 1.5 : 2.6, pudlo.getSize(new THREE.Vector3()).length() * 0.5));
+  // Długie włosy powiększają głowę, więc bohatera kadrujemy zawsze tak samo.
+  if (kto === "Ty" && g) g.getWorldPosition(srodek);
+  const r = kto === "Ty" && g ? 0.3 : Math.max(0.35, caly ? 0.85 : Math.min(g ? 1.5 : 2.6, pudlo.getSize(new THREE.Vector3()).length() * 0.5));
   k.position.set(srodek.x + r * 0.6, srodek.y + r * 0.35, srodek.z + r * 6.4); k.lookAt(srodek.x, srodek.y - r * 0.25, srodek.z); k.updateMatrixWorld();
   const mglaWojny = WSPOLNE.mglaZasieg.value;
   WSPOLNE.mglaZasieg.value = 0; // portret stoi poza mapą lochu, więc mgła wojny by go zaciemniła

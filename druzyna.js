@@ -138,7 +138,7 @@ function rozmowaKarczma() {
     }
     kafle.append(k);
   }
-  pokazRozmowe("Karczmarka Jagna", ["„Gorąca zupa i ktoś do towarzystwa. Więcej do szczęścia nie trzeba.”", el("p", `${stopienReputacji().ikona} ${stopienReputacji().nazwa}, reputacja ${zeZnakiem(postac.reputacja)}. Masz ${liczba(postac.zloto)} zł.`), el("h3", `Towarzysze (naraz: ${miejscaWDruzynie()})`), miejscaWDruzynie() < 2 ? el("p", `Drugiego zabierzesz po ukończeniu lochu „${LOCHY[DRUZYNA.drugieMiejsce].nazwa}”.`, "ciche") : null, kafle],
+  pokazRozmowe("Karczmarka Jagna", ["„Gorąca zupa i ktoś do towarzystwa. Więcej do szczęścia nie trzeba.”", el("p", `${stopienReputacji().ikona} ${odmien(stopienReputacji().nazwa)}, reputacja ${zeZnakiem(postac.reputacja)}. Masz ${liczba(postac.zloto)} zł.`), el("h3", `Towarzysze (naraz: ${miejscaWDruzynie()})`), miejscaWDruzynie() < 2 ? el("p", `Drugiego zabierzesz po ukończeniu lochu „${LOCHY[DRUZYNA.drugieMiejsce].nazwa}”.`, "ciche") : null, kafle],
     [[`Ciepły posiłek (życie +15% na 10 minut) · ${cena} zł`, () => { postac.zloto -= cena; zjedz("posilek"); rozmowaKarczma(); }, postac.zloto < cena],
     [`Zupa rybna: to samo za 2 ryby (masz ${postac.materialy.ryba || 0})`, () => { postac.materialy.ryba -= 2; zjedz("posilek"); rozmowaKarczma(); }, (postac.materialy.ryba || 0) < 2],
     ["🎲 Gry w karczmie", rozmowaGier], ["⚔️ Pojedynki ze znajomymi", rozmowaZnajomi],

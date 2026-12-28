@@ -18,7 +18,7 @@ const KLASY = {
     cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   mag: {
-    nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie jego moc rośnie najszybciej ze wszystkich.",
+    nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie moc rośnie najszybciej ze wszystkich.",
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 1, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 5 },
     obrazeniaZ: { inteligencja: 1 }, moc: { start: 0.72, naPoziom: 0, przelom: 14, poPrzelomie: 0.032 }, cechy: {},
     cios: { nazwa: "Lodowa fala", ikona: "❄️", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odepchniecie: 1, odnowienie: 5, energia: 18 },
@@ -30,13 +30,13 @@ const KLASY = {
     cios: { nazwa: "Przywołanie", ikona: "☠️", mnoznik: 0.8, uderzenia: 1, rozprysk: 0, odepchniecie: 0, przywolanie: true, odnowienie: 5, energia: 18 },
   },
   lowca: {
-    nazwa: "Łowca", opis: "Strzela z łuku z największej odległości. Szybki, ale mało wytrzymały.",
+    nazwa: "Łowca", opis: "Strzela z łuku z największej odległości. Duża szybkość, ale mało życia.",
     statystyki: { sila: 3, zrecznosc: 7, celnosc: 8, obrona: 2, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 1 },
     obrazeniaZ: { zrecznosc: 0.6, celnosc: 0.4 }, moc: { start: 0.9, naPoziom: 0, przelom: 8, poPrzelomie: 0.012, poKresie: 0.007 }, cechy: { krytyk: 0.05 },
     cios: { nazwa: "Przeszywająca strzała", ikona: "🏹", efekt: "strzala", forma: "linia", mnoznik: 2, uderzenia: 1, rozprysk: 1, odnowienie: 3, energia: 16 },
   },
   paladyn: {
-    nazwa: "Paladyn", opis: "Wojownik i mag w jednym: miecz, tarcza i święte światło, które leczy.",
+    nazwa: "Paladyn", opis: "Siła i magia w jednym: miecz, tarcza i święte światło, które leczy.",
     statystyki: { sila: 5, zrecznosc: 2, celnosc: 4, obrona: 5, wytrzymalosc: 6, kondycja: 4, charyzma: 3, inteligencja: 5 },
     obrazeniaZ: { sila: 0.5, inteligencja: 0.5 }, moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.015, poKresie: 0.026 }, cechy: { pancerz: 0.03 },
     cios: { nazwa: "Osąd", ikona: "⚜️", efekt: "swiatlo", forma: "luk", mnoznik: 1.8, uderzenia: 1, rozprysk: 0.6, leczenie: 0.06, odnowienie: 4, energia: 16 },
@@ -48,7 +48,7 @@ const KLASY = {
     cios: { nazwa: "Kopnięcie z wyskoku", ikona: "🦶", efekt: "uderzenie", forma: "skok", mnoznik: 2, uderzenia: 1, rozprysk: 0.6, odnowienie: 3, energia: 14 },
   },
   szaman: {
-    nazwa: "Szaman burzy", opis: "Premium. Jego błyskawice przeskakują z wroga na wroga.", premium: "lamaczOdlamkow",
+    nazwa: "Szaman burzy", opis: "Premium. Błyskawice przeskakują z wroga na wroga.", premium: "lamaczOdlamkow",
     statystyki: { sila: 1, zrecznosc: 4, celnosc: 5, obrona: 2, wytrzymalosc: 5, kondycja: 5, charyzma: 3, inteligencja: 5 },
     obrazeniaZ: { inteligencja: 1 }, moc: { start: 0.8, naPoziom: 0, przelom: 12, poPrzelomie: 0.028, poKresie: 0.013 }, cechy: {},
     cios: { nazwa: "Łańcuch błyskawic", ikona: "⚡", efekt: "blyskawica", forma: "lancuch", mnoznik: 1.4, uderzenia: 1, rozprysk: 0.8, odnowienie: 4, energia: 18 },

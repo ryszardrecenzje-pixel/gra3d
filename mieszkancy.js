@@ -1,6 +1,6 @@
 // Zwykli mieszkańcy, dzieci i zwierzęta. Nic od nich nie zależy: żyją po swojemu, żeby miasto było żywe.
 
-const POWIEDZONKA = ["Dzień dobry!", "Ładna dziś pogoda.", "Uważaj na siebie za bramą.", "Podobno wilki znów wyły.", "Świeży chleb! Jeszcze ciepły!", "Widziałeś mojego kota?", "Kowal znów hałasował całą noc.", "Mój dziadek też był bohaterem.", "Oby plony dopisały.", "Zapraszam, zapraszam!", "Ale masz sprzęt!", "Szkoda gadać.", "Karczma dziś pełna.", "Dobrze, że tu jesteś.", "Byle do święta."];
+const POWIEDZONKA = ["Dzień dobry!", "Ładna dziś pogoda.", "Uważaj na siebie za bramą.", "Podobno wilki znów wyły.", "Świeży chleb! Jeszcze ciepły!", "Gdzie się podział mój kot?", "Kowal znów hałasował całą noc.", "Mój dziadek też był bohaterem.", "Oby plony dopisały.", "Zapraszam, zapraszam!", "Ale masz sprzęt!", "Szkoda gadać.", "Karczma dziś pełna.", "Dobrze, że tu jesteś.", "Byle do święta."];
 const POWIEDZONKA_DZIECI = ["Goń mnie!", "Też będę bohaterem!", "Berek!", "Pokaż miecz!", "Złapałem żabę!"];
 const POWIEDZONKA_PORY = { rano: ["Dzień dobry! Wcześnie dziś wstajesz.", "Chleb prosto z pieca!", "Kogut znów mnie wyprzedził.", "Zaraz otwieram stragan."], wieczor: ["Do karczmy, póki są miejsca!", "Dobry wieczór.", "Nogi mnie bolą po całym dniu.", "Zaraz ciemno, wracam do domu."], sen: ["Cicho, wszyscy śpią.", "Pilnuję, żeby nic nie podeszło.", "Nie śpisz? Ja też nie."] };
 // Plan dnia: rano na stragany, w dzień własne sprawy, wieczorem na plac i do karczmy, a nocą do domu. Każdy ma trochę inne godziny (n.nawyk), a co siódmy pilnuje placu nocą.

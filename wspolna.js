@@ -19,7 +19,7 @@ try { const k = /[#&]gra=([A-Za-z0-9]{8})\b/.exec(location.hash)?.[1]?.toUpperCa
 
 function nowaOsoba(nr, r) {
   const stara = wspolna.osoby.get(nr), o = stara || { nr, osoba: true, r: 0.45, slady: [], idzie: 0, atak: -1, przewrot: -1, martwy: 0, t: 0, dm: null, gdzie: null, kon: null, znak: null };
-  Object.assign(o, { imie: r.imie, klasa: r.klasa, poziom: r.poziom });
+  Object.assign(o, { imie: r.imie, klasa: r.klasa, plec: r.plec, poziom: r.poziom });
   if (o.model) scena.remove(o.model.grupa);
   o.model = modelBohatera(r); o.model.grupa.visible = false; scena.add(o.model.grupa);
   wspolna.osoby.set(nr, o);
@@ -380,7 +380,7 @@ function podpiszOsoby(p) {
   for (const o of osobyObok()) if (o.model.grupa.visible) {
     const e = naEkran(o.x, o.y + (o.kon ? 3.6 : 2.5), o.z);
     if (!e) continue;
-    podpis(p, o.imie, e[0], e[1], WSPOLNA.kolory[o.nr], 14); podpis(p, `${KLASY[o.klasa].nazwa}, poziom ${o.poziom}`, e[0], e[1] + 15 * wielkosc(), "#d8d4e4", 12, 400);
+    podpis(p, o.imie, e[0], e[1], WSPOLNA.kolory[o.nr], 14); podpis(p, `${nazwaKlasy(o)}, poziom ${o.poziom}`, e[0], e[1] + 15 * wielkosc(), "#d8d4e4", 12, 400);
     if (o.znak) dymek(p, o.znak.tekst, e[0], e[1] - 14);
     if (!wyprawa) continue;
     pasek(p, e[0], e[1] + 21 * wielkosc(), 54, 5, o.lezy ? 0 : o.zdrowie / 100, "#5fe08a");
@@ -411,10 +411,10 @@ function rysujWspolna() {
   if (w.stan === "wraca") return [el("p", `⏳ Połączenie zerwane. Wracam do gry ${w.kod}, to może potrwać do półtorej minuty. Nic ci w tym czasie nie grozi.`), guzik("Przestań i graj samodzielnie", () => zakonczWspolna()), uwaga];
   const osoby = [...w.osoby.values()].sort((a, b2) => a.nr - b2.nr), wolne = WSPOLNA.osob - 1 - osoby.length;
   const wiersz = (nr, imie, klasa1, opis, przycisk) => { const s = el("strong", imie); s.style.color = WSPOLNA.kolory[nr]; return el("li", "", nr === w.nr ? "ja" : "", [s, el("small", `${klasa1}${nr ? "" : ", gospodarz"}`), el("span", opis), przycisk]); };
-  const lista = [[w.nr, wiersz(w.nr, (odlozonaPostac || postac).imie, `${klasa().nazwa}, ${opisRoli(postac.klasa).ikona} ${opisRoli(postac.klasa).nazwa}`, "to ty")], ...osoby.map((o) => {
+  const lista = [[w.nr, wiersz(w.nr, (odlozonaPostac || postac).imie, `${odmien(klasa().nazwa)}, ${opisRoli(postac.klasa).ikona} ${opisRoli(postac.klasa).nazwa}`, "to ty")], ...osoby.map((o) => {
     let przycisk = null, tak = false;
     if (w.gospodarz) { przycisk = guzik("Usuń", () => { if (!tak) { tak = true; przycisk.textContent = "Na pewno?"; return; } const l = [...w.lacza.values()].find((x) => x.nr === o.nr); if (l) { w.usunieci.add(l.uid); wyslijDo(l, "pewny", { r: "usuniety" }); setTimeout(() => rozlacz(l), 300); } }); }
-    return [o.nr, wiersz(o.nr, o.imie, `${KLASY[o.klasa].nazwa}, poziom ${o.poziom}, ${opisRoli(o.klasa).ikona} ${opisRoli(o.klasa).nazwa}`, gdzieJest(o) + ([...w.lacza.values()].find((x) => x.nr === o.nr)?.zapas ? " · przez serwer" : ""), przycisk)];
+    return [o.nr, wiersz(o.nr, o.imie, `${nazwaKlasy(o)}, poziom ${o.poziom}, ${opisRoli(o.klasa).ikona} ${opisRoli(o.klasa).nazwa}`, gdzieJest(o) + ([...w.lacza.values()].find((x) => x.nr === o.nr)?.zapas ? " · przez serwer" : ""), przycisk)];
   })].sort((a, b2) => a[0] - b2[0]).map((x) => x[1]);
   // Do krainy znajomego można przejść od razu, jeśli gracz już ją otworzył.
   const dokad = [...new Set(osoby.map((o) => o.gdzie?.[0]).filter((k) => k && !wyprawa && k !== miejsce.kraina))].map((k) => guzik(`Idź do krainy: ${KRAINY[k]}`, () => { zamknijOkno(); wejdzDoKrainy(k); }, !krainaOtwarta(k) || bohater.wWalce > 0));

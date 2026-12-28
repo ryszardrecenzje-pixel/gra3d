@@ -10,7 +10,7 @@ const doKodu = (x) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.
 function kodBohatera(p = postac) {
   const sprzet = {};
   for (const m of MIEJSCA_WYGLADU) if (p.ekwipunek[m]) sprzet[m] = [p.ekwipunek[m].typ, p.ekwipunek[m].jakosc];
-  return ZNAK_BOHATERA + doKodu({ k: p.klasa, i: p.imie, p: p.poziom, s: sprzet, w: p.wyglad || {} });
+  return ZNAK_BOHATERA + doKodu({ k: p.klasa, g: p.plec, i: p.imie, p: p.poziom, s: sprzet, w: p.wyglad || {} });
 }
 // Kod pochodzi od obcej osoby, więc bierzemy z niego tylko to, co gra dobrze zna.
 function odczytajBohatera(kod) {
@@ -23,7 +23,7 @@ function odczytajBohatera(kod) {
     for (const m of MIEJSCA_WYGLADU) { const [typ, jakosc] = Array.isArray(d.s?.[m]) ? d.s[m] : []; if (Object.hasOwn(SPRZET[d.k], typ) && SPRZET[d.k][typ].miejsce === m && Object.hasOwn(JAKOSCI, jakosc)) ekwipunek[m] = { typ, jakosc }; }
     const wyglad = { bezHelmu: d.w?.bezHelmu === true };
     for (const dzial of Object.keys(DZIALY_STROJU)) { const id = d.w?.[dzial]; if (typeof id === "string" && Object.hasOwn(STROJE, id) && STROJE[id].dzial === dzial) wyglad[dzial] = id; }
-    return { wyglad, klasa: d.k, imie: String(d.i || "Rywal").replace(/[^\p{L}\p{N} '-]/gu, "").slice(0, 18) || "Rywal", poziom: ogranicz(Math.round(d.p), 1, 9999), ekwipunek };
+    return { wyglad, klasa: d.k, plec: d.g === "k" ? "k" : "m", imie: String(d.i || "Rywal").replace(/[^\p{L}\p{N} '-]/gu, "").slice(0, 18) || "Rywal", poziom: ogranicz(Math.round(d.p), 1, 9999), ekwipunek };
   } catch { return null; }
 }
 // Rywal dostaje poziom gracza, żeby szanse były równe. Lepszy sprzęt i wyższy poziom dają mu tylko małą przewagę.
@@ -35,7 +35,7 @@ function zacznijPojedynek(rywal) {
   zamknijOkno();
   postac.rywale = [rywal, ...postac.rywale.filter((x) => x.imie !== rywal.imie || x.klasa !== rywal.klasa)].slice(0, 6);
   zacznijWyprawe({ loch: "korona", rozmiar: 0, pojedynek: rywal });
-  oglos(`${rywal.imie}`, `${KLASY[rywal.klasa].nazwa}, poziom ${rywal.poziom}. Niech wygra lepszy!`);
+  oglos(`${rywal.imie}`, `${nazwaKlasy(rywal)}, poziom ${rywal.poziom}. Kto wygra?`);
 }
 function ubierzRywala(w) {
   const r = wyprawa.pojedynek;

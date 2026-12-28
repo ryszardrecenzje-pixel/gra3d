@@ -62,7 +62,7 @@ function punktyFrakcji(ile) {
   f.punkty += ile;
   const teraz = stopienFrakcji();
   if (teraz === przed) return;
-  oglos(`${x.ikona} ${x.stopnie[teraz]}`, `Nowy stopień: ${x.nazwa}.`); zagrajDzwiek("awans");
+  oglos(`${x.ikona} ${odmien(x.stopnie[teraz])}`, `Nowy stopień: ${x.nazwa}.`); zagrajDzwiek("awans");
   for (const n of [1, 3, 5]) if (teraz >= n && przed < n) dajStroj(`frakcja-${f.id}-${n}`);
   przeliczPostac(); odswiezModel(); sprawdzOsiagniecia();
 }
@@ -143,7 +143,7 @@ function dolacz(id) {
   zmienReputacje(x.reputacja); przeliczPostac(); patrolOd = 45;
   const n = miejsce.npc.find((q) => q.id === "posel");
   if (n) { miejsce.grupa.remove(n.model.grupa); const g = n.model.grupa; n.model = zbudujModel(NPC.posel.klucz, NPC.posel.wyglad, 1.1); n.model.grupa.position.copy(g.position); n.model.grupa.rotation.copy(g.rotation); miejsce.grupa.add(n.model.grupa); n.nazwa = x.kto; rozprysnij(n.x, n.y + 1, n.z, "swiatlo", 30); }
-  zapiszGre(); odswiezZadania(); zagrajDzwiek("zwyciestwo"); oglos(`${x.ikona} ${x.nazwa}`, `${x.stopnie[0]}. Uważaj w dziczy: pozostałe strony już wiedzą.`);
+  zapiszGre(); odswiezZadania(); zagrajDzwiek("zwyciestwo"); oglos(`${x.ikona} ${x.nazwa}`, `${odmien(x.stopnie[0])}. Uważaj w dziczy: pozostałe strony już wiedzą.`);
 }
 function rozmowaStrony() {
   if (odlozonaPostac) return pokazRozmowe("Herold Wit", ["„Bohaterowie dnia nie wybierają stron. Mają na to za mało czasu.”"], []);
@@ -156,8 +156,8 @@ function rozmowaStrony() {
   // Rozdziały opowieści czekają na odpowiedni stopień.
   for (const n of [2, 4, 5]) if (st >= n && !f.sceny.includes(n)) { f.sceny.push(n); zamknijOkno(); return pokazScene(n === 5 ? finalStron() : ROZDZIALY_FRAKCJI[f.id][n](), () => { przeliczPostac(); zapiszGre(); rozmowaStrony(); }); }
   pasek.style.setProperty("--u", nast ? (f.punkty - FRAKCJA.progi[st]) / (nast - FRAKCJA.progi[st]) : 1);
-  const kup = (jakosc, cena, tekst, od) => [st < od ? `🔒 ${tekst}: ${x.stopnie[od]}` : `${tekst}: ${cena} 🔖`, () => { if (plecakPelny()) return dziennik("Najpierw zrób miejsce w plecaku.", "#ff9a8a"); f.pieczecie -= cena; const p = losowyLup(postac.poziom, null, jakosc); p.zestaw = f.id; postac.plecak.push(p); dziennik(`Otrzymujesz: ${tytulPrzedmiotu(p)}`, BARWY_JAKOSCI[p.jakosc]); zagrajDzwiek("moneta"); zapiszGre(); rozmowaStrony(); }, st < od || f.pieczecie < cena];
-  pokazRozmowe(x.kto, [el("h3", `${x.ikona} ${x.nazwa}: ${x.stopnie[st]}`), `„${x.haslo}”`, pasek, el("p", nast ? `Zasługi: ${Math.floor(f.punkty)} z ${nast}. Następny stopień: ${x.stopnie[st + 1]}.` : "Najwyższy stopień. Dalej możesz zbierać pieczęcie."), el("p", `Teraz masz z tego: ${Object.entries(x.premia).map(([r, ile]) => `${RODZAJE_PREMII[r]} +${ile < 1 ? (ile * st * 100).toFixed(1).replace(".", ",") + "%" : ile * st}`).join(", ")}.`),
+  const kup = (jakosc, cena, tekst, od) => [st < od ? `🔒 ${tekst}: ${odmien(x.stopnie[od])}` : `${tekst}: ${cena} 🔖`, () => { if (plecakPelny()) return dziennik("Najpierw zrób miejsce w plecaku.", "#ff9a8a"); f.pieczecie -= cena; const p = losowyLup(postac.poziom, null, jakosc); p.zestaw = f.id; postac.plecak.push(p); dziennik(`Otrzymujesz: ${tytulPrzedmiotu(p)}`, BARWY_JAKOSCI[p.jakosc]); zagrajDzwiek("moneta"); zapiszGre(); rozmowaStrony(); }, st < od || f.pieczecie < cena];
+  pokazRozmowe(x.kto, [el("h3", `${x.ikona} ${x.nazwa}: ${odmien(x.stopnie[st])}`), `„${x.haslo}”`, pasek, el("p", nast ? `Zasługi: ${Math.floor(f.punkty)} z ${nast}. Następny stopień: ${odmien(x.stopnie[st + 1])}.` : "Najwyższy stopień. Dalej możesz zbierać pieczęcie."), el("p", `Teraz masz z tego: ${Object.entries(x.premia).map(([r, ile]) => `${RODZAJE_PREMII[r]} +${ile < 1 ? (ile * st * 100).toFixed(1).replace(".", ",") + "%" : ile * st}`).join(", ")}.`),
     el("h3", "Zadanie"), el("ul", "", "cele", [el("li", `${z.opis}: ${f.ile} / ${celFrakcji()}`, gotowe ? "gotowe" : "")]), el("p", `Nagroda: ${FRAKCJA.zaZadanie} zasług, 1 🔖 pieczęć i złoto. Patrole innych stron spotkasz w dziczy.`, "nagroda"),
     el("h3", `Zbrojownia: masz ${f.pieczecie} 🔖`), el("p", `Każda rzecz stąd należy do: ${ZESTAWY[f.id].nazwa}. ${Object.entries(ZESTAWY[f.id].progi).map(([n, p]) => `${n} części: ${p.opis}`).join(". ")}.`, "ciche")],
     [...(gotowe ? [["Odbierz nagrodę", odbierzFrakcje]] : []), kup("rzadki", FRAKCJA.cenaRzadki, "Rzadki przedmiot", 1), kup("legendarny", FRAKCJA.cenaLegendy, "Legendarny przedmiot", 4)]);

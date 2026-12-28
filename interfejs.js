@@ -367,7 +367,7 @@ function rysujPostac() {
   for (const [n, w] of opisPochodnych()) poch.append(el("dt", n), el("dd", w));
 
   const imie = el("input"); imie.type = "text"; imie.maxLength = 18; imie.value = p.imie; imie.onchange = () => { p.imie = imie.value.trim() || losowy(IMIONA); imie.value = p.imie; zapiszGre(); };
-  return [odlozonaPostac ? null : el("label", "", "przelacznik", [el("span", "Imię postaci"), imie]), el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), el("p", `Podział automatyczny (${klasa().nazwa}): ${Object.entries(ROZDANIE[p.klasa].udzial).map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} ${ile}%`).join(", ")}.`, "ciche"), staty, el("h3", "Z czego to wynika"), poch];
+  return [odlozonaPostac ? null : el("label", "", "przelacznik", [el("span", "Imię postaci"), imie]), el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), el("p", `Podział automatyczny (${odmien(klasa().nazwa)}): ${Object.entries(ROZDANIE[p.klasa].udzial).map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} ${ile}%`).join(", ")}.`, "ciche"), staty, el("h3", "Z czego to wynika"), poch];
 }
 
 let otwartaDroga = 0;

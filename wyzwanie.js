@@ -36,6 +36,7 @@ const planWyzwania = (dzien) => zZiarnem("wyzwanie 3d " + dzien, () => {
 function bohaterWyzwania(plan) {
   zZiarnem("bohater " + plan.dzien, () => {
     postac = nowaPostac(plan.klasa);
+    postac.plec = odlozonaPostac?.plec || "m"; // dopiero po losowaniu, żeby zadanie dnia było u wszystkich takie samo
     Object.assign(postac, { poziom: WYZWANIE.poziom, mikstury: WYZWANIE.mikstury, miksturyEnergii: 2, punkty: (WYZWANIE.poziom - 1) * ZASADY.punktyZaPoziom, punktyUmiejetnosci: 1 + (WYZWANIE.poziom - 1) * ZASADY.punktyDrzewka });
     for (const m of Object.keys(MIEJSCA)) postac.ekwipunek[m] = stworzPrzedmiot(losowy(Object.keys(SPRZET[plan.klasa]).filter((t) => SPRZET[plan.klasa][t].miejsce === m)), WYZWANIE.rangaSprzetu, "rzadki");
     przeliczPostac();
@@ -64,7 +65,7 @@ function zacznijWyzwanie() {
   bohaterWyzwania(plan);
   zacznijWyprawe({ loch: plan.loch, rozmiar: 0, wyzwanie: { plan, pokonane: 0, od: czasGry } });
   odswiezPasek();
-  oglos("Wyzwanie dnia", `Prowadzisz gotowego bohatera: ${KLASY[plan.klasa].nazwa}, ${WYZWANIE.poziom}. poziom.`);
+  oglos("Wyzwanie dnia", `Prowadzisz gotową postać: ${odmien(KLASY[plan.klasa].nazwa)}, ${WYZWANIE.poziom}. poziom.`);
 }
 function komnataWyzwania() {
   const w = wyprawa.wyzwanie;

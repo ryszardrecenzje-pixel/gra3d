@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 50;
+const WERSJA = 51;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -274,9 +274,13 @@ function narysujKlatke(dt) {
 
 let podgladPostaci = null;
 function rysujWybor() {
+  const plec = wybranaPlec();
+  kolejkaKart.length = 0; rysujWyborPlci();
   element("klasy").replaceChildren(...Object.entries(KLASY).map(([id, k]) => {
     const zapisy = zapisyKlasy(id), [zapis] = zapisy, otwarta = klasaOtwarta(id), o = OSIAGNIECIA[k.premium], b2 = guzik("", () => zacznij(id, zapis), !otwarta, "klasa" + (k.premium ? " premium" : ""));
-    b2.append(el("span", otwarta ? k.ikona : "🔒", "znak"), el("strong", k.nazwa), el("small", k.opis.replace("Premium. ", "")), el("em", !otwarta ? `Odblokuj: ${o.opis}` : zapis ? `Graj dalej: ${zapis.imie}, poziom ${zapis.poziom}` : "Nowa postać"));
+    const znak = el("span", otwarta ? k.ikona : "🔒", "znak"), kto = zapis || nowaPostac(id, plec);
+    if (otwarta) portretNaKarte(znak, kto);
+    b2.append(znak, el("strong", `${otwarta ? k.ikona + " " : ""}${nazwaKlasy(kto)}`), el("small", k.opis.replace("Premium. ", "")), el("em", !otwarta ? `Odblokuj: ${o.opis}` : zapis ? `Graj dalej: ${zapis.imie}, poziom ${zapis.poziom}` : `Nowa postać: ${PLCI[plec][1].toLowerCase()}`));
     b2.onmouseenter = b2.onfocus = () => pokazPodglad(id, zapis);
     const w = el("div", "", "wpis", [b2]);
     for (const z of zapisy) {
@@ -286,19 +290,20 @@ function rysujWybor() {
       graj.onmouseenter = graj.onfocus = () => pokazPodglad(id, z);
       w.append(el("div", "", "zapis", zapisy.length > 1 ? [graj, usun] : [usun]));
     }
-    if (zapis && zapisy.length < MIEJSCA_ZAPISU) w.lastChild.prepend(guzik("+ Nowa postać", () => zacznij(id, null), false, "usun"));
+    if (zapis && zapisy.length < MIEJSCA_ZAPISU) w.lastChild.prepend(guzik(`+ Nowa postać: ${PLCI[plec][1].toLowerCase()}`, () => zacznij(id, null), false, "usun"));
     return w;
   }));
 }
 function pokazPodglad(id, zapis) {
   if (podgladPostaci) scena.remove(podgladPostaci.grupa);
-  podgladPostaci = modelBohatera(zapis || nowaPostac(id), 1);
+  ogladana = id;
+  podgladPostaci = modelBohatera(zapis || nowaPostac(id, wybranaPlec()), 1);
   scena.add(podgladPostaci.grupa);
 }
 function zacznij(id, zapis) {
   if (podgladPostaci) scena.remove(podgladPostaci.grupa);
   const pierwsza = !zapis && pierwszaGra();
-  postac = zapis || { ...nowaPostac(id), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)) };
+  postac = zapis || { ...nowaPostac(id, wybranaPlec()), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)) };
   if (zapis) zrobKopie(zapis);
   const { trwa } = postac;
   dolozMoce(postac);
