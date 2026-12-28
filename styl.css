@@ -190,7 +190,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 @media (prefers-reduced-motion: reduce) { #menu button.nowe { animation: none; } }
 .ranking li strong { overflow-wrap: anywhere; } .ranking li span { white-space: nowrap; } .ranking li button { padding: 4px 10px; }
 .kafle + .rzad { margin-top: 12px; }
-@media (max-width: 480px) { .ranking li { flex-wrap: wrap; } .ranking li small { order: 1; flex-basis: 100%; padding-left: 40px; } }
+@media (max-width: 620px) { .ranking li { flex-wrap: wrap; } .ranking li small { order: 1; flex-basis: 100%; padding-left: 40px; } }
 .statystyka em { color: var(--zloty); font-style: normal; font-weight: 400; font-size: 0.85em; }
 
 /* Rozmowy: odpowiedzi zawsze mieszczą się na ekranie, także przy dużych literach. --wielkosc ustawia wygoda.js. */

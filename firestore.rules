@@ -113,6 +113,29 @@ service cloud.firestore {
       }
     }
 
+    // Autor gry. Dokument z jego identyfikatorem dodaje się tylko ręcznie w konsoli Firebase.
+    match /autorzy/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Spis graczy. Każdy pisze tylko własny wpis, a cały spis czyta wyłącznie autor gry.
+    match /spis/{uid} {
+      function autor() { return exists(/databases/$(database)/documents/autorzy/$(request.auth.uid)); }
+      function dobryWpis(w) {
+        return w.keys().hasOnly(['imie', 'klasa', 'poziom', 'dni', 'od']) && w.keys().hasAll(['imie', 'klasa', 'poziom', 'dni', 'od'])
+          && w.imie is string && w.imie.matches('[\\p{L}0-9][\\p{L}0-9 _-]{1,17}')
+          && w.klasa is string && w.klasa.matches('[a-z]{3,12}')
+          && w.poziom is int && w.poziom > 0 && w.poziom < 1000000
+          && w.dni is int && w.od is int && w.od > 0;
+      }
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow list: if request.auth != null && request.query.limit <= 300 && autor();
+      allow create: if request.auth != null && request.auth.uid == uid && dobryWpis(request.resource.data) && request.resource.data.dni == 1;
+      // Liczba dni rośnie najwyżej o jeden naraz.
+      allow update: if request.auth != null && request.auth.uid == uid && dobryWpis(request.resource.data)
+        && request.resource.data.dni >= resource.data.dni && request.resource.data.dni <= resource.data.dni + 1;
+    }
+
     // Gildie. Bez kodu nie da się ich znaleźć, bo listy gildii nikt nie może pobrać.
     match /gildie/{kod} {
       function opis() { return get(/databases/$(database)/documents/gildie/$(kod)).data; }

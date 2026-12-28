@@ -72,8 +72,11 @@ const bladRankingu = (b2) => (b2.rodzaj === "reguly" ? "Ranking ruszy wkrótce: 
 function rysujRanking() {
   if (odlozonaPostac) return [el("p", "Ranking obejrzysz po zakończeniu wyzwania.")];
   if (location.protocol === "file:" || !chmura.gracz) return [el("p", "Wspólna gra, ranking i gildie są dla zalogowanych graczy. Zaloguj się przez Google na ekranie wyboru postaci (w grze otwartej ze strony internetowej).")];
-  const dzialy = el("div", "", "wybor", [["ranking", "🏆 Ranking"], ["gildia", "🏰 Gildia"], ["wspolna", "🤝 Wspólna gra"]].map(([id, t]) => { const b2 = guzik(t, () => { widokRankingu.dzial = id; odswiezOkno(); }); b2.setAttribute("aria-pressed", widokRankingu.dzial === id); return b2; }));
+  sprawdzAutora();
+  if (widokRankingu.dzial === "spis" && !jestAutorem()) widokRankingu.dzial = "ranking";
+  const dzialy = el("div", "", "wybor", [["ranking", "🏆 Ranking"], ["gildia", "🏰 Gildia"], ["wspolna", "🤝 Wspólna gra"], ...(jestAutorem() ? [["spis", "📋 Gracze gry"]] : [])].map(([id, t]) => { const b2 = guzik(t, () => { widokRankingu.dzial = id; odswiezOkno(); }); b2.setAttribute("aria-pressed", widokRankingu.dzial === id); return b2; }));
   if (widokRankingu.dzial === "wspolna") return [dzialy, ...rysujWspolna()];
+  if (widokRankingu.dzial === "spis") return [dzialy, ...rysujSpis()];
   if (widokRankingu.dzial === "gildia") return [dzialy, ...rysujGildie()];
   const r = mojRanking(), { rodzaj, dawny } = widokRankingu, x = RODZAJE_RANKINGU[rodzaj], tydzien = dawny ? poprzedniTydzien() : r.tydzien;
   const wybor = (pole, lista) => el("div", "", "wybor", lista.map(([wartosc, tekst]) => { const b2 = guzik(tekst, () => { widokRankingu[pole] = wartosc; odswiezOkno(); }); b2.setAttribute("aria-pressed", widokRankingu[pole] === wartosc); return b2; }));
