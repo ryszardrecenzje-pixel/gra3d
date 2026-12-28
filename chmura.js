@@ -172,13 +172,12 @@ async function synchronizuj() {
       const co = await zapytaj("Inne konto", ["Postacie na tym urządzeniu należą do innego konta. Co zrobić?"], [["Dołącz je do tego konta", "dolacz"], ["Wyloguj mnie", "wyloguj"]]);
       if (co === "wyloguj") { await firebase.auth().signOut(); pamiecChmury.wylogowany = true; zapiszPamiecChmury(); return; }
     }
-    if (pamiecChmury.uid !== chmura.gracz.uid) { pamiecChmury = { uid: chmura.gracz.uid, znane: {}, usuniete: [] }; zapiszPamiecChmury(); delete konto.ranking; delete konto.gildia; delete konto.znajomi; delete konto.oSpisie; zapiszKonto(); } // zgoda na ranking, gildia i znajomi dotyczą jednego konta
+    if (pamiecChmury.uid !== chmura.gracz.uid) { pamiecChmury = { uid: chmura.gracz.uid, znane: {}, usuniete: [] }; zapiszPamiecChmury(); delete konto.ranking; delete konto.gildia; delete konto.znajomi; zapiszKonto(); } // zgoda na ranking, gildia i znajomi dotyczą jednego konta
     chmura.spis = await pobierzZapisy();
     if (wGrze) return; // gracz nie czekał: zapis wyśle się w trakcie gry
     await synchronizujKonto(chmura.spis[KLUCZ_KONTA]);
     for (const klucz of kluczePostaci()) { if (wGrze) return; await uzgodnij(klucz, chmura.spis[klucz]); }
     chmura.ostatnio = Date.now();
-    await powiadomOSpisie();
   } catch (b2) { chmura.blad = b2 instanceof BladChmury ? b2.message : "Nie udało się połączyć zapisów z chmurą."; if (!(b2 instanceof BladChmury)) console.error(b2); } finally {
     chmura.trwa = false;
     if (!wGrze) rysujWybor();
@@ -236,7 +235,7 @@ async function usunKonto() {
     await wyjdzZGildii().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
     await wylaczZnajomych().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
     await usunZeSpisu().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
-    delete konto.ranking; delete konto.gildia; delete konto.znajomi; delete konto.oSpisie; zapiszKonto();
+    delete konto.ranking; delete konto.gildia; delete konto.znajomi; zapiszKonto();
     await chmura.gracz.delete();
     pamiecChmury = { uid: null, znane: {}, usuniete: [] }; zapiszPamiecChmury();
     chmura.blad = "Konto i zapisy w chmurze są usunięte. Postacie na tym urządzeniu zostały.";

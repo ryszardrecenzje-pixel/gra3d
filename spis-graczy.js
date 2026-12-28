@@ -1,21 +1,16 @@
 // Spis graczy: kto grał po zalogowaniu. Ogląda go tylko autor gry, w oknie „Gracze”.
 // Firestore: spis/{uid} (imie, klasa, poziom, dni, od). Ostatnia gra to czas serwera (updateTime), a od to data założenia konta.
 // Kto jest autorem, mówi dokument autorzy/{uid}, dodawany ręcznie w konsoli Firebase. Dostępu pilnują reguły, a nie ta strona.
-// Nie zapisujemy tu adresu e-mail ani nazwy z konta Google. Zanim wyślemy pierwszy wpis, gracz widzi informację (konto.oSpisie).
+// Nie zapisujemy tu adresu e-mail ani nazwy z konta Google. Gracz czyta o spisie w panelu logowania (trescChmury).
 
 const SPIS = { coIle: 600000, strona: 300, stron: 10, swiezy: 60000 };
 let mojWpisSpisu = null, ostatniSpis = 0, autorGry = { uid: null, tak: false }, wgranySpis = null, porzadekSpisu = "ostatnio";
 const tenSamDzien = (x, y) => new Date(x).toDateString() === new Date(y).toDateString();
 
-async function powiadomOSpisie() {
-  if (konto.oSpisie || wGrze) return;
-  await zapytaj("Co widzi autor gry", ["Gdy grasz po zalogowaniu, autor gry widzi w spisie graczy: imię, klasę i poziom twojej postaci, datę założenia konta, ostatnią grę i liczbę dni z grą.", "Inni gracze tego spisu nie widzą. Twój wpis usuwa przycisk „Usuń konto”."], [["Rozumiem", "tak"]]);
-  konto.oSpisie = true; zapiszKonto();
-}
 // Najwyżej raz na 10 minut gry.
 async function wyslijSpis() {
   const p = odlozonaPostac || postac, uid = chmura.gracz?.uid;
-  if (!uid || !wGrze || !p || !konto.oSpisie || chmura.wstrzymana || pamiecChmury.uid !== uid || Date.now() - ostatniSpis < SPIS.coIle) return;
+  if (!uid || !wGrze || !p || chmura.wstrzymana || pamiecChmury.uid !== uid || Date.now() - ostatniSpis < SPIS.coIle) return;
   ostatniSpis = Date.now();
   const adres = "spis/" + uid;
   if (mojWpisSpisu?.uid !== uid) {
