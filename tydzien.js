@@ -17,9 +17,10 @@ const ZASADY_TYGODNIA = {
   zapal: { ikona: "⚡", nazwa: "Nadmiar sił", opis: "Energia +60", wplyw: { energia: 60 } },
 };
 STROJE.tygodniowa = { dzial: "plaszcz", nazwa: "Siedmiu dni", kolor: "#3f8f9a", tydzien: true };
-const zasadaTygodnia = (id) => Boolean(wyprawa?.tydzien?.zasady.includes(id));
-const mnoznikTygodnia = (pole) => (wyprawa?.tydzien?.zasady || []).reduce((s, id) => s * (ZASADY_TYGODNIA[id][pole] || 1), 1);
-ZRODLA_PREMII.push((dodaj) => { for (const id of wyprawa?.tydzien?.zasady || []) if (ZASADY_TYGODNIA[id].wplyw) dodaj(ZASADY_TYGODNIA[id].wplyw); });
+const odmienioneZasady = () => wyprawa?.tydzien || wyprawa?.wieza || null; // Wieża Mistrzów korzysta z części tych samych zasad
+const zasadaTygodnia = (id) => Boolean(odmienioneZasady()?.zasady.includes(id));
+const mnoznikTygodnia = (pole) => (odmienioneZasady()?.zasady || []).reduce((s, id) => s * (ZASADY_TYGODNIA[id]?.[pole] || 1), 1);
+ZRODLA_PREMII.push((dodaj) => { for (const id of odmienioneZasady()?.zasady || []) if (ZASADY_TYGODNIA[id]?.wplyw) dodaj(ZASADY_TYGODNIA[id].wplyw); });
 
 function planTygodnia(id = tydzienDaty()) { return zZiarnem("loch tygodnia " + id, () => {
   const wez = (zla, ile) => { const l = Object.keys(ZASADY_TYGODNIA).filter((x) => Boolean(ZASADY_TYGODNIA[x].zla) === zla), w = []; while (w.length < ile) w.push(...l.splice(Math.floor(Math.random() * l.length), 1)); return w; };
@@ -35,9 +36,9 @@ function ruszNaTydzien() {
   oglos("🌀 Loch tygodnia", zasady.map((x) => `${ZASADY_TYGODNIA[x].ikona} ${ZASADY_TYGODNIA[x].nazwa}`).join("  "));
 }
 function ruszTydzien(dt) {
-  const t = wyprawa.tydzien;
+  const t = odmienioneZasady();
   if (!t || wyprawa.stan !== "walka" || bohater.martwy) return;
-  t.czas += dt;
+  if (wyprawa.tydzien) t.czas += dt;
   if (!zasadaTygodnia("burza") || (t.piorun = (t.piorun ?? 4) - dt) > 0) return;
   t.piorun = 4.5;
   const w = { nazwa: "Piorun", sila: liczbyWroga(mieszkancy(wyprawa.loch)[1], t.poziom, "sredni", 1).atak, wsciekly: 1, martwy: 1, x: bohater.x, z: bohater.z };

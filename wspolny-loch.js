@@ -5,7 +5,7 @@
 // Nowy rodzaj ciosu wroga idzie przez ostrzez, pociskWroga albo polozPole, wtedy goście zobaczą go sami. Nowy tryb wyprawy dopisz do NIE_WSPOLNE.
 
 const LOCH_WSPOLNY = { zycieZaOsobe: 0.4, zycieBossa: 0.8, atakZaOsobe: 0.1, sale: 2, arena: 2.5, podnoszenie: 3, zasieg: 2.6, poPodniesieniu: 0.4, czekaPortal: 4, poPorazce: 2.5, ponadPoziom: 5, coCiosy: 160, ulga: 0.88 };
-const NIE_WSPOLNE = ["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "krater", "tydzien"];
+const NIE_WSPOLNE = ["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "krater", "tydzien", "wieza"];
 let zdarzeniaLochu = [], nrPietra = 0, nrWroga = 0, nrOstrzezenia = 0, zSieci = false, zegarCiosow = 0, kolejnyWrog = 0, bylemGosciem = false, prowadzilem = false;
 
 // Siła wrogów wybrana przez gospodarza. Po każdej wspólnej porażce wrogowie słabną o `ulga`, najwyżej trzy razy w jednym lochu.

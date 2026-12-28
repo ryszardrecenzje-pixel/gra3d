@@ -9,7 +9,7 @@ const NPC = {
   budowniczy: { nazwa: "Budowniczy Gniewko", rola: "Obóz i Nowa gra plus", kat: 2.98, wyglad: ["czlowiek", { szer: 6, wlosy: "#3a2a20", broda: "#3a2a20", tunika: "#c9a040", brzuch: "#6a4a2a", bron: "topor" }], otworz: () => { pewnyObieg = false; rozmowaOboz(); } },
   wrozbita: { nazwa: "Wróżbita Ziemowit", rola: "Otchłań, tytani, wyzwanie dnia", kat: 3.96, wyglad: ["czlowiek", { szer: 4.8, szata: true, wlosy: "#d8d4e4", broda: "#d8d4e4", tunika: "#3a2a5a", obszycie: "#b070ff", glowa: "kaptur", czapka: "#2a1f44", magia: "#b070ff", bron: "laskaMroku", druga: "orb" }], otworz: () => rozmowaWrozbita() },
   tropicielka: { nazwa: "Tropicielka Sawa", rola: "Zlecenia", kat: 3.5, wyglad: ["czlowiek", { kobieta: true, szer: 4.6, wlosy: "#8d2230", tunika: "#4a6a3a", plaszcz: "#2f4a2a", bron: "luk", druga: "kolczan" }], otworz: () => rozmowaTropicielka() },
-  mistrz: { nazwa: "Mistrz Ciszko", rola: "Zmiana rozwoju", kat: 4.45, wyglad: ["czlowiek", { szer: 4.8, szata: true, wlosy: "#e8e2f0", broda: "#f4f0ff", dlugaBroda: true, tunika: "#4a4fa0", obszycie: "#f0c04a", glowa: "kapelusz", czapka: "#3d3a8a", bron: "kostur" }], otworz: () => rozmowaMistrz() },
+  mistrz: { nazwa: "Mistrz Ciszko", rola: "Zmiana rozwoju i Wieża", kat: 4.45, wyglad: ["czlowiek", { szer: 4.8, szata: true, wlosy: "#e8e2f0", broda: "#f4f0ff", dlugaBroda: true, tunika: "#4a4fa0", obszycie: "#f0c04a", glowa: "kapelusz", czapka: "#3d3a8a", bron: "kostur" }], otworz: () => rozmowaMistrz() },
   przewoznik: { nazwa: "Przewoźnik Milan", rola: "Podróże", kat: 5.4, wyglad: ["czlowiek", { szer: 5.2, tunika: "#33465a", plaszcz: "#26314d", glowa: "kaptur", czapka: "#26314d", bron: "kij", druga: "lampion", magia: "#8fdcff" }], otworz: () => rozmowaPrzewoznik() },
 };
 
@@ -38,7 +38,7 @@ function ruszNpc(dt) {
     g.visible = odleglosc(n, bohater) < 50;
     if (g.visible) ruszModel(n.model, { t: czasGry, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
   }
-  ruszMieszkancow(dt);
+  ruszMieszkancow(dt); ruszRywala();
 }
 
 // To, z czym można teraz wejść w interakcję klawiszem E.
@@ -53,7 +53,7 @@ function rzeczObok() {
   if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni" && odleglosc(x, bohater) < 11)) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
-  const q = swieta1 || oblezenieObok() || szlakObok() || pomnikObok() || zagadkaObok() || zdarzenieObok() || sekretObok() || domObok() || plonObok();
+  const q = swieta1 || oblezenieObok() || rywalObok() || szlakObok() || pomnikObok() || zagadkaObok() || zdarzenieObok() || sekretObok() || domObok() || plonObok();
   if (q) return q;
   const s = skrzyniaObok(), { ukryta } = miejsce.mgla?.plan || {};
   if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };
@@ -98,7 +98,7 @@ function rozmowaMistrz() {
   const cena = Math.round(postac.poziom * postac.poziom * 3 * drozyzna());
   const przycisk = (tekst, zrob) => [`${tekst} · ${liczba(cena)} zł`, () => { if (postac.zloto < cena) return dziennik("Za mało złota.", "#ff9a8a"); postac.zloto -= cena; zrob(); zapiszGre(); zagrajDzwiek("awans"); rozmowaMistrz(); }];
   pokazRozmowe("Mistrz Ciszko", ["„Każdą drogę można przejść od nowa. Statystyki i umiejętności cofam osobno, więc jedno nie rusza drugiego.”", el("p", `Wolne punkty: statystyki ${postac.punkty}, umiejętności ${postac.punktyUmiejetnosci}. Reset statystyk oddaje też talenty.`)],
-    [przycisk("Cofnij statystyki", statystykiOdNowa), przycisk("Cofnij umiejętności", () => { umiejetnosciOdNowa(); odswiezPasek(); })]);
+    [[`🗼 Wieża Mistrzów (${sumaGwiazdek()} ⭐)`, rozmowaWieza], przycisk("Cofnij statystyki", statystykiOdNowa), przycisk("Cofnij umiejętności", () => { umiejetnosciOdNowa(); odswiezPasek(); })]);
 }
 
 function rozmowaPrzewoznik() {

@@ -30,6 +30,10 @@ small { color: var(--cichy); display: block; }
 .klasa strong { font-size: 18px; } .klasa em { color: #8fe08a; font-style: normal; font-size: 13px; }
 .klasa.premium { border-color: #a07ae0; } .klasa.premium strong { color: #d0b0ff; } .klasa:disabled em { color: var(--zloty); }
 #pasek .miejsce.splot { border-color: #ffe08a; box-shadow: 0 0 0 2px #ffe08a, 0 0 14px #ffc84a; }
+.pietra { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
+.pietra button { display: grid; justify-items: center; padding: 6px 2px; min-width: 0; }
+.pietra small { color: #ffd86a; letter-spacing: 1px; }
+.gwiazdki { font-size: 2.2rem; text-align: center; letter-spacing: 8px; }
 .klasa.ryzyko { border-color: #8a5a2a; background: #2a2418e8; } .klasa.ryzyko strong { color: #c8e07a; } .klasa.ryzyko small { color: #e0b890; }
 .klasa:disabled { opacity: 0.85; }
 .usun { font-size: 13px; padding: 3px 9px; background: #17131fb0; color: var(--cichy); }

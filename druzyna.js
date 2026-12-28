@@ -49,7 +49,7 @@ function silaTowarzysza(id) {
   return silaZKoszar() * (1 + (t.poziom - 1) * DRUZYNA.wzrostSily) * (1 + zeSprzetu) * (postac.druzyna.length > 1 ? DRUZYNA.silaWeDwoje : 1);
 }
 // Pole towarzysza (atak, leczenie…) razem z rozwojem.
-const cechaTowarzysza = (id, cecha) => Object.entries(TOWARZYSZE[id].rozwoj).reduce((s, [u, x]) => s + (x.cecha?.[cecha] || 0) * (postac.towarzysze[id].rozwoj[u] || 0), TOWARZYSZE[id][cecha] || 0);
+const cechaTowarzysza = (id, cecha) => Object.entries(TOWARZYSZE[id].rozwoj).reduce((s, [u, x]) => s + (x.cecha?.[cecha] || 0) * (postac.towarzysze[id].rozwoj[u] || 0), (TOWARZYSZE[id][cecha] || 0) + (wyborTowarzysza(id)?.cecha?.[cecha] || 0));
 ZRODLA_PREMII.push((dodaj) => { for (const id of postac.druzyna) for (const [u, x] of Object.entries(TOWARZYSZE[id].rozwoj)) if (x.premie) dodaj(x.premie, postac.towarzysze[id].rozwoj[u] || 0); });
 
 function przelaczTowarzysza(id) {
@@ -98,7 +98,7 @@ let druzyna = []; // modele towarzyszy, ustawiane razem z bohaterem
 function ustawDruzyne() {
   for (const s of druzyna) scena.remove(s.model.grupa);
   druzyna = postac.druzyna.map((id, i) => {
-    const bok = (i ? -1 : 1) * 1.6, x = bohater.x + Math.cos(bohater.kat) * bok, z = bohater.z - Math.sin(bohater.kat) * bok, model = zbudujModel("t-" + id, WYGLADY[id], id === "duszek" ? 0.8 : 1);
+    const bok = (i ? -1 : 1) * 1.6, x = bohater.x + Math.cos(bohater.kat) * bok, z = bohater.z - Math.sin(bohater.kat) * bok, model = id === "rywal" ? modelBohatera(postac.rywal, 1) : zbudujModel("t-" + id, WYGLADY[id], id === "duszek" ? 0.8 : 1);
     scena.add(model.grupa);
     return { id, bok, x, z, y: miejsce.wysokosc(x, z), r: 0.4, kat: bohater.kat, atak: -1, ktory: 0, idzie: 0, przerwa: i * 0.5, leczenieOd: 3, blysk: 0, model };
   });
@@ -126,6 +126,7 @@ function rozmowaKarczma() {
   if (odmieniec()) return karczmaOdmienca();
   const cena = Math.round((15 + postac.poziom * 5) * mnoznikCen()), kafle = el("div", "", "kafle");
   for (const [id, t] of Object.entries(TOWARZYSZE)) {
+    if (t.ukryty?.()) continue;
     const ja = postac.towarzysze[id], idzie = postac.druzyna.includes(id), pasuje = pasujeReputacja(t), po = () => { poDruzynie(); rozmowaKarczma(); };
     const k = el("div", "", "kafel" + (idzie ? " mam" : ""), [el("strong", t.nazwa + (ja ? `, poziom ${ja.poziom}` : "")), el("small", t.opis), t.warunek ? el("small", `Reputacja: ${t.warunek > 0 ? `co najmniej ${t.warunek}` : `najwyżej −${-t.warunek}`}`, pasuje ? "stac" : "brak") : null]);
     if (!ja) k.append(el("div", "", "rzad", [guzik(`Najmij · ${cenaTowarzysza(id)} zł`, () => { najmij(id); rozmowaKarczma(); }, postac.zloto < cenaTowarzysza(id) || !pasuje)]));
@@ -137,6 +138,7 @@ function rozmowaKarczma() {
         ...MIEJSCA_TOWARZYSZA.map((m) => el("small", `${MIEJSCA[m]}: ${ja.sprzet[m] ? `${tytulPrzedmiotu(ja.sprzet[m])} (+${procent(mocSprzetu(ja.sprzet[m]))})` : "brak"}`)),
         el("div", "", "rzad", [guzik(idzie ? "Zostań" : "Chodź ze mną", () => { przelaczTowarzysza(id); rozmowaKarczma(); }, !idzie && !pasuje), ...MIEJSCA_TOWARZYSZA.map((m) => (najlepszaBizuteria(id, m) ? guzik(`Daj lepszy ${m === "pierscien" ? "pierścień" : "amulet"}`, () => { dajBizuterie(id, m); po(); }) : null)), Object.keys(ja.rozwoj).length ? guzik("Cofnij rozwój", () => { ja.rozwoj = {}; po(); }) : null].filter(Boolean))].filter(Boolean));
     }
+    if (ja) k.append(...kafelWatku(id));
     kafle.append(k);
   }
   pokazRozmowe("Karczmarka Jagna", ["„Gorąca zupa i ktoś do towarzystwa. Więcej do szczęścia nie trzeba.”", el("p", `${stopienReputacji().ikona} ${odmien(stopienReputacji().nazwa)}, reputacja ${zeZnakiem(postac.reputacja)}. Masz ${liczba(postac.zloto)} zł.`), el("h3", `Towarzysze (naraz: ${miejscaWDruzynie()})`), miejscaWDruzynie() < 2 ? el("p", `Drugiego zabierzesz po ukończeniu lochu „${LOCHY[DRUZYNA.drugieMiejsce].nazwa}”.`, "ciche") : null, kafle],

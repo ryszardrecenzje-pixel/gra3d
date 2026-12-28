@@ -176,6 +176,7 @@ function nazwaMiejsca() {
   if (wyprawa?.jaskinia) return "Ukryta jaskinia";
   if (wyprawa?.krater) return "Piwnica pod kraterem";
   if (wyprawa?.tydzien) return `Loch tygodnia ${wyprawa.tydzien.zasady.map((id) => ZASADY_TYGODNIA[id].ikona).join("")}: piętro ${wyprawa.komnata + 1} z ${ileKomnat()}`;
+  if (wyprawa?.wieza) return `🗼 Wieża, piętro ${wyprawa.wieza.nr} ${wyprawa.wieza.zasady.map((id) => opisZasady(id).ikona).join("")} ${Math.round(wyprawa.wieza.czas)} s`;
   if (wyprawa?.rajd) return `🐉 Rajd, ${LOCHY[wyprawa.loch].nazwa}: piętro ${wyprawa.komnata + 1} z ${RAJD.komnaty}`;
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;
   if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `piętro ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
@@ -260,7 +261,7 @@ function odswiezZadania() {
   }
   const q = postac.zlecenie;
   if (q && !odlozonaPostac) lista.push(el("strong", "Zlecenie Sawy"), el("span", q.ile >= q.cel.ile ? "Gotowe! Odbierz nagrodę" : `${nazwaCelu(q.cel)}: ${q.ile} / ${q.cel.ile}${q.zostalo ? ` · ${Math.ceil(q.zostalo)} s` : ""}`, q.ile >= q.cel.ile ? "gotowe" : ""));
-  if (!odlozonaPostac) for (const id of Object.keys(postac.watki)) if (watekPrzyjety(id)) { const e = etapWatku(id); lista.push(el("strong", WATKI[id].nazwa)); if (watekGotowy(id)) lista.push(el("span", `Wróć: ${NPC[id].nazwa}`, "gotowe")); else e.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.watki[id].ile[i] || 0} / ${c2.ile}${krainaLochu(c2.co) !== postac.kraina ? ` (${MIASTA[krainaLochu(c2.co)]})` : ""}`))); }
+  if (!odlozonaPostac) for (const id of Object.keys(postac.watki)) if (watekPrzyjety(id)) { const e = etapWatku(id); lista.push(el("strong", WATKI[id].nazwa)); if (watekGotowy(id)) lista.push(el("span", `Wróć: ${dajacyWatek(id).nazwa}`, "gotowe")); else e.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.watki[id].ile[i] || 0} / ${c2.ile}${krainaLochu(c2.co) !== postac.kraina ? ` (${MIASTA[krainaLochu(c2.co)]})` : ""}`))); }
   if (postac.frakcja && !odlozonaPostac && !wyprawa?.krater) { const f = mojaFrakcja(), gotowe = zadanieFrakcjiGotowe(); lista.push(el("strong", `${f.ikona} ${f.nazwa}`), el("span", gotowe ? `Gotowe! Wróć: ${f.kto}` : `${ZADANIA_FRAKCJI[rodzajZadaniaFrakcji()].opis}: ${postac.frakcja.ile} / ${celFrakcji()}`, gotowe ? "gotowe" : "")); }
   element("sledzone").replaceChildren(...lista);
 }
@@ -542,7 +543,7 @@ function pokazPorazke(kto, strata) {
   if (ostatecznaSmierc(kto)) return;
   setTimeout(() => {
     pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, el("p", `Wskazówka: patrz na czerwone pola i używaj przewrotu (${nazwaKlawisza("ShiftLeft")}). Miksturę pijesz klawiszem ${nazwaKlawisza("KeyR")}.`, "ciche")], []);
-    const punkt = postac.trwa && !wyprawa?.wyzwanie ? guzik(postac.trwa.krater ? "Spróbuj jeszcze raz" : `Wstań przy strażniku, komnata ${postac.trwa.komnata + 1} · ${liczba(postac.trwa.oplata)} zł`, wrocDoWyprawy, false, "glowny") : "";
+    const w9 = wyprawa?.wieza, punkt = w9 ? guzik("Spróbuj jeszcze raz", () => { okno = null; element("zaslona").hidden = true; scena.remove(bohater.model.grupa); bohater = null; ruszNaWieze(w9.nr); }, false, "glowny") : postac.trwa && !wyprawa?.wyzwanie ? guzik(postac.trwa.krater ? "Spróbuj jeszcze raz" : `Wstań przy strażniku, komnata ${postac.trwa.komnata + 1} · ${liczba(postac.trwa.oplata)} zł`, wrocDoWyprawy, false, "glowny") : "";
     element("okno-akcje").replaceChildren(punkt, guzik("Wstań w mieście", () => { const k = miejsce.kraina; okno = null; element("zaslona").hidden = true; if (wyprawa?.wyzwanie) return zakonczWyzwanie(); bohater = (scena.remove(bohater.model.grupa), null); wyprawa = null; wejdzDoKrainy(k || postac.kraina); }, false, "glowny"));
   }, 1100);
 }

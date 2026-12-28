@@ -15,7 +15,7 @@ function przelaczAutomat() {
   if (automat) { automat = false; return dziennik("Walka automatyczna wyłączona", kolor); }
   if (!autoAtak) { autoAtak = true; return dziennik(`🎯 Automatyczny atak: stań, a bohater sam bije najbliższego wroga (${nazwaKlawisza("KeyG")})`, kolor); }
   autoAtak = false;
-  if (mamPelnyAutomat()) { automat = true; return dziennik("🤖 Automatyczna gra: bohater sam chodzi i walczy", kolor); }
+  if (mamPelnyAutomat() && !wyprawa?.wieza) { automat = true; return dziennik("🤖 Automatyczna gra: bohater sam chodzi i walczy", kolor); }
   dziennik(`Walka automatyczna wyłączona. Automatyczna gra otworzy się po ${PELNY_AUTOMAT} różnych lochach (masz ${rozneLochy()}).`, kolor);
 }
 

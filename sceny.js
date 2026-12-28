@@ -7,10 +7,11 @@ BUDOWY.iskra = () => [["korpus", "", [0, 0.5, 0], (b2, s) => {
 }]];
 const OSOBY_SCEN = {
   Iskra: ["iskra", {}], "Sołtys Bogna": "soltys", "Przewoźnik Milan": "przewoznik", "Kowal Dobromir": "kowal", "Zielarka Mira": "zielarka", "Kupiec Jarema": "kupiec", "Karczmarka Jagna": "karczmarka", "Tropicielka Sawa": "tropicielka", "Budowniczy Gniewko": "budowniczy", "Wróżbita Ziemowit": "wrozbita",
-  "Ocalona dziewczynka": ["czlowiek", { kobieta: true, szer: 4.6, szata: true, wlosy: "#a8703c", warkocz: true, tunika: "#8a4a5a", glowaR: 7 }], "Ten, który opowiada": () => WYGLADY.opowiadacz, Astra: () => WYGLADY.krolowaGwiazd, "Księga": () => WYGLADY.ksiazka,
+  "Ocalona dziewczynka": ["czlowiek", { kobieta: true, szer: 4.6, szata: true, wlosy: "#a8703c", warkocz: true, tunika: "#8a4a5a", glowaR: 7 }], "Ten, który opowiada": () => WYGLADY.opowiadacz, Astra: () => WYGLADY.krolowaGwiazd, "Księga": () => WYGLADY.ksiazka, Wilk: () => WYGLADY.wilk, Giermek: () => WYGLADY.giermek, Duszek: () => WYGLADY.duszek, Paladynka: () => WYGLADY.paladynka, "Łotrzyca": () => WYGLADY.lotrzyca,
 };
 const wygladOsoby = (kto) => {
   const o = OSOBY_SCEN[kto];
+  if (postac?.rywal?.imie === kto) return wygladBohatera(postac.rywal);
   if (o) return typeof o === "string" ? NPC[o].wyglad : typeof o === "function" ? o() : o;
   const id = Object.keys(PRZECIWNICY).find((x) => PRZECIWNICY[x].nazwa === kto);
   return id ? WYGLADY[id] : null;

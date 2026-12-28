@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 53;
+const WERSJA = 54;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -237,7 +237,7 @@ function krokGry(dt) {
   ruszNpc(dt);
   if (!bohater || okno) return;
   ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujSezonu(); pilnujZnajomych(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujRywala(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujSezonu(); pilnujZnajomych(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);

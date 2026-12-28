@@ -17,7 +17,8 @@ const STROJE = {
 };
 const maStroj = (id) => Boolean(konto.stroje?.[id] || STROJE[id].osiagniecie && konto.osiagniecia[STROJE[id].osiagniecie]);
 const cenaStroju = (id) => Math.round(STROJE[id].cena * (4 + postac.poziom));
-function skadStroj({ cena, osiagniecie, sezon, boss, powrot, ranking, tydzien, frakcja, gildia, rajd, swieto: s1, jednoZycie, oblezenie }) {
+function skadStroj({ cena, osiagniecie, sezon, boss, powrot, ranking, tydzien, frakcja, gildia, rajd, swieto: s1, jednoZycie, oblezenie, wieza }) {
+  if (wieza) return `Przejdź ${wieza}. piętro Wieży Mistrzów`;
   if (jednoZycie) return `Zdobądź ${jednoZycie}. poziom postacią z jednym życiem`;
   if (oblezenie) return "Odeprzyj oblężenie miasta albo osady";
   if (s1) return `${SWIETA[s1].nazwa}: odbierz upominek w mieście przez 3 dni`;

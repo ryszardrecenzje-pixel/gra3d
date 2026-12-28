@@ -12,6 +12,7 @@ const RODZAJE_KOMNAT = {
 const losKomnaty = (sol = 0) => losowanie(wyprawa.ziarno * 7 + wyprawa.komnata * 131 + sol);
 // Rodzaj komnaty: wybrany portalem albo wylosowany z ziarna wyprawy.
 function rodzajKomnaty(t) {
+  if (wyprawa.wieza) return PIETRA_WIEZY[wyprawa.wieza.nr - 1][5] || "walka";
   if (t.boss || t.elita || wyprawa.tajny) return "walka";
   if (wyprawa.wspolny) return !wyprawa.komnata || t.skrzynia ? "walka" : ["walka", "pulapki", "fale"][Math.floor(losKomnaty(5)() * 3)]; // reszta rodzajów działa tylko dla jednej osoby
   if (wyprawa.wybrana) return wyprawa.wybrana;
@@ -20,6 +21,7 @@ function rodzajKomnaty(t) {
   return ["pulapki", "obrona", "fale", "runy"][Math.floor((l - 0.4) / 0.6 * 4)];
 }
 function wybierzUklad(t) {
+  if (wyprawa.wieza) return PIETRA_WIEZY[wyprawa.wieza.nr - 1][1];
   if (t.boss) return dodatkowi() ? { ...UKLADY.arena, odc: [[0, 0, 0, 0, 22 + dodatkowi() * LOCH_WSPOLNY.arena]] } : "arena";
   if (wyprawa.krater) return wyprawa.komnata ? "arena" : "korytarz";
   const los = losKomnaty(1);

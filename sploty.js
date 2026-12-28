@@ -55,6 +55,7 @@ function wykonajSplot(id, w) {
   if (id === "posag") { w.kamien = false; w.ogluszony = Math.min(w.ogluszony, 0.5); }
   napisNad(b2, `${s.ikona} ${s.nazwa}!`, "#ffe9a0", 20);
   rozprysnij(x, y + 1, z, s.styl, 34, 8); pierscien(x, z, s.wybuch || s.chmura ? 4 : 2.4, s.styl, 0.5); wstrzasnij(0.25); zagrajDzwiek("krytyk");
+  for (const n of wrogowWokol(x, z, 4)) if (zasadaWiezy("sploty")) pokazOdsloniecie(n);
   if (s.stop) for (const n of wrogowWokol(x, z, 3.5)) if (n.rodzaj !== "odlamek" && !(n.odporny > 0)) { n.ogluszony = s.stop * (n.rodzaj === "boss" ? 0.5 : 1); n.odporny = n.ogluszony + 5; przerwijZamach(n); }
   if (s.kruchosc) { w.kruchosc = Math.max(w.kruchosc, 5); w.kruchoscIle = Math.max(w.kruchoscIle || 0, s.kruchosc); }
   if (s.rana) rana(w, s.rana);

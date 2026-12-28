@@ -34,6 +34,7 @@ const wBezpiecznym = () => wWnetrzu() || miejsce.rodzaj === "kraina" && (Math.hy
 
 function przewrot(dx, dz) {
   const b2 = bohater;
+  if (zasadaWiezy("bezUniku")) return napisNad(b2, "Za ciężkie buty", "#c8c4d8", 14), false;
   if (b2.martwy || b2.przewrot >= 0 || b2.przewrotOd > 0 || b2.energia < RUCH.energiaPrzewrotu) return false;
   if (dx || dz) b2.kat = Math.atan2(dx, dz);
   b2.przewrot = 0; b2.atak = -1; b2.energia -= RUCH.energiaPrzewrotu;
@@ -79,7 +80,7 @@ function atakuj() {
   b2.rodzaj = daleko ? (k.strzala ? "strzal" : "czar") : "ciecie";
   poCzasie(k.tempo * RUCH.krokiAtaku, () => {
     if (b2 !== bohater || b2.martwy || b2.przewrot >= 0) return;
-    const ile = silaAtaku() * k.tempo;
+    const ile = zasadaWiezy("stepione") ? 0 : silaAtaku() * k.tempo;
     mocZwyklego(ile);
     if (daleko) {
       wystrzel({ cel: w, ile, styl: k.strzala ? "strzala" : "atak", kolor: k.pocisk, strzala: k.strzala });
@@ -113,6 +114,7 @@ function wystrzel({ cel: w, ile, styl, kolor, strzala, cios = null, r = 0.16, ka
 function blokadaCiosu(cios) {
   if (!cios) return "Puste miejsce";
   if (bohater.martwy) return "";
+  if (zasadaWiezy("zwykle")) return "Tu działają tylko zwykłe ataki";
   if (bohater.uciszony > 0) return "Cisza odbiera ci głos";
   if (bohater.odnowienia[cios.id] > 0) return "Jeszcze się odnawia";
   if (bohater.energia < cios.energia && !zaKrew(cios)) return "Za mało energii";
@@ -249,6 +251,7 @@ function zadaj(w, ile, cios) {
   bohater.wWalce = 5;
   rozzlosc(w, bohater);
   if (w.cel?.osoba && !(w.sciagniety > czasGry) && Math.random() < (wyprawa ? 0.12 : 0.4)) w.cel = bohater;
+  if (cios && zasadaWiezy("sploty") && !(w.odslonietyDo > czasGry) && !znaSplot()) pokazOdsloniecie(w);
   if (cios && graWspolnie() && ROLA_KLASY[postac.klasa] === "mistyk") { w.kruchosc = Math.max(w.kruchosc, 4); w.kruchoscIle = Math.max(w.kruchoscIle || 0, 0.12); }
   if (w.cel?.obiekt) w.cel = bohater;
   if (Math.random() > szansaTrafienia()) { napisNad(w, "pudło", "#c8c4d8", 14); return; }
@@ -276,7 +279,7 @@ function zadaj(w, ile, cios) {
 }
 function zran(w, d, kolor = "#ffffff", duze = false) {
   if (w.martwy) return;
-  if (oslonietyRajdem(w)) return void (czasGry - (w.odbil ?? -9) > 0.5 && (w.odbil = czasGry, napisNad(w, "osłona", "#ffe08a", 16)));
+  if (oslonietyRajdem(w) || oslonietyWieza(w)) return void (czasGry - (w.odbil ?? -9) > 0.5 && (w.odbil = czasGry, napisNad(w, "osłona", "#ffe08a", 16)));
   w.blysk = 0.09;
   napisNad(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
@@ -315,7 +318,8 @@ function zranBohatera(ile, w, opis = "") {
     return;
   }
   let d = ile * (0.9 + Math.random() * 0.2) * (1 - pancerz()) * (w?.trucizna > 0 ? 1 - Math.min(0.5, premia("oslabienie")) : 1) * oslonaBestii();
-  if (b2.tarcza > 0) { const s = Math.min(b2.tarcza, d); b2.tarcza -= s; d -= s; }
+  if (zasadaWiezy("trzy") && w) d = maksZycie() * 0.34;
+  else if (b2.tarcza > 0) { const s = Math.min(b2.tarcza, d); b2.tarcza -= s; d -= s; }
   if (w && !w.martwy && premia("kolce") > 0) zran(w, d * premia("kolce") + 1, "#d8a0ff");
   if (d < 1) return;
   b2.zycie -= d; b2.blysk = 0.1; policz("otrzymane", d);

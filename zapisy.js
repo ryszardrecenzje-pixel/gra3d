@@ -36,7 +36,7 @@ function usunZapis(id, m) { localStorage.removeItem(kluczZapisu(id, m)); localSt
 
 // postac.trwa: tyle z wyprawy, ile trzeba, żeby do niej wrócić. punkt: komnata za ostatnim pokonanym strażnikiem.
 function zapamietajWyprawe() {
-  if (wyprawa.wyzwanie) return;
+  if (wyprawa.wyzwanie || wyprawa.wieza || wyprawa.spotkanieRywala) return;
   if (wyprawa.gosc) { postac.trwa = null; return zapiszGre(); } // do cudzej wyprawy nie da się wrócić po ponownym otwarciu gry
   const { stan, poczatek, wspolny, druzyna: osob, pietro: nr, ilu, schodzi, wszyscyLeza, przegrana, ...reszta } = wyprawa;
   postac.trwa = structuredClone(reszta);
@@ -46,6 +46,7 @@ const kosztPowrotu = () => Math.round(postac.zloto * 0.1);
 // Po porażce zostaje tylko droga od ostatniego strażnika. oplata: zapłata przy powrocie, także po ponownym otwarciu gry.
 function wyprawaPoPorazce() {
   if (wyprawa?.wyzwanie) return;
+  if (wyprawa?.spotkanieRywala) poSpotkaniu(false);
   postac.trwa = wyprawa?.krater ? { ...postac.trwa, oplata: 0 } : wyprawa?.punkt ? { ...postac.trwa, komnata: wyprawa.punkt, tajny: false, czekaTajny: false, oplata: kosztPowrotu() } : null;
   zapiszGre();
 }

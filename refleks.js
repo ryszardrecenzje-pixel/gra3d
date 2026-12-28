@@ -11,6 +11,7 @@ function zRefleksem(blok, w) {
   b2.energia = Math.min(maksEnergia(), b2.energia + REFLEKS.energia);
   if (!ustawienia.bezZwolnien) zwolnienie = REFLEKS.zwolnienie;
   postac.licznik.refleks = (postac.licznik.refleks || 0) + 1;
+  if (zasadaWiezy("refleks")) for (const n of wrogowie) if (!n.martwy) pokazOdsloniecie(n);
   napisNad(b2, blok ? "idealny blok!" : "idealny unik!", "#ffe08a", 23);
   pierscien(b2.x, b2.z, 3.2, blok ? "tarcza" : "swiatlo", 0.5); rozprysnij(b2.x, b2.y + 1, b2.z, "swiatlo", 16, 5); zagrajDzwiek("awans");
   if (blok && w && !w.martwy && odleglosc(w, b2) < w.r + 4) zran(w, silaAtaku(), "#ffe08a");

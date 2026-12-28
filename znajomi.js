@@ -45,6 +45,7 @@ function ubierzRywala(w) {
 }
 const kluczPojedynku = (r) => `${new Date().toISOString().slice(0, 10)}|${r.klasa}|${r.imie}`;
 function koniecPojedynku() {
+  if (wyprawa.spotkanieRywala) return poSpotkaniu(true);
   const r = wyprawa.pojedynek, klucz = kluczPojedynku(r), pierwszy = postac.ostatniPojedynek !== klucz;
   postac.licznik.pojedynki = (postac.licznik.pojedynki || 0) + 1;
   // Nagroda jest raz dziennie za rywala, żeby pojedynki nie zastąpiły przygody.

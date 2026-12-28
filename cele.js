@@ -158,6 +158,7 @@ function drogowskazy() {
   const r = (miejsce.cele || []).map((c1) => ({ x: c1.x, z: c1.z }));
   if (miejsce.wolanie) r.push(miejsce.wolanie);
   if (miejsce.oblezenie) r.push(miejsce.oblezenie);
+  if (miejsce.rywal) r.push(miejsce.rywal);
   if (cudzySzlak?.miejsce === miejsce) r.push(cudzySzlak);
   for (const [cele, ile] of trwajaceCele()) cele.forEach((c2, i) => {
     if ((ile[i] || 0) >= c2.ile) return;
@@ -176,6 +177,7 @@ function znakNpc(id) {
   if (id === "tropicielka" && postac.zlecenie?.ile >= postac.zlecenie?.cel.ile) return "?";
   if (id === "posel") return zadanieFrakcjiGotowe() ? "?" : !postac.frakcja && postac.poziom >= FRAKCJA.odPoziomu && !odtracony() && !postac.widziane.strony ? "!" : "";
   const watek = WATKI[id] && watekOtwarty(id) ? (watekGotowy(id) ? "?" : watekPrzyjety(id) ? "" : "!") : "";
+  if (!watek && id === "karczmarka") { const t = ktosZDruzynyCzeka(); if (t) return watekPrzyjety(t) ? "?" : "!"; }
   // Sawa ma zlecenie dla każdego, kto żadnego jeszcze nie wziął.
   return watek || (id === "tropicielka" && !postac.zlecenie?.rodzaj ? "!" : "");
 }
