@@ -52,6 +52,7 @@ const RADY = [
   // Dalej: gdy nie ma nic pilnego, zawsze jeden następny cel i to, co się za niego dostaje.
   [() => obecneZadanie() && zadanieGotowe(), () => "Zadanie gotowe: wróć po nagrodę (złoto, doświadczenie i sprzęt)", "mapa"],
   [() => obecneZadanie() && postac.poziom < 6, () => "Idź za gwiazdką na mapie (nagroda: doświadczenie i kolejne lochy)", "mapa"],
+  [() => postac.poziom >= WEEKEND.odPoziomu && chmura.gracz && poraWeekendu().trwa && probyWeekendu() > 0, () => "Boss weekendu u wróżbity (nagroda: wspólny wygląd za każdą odsłonę)", null],
   [() => postac.poziom >= TYDZIEN.odPoziomu && !wynikTygodnia().ukonczony, () => "Loch tygodnia u wróżbity (nagroda: legendarny przedmiot i peleryna)", null],
   [() => Boolean(trudniejszyLoch()), () => { const id = trudniejszyLoch(), r = ukonczoneRozmiary(id); return `${LOCHY[id].nazwa}, ${ROZMIARY[r].nazwa.toLowerCase()} (nagroda: punkty umiejętności, ${PUNKTY_ZA_ROZMIAR[r]})`; }, "mapa"],
   [() => obecneZadanie(), () => "Idź za gwiazdką na mapie (nagroda: doświadczenie i dalsza opowieść)", "mapa"],

@@ -334,7 +334,7 @@ function zranBohatera(ile, w, opis = "") {
   b2.zycie = 0; b2.martwy = 0.01; postac.licznik.smierci++; policz("smierci");
   wzmocnieniaPostaci = [];
   if (powalony()) return zagrajDzwiek("porazka");
-  const strata = Math.min(postac.doswiadczenie, Math.round(progPoziomu() * 0.04));
+  const strata = Math.min(postac.doswiadczenie, wyprawa?.weekend ? 0 : Math.round(progPoziomu() * 0.04));
   postac.doswiadczenie -= strata;
   zagrajDzwiek("porazka");
   wyprawaPoPorazce();

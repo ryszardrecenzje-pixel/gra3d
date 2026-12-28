@@ -112,9 +112,9 @@ function kafleWyzwania() {
 
 let dzialWrozbity = "otchlan";
 function rozmowaWrozbita() {
-  const dzialy = [["otchlan", "🕳️ Otchłań"], ["tytani", "👣 Tytani"], ["wyzwanie", "📅 Wyzwanie dnia"], ["tydzien", "🌀 Loch tygodnia"]], od = pierwszePietro();
+  const dzialy = [["otchlan", "🕳️ Otchłań"], ["tytani", "👣 Tytani"], ["wyzwanie", "📅 Wyzwanie dnia"], ["tydzien", "🌀 Loch tygodnia"], ["weekend", "🌘 Boss weekendu"]], od = pierwszePietro();
   const karty = el("div", "", "wybor", dzialy.map(([id, n]) => { const b2 = guzik(n, () => { dzialWrozbity = id; rozmowaWrozbita(); }); b2.setAttribute("aria-pressed", id === dzialWrozbity); return b2; }));
-  const tresc = dzialWrozbity === "tytani" ? kafleTytanow() : dzialWrozbity === "wyzwanie" ? kafleWyzwania() : dzialWrozbity === "tydzien" ? kafleTygodnia() : otchlanOtwarta()
+  const tresc = dzialWrozbity === "tytani" ? kafleTytanow() : dzialWrozbity === "wyzwanie" ? kafleWyzwania() : dzialWrozbity === "tydzien" ? kafleTygodnia() : dzialWrozbity === "weekend" ? kafleWeekendu() : otchlanOtwarta()
     ? [el("p", "Loch bez końca. Wrogowie rosną o 2 poziomy na każdym piętrze, co 5 pięter czeka boss, a po nim wybierasz utrudnienie."), el("p", `Twój rekord: piętro ${postac.rekordOtchlani}`, "nagroda"), el("div", "", "wybor", [guzik("Zejdź na 1. piętro", () => wejdzDoOtchlani(1), false, "glowny"), od > 1 ? guzik(`Zejdź od razu na ${od}. piętro`, () => wejdzDoOtchlani(od)) : null].filter(Boolean))]
     : [el("p", `🔒 Otchłań otworzy się po ukończeniu lochu „${LOCHY.twierdza.nazwa}”.`, "ostrzezenie")];
   pokazRozmowe("Wróżbita Ziemowit", ["„Widzę w kuli, że jeszcze ci mało.”", karty, ...tresc], [["🏆 Ranking tygodnia", () => otworzOkno("ranking")]]);

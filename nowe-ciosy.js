@@ -17,7 +17,7 @@ const NOWE_CIOSY = {
 };
 function trudnoscBossa(w) {
   if (w.swiatowy) return 1;
-  if (!wyprawa || wyprawa.krater || wyprawa.jaskinia || wyprawa.pojedynek || wyprawa.wyzwanie) return 0;
+  if (!wyprawa || wyprawa.krater || wyprawa.jaskinia || wyprawa.pojedynek || wyprawa.weekend || wyprawa.wyzwanie) return 0;
   return Math.min(3, (wyprawa.rajd || wyprawa.tytan ? 2 : wyprawa.otchlan ? 1 : wyprawa.rozmiar || 0) + (wyprawa.koszmar >= 5 ? 1 : 0));
 }
 function noweCiosy(w) { return (w.nowe ||= Object.keys(NOWE_CIOSY).map((id) => [Math.random(), id]).sort((x, y) => x[0] - y[0]).slice(0, trudnoscBossa(w)).map((x) => x[1])); }

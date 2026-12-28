@@ -23,7 +23,7 @@ function pilnujJednegoZycia() { if (postac.jednoZycie && !odlozonaPostac) for (c
 
 // Zwraca true, gdy to był koniec postaci.
 function ostatecznaSmierc(kto = "") {
-  if (!postac.jednoZycie || odlozonaPostac || wyprawa?.krater || wyprawa?.pojedynek) return false;
+  if (!postac.jednoZycie || odlozonaPostac || wyprawa?.krater || wyprawa?.pojedynek || wyprawa?.weekend) return false;
   if (postac.polegla) return true;
   const { imie, klasa: id, plec, poziom, licznik } = postac;
   postac.polegla = true; // od teraz zapiszGre jej nie zapisze

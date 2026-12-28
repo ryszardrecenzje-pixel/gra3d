@@ -290,3 +290,6 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #pochwal[hidden], #wynik-lochu:not([hidden]) ~ #pochwal, #pochwal:has(~ #wynik-lochu:not([hidden])) { display: none; }
 @media (max-width: 760px) and (orientation: portrait) { #pochwal { top: 178px; left: 60%; } }
 @media (max-height: 520px) and (orientation: landscape) { #pochwal { top: 8px; } }
+
+/* Wspólny pasek życia bossa weekendu */
+.weekend { display: grid; gap: 7px; padding: 11px 13px; margin: 10px 0; border: 1px solid var(--zloty); border-radius: 11px; } .weekend p { margin: 0; }

@@ -177,6 +177,7 @@ function nazwaMiejsca() {
   if (wyprawa?.jaskinia) return "Ukryta jaskinia";
   if (wyprawa?.krater) return "Piwnica pod kraterem";
   if (wyprawa?.tydzien) return `Loch tygodnia ${wyprawa.tydzien.zasady.map((id) => ZASADY_TYGODNIA[id].ikona).join("")}: piętro ${wyprawa.komnata + 1} z ${ileKomnat()}`;
+  if (wyprawa?.weekend) return `🌘 Boss weekendu: ${Math.max(0, Math.ceil(WEEKEND.limit - wyprawa.weekend.czas))} s, rany: ${wyprawa.weekend.rany}`;
   if (wyprawa?.wieza) return `🗼 Wieża, piętro ${wyprawa.wieza.nr} ${wyprawa.wieza.zasady.map((id) => opisZasady(id).ikona).join("")} ${Math.round(wyprawa.wieza.czas)} s`;
   if (wyprawa?.rajd) return `🐉 Rajd, ${LOCHY[wyprawa.loch].nazwa}: piętro ${wyprawa.komnata + 1} z ${RAJD.komnaty}`;
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;

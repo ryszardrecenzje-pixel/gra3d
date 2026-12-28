@@ -51,6 +51,44 @@ service cloud.firestore {
         && (resource == null || request.resource.data.punkty > resource.data.punkty);
     }
 
+    // Boss weekendu: wspólna suma ran i własny wpis każdego gracza, bez imion. Oba zmieniają się w jednym zapisie, o tyle samo.
+    match /weekendy/{tydzien} {
+      function start() {
+        let t = tydzien.split('-');
+        return timestamp.date(int(t[0]), int(t[1]), int(t[2])) + duration.value(112, 'h');
+      }
+      // Od piątku 16:00 do niedzieli 22:00 czasu UTC, z godziną na spóźnione zapisy.
+      function otwarte() {
+        return tydzien.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && (start() - duration.value(112, 'h')).dayOfWeek() == 1
+          && request.time >= start() && request.time < start() + duration.value(55, 'h');
+      }
+      function moje() { return /databases/$(database)/documents/weekendy/$(tydzien)/rany/$(request.auth.uid); }
+      function przybylo() { return getAfter(moje()).data.punkty - (exists(moje()) ? get(moje()).data.punkty : 0); }
+      function dobraSuma(w) {
+        return w.keys().hasOnly(['suma', 'osob']) && w.keys().hasAll(['suma', 'osob']) && w.suma is int && w.osob is int && przybylo() > 0;
+      }
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && otwarte() && dobraSuma(request.resource.data)
+        && request.resource.data.suma == przybylo() && request.resource.data.osob == 1;
+      allow update: if request.auth != null && otwarte() && dobraSuma(request.resource.data)
+        && request.resource.data.suma == resource.data.suma + przybylo()
+        && request.resource.data.osob == resource.data.osob + (exists(moje()) ? 0 : 1);
+
+      match /rany/{uid} {
+        allow get: if request.auth != null && request.auth.uid == uid;
+        // Najwyżej 500 ran za każdą zaczętą dobę. Liczba może tylko rosnąć.
+        allow create, update: if request.auth != null && request.auth.uid == uid && otwarte()
+          && request.resource.data.keys().hasOnly(['punkty'])
+          && request.resource.data.punkty is int
+          && request.resource.data.punkty > 0 && request.resource.data.punkty <= 1500
+          && request.time >= start() + duration.value((request.resource.data.punkty - 1) / 500, 'd')
+          && (resource == null || request.resource.data.punkty > resource.data.punkty);
+        // Dopiero po weekendzie, inaczej dałoby się dodać te same rany drugi raz.
+        allow delete: if request.auth != null && request.auth.uid == uid && request.time >= start() + duration.value(55, 'h');
+      }
+    }
+
     // Wspólna gra: pokój z kodem, w którym dwie przeglądarki wymieniają dane do bezpośredniego połączenia. Listy pokoi nikt nie pobierze.
     match /pokoje/{kod} {
       function pokoj() { return get(/databases/$(database)/documents/pokoje/$(kod)).data; }

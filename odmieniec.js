@@ -238,7 +238,7 @@ function szansaOswojenia(w) {
   return r < 0.5 ? 0 : Math.min(OSWAJANIE.maks, 0.5 * r ** 1.5 * (0.5 + 0.5 * (1 - w.zycie / w.maks)) * (w.ogluszony > 0 ? 1.4 : 1));
 }
 function oswojObok() {
-  if (!odmieniec() || wyprawa?.krater || wyprawa?.tytan || wyprawa?.pojedynek) return null;
+  if (!odmieniec() || wyprawa?.krater || wyprawa?.tytan || wyprawa?.pojedynek || wyprawa?.weekend) return null;
   const w = wrogowie.filter((x) => x.zycie < x.maks * OSWAJANIE.zycie && !(x.nieufny > czasGry) && daSieOswoic(x) && odleglosc(x, bohater) < x.r + OSWAJANIE.zasieg).sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater))[0];
   if (!w) return null;
   const szansa = szansaOswojenia(w);

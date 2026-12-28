@@ -33,7 +33,7 @@ class BladChmury extends Error { constructor(rodzaj, tekst) { super(tekst); this
 const zapytajChmure = (sciezka, opcje) => zapytajBaze(`gracze/${chmura.gracz.uid}/zapisy${sciezka}`, opcje);
 async function zapytajBaze(sciezka, opcje = {}) {
   let odp;
-  try { const zeton = await chmura.gracz.getIdToken(); odp = await fetch(ADRES_CHMURY + sciezka, { signal: AbortSignal.timeout(15000), ...opcje, headers: { Authorization: "Bearer " + zeton, "Content-Type": "application/json" } }); } catch { throw new BladChmury("siec", "Brak połączenia z chmurą. Gra zapisuje się na tym urządzeniu i spróbuje później."); }
+  try { const zeton = await chmura.gracz.getIdToken(); odp = await fetch(sciezka[0] === ":" ? ADRES_CHMURY.slice(0, -1) + sciezka : ADRES_CHMURY + sciezka, { signal: AbortSignal.timeout(15000), ...opcje, headers: { Authorization: "Bearer " + zeton, "Content-Type": "application/json" } }); } catch { throw new BladChmury("siec", "Brak połączenia z chmurą. Gra zapisuje się na tym urządzeniu i spróbuje później."); }
   if (odp.ok) return odp.json();
   const { status } = (await odp.json().catch(() => ({}))).error || {};
   if (["FAILED_PRECONDITION", "ALREADY_EXISTS", "NOT_FOUND", "ABORTED"].includes(status)) throw new BladChmury("spor", "W chmurze jest już nowszy zapis.");
@@ -116,10 +116,10 @@ function polaczKonta(tu, tam) {
   const laczSezon = () => { const [a, d] = s1.tydzien >= s2.tydzien ? [s1, s2] : [s2, s1], e = s1.dzien >= s2.dzien ? [s1, s2] : [s2, s1]; return { id: a.id, punkty: Math.max(a.punkty, d.punkty), odebrane: Math.max(a.odebrane, d.odebrane), tydzien: a.tydzien, t: a.tydzien === d.tydzien ? wieksze(a.t, d.t) : a.t, dzien: e[0].dzien, d: s1.dzien === s2.dzien ? wieksze(s1.d, s2.d) : e[0].d }; };
   const sezonWspolny = s1 && s2 ? (s1.id === s2.id ? laczSezon() : s1.id > s2.id ? s1 : s2) : s1 || s2;
   const r1 = tu.ranking, r2 = tam.ranking, ranking = r1 && r2 ? polaczRanking(r1, r2) : r1 || r2;
-  const gildia = polaczGildie(tu.gildia, tam.gildia), znajomi = polaczZnajomych(tu.znajomi, tam.znajomi);
+  const gildia = polaczGildie(tu.gildia, tam.gildia), znajomi = polaczZnajomych(tu.znajomi, tam.znajomi), weekend = polaczWeekend(tu.weekend, tam.weekend);
   const lochTygodnia = [tu.tydzien, tam.tydzien].filter(Boolean).sort((x, y) => (x.id === y.id ? y.punkty - x.punkty : x.id < y.id ? 1 : -1)), tydzien = lochTygodnia[0] && { ...lochTygodnia[0], ukonczony: lochTygodnia.some((x) => x.id === lochTygodnia[0].id && x.ukonczony) };
   const skrzynia = polaczSkrzynie(tu.skrzynia, tam.skrzynia), polegli = polaczPoleglych(tu.polegli, tam.polegli);
-  return { ...tam, ...tu, ...(skrzynia ? { skrzynia } : {}), ...(polegli.length ? { polegli } : {}), ...(tydzien ? { tydzien } : {}), ...(gildia ? { gildia } : {}), ...(znajomi ? { znajomi } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...bezGrafiki(tam.ustawienia), ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
+  return { ...tam, ...tu, ...(skrzynia ? { skrzynia } : {}), ...(polegli.length ? { polegli } : {}), ...(tydzien ? { tydzien } : {}), ...(gildia ? { gildia } : {}), ...(weekend ? { weekend } : {}), ...(znajomi ? { znajomi } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...bezGrafiki(tam.ustawienia), ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
 }
 async function synchronizujKonto(tam) {
   if (tam && !tam.tekst) return;
@@ -233,6 +233,7 @@ async function usunKonto() {
     const { documents = [] } = await zapytajChmure("?pageSize=100");
     for (const d of documents) await zapytajChmure("/" + d.name.split("/").pop(), { method: "DELETE" });
     await usunWpisy(mojRanking().slady).catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
+    await usunRany().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
     await wyjdzZGildii().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
     await wylaczZnajomych().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
     await usunZeSpisu().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
@@ -251,7 +252,7 @@ function trescChmury() {
   if (!chmura.gracz) return [
     el("p", "Zaloguj się, a swoje postacie znajdziesz na każdym urządzeniu. Bez logowania gra zapisuje się tylko w tej przeglądarce."),
     guzik(chmura.gotowa ? "Zaloguj przez Google" : chmura.wczytuje ? "Wczytuję logowanie…" : "Włącz logowanie", () => (chmura.gotowa ? zaloguj() : wczytajLogowanie()), Boolean(chmura.wczytuje) && !chmura.gotowa, "glowny"), ...uwaga,
-    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą do logowania i zapisu gry. Autor gry widzi też spis zalogowanych graczy: imię, klasę i poziom ostatnio granej postaci, datę założenia konta, ostatnią grę i liczbę dni z grą, a w konsoli Firebase dane konta Google. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik, a do gildii to samo. Kto włączy listę znajomych, udostępnia osobom z jego kodem imię i klasę ostatniej postaci oraz to, czy teraz gra. Przy wspólnej grze na chwilę łączenia zapisujemy adresy sieciowe potrzebne do połączenia, a potem je kasujemy. Gdy sieć nie pozwala połączyć graczy bezpośrednio, ich ruchy przechodzą przez nasz serwer i znikają po zakończeniu gry. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
+    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą do logowania i zapisu gry. Autor gry widzi też spis zalogowanych graczy: imię, klasę i poziom ostatnio granej postaci, datę założenia konta, ostatnią grę i liczbę dni z grą, a w konsoli Firebase dane konta Google. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik, a do gildii to samo. Kto walczy z bossem weekendu, zostawia na serwerze samą liczbę zadanych ran, bez imienia; w czasie trwania weekendu nie da się jej skasować. Kto włączy listę znajomych, udostępnia osobom z jego kodem imię i klasę ostatniej postaci oraz to, czy teraz gra. Przy wspólnej grze na chwilę łączenia zapisujemy adresy sieciowe potrzebne do połączenia, a potem je kasujemy. Gdy sieć nie pozwala połączyć graczy bezpośrednio, ich ruchy przechodzą przez nasz serwer i znikają po zakończeniu gry. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
   let pewny = false;
   const usun = guzik("Usuń konto", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Zapisy z chmury znikną na zawsze"; return; } usunKonto(); }, chmura.trwa, "usun");
   const stan = wGrze && pamiecChmury.uid !== chmura.gracz.uid ? "Kliknij „Zmień postać”, żeby połączyć zapisy z chmurą." : chmura.trwa ? "Łączę zapisy z chmurą…" : chmura.blad ? "" : chmura.ostatnio ? "Zapisy w chmurze są aktualne." : "";

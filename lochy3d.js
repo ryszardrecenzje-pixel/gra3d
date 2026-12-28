@@ -21,7 +21,7 @@ function zacznijWyprawe(opis) {
   przeliczPostac();
   wejdzDoKomnaty();
 }
-const ileKomnat = () => (wyprawa.pojedynek || wyprawa.wieza ? 1 : wyprawa.jaskinia || wyprawa.krater ? 2 : wyprawa.otchlan ? Infinity : wyprawa.tytan ? 1 : wyprawa.rajd ? RAJD.komnaty : wyprawa.wyzwanie ? WYZWANIE.komnaty : ROZMIARY[wyprawa.rozmiar].komnaty);
+const ileKomnat = () => (wyprawa.pojedynek || wyprawa.wieza || wyprawa.weekend ? 1 : wyprawa.jaskinia || wyprawa.krater ? 2 : wyprawa.otchlan ? Infinity : wyprawa.tytan ? 1 : wyprawa.rajd ? RAJD.komnaty : wyprawa.wyzwanie ? WYZWANIE.komnaty : ROZMIARY[wyprawa.rozmiar].komnaty);
 function poziomWyprawy() {
   const { loch, rozmiar, komnata, koszmar, tytan, otchlan, wyzwanie } = wyprawa;
   if (wyprawa.gosc) return wyprawa.poziomGospodarza;
@@ -30,7 +30,7 @@ function poziomWyprawy() {
   if (wyprawa.krater) return 1;
   if (odmienioneZasady()) return odmienioneZasady().poziom;
   if (wyprawa.rajd) return wyprawa.rajd.poziom + Math.floor(komnata / 3);
-  if (wyprawa.pojedynek) return postac.poziom;
+  if (wyprawa.pojedynek || wyprawa.weekend) return postac.poziom;
   if (tytan) return poziomKoszmaru(koszmar);
   return (koszmar ? poziomKoszmaru(koszmar) : poziomLochu(loch)) + ROZMIARY[rozmiar].poziom;
 }
@@ -38,6 +38,7 @@ function trescKomnaty() {
   if (wyprawa.otchlan) return trescOtchlani();
   if (wyprawa.pojedynek) return { boss: "rywal" };
   if (wyprawa.wieza) return trescWiezy();
+  if (wyprawa.weekend) return { boss: bossWeekendu() };
   if (wyprawa.jaskinia) return trescJaskini();
   if (wyprawa.krater) return trescPoczatku();
   if (wyprawa.tytan) return { boss: wyprawa.tytan };
@@ -55,7 +56,7 @@ function wejdzDoKomnaty() {
   if (wyprawa.rajd) wyprawa.loch = lochyRajdu(wyprawa.rajd.kraina)[aktRajdu()];
   if (wyprawa.otchlan) { if (wyprawa.otchlan.doWyboru) nalozUtrudnienie(losowy(wyprawa.otchlan.doWyboru)); wyprawa.loch = lochPietra(pietro()); }
   const { loch, rozmiar, komnata, koszmar, tytan, otchlan, wyzwanie } = wyprawa, r = ROZMIARY[rozmiar], t = trescKomnaty(), poziom = poziomWyprawy();
-  const sila = wyprawa.pojedynek ? silaRywala(wyprawa.pojedynek) : wyprawa.wieza ? silaWiezy() : otchlan || wyzwanie ? 1 : tytan ? LOWY.sila : (r.sila[0] + (r.sila[1] - r.sila[0]) * komnata / (r.komnaty - 1)) * (koszmar ? KOSZMAR.sila : 1) * (wyprawa.tydzien ? TYDZIEN.sila : 1) * (wyprawa.rajd ? RAJD.sila : 1);
+  const sila = wyprawa.pojedynek ? silaRywala(wyprawa.pojedynek) : wyprawa.wieza ? silaWiezy() : wyprawa.weekend ? WEEKEND.sila : otchlan || wyzwanie ? 1 : tytan ? LOWY.sila : (r.sila[0] + (r.sila[1] - r.sila[0]) * komnata / (r.komnaty - 1)) * (koszmar ? KOSZMAR.sila : 1) * (wyprawa.tydzien ? TYDZIEN.sila : 1) * (wyprawa.rajd ? RAJD.sila : 1);
   posprzatajWalke();
   // Drużyna spotyka więcej wrogów: przy przejściu, a u bossa stoi też jego straż.
   if (dodatkowi()) t.ids = [...(t.ids || []), ...Array.from({ length: dodatkowi() * (t.boss ? 1 : 2) }, (_, i) => mieszkancy(loch)[t.boss || i % 2 ? 1 : 0])];
@@ -74,11 +75,11 @@ function wejdzDoKomnaty() {
   };
   (t.ids || []).forEach((id, i, l) => dodaj(id, i, l.length, {}));
   if (t.elita) { const w = dodaj(t.elita, 0, 1, { rodzaj: "elita", sila: wyprawa.krater ? POCZATEK.sila : wyprawa.jaskinia ? 1.15 : sila }); w.nazwa = "Strażnik: " + PRZECIWNICY[t.elita].nazwa; w.straznik = true; if (wyprawa.krater) ustawStraznikaPoczatku(w); }
-  if (t.boss) { const w = dodaj(t.boss, 0, 1, { rodzaj: "boss", sila: sila * (wyprawa.tajny ? 1.15 : 1) }); if (wyprawa.pojedynek) ubierzRywala(w); else if (!tytan) oglos(w.nazwa, wyprawa.tajny ? LOCHY[loch].tajny.plotka : otchlan ? `Strażnik ${komnata + 1}. piętra` : "Boss lochu"); }
+  if (t.boss) { const w = dodaj(t.boss, 0, 1, { rodzaj: "boss", sila: sila * (wyprawa.tajny ? 1.15 : 1) }); if (wyprawa.pojedynek) ubierzRywala(w); else if (!tytan && !wyprawa.weekend) oglos(w.nazwa, wyprawa.tajny ? LOCHY[loch].tajny.plotka : otchlan ? `Strażnik ${komnata + 1}. piętra` : "Boss lochu"); }
   if (t.elitaSkarbu) dodaj(t.elitaSkarbu, 0, 1, { rodzaj: "elita" });
   if (t.skrzynia) postawSkrzynie(...u.skrzynia);
   if (!wyprawa.tajny && !tytan && !wyzwanie && !wyprawa.krater && komnata % 5 === 1) postawWydarzenie(...u.wydarzenie, poziomNagrody(poziom), loch);
-  if (t.boss && !tytan && !otchlan && !wyzwanie && !wyprawa.tajny && !wyprawa.pojedynek && !odmienioneZasady() && !wyprawa.rajd && !wyprawa.wspolny) zaplanujScene("boss-" + loch);
+  if (t.boss && !tytan && !otchlan && !wyzwanie && !wyprawa.tajny && !wyprawa.pojedynek && !odmienioneZasady() && !wyprawa.rajd && !wyprawa.weekend && !wyprawa.wspolny) zaplanujScene("boss-" + loch);
   miejsce.silaKomnaty = sila;
   urzadzKomnate(rodzaj, u, poziom, sila); urzadzRajd();
   if (labirynt) { zaludnijLabirynt(u, poziomNagrody(poziom), sila, poziom); postawZagadke(u, poziom, t); postawZdarzenie(u, poziom, sila); przygotujMgle(u); oglos(`Piętro ${komnata + 1} z ${ileKomnat()}`, t.elita ? "Znajdź przejście w dół. Pilnuje go strażnik." : "Znajdź przejście w dół i pokonaj jego straż."); }
@@ -104,7 +105,7 @@ function ruszWyprawe(dt) {
   ruszMgle(dt);
   ruszZdarzenie(dt);
   ruszZagadke(dt);
-  ruszTydzien(dt); ruszDuchy(dt); ruszWieze(dt); ruszRajd(dt);
+  ruszTydzien(dt); ruszDuchy(dt); ruszWieze(dt); ruszWeekend(dt); if (!wyprawa) return; ruszRajd(dt);
   ruszKomnate(dt);
   for (const s of skrzynie()) if (s.otwarta && s.kat < 1.6) { s.kat += dt * 4; s.model.czesci.wieko.rotation.x = -s.kat; }
   if (wyprawa.stan === "walka" && !goscLochu() && !zyjeStraz()) komnataCzysta();
@@ -119,7 +120,7 @@ function ruszWyprawe(dt) {
   }
 }
 function komnataCzysta() {
-  const { loch, rozmiar, komnata, tytan, otchlan, wyzwanie } = wyprawa, ostatnia = komnata >= ileKomnat() - 1, zwykly = !tytan && !otchlan && !wyzwanie && !wyprawa.jaskinia && !wyprawa.krater && !wyprawa.pojedynek && !wyprawa.rajd && !wyprawa.wieza;
+  const { loch, rozmiar, komnata, tytan, otchlan, wyzwanie } = wyprawa, ostatnia = komnata >= ileKomnat() - 1, zwykly = !tytan && !otchlan && !wyzwanie && !wyprawa.jaskinia && !wyprawa.krater && !wyprawa.pojedynek && !wyprawa.rajd && !wyprawa.wieza && !wyprawa.weekend;
   if (!miejsce.portal && (dolozWWiezy() || !komnataSkonczona())) return;
   wyprawa.stan = "portal";
   if (miejsce.portal) return; // po zasadzce z wydarzenia portal już stoi
@@ -132,6 +133,7 @@ function komnataCzysta() {
   if (wyprawa.rajd && komnata % 3 === 2) pokonanyBossRajdu(ostatnia);
   if (wyprawa.pojedynek) koniecPojedynku();
   if (wyprawa.wieza) koniecPietraWiezy();
+  if (wyprawa.weekend) { zaliczWeekend(true); oglos("🌘 Komplet ran!", "Twoja kopia bossa pada. Wróć portalem i sprawdź wspólny pasek życia."); }
   if (!wyzwanie && !tytan && !wyprawa.rajd && komnata % 5 === 4 && !ostatnia) { wyprawa.punkt = komnata + 1; dziennik("Punkt powrotu: gdy padniesz, możesz wrócić tutaj.", "#8fe08a"); }
   if (zwykly && komnata % 5 === 4 && !ostatnia) { ulecz(maksZycie() * 0.6); bohater.energia = maksEnergia(); postac.mikstury++; oglos("Strażnik pokonany", "Chwila odpoczynku: odzyskujesz siły i znajdujesz miksturę."); }
   if (zwykly && ostatnia && !wyprawa.tajny && !wyprawa.tydzien) {
@@ -197,11 +199,11 @@ function otworzSkrzynie(s = skrzyniaObok()) {
 }
 function wrocDoKrainy() {
   if (wyprawa.wyzwanie) return zakonczWyzwanie();
-  const { loch, tytan, otchlan, jaskinia, pojedynek, krater, tydzien, wieza, stan, gosc } = wyprawa;
+  const { loch, tytan, otchlan, jaskinia, pojedynek, krater, tydzien, wieza, weekend, stan, gosc } = wyprawa;
   wyprawa = null;
   if (krater) return wyjdzZPoczatku();
   if (jaskinia && stan === "portal") return wyjdzZJaskini(jaskinia);
   if (jaskinia || pojedynek) return wejdzDoKrainy(postac.kraina);
-  if (tytan || otchlan || tydzien || wieza || gosc && !krainaOtwarta(krainaLochu(loch))) return wejdzDoKrainy(postac.kraina);
+  if (tytan || otchlan || tydzien || wieza || weekend || gosc && !krainaOtwarta(krainaLochu(loch))) return wejdzDoKrainy(postac.kraina);
   wejdzDoKrainy(krainaLochu(loch), loch);
 }
