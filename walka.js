@@ -290,7 +290,7 @@ function ubytekZycia(w) {
     // Co ćwierć życia Odłamek budzi obrońców.
     while (w.fale > 0 && w.zycie < w.maks * w.fale / 4) { w.fale--; obroncyOdlamka(w); }
   } else if (w.rodzaj === "boss" && !w.faza && w.zycie < w.maks / 2) zmienFaze(w);
-  if (w.zycie <= 0) zabij(w);
+  if (w.zycie <= 0) zabij(w); else pilnujZrywu(w);
 }
 
 function zranBohatera(ile, w, opis = "") {
@@ -510,8 +510,7 @@ function polujWrog(w, dt) {
   const zasieg = w.zDystansu ? 9 : w.r + c1.r + 0.75;
   if ((boss || w.rodzaj === "elita" || w.rola) && w.nastepnaSztuczka <= 0 && d < 16 && widac(w, c1)) {
     w.zwykly = false; w.kat = katDo(w, c1); w.zamach = 0; w.kolejny = (w.kolejny || 0) + 1;
-    if (boss && w.kolejny % 2 && wlasnyCios(w)) rzucWlasny(w);
-    else if (boss) SZTUCZKI[losowy(w.sztuczki)](w);
+    if (boss) ciosBossa(w);
     else if (w.rola) w.zamachCzas = CIOSY_ROLI[w.rola](w);
     else SZTUCZKI[losowy(["kolo", "zamach", "skok"])](w);
     w.zamachIle = w.zamachCzas; w.przerwa = 0.9; w.nastepnaSztuczka = boss ? w.zamachCzas + 3 / (w.faza ? 1.35 : 1) : w.rodzaj === "elita" ? 6 : 8 + Math.random() * 4;
