@@ -13,7 +13,7 @@ const losKomnaty = (sol = 0) => losowanie(wyprawa.ziarno * 7 + wyprawa.komnata *
 // Rodzaj komnaty: wybrany portalem albo wylosowany z ziarna wyprawy.
 function rodzajKomnaty(t) {
   if (wyprawa.wieza) return PIETRA_WIEZY[wyprawa.wieza.nr - 1][5] || "walka";
-  if (t.boss || t.elita || wyprawa.tajny) return "walka";
+  if (t.boss || t.elita || wyprawa.tajny || wyprawa.potyczka) return "walka";
   if (wyprawa.wspolny) return !wyprawa.komnata || t.skrzynia ? "walka" : ["walka", "pulapki", "fale"][Math.floor(losKomnaty(5)() * 3)]; // reszta rodzajów działa tylko dla jednej osoby
   if (wyprawa.wybrana) return wyprawa.wybrana;
   const l = losKomnaty(5)();
@@ -22,6 +22,7 @@ function rodzajKomnaty(t) {
 }
 function wybierzUklad(t) {
   if (wyprawa.wieza) return PIETRA_WIEZY[wyprawa.wieza.nr - 1][1];
+  if (wyprawa.potyczka) return "arena";
   if (t.boss) return dodatkowi() ? { ...UKLADY.arena, odc: [[0, 0, 0, 0, 22 + dodatkowi() * LOCH_WSPOLNY.arena]] } : "arena";
   if (wyprawa.krater) return wyprawa.komnata ? "arena" : "korytarz";
   const los = losKomnaty(1);
@@ -57,6 +58,7 @@ function pochodniaSpokoju(x, z) {
   dodajBryle(b2, s, x, z);
 }
 function zranObiekt(o, ile) {
+  if (o === sojusznik) return zranSojusznika(ile);
   if (o.zycie <= 0 || o.obcySzlak) return; // życie cudzego wozu liczy gra jego opiekuna
   o.zycie -= ile; rozprysnij(o.x, 1.6, o.z, "lod", 8);
   if (o.zycie <= 0) { o.model.visible = false; rozprysnij(o.x, 1.6, o.z, "lod", 60, 9); zagrajDzwiek("lod"); if (o !== podopieczny) dziennik("Kryształ pękł. Nagroda przepadła.", "#ff9a8a"); }

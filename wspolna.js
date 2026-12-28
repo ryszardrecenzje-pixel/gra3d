@@ -4,7 +4,7 @@
 // Walka w krainach, odwiedziny i podarunki: wspolna-kraina.js. Lochy: wspolny-loch.js.
 // Dane przychodzą z cudzego komputera, więc każda wiadomość przechodzi przez sprawdzRuch lub odczytajBohatera.
 
-const WSPOLNA = { osob: 4, wersja: 6, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
+const WSPOLNA = { osob: 4, wersja: 7, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
 const ZNAKI_GRACZA = { hej: "👋 Hej!", chodz: "🏃 Chodź za mną", pomoc: "🆘 Pomocy!", dobrze: "👍 Dobra", nie: "✋ Czekaj", smiech: "😂", brawo: "👏 Brawo!", loch: "🚪 Do lochu?" };
 const SERWERY_ADRESOW = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
 const KLUCZ_POKOJU = "rozwoj3d-pokoj";
@@ -109,7 +109,7 @@ function odGoscia(l, d) {
     if (!b2) return;
     const nowy = !l.karta;
     l.karta = d.karta;
-    if (nowy) { wyslijDo(l, "pewny", listaOsob(l)); if (prowadze()) wyslijDo(l, "pewny", opisZaproszenia(true)); }
+    if (nowy) { wyslijDo(l, "pewny", listaOsob(l)); if (prowadze() && !wyprawa.potyczka) wyslijDo(l, "pewny", opisZaproszenia(true)); }
     nowaOsoba(l.nr, b2);
     wyslijWszystkim("pewny", { r: "osoba", nr: l.nr, karta: l.karta }, l);
     odswiezWspolna();
@@ -315,7 +315,7 @@ function zakonczWspolna(powod = "") {
   if (!w.gospodarz) { for (const l of w.lacza.values()) wyslijDo(l, "pewny", { r: "zegnam" }); try { localStorage.removeItem(KLUCZ_OSTATNIEJ); } catch { /* bez pamięci */ } }
   if (w.gospodarz) { wyslijWszystkim("pewny", { r: "koniec" }); zapytajBaze("pokoje/" + w.kod, { method: "DELETE" }).then(() => localStorage.removeItem(KLUCZ_POKOJU)).catch(() => { /* skasuje go następna gra */ }); }
   for (const o of w.osoby.values()) { scena.remove(o.model.grupa); if (o.kon) scena.remove(o.kon.model.grupa); }
-  wspolna = null; poproszeni.clear(); prosbyZnajomych = prosbyZnajomych.filter((p) => p.nr === undefined); wyczyscCzat(); bladWspolnej = powod; daruje = null; przyjete.clear(); if (postac) odbierzPaczki();
+  zbiorka = null; zgodaNaPotyczke = false; wspolna = null; poproszeni.clear(); prosbyZnajomych = prosbyZnajomych.filter((p) => p.nr === undefined); wyczyscCzat(); bladWspolnej = powod; daruje = null; przyjete.clear(); if (postac) odbierzPaczki();
   if (miejsce?.cudzy) wyjdzZDomu();
   prowadzilem = false; zdarzeniaLochu = [];
   if (goscLochu()) opuszczonyLoch("Wspólna gra się skończyła.");
@@ -338,7 +338,7 @@ function nadajWspolna() {
   if (!wspolna || wspolna.stan !== "gra") return;
   const r = { r: "ruch", ...mojRuch() };
   wyslijWszystkim("szybki", wspolna.gospodarz ? { ...r, nr: 0 } : r);
-  nadajLoch(teraz); nadajKraine(teraz); nadajSzlak(teraz);
+  nadajLoch(teraz); nadajPotyczke(teraz); nadajKraine(teraz); nadajSzlak(teraz);
   // Nowy sprzęt, strój albo poziom: znajomi muszą zobaczyć nowy wygląd.
   if (teraz - zegarKarty > 2000) { zegarKarty = teraz; const k = nazwaKarty(); if (k !== mojaKarta) { mojaKarta = k; wyslijWszystkim("pewny", wspolna.gospodarz ? { r: "osoba", nr: 0, karta: k } : { r: "ja", wersja: WSPOLNA.wersja, karta: k }); } }
 }
@@ -379,7 +379,7 @@ function ruszWspolna(dt) {
 }
 function podpiszOsoby(p) {
   if (!wspolna) return;
-  for (const o of osobyObok()) if (o.model.grupa.visible) {
+  for (const o of osobyObok()) if (o.model.grupa.visible && !przeciwko(o.nr)) {
     const e = naEkran(o.x, o.y + (o.kon ? 3.6 : 2.5), o.z);
     if (!e) continue;
     podpis(p, o.imie, e[0], e[1], WSPOLNA.kolory[o.nr], 14); podpis(p, `${nazwaKlasy(o)}, poziom ${o.poziom}`, e[0], e[1] + 15 * wielkosc(), "#d8d4e4", 12, 400);
@@ -428,8 +428,8 @@ function rysujWspolna() {
     el("div", "", "ranking", [el("ol", "", "", lista)]), el("p", `Twoja rola we wspólnym lochu: ${opisRoli(postac.klasa).ikona} ${opisRoli(postac.klasa).nazwa}. ${opisRoli(postac.klasa).opis}`, "nagroda"), ...panelLochu(w), ...panelZnajomych(), dokad.length ? el("div", "", "wybor", dokad) : null, osoby.length ? el("h3", "Osoby w tej grze") : null, osoby.length ? el("div", "", "wybor", osoby.flatMap((o) => [...(mojeZnajomosci() && !poproszeni.has(o.nr) ? [guzik(`👥 Dodaj do znajomych: ${o.imie}`, (z) => { z.currentTarget.disabled = true; poprosWGrze(o.nr); })] : []), guzik(`🏡 Odwiedź: ${o.imie}`, () => odwiedzZnajomego(o.nr), !mogeOdwiedzic() || miejsce.cudzy?.nr === o.nr), guzik(`🎁 Podaruj: ${o.imie}`, () => { daruje = o.nr; odswiezWspolna(); }, Boolean(odlozonaPostac))])) : null, osoby.length ? el("h3", "Rozmowa") : null, osoby.length ? guzik(`💬 Otwórz czat (${nazwaKlawisza("Enter")})`, otworzCzat, false, "glowny") : null, osoby.length ? el("h3", "Daj znak") : null, osoby.length ? el("div", "", "wybor", Object.entries(ZNAKI_GRACZA).map(([id, t]) => guzik(t, () => mojZnak(id)))) : null, uwaga, el("div", "", "rzad", [wyjdz])];
 }
 function panelLochu(w) {
-  if (w.gospodarz) return [...(prowadze() ? [] : panelRajdu()), el("h3", "Siła wrogów we wspólnych lochach"), el("div", "", "wybor", SILY_DRUZYNY.map((s, i) => guzik(s.nazwa, () => { ustawienia.silaDruzyny = i; zapiszKonto(); odswiezWspolna(); }, i === (ustawienia.silaDruzyny ?? 1)))), el("p", `${SILY_DRUZYNY[ustawienia.silaDruzyny ?? 1].opis} Zmiana działa od następnego lochu.`, "ciche"), el("p", !w.osoby.size ? "" : prowadze() ? "⚔️ Prowadzisz wspólny loch. Kto dołączy, trafi na to samo piętro." : wyprawa ? "Ten loch zaczął się bez drużyny. Zaproszenia wyjdą przy następnym wejściu." : "⚔️ Żeby zacząć wspólny loch, wejdź do dowolnej bramy. Znajomi dostaną zaproszenie.", "nagroda")];
-  if (!w.loch || goscLochu()) return [];
+  if (w.gospodarz) return [...(prowadze() ? [] : [...panelRajdu(), ...panelPotyczek()]), el("h3", "Siła wrogów we wspólnych lochach"), el("div", "", "wybor", SILY_DRUZYNY.map((s, i) => guzik(s.nazwa, () => { ustawienia.silaDruzyny = i; zapiszKonto(); odswiezWspolna(); }, i === (ustawienia.silaDruzyny ?? 1)))), el("p", `${SILY_DRUZYNY[ustawienia.silaDruzyny ?? 1].opis} Zmiana działa od następnego lochu.`, "ciche"), el("p", !w.osoby.size ? "" : prowadze() ? "⚔️ Prowadzisz wspólny loch. Kto dołączy, trafi na to samo piętro." : wyprawa ? "Ten loch zaczął się bez drużyny. Zaproszenia wyjdą przy następnym wejściu." : "⚔️ Żeby zacząć wspólny loch, wejdź do dowolnej bramy. Znajomi dostaną zaproszenie.", "nagroda")];
+  if (!w.loch || goscLochu()) return goscLochu() ? [] : panelPotyczek();
   const r = ROZMIARY[w.loch.rozmiar];
   return [el("h3", "⚔️ Wspólny loch"), el("p", `${nazwaWspolnego(w.loch)}${w.loch.rajd ? "" : `, ${r.ikona} ${r.nazwa}`}, piętro ${w.loch.komnata + 1} z ${w.loch.rajd ? RAJD.komnaty : r.komnaty}. Wrogowie: poziom ${w.loch.poziom}.`), el("div", "", "rzad", [guzik("Dołącz do lochu", dolaczDoLochu, !mogeDolaczyc(), "glowny")]), mogeDolaczyc() ? null : el("p", wyprawa ? "Najpierw wyjdź ze swojego lochu." : "Dołączysz, gdy skończy się walka.", "ciche")];
 }

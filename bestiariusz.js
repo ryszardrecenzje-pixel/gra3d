@@ -15,7 +15,7 @@ const punktyBestiariusza = () => Math.floor(gwiazdkiRazem() / GWIAZDKI.naPunkt);
 const wiedzaOWrogu = (id) => 1 + gwiazdkiWroga(id) * GWIAZDKI.wiedza;
 
 function zapiszWBestiariuszu(w) {
-  if (!SPIS_WROGOW.has(w.id) || wyprawa?.wyzwanie || wyprawa?.pojedynek) return;
+  if (!SPIS_WROGOW.has(w.id) || wyprawa?.wyzwanie || wyprawa?.pojedynek || wyprawa?.potyczka) return;
   const przed = gwiazdkiWroga(w.id), punkty = punktyBestiariusza(), nowy = !postac.bestiariusz[w.id];
   postac.bestiariusz[w.id] = (postac.bestiariusz[w.id] || 0) + 1;
   const ile = gwiazdkiWroga(w.id), { nazwa } = PRZECIWNICY[w.id];

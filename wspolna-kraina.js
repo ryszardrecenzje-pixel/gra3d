@@ -80,7 +80,8 @@ function podajDalej(l, d) {
 function odOsoby(nr, d) {
   const o = wspolna.osoby.get(nr);
   if (!o || !d || typeof d !== "object") return;
-  if (d.co === "znajomy" || d.co === "znajomyOk") listZGry(o, d);
+  if (d.co === "cios") przyjmijCiosGracza(nr, d);
+  else if (d.co === "znajomy" || d.co === "znajomyOk") listZGry(o, d);
   else if (d.co === "dom?") napiszDo(nr, { co: "dom", dom: opisDomu() });
   else if (d.co === "dom") przyjmijDom(o, d.dom);
   else if (d.co === "wpis") przyjmijWpis(o, d);

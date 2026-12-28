@@ -55,13 +55,14 @@ const opisZaproszenia = (nowy) => ({ r: "lochInfo", loch: wyprawa.loch, rozmiar:
 function wyslijPietro(l) { for (const w of wrogowie) w.nr ||= ++nrWroga; l.wLochu = true; wyslijDo(l, "pewny", opisPietra()); }
 // Każda następna osoba wzmacnia wrogów, także już stojących, a jej odejście ich osłabia.
 function ustawIlu() {
+  if (wyprawa.potyczka) return;
   const ilu = 1 + [...wspolna.lacza.values()].filter((l) => l.wLochu).length, przed = wyprawa.ilu || 1;
   if (ilu === przed) return;
   wyprawa.ilu = ilu;
   for (const w of wrogowie) { const m = mnoznikDruzyny(w) / mnoznikDruzyny(w, przed); w.maks *= m; w.zycie *= m; w.sila *= silaDruzyny() / silaDruzyny(przed); }
 }
 function poWejsciuNaPietro() {
-  if (!prowadze()) return;
+  if (!prowadze() || wyprawa.potyczka) return;
   zdarzeniaLochu = []; ostatniStan = JSON.stringify(stanPietra()); proszeni.clear(); wyprawa.pietro = ++nrPietra; wyprawa.wszyscyLeza = 0; wyprawa.schodzi = null;
   for (const w of wrogowie) { w.nr ||= ++nrWroga; w.zgloszony = true; }
   for (const l of wspolna.lacza.values()) if (l.karta) { if (l.wLochu) wyslijPietro(l); wyslijDo(l, "pewny", opisZaproszenia(!prowadzilem && !l.wLochu)); }
@@ -93,7 +94,7 @@ function wyslijPolozenia() {
 // Woła to nadajWspolna, czyli zegar, który działa także w karcie schowanej w tle.
 function nadajLoch(teraz) {
   if (wspolna.gospodarz) {
-    if (prowadze()) { ustawIlu(); if (graWspolnie()) { nadajStanPietra(); wyslijZdarzenia(); wyslijPolozenia(); } }
+    if (prowadze()) { ustawIlu(); if (graWspolnie()) { if (!wyprawa.potyczka) nadajStanPietra(); wyslijZdarzenia(); wyslijPolozenia(); } }
     else if (prowadzilem) { prowadzilem = false; zdarzeniaLochu = []; for (const l of wspolna.lacza.values()) { l.wLochu = false; wyslijDo(l, "pewny", { r: "koniecLochu" }); } }
     return;
   }
@@ -103,7 +104,7 @@ function nadajLoch(teraz) {
   if (!bylemGosciem || teraz - zegarCiosow < LOCH_WSPOLNY.coCiosy) return;
   zegarCiosow = teraz;
   const lista = [];
-  for (const w of wrogowie) if (w.obcy && !w.martwy) {
+  for (const w of wrogowie) if (w.obcy && !w.martwy && w.przeciwnik === undefined) {
     const st = ["ogluszony", "kruchosc", "trucizna"].map((k) => { const nowy = (w[k] || 0) > (w.znane[k] || 0) + 0.05; w.znane[k] = Math.max(0, w[k] || 0); return nowy ? zaokr(w[k]) : 0; });
     if (!w.zadane && !st.some(Boolean) && !w.pchX && !w.pchZ) continue;
     lista.push([w.nr, Math.round(w.zadane || 0), ...st, st[1] ? zaokr(w.kruchoscIle || 0) : 0, st[2] ? Math.round(w.truciznaIle || 0) : 0, zaokr(w.pchX), zaokr(w.pchZ)]);
@@ -118,7 +119,8 @@ function lochOdGoscia(l, d) {
   const o = wspolna.osoby.get(l.nr);
   if (!o) return;
   if (d.r === "wychodze") { l.wLochu = false; return; }
-  if (!prowadze()) { if (d.r === "wchodze") wyslijDo(l, "pewny", { r: "koniecLochu" }); return; }
+  if (d.r === "pot") return potyczkaOdGoscia(l, d);
+  if (!prowadze() || wyprawa.potyczka && d.r === "wchodze") { if (d.r === "wchodze") wyslijDo(l, "pewny", { r: "koniecLochu" }); return; }
   if (d.r === "wchodze") {
     if (wyprawa.stan !== "walka") { l.wLochu = true; return wyslijDo(l, "pewny", { r: "czekaj", f: wyprawa.pietro }); }
     wyslijZdarzenia(); wyslijPietro(l); ustawIlu();
@@ -162,7 +164,7 @@ function dodajObcego(e) {
   if (w.straznik) w.nazwa = "Strażnik: " + PRZECIWNICY[id].nazwa;
   if (id === "mimik") { w.nazwa = "Mimik"; w.poSmierci = () => { if (miejsce.zMimika) skarbUkrytej(w); }; }
   if (znaki & 4) { przebierzGoblina(w); if (miejsce.zdarzenie) miejsce.zdarzenie.wrog = w; }
-  if (rodzaj === "boss") oglos(w.nazwa, "Boss lochu");
+  if (wyprawa.potyczka) ubierzBota(w); else if (rodzaj === "boss") oglos(w.nazwa, "Boss lochu");
   return w;
 }
 function przyjmijPolozenia(s) {
@@ -184,6 +186,7 @@ function przyjmijPolozenia(s) {
   }
 }
 function ruszObcego(w, dt) {
+  if (w.przeciwnik !== undefined) return ruszPrzeciwnika(w, dt);
   w.schowany = !!miejsce.mgla && !widoczne(w); w.model.grupa.visible = !w.schowany;
   for (const k of ["blysk", "odporny", "zamachCzas", "ukryty"]) w[k] = Math.max(0, (w[k] || 0) - dt);
   for (const k of ["ogluszony", "kruchosc", "trucizna"]) { w[k] = Math.max(0, (w[k] || 0) - dt); w.znane[k] = Math.max(0, (w.znane[k] || 0) - dt); }
@@ -204,6 +207,7 @@ function ruszObcego(w, dt) {
 
 const dobryLoch = (d) => typeof d.loch === "string" && Object.hasOwn(LOCHY, d.loch) && Number.isInteger(d.rozmiar) && d.rozmiar >= 0 && d.rozmiar < ROZMIARY.length && Number.isInteger(d.komnata) && d.komnata >= 0 && d.komnata < ROZMIARY[d.rozmiar].komnaty && Number.isInteger(d.poziom) && d.poziom > 0 && d.poziom < 10000;
 function lochOdGospodarza(l, d) {
+  if (d.r === "pot") return potyczkaOdGospodarza(l, d);
   if (d.r === "lochInfo" && dobryLoch(d)) {
     wspolna.loch = { loch: d.loch, rozmiar: d.rozmiar, komnata: d.komnata, poziom: d.poziom, rajd: krainaRajdu(d) };
     odswiezWspolna();
@@ -294,6 +298,7 @@ const ZDARZENIA_LOCHU = {
 
 // Zwraca true, gdy bohater tylko leży i czeka na pomoc. Bez towarzyszy porażka jest zwykła.
 function powalony() {
+  if (wyprawa?.potyczka) { oglos("Leżysz!", wDruzynie().length > 1 ? "Druga osoba walczy dalej." : ""); return true; }
   if (!graWspolnie()) return false;
   if (okno && !trwaScena) { okno = null; element("zaslona").hidden = true; }
   oglos("Leżysz!", "Znajomy może cię podnieść, stając obok.");
@@ -323,6 +328,7 @@ function stratyDruzyny() {
 }
 // Loch bez gospodarza. Po wygranej można jeszcze zebrać łupy i samemu wyjść portalem.
 function opuszczonyLoch(powod) {
+  if (wyprawa.potyczka) return void (wyprawa.potyczka.stan === "koniec" || (dziennik(powod, "#ffd8a0"), zakonczPotyczke()));
   if (wyprawa.stan === "portal" && miejsce.portal?.koniec) { for (const w of [...wrogowie]) usunWroga(w); if (bohater.martwy) wstan(); return dziennik(`${powod} Zbierz łupy i wyjdź portalem.`, "#ffd8a0"); }
   dziennik(powod, "#ffd8a0");
   if (bohater.martwy) return poddajSie();
@@ -333,8 +339,8 @@ function opuszczonyLoch(powod) {
 // ---------- Co klatkę ----------
 
 function ruszWspolnyLoch(dt) {
-  ustaw(element("lezysz"), "ukryte", !(wyprawa.wspolny && bohater.martwy && graWspolnie()));
-  if (!wyprawa.wspolny) return;
+  ustaw(element("lezysz"), "ukryte", !(wyprawa.wspolny && !wyprawa.potyczka && bohater.martwy && graWspolnie()));
+  if (!wyprawa.wspolny || wyprawa.potyczka) return;
   if (wspolna?.stan === "wraca") { bohater.nietykalny = Math.max(bohater.nietykalny || 0, 0.5); for (const w of wrogowie) w.zadane = 0; return; }
   const obok = wLochuZeMna();
   if (!bohater.martwy) for (const o of obok) {

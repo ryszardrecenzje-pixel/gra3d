@@ -65,7 +65,7 @@ function usunZapis(id, m) { localStorage.removeItem(kluczZapisu(id, m)); localSt
 
 // postac.trwa: tyle z wyprawy, ile trzeba, żeby do niej wrócić. punkt: komnata za ostatnim pokonanym strażnikiem.
 function zapamietajWyprawe() {
-  if (wyprawa.wyzwanie || wyprawa.wieza || wyprawa.weekend || wyprawa.spotkanieRywala) return;
+  if (wyprawa.wyzwanie || wyprawa.wieza || wyprawa.weekend || wyprawa.potyczka || wyprawa.spotkanieRywala) return;
   if (wyprawa.gosc) { postac.trwa = null; return zapiszGre(); } // do cudzej wyprawy nie da się wrócić po ponownym otwarciu gry
   const { stan, poczatek, wspolny, druzyna: osob, pietro: nr, ilu, schodzi, wszyscyLeza, przegrana, ...reszta } = wyprawa;
   postac.trwa = structuredClone(reszta);

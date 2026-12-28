@@ -21,11 +21,12 @@ function zacznijWyprawe(opis) {
   przeliczPostac();
   wejdzDoKomnaty();
 }
-const ileKomnat = () => (wyprawa.pojedynek || wyprawa.wieza || wyprawa.weekend ? 1 : wyprawa.jaskinia || wyprawa.krater ? 2 : wyprawa.otchlan ? Infinity : wyprawa.tytan ? 1 : wyprawa.rajd ? RAJD.komnaty : wyprawa.wyzwanie ? WYZWANIE.komnaty : ROZMIARY[wyprawa.rozmiar].komnaty);
+const ileKomnat = () => (wyprawa.pojedynek || wyprawa.wieza || wyprawa.weekend || wyprawa.potyczka ? 1 : wyprawa.jaskinia || wyprawa.krater ? 2 : wyprawa.otchlan ? Infinity : wyprawa.tytan ? 1 : wyprawa.rajd ? RAJD.komnaty : wyprawa.wyzwanie ? WYZWANIE.komnaty : ROZMIARY[wyprawa.rozmiar].komnaty);
 function poziomWyprawy() {
   const { loch, rozmiar, komnata, koszmar, tytan, otchlan, wyzwanie } = wyprawa;
   if (wyprawa.gosc) return wyprawa.poziomGospodarza;
   if (otchlan) return OTCHLAN.start + komnata * OTCHLAN.coPietro;
+  if (wyprawa.potyczka) return POTYCZKA.poziom;
   if (wyzwanie) return WYZWANIE.poziomWrogow + komnata;
   if (wyprawa.krater) return 1;
   if (odmienioneZasady()) return odmienioneZasady().poziom;
@@ -37,6 +38,7 @@ function poziomWyprawy() {
 function trescKomnaty() {
   if (wyprawa.otchlan) return trescOtchlani();
   if (wyprawa.pojedynek) return { boss: "rywal" };
+  if (wyprawa.potyczka) return { ids: [] };
   if (wyprawa.wieza) return trescWiezy();
   if (wyprawa.weekend) return { boss: bossWeekendu() };
   if (wyprawa.jaskinia) return trescJaskini();
@@ -102,6 +104,7 @@ function postawSkrzynie(x, z, opcje = {}) {
 }
 function ruszWyprawe(dt) {
   statLochu().czas += dt; ruszWspolnyLoch(dt);
+  if (wyprawa.potyczka) return ruszPotyczke(dt);
   ruszMgle(dt);
   ruszZdarzenie(dt);
   ruszZagadke(dt);
@@ -199,6 +202,7 @@ function otworzSkrzynie(s = skrzyniaObok()) {
 }
 function wrocDoKrainy() {
   if (wyprawa.wyzwanie) return zakonczWyzwanie();
+  if (wyprawa.potyczka) return zakonczPotyczke();
   const { loch, tytan, otchlan, jaskinia, pojedynek, krater, tydzien, wieza, weekend, stan, gosc } = wyprawa;
   wyprawa = null;
   if (krater) return wyjdzZPoczatku();

@@ -223,6 +223,7 @@ function uderzCiosem(cios, forma, w, daleko, ktory, wid = null, m = null) {
 
 function ulecz(ile) {
   const b2 = bohater, przed = b2.zycie;
+  if (wyprawa?.potyczka) ile *= 0.5; // w potyczce leczenie działa o połowę słabiej
   b2.zycie = Math.min(maksZycie(), b2.zycie + ile);
   if (b2.zycie - przed > maksZycie() * 0.02) { napisNad(b2, "+" + liczba(b2.zycie - przed), "#7dff9a", 17); unoszace(b2.x, b2.y, b2.z, "leczenie", 12); }
 }
@@ -407,6 +408,7 @@ function ruszOstrzezenia(dt) {
     else { pierscien(o.x, o.z, o.r, o.styl || "ogien"); rozprysnij(o.x, miejsce.wysokosc(o.x, o.z) + 0.4, o.z, o.styl || "ogien", 22, 7); }
     wstrzasnij(0.3); zagrajDzwiek("mocny");
     if (wPolu(o, bohater)) zranBohatera(o.moc ?? o.wrog.sila * o.sila * o.wrog.wsciekly, o.wrog); else otarcie((p) => wPolu(o, p), o.wrog);
+    if (sojusznik && wPolu(o, sojusznik)) zranSojusznika(o.moc ?? o.wrog.sila * o.sila);
     if (sluga && wPolu(o, sluga)) zranSluge(o.moc ?? o.wrog.sila * o.sila);
     o.potem?.();
   }

@@ -9,7 +9,7 @@ const LABIRYNT = {
   naukaTla: 0.55,                 // wrogowie spoza straży przejścia uczą mniej, bo jest ich dużo
 };
 // Które wyprawy idą przez labirynt. Boss, ciche miejsce i osobne tryby mają zwykłą komnatę.
-const wLabiryncie = (t, rodzaj) => !t.boss && rodzaj !== "kapliczka" && !["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "tajny", "krater", "wieza", "weekend"].some((x) => wyprawa[x]);
+const wLabiryncie = (t, rodzaj) => !t.boss && rodzaj !== "kapliczka" && !["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "tajny", "krater", "wieza", "weekend", "potyczka"].some((x) => wyprawa[x]);
 const odlegloscOdcinka = (x, z, [x1, z1, x2, z2]) => { const dx = x2 - x1, dz = z2 - z1, dd = dx * dx + dz * dz, t = dd ? ogranicz(((x - x1) * dx + (z - z1) * dz) / dd, 0, 1) : 0; return Math.hypot(x - x1 - dx * t, z - z1 - dz * t); };
 
 // ---------- Plan piętra ----------

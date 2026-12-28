@@ -65,13 +65,13 @@ function rysujWarstwe(dt) {
     const znak = znakNpc(n.id);
     if (znak) podpis(p, znak, e[0], e[1] - 18 + Math.sin(czasGry * 4) * 3, "#ffd24a", 32, 800);
   }
-  podpiszOsoby(p); rysujPowrot(p);
+  podpiszOsoby(p); podpiszSojusznika(p); rysujPowrot(p);
   for (const n of miejsce.mieszkancy || []) if (n.dymek && odleglosc(n, bohater) < 14) { const e = naEkran(n.x, n.y + 2.3 * n.skala, n.z); if (e) podpis(p, n.dymek.tekst, e[0], e[1], "#fff8e4", 13, 500); }
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 42) { const e = naEkran(b2.x, miejsce.wysokosc(b2.x, b2.z) + 6.6, b2.z); if (e) { podpis(p, LOCHY[b2.loch].nazwa, e[0], e[1], "#ffe08a", 16); podpis(p, `loch, poziom ${poziomLochu(b2.loch)}`, e[0], e[1] + 16, "#d8d4e4", 12, 400); } }
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 26 && widoczne(w)) { const e = naEkran(w.x, w.y + 2.5, w.z); if (e) podpis(p, "?", e[0], e[1] + Math.sin(czasGry * 4) * 3, "#8fe0ff", 28, 800); }
   for (const l of lupy) if (l.sprzet && l.t > 0.4 && odleglosc(l, bohater) < 16 && widoczne(l)) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }
   for (const w of wrogowie) {
-    if (w.martwy || w.rodzaj === "boss" || !w.model.grupa.visible || (w !== cel && w.stan !== "goni" && odleglosc(w, bohater) > 17)) continue;
+    if (w.martwy || w.rodzaj === "boss" && !wyprawa?.potyczka || !w.model.grupa.visible && w.przeciwnik === undefined || (w !== cel && w.stan !== "goni" && odleglosc(w, bohater) > 17)) continue;
     const e = naEkran(w.x, w.y + (w.rodzaj === "odlamek" ? 3.7 : 2.05) * w.skala, w.z);
     if (!e) continue;
     const s = w.rodzaj === "elita" ? 74 : 50, r = w.poziom - postac.poziom;
@@ -177,6 +177,7 @@ function nazwaMiejsca() {
   if (wyprawa?.jaskinia) return "Ukryta jaskinia";
   if (wyprawa?.krater) return "Piwnica pod kraterem";
   if (wyprawa?.tydzien) return `Loch tygodnia ${wyprawa.tydzien.zasady.map((id) => ZASADY_TYGODNIA[id].ikona).join("")}: piętro ${wyprawa.komnata + 1} z ${ileKomnat()}`;
+  if (wyprawa?.potyczka) return nazwaPotyczki();
   if (wyprawa?.weekend) return `🌘 Boss weekendu: ${Math.max(0, Math.ceil(WEEKEND.limit - wyprawa.weekend.czas))} s, rany: ${wyprawa.weekend.rany}`;
   if (wyprawa?.wieza) return `🗼 Wieża, piętro ${wyprawa.wieza.nr} ${wyprawa.wieza.zasady.map((id) => opisZasady(id).ikona).join("")} ${Math.round(wyprawa.wieza.czas)} s`;
   if (wyprawa?.rajd) return `🐉 Rajd, ${LOCHY[wyprawa.loch].nazwa}: piętro ${wyprawa.komnata + 1} z ${RAJD.komnaty}`;
