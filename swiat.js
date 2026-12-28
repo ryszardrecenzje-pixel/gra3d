@@ -263,6 +263,7 @@ function zbudujKraine(kraina) {
     for (let i = 0; i < 22; i++) { const a = los() * 6.3, d = q.r * (0.86 + los() * 0.3), x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d; ozdoby.dodaj("staw", i % 4 ? "trzcina" : "skala", x, z, i % 4 ? 0.8 + los() * 0.6 : 0.3 + los() * 0.35, los() * 6, "#ffffff"); }
   }
   for (const o of osady) { o.ozdoby = ozdoby; OSADY[o.co].postaw(o); }
+  ozdobNaSwieto(strefy);
   // Dzicz między strefami. Drzewa rosną gęściej w zagajnikach, a pod nimi krzewy i paprocie.
   const zagajnik = (x, z) => Math.sin(x * 0.061 + 1.3) * Math.cos(z * 0.057 - 0.4) + 0.5 * Math.sin(x * 0.13 - z * 0.11);
   for (const [rodzaj, gestosc] of k.drzewa) for (let i = 0; i < 700 * gestosc; i++) {

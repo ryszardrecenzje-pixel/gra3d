@@ -65,7 +65,7 @@ function zakonczCudzySzlak(udalo) {
   slup(s.x, s.z, "swiatlo", 1.4); zagrajDzwiek("zwyciestwo");
   if (s.pomagam < SZLAK_DRUZYNY.sekund || bohater.martwy) return dziennik(`${s.kto} dowodzi: ${s.nazwa.toLowerCase()} bezpieczne. Nagrodę dostają ci, którzy byli obok.`, "#a8e4ff");
   if (!s.szlak) odnotuj(s.typ, s.co);
-  nagrodzSzlak(s, s.szlak ? SZLAK_DRUZYNY.pomoc * (s.typ === "obrona" ? 0.55 : 1) : SZLAK_DRUZYNY.zadanie, "🤝 Wspólna obrona udana!");
+  nagrodzSzlak(s, s.szlak ? SZLAK_DRUZYNY.pomoc * (s.typ === "obrona" ? 0.55 : 1) : SZLAK_DRUZYNY.zadanie, "🤝 Wspólna obrona udana!"); if (s.szlak) rozwinOsade(1);
 }
 function ruszCudzySzlak(dt) {
   const s = cudzySzlak;

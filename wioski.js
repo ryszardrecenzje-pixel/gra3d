@@ -12,11 +12,13 @@ const wWiosce = (x, z, zapas = 0) => { const o = wioska(); return Boolean(o) && 
 
 OSADY.wioska = { nazwa: "Osada", r: 16, postaw: (o) => {
   const los = losowanie(miejsce.kraina.length * 53 + 9), [sciany, dach] = KLIMATY[miejsce.kraina].dom;
-  for (const [a, skala] of [[0.95, 1.05], [-0.95, 1.15], [1.85, 1.2], [-1.85, 1], [Math.PI, 1.3]]) {
-    const [x, z] = wOsadzie(o, Math.sin(a) * 11, Math.cos(a) * 11), kat = o.kat + a + Math.PI;
+  const dom1 = (a, d, skala) => {
+    const [x, z] = wOsadzie(o, Math.sin(a) * d, Math.cos(a) * d), kat = o.kat + a + Math.PI;
     zbudujDom(x, z, kat, sciany, dach, los, skala);
     for (const k of [-1, 1]) dodajPrzeszkode(x + Math.cos(kat) * 1.1 * skala * k, z - Math.sin(kat) * 1.1 * skala * k, 2.2 * skala);
-  }
+  };
+  for (const [a, skala] of [[0.95, 1.05], [-0.95, 1.15], [1.85, 1.2], [-1.85, 1], [Math.PI, 1.3]]) dom1(a, 11, skala);
+  rozbudujOsade(o, dom1);
   ognisko(o);
   drobiazg(o, "beczka", -5.6, 1.6); drobiazg(o, "skrzynki", 5.4, 0.6); drobiazg(o, "taczka", 5.8, 5); drobiazg(o, "klody", -6, 5.6); drobiazg(o, "stolek", 1.5, -1.5); drobiazg(o, "stolek", -1.6, -1.2); drobiazg(o, "worek", 4.4, 2);
   for (const k of [-1, 1]) { const [x, z] = wOsadzie(o, 3.4 * k, 14.5); pochodnia(o.ozdoby, "osada", x, z, "#ffcf7a"); }
@@ -45,6 +47,7 @@ function postawWioske() {
   const o = wioska();
   if (!o) return;
   for (const [id, n] of Object.entries(NPC_WIOSKI)) {
+    if ((n.od || 0) > stopienOsady()) continue;
     const [x, z] = wOsadzie(o, n.lx, n.lz), y = miejsce.wysokosc(x, z), model = zbudujModel("npc-" + id, n.wyglad, 1.1);
     model.grupa.position.set(x, y, z); model.grupa.rotation.y = o.kat; miejsce.grupa.add(model.grupa); dodajPrzeszkode(x, z, 0.5);
     miejsce.npc.push({ id, ...n, x, z, y, model, obrot: o.kat });
@@ -60,9 +63,9 @@ function podrozujDoWioski() {
 
 // ---------- Handlarka ----------
 
-const daneWiosek = () => { const w = (postac.wioski ||= {}); if (w.dzien !== dzisiaj()) Object.assign(w, { dzien: dzisiaj(), kupione: [] }); return w; };
+const daneWiosek = () => { const w = (postac.wioski ||= {}); if (w.dzien !== dzisiaj()) Object.assign(w, { dzien: dzisiaj(), kupione: [], zadania: {} }); return w; };
 const TOWARY = [["ziele", 15, 3], ["skora", 15, 4], ["ruda", 15, 4], ["krysztal", 10, 7], ["stal", 5, 16], ["garbowana", 5, 16], ["klejnot", 4, 26], ["esencja", 4, 34], ["kwiatNocy", 3, 30], ["ryba", 2, 30], ["serce", 1, 260]]; // [materiał, ile, cena sztuki na 1. poziomie]
-const towaryDnia = () => zZiarnem(`osada ${miejsce.kraina} ${dzisiaj()}`, () => TOWARY.map((t) => [Math.random(), t]).sort((x, y) => x[0] - y[0]).slice(0, 4).map(([, t]) => t));
+const towaryDnia = () => zZiarnem(`osada ${miejsce.kraina} ${dzisiaj()}`, () => TOWARY.map((t) => [Math.random(), t]).sort((x, y) => x[0] - y[0]).slice(0, stopienOsady() ? 6 : 4).map(([, t]) => t));
 function rozmowaHandlarka() {
   const w = daneWiosek();
   pokazRozmowe("Handlarka Dobrawa", ["„Co dzień co innego, zależy, co się nie zepsuło po drodze.”", el("p", `Towary zmieniają się codziennie i w każdej krainie są inne. Masz ${liczba(postac.zloto)} zł.`), el("div", "", "kafle", towaryDnia().map(([id, ile, cena], i) => {
@@ -76,8 +79,8 @@ function rozmowaHandlarka() {
 const doKarawany = () => Math.ceil(((postac.wioski?.karawana || 0) + SZLAK.karawanaCo * 60000 - Date.now()) / 60000);
 const nagrodaSzlaku = (ile) => ({ zloto: Math.round((140 + postac.poziom * 34) * ile), doswiadczenie: Math.round(progPoziomu(postac.poziom) * 0.3 * ile) });
 function rozmowaStarosta() {
-  const czeka = doKarawany(), n = nagrodaSzlaku(1);
-  pokazRozmowe("Starosta Wiesława", [`„Witaj w osadzie ${WIOSKI[miejsce.kraina]}! Tu jest bezpiecznie, ale droga do miasta to inna sprawa.”`, el("h3", "Karawana do miasta"), el("p", `Poprowadź wóz do miasta ${MIASTA[miejsce.kraina]}. Jedzie tylko wtedy, gdy trzymasz się blisko, a po drodze będą zasadzki. Znajomi ze wspólnej gry mogą pomóc: napastników będzie więcej, ale nagrodę dostanie każdy.`), el("p", `Nagroda: ${opisNagrody(n)}, rzadki przedmiot i esencja`, "nagroda"), czeka > 0 ? el("p", `Następny wóz będzie gotowy za ${czeka} min.`, "ciche") : null],
+  const czeka = doKarawany(), n = nagrodaSzlaku(premiaKarawany());
+  pokazRozmowe("Starosta Wiesława", [`„Witaj w osadzie ${WIOSKI[miejsce.kraina]}! Tu jest bezpiecznie, ale droga do miasta to inna sprawa.”`, ...panelOsady(), el("h3", "Karawana do miasta"), el("p", `Poprowadź wóz do miasta ${MIASTA[miejsce.kraina]}. Jedzie tylko wtedy, gdy trzymasz się blisko, a po drodze będą zasadzki. Znajomi ze wspólnej gry mogą pomóc: napastników będzie więcej, ale nagrodę dostanie każdy.`), el("p", `Nagroda: ${opisNagrody(n)}, rzadki przedmiot i esencja`, "nagroda"), czeka > 0 ? el("p", `Następny wóz będzie gotowy za ${czeka} min.`, "ciche") : null],
     [["Ruszajmy", zacznijKarawane, czeka > 0 || Boolean(podopieczny) || Boolean(odlozonaPostac)], ["Odpocznij przy ognisku", () => { ulecz(maksZycie()); bohater.energia = maksEnergia(); zagrajDzwiek("leczenie"); zamknijOkno(); }]]);
 }
 // Strefa z poziomem dopasowanym do gracza, żeby napady nie były ani śmieszne, ani śmiertelne.
@@ -93,7 +96,7 @@ function zacznijKarawane() {
   Object.assign(podopieczny, { typ: "eskorta", zasadzki: [0.22, 0.45, 0.68, 0.88], celX: droga[0], celZ: droga[1], punkty: [brama], poKoncu: (udalo, p) => {
     if (!udalo) return oglos("Karawana rozbita", `Wróć do osady ${WIOSKI[miejsce.kraina]} i spróbuj jeszcze raz.`);
     daneWiosek().karawana = Date.now();
-    nagrodzSzlak(p, 1, "🐎 Karawana dotarła!"); polozLup(p, { sprzet: losowyLup(postac.poziom, null, "rzadki") }); polozLup(p, { material: "esencja", ile: 3 });
+    nagrodzSzlak(p, premiaKarawany(), "🐎 Karawana dotarła!"); rozwinOsade(PUNKTY_OSADY.karawana); polozLup(p, { sprzet: losowyLup(postac.poziom, null, "rzadki") }); polozLup(p, { material: "esencja", ile: 3 });
   } });
   podopieczny.droga = Math.hypot(droga[0] - x, droga[1] - z) + Math.hypot(brama[0] - droga[0], brama[1] - droga[1]);
   oglos("🐎 Karawana rusza", "Trzymaj się blisko wozu i odpieraj napastników.");
@@ -132,7 +135,7 @@ function szlakObok() {
     if (wrogowie.some((x) => !x.martwy && x.stan === "goni" && odleglosc(x, bohater) < 14)) return napisNad(bohater, "Najpierw rozpraw się z wrogami", "#ffd8a0", 15);
     const { c1 } = w; miejsce.wolanie = null;
     nowyPodopieczny(c1, zycieObiektu(c1.strefa) * 1.5);
-    Object.assign(podopieczny, { typ: "obrona", czas: 1.5, r: 1.8, fale: 2, poKoncu: (udalo, p) => (udalo ? nagrodzSzlak(p, 0.55, "🆘 Podróżni ocaleni!") : oglos("Nie udało się", "Podróżni uciekli w las.")) });
+    Object.assign(podopieczny, { typ: "obrona", czas: 1.5, r: 1.8, fale: 2, poKoncu: (udalo, p) => (udalo ? (nagrodzSzlak(p, 0.55, "🆘 Podróżni ocaleni!"), rozwinOsade(PUNKTY_OSADY.obrona)) : oglos("Nie udało się", "Podróżni uciekli w las.")) });
     oglos("Podróżni w opałach", "Nadciągają dwie fale.");
   } };
 }

@@ -46,6 +46,7 @@ const RADY = [
   [() => Boolean(zaTrudno()), () => { const x = zaTrudno(); return `Cel jest na poziom ${x}. Zbierz doświadczenie w niższych strefach albo lochach`; }, "mapa"],
   [() => !obecneZadanie() && Boolean(nastepnyLoch()), () => `Przejdź loch: ${LOCHY[nastepnyLoch()].nazwa}`, "mapa"],
   [() => !mamDom() && postac.zloto >= DOM.stopnie[0].koszt.zloto * 1.5 && postac.poziom >= DOM.stopnie[0].poziom + 1, () => "Stać cię na własny dom: działka 🪧 leży na Południu", "mapa"],
+  [() => upominekCzeka(), () => `${miejsce.swieto.ikona} ${miejsce.swieto.nazwa}: na placu czeka upominek`, null],
   [() => maKropke("sezon"), () => "Odbierz nagrody", "sezon"],
 ];
 const nastepnyLoch = () => Object.keys(LOCHY).find((id) => krainaOtwarta(krainaLochu(id)) && !postac.ukonczone[id] && poziomLochu(id) <= postac.poziom + 2);

@@ -2,6 +2,14 @@
 
 const POWIEDZONKA = ["Dzień dobry!", "Ładna dziś pogoda.", "Uważaj na siebie za bramą.", "Podobno wilki znów wyły.", "Świeży chleb! Jeszcze ciepły!", "Widziałeś mojego kota?", "Kowal znów hałasował całą noc.", "Mój dziadek też był bohaterem.", "Oby plony dopisały.", "Zapraszam, zapraszam!", "Ale masz sprzęt!", "Szkoda gadać.", "Karczma dziś pełna.", "Dobrze, że tu jesteś.", "Byle do święta."];
 const POWIEDZONKA_DZIECI = ["Goń mnie!", "Też będę bohaterem!", "Berek!", "Pokaż miecz!", "Złapałem żabę!"];
+const POWIEDZONKA_PORY = { rano: ["Dzień dobry! Wcześnie dziś wstajesz.", "Chleb prosto z pieca!", "Kogut znów mnie wyprzedził.", "Zaraz otwieram stragan."], wieczor: ["Do karczmy, póki są miejsca!", "Dobry wieczór.", "Nogi mnie bolą po całym dniu.", "Zaraz ciemno, wracam do domu."], sen: ["Cicho, wszyscy śpią.", "Pilnuję, żeby nic nie podeszło.", "Nie śpisz? Ja też nie."] };
+// Plan dnia: rano na stragany, w dzień własne sprawy, wieczorem na plac i do karczmy, a nocą do domu. Każdy ma trochę inne godziny (n.nawyk), a co siódmy pilnuje placu nocą.
+function planDnia(n) {
+  const h = postac.godzina + (n.nawyk ||= Math.random() * 1.6 - 0.8);
+  if (!["dorosly", "dziecko", "sprzedawca", "siedzi"].includes(n.rodzaj)) return "dzien";
+  if ((n.rodzaj === "dziecko" || n.rodzaj === "sprzedawca" ? h >= 20 || h < 6.6 : h >= 22 || h < 5.6) && !n.nocny) return "sen";
+  return h < 9 && h >= 5 ? "rano" : h >= 18 && h < 22 ? "wieczor" : h >= 22 || h < 5 ? "sen" : "dzien";
+}
 const UBRANIA = ["#6e4034", "#4a5c66", "#5c6238", "#8a6c3c", "#5e4456", "#44506e", "#7e5c44", "#50645a", "#8a4a36", "#a08c6c"], WLOSY = ["#3a2a20", "#6a4426", "#a8703c", "#d8b06a", "#8a3f1c", "#8a8488", "#241c20"], SKORY = ["#e8b88a", "#d8a070", "#f0c8a0", "#b07a50", "#8a5a3a"];
 function wygladMieszkanca(nr) {
   const los = losowanie(nr * 131 + 7), z = (lista) => losowyZ(los, lista), w = { szer: 4.6 + los() * 1.3, skora: z(SKORY), wlosy: z(WLOSY), tunika: z(UBRANIA), spodnie: z(["#4a3a30", "#5a5040", "#3a4450"]), buty: z(["#4a3426", "#5e4632"]), wzrost: los() * 2 - 1 };
@@ -28,7 +36,8 @@ const HANDEL = { dorosli: 20, dzieci: 5, promien: 19.2 };
 function postawMieszkancow() {
   const los = losowanie(miejsce.kraina.length * 53 + 9), polowa = ustawienia.prosto ? 0.5 : 1, lista = [];
   const dodaj = (rodzaj, klucz, wyglad, skala, tempo, x, z, reszta = {}) => {
-    const model = zbudujModel(klucz, wyglad, skala), n = { rodzaj, model, x, z, y: miejsce.wysokosc(x, z), tempo, kat: los() * 6.3, predkosc: 0, czeka: los() * 4, droga: null, skala, ...reszta };
+    const model = zbudujModel(klucz, wyglad, skala), n = { rodzaj, model, x, z, y: miejsce.wysokosc(x, z), tempo, kat: los() * 6.3, predkosc: 0, czeka: los() * 4, droga: null, skala, nocny: rodzaj === "dorosly" && lista.length % 7 === 3, ...reszta };
+    if (planDnia(n) === "sen" && !n.nocny) n.wDomu = true;
     model.grupa.position.set(x, n.y, z); model.grupa.rotation.y = n.kat;
     // Cień samego tułowia i głowy wygląda tak samo, a rysuje się dużo szybciej.
     for (const [nazwa, c1] of Object.entries(model.czesci)) if (nazwa !== "korpus" && nazwa !== "glowa") c1.children.forEach((m) => { m.castShadow = false; });
@@ -43,11 +52,18 @@ function postawMieszkancow() {
   for (let i = 0; i < HANDEL.dorosli * polowa; i++) { nr = (nr + 1) % 24; dodaj("dorosly", "mieszkaniec-" + nr, wygladMieszkanca(nr), 1 + los() * 0.08, 1.1 + los() * 0.7, ...gdzies(4, HANDEL.promien)); }
   for (let i = 0; i < HANDEL.dzieci * polowa; i++) { const w = wygladMieszkanca(30 + i); w[1].broda = null; w[1].lysy = false; w[1].glowaR = 7; dodaj("dziecko", "dziecko-" + i, w, 0.64, 2.9 + los() * 0.5, ...gdzies(5, 12)); }
   for (const [id, z] of Object.entries(ZWIERZETA)) for (let i = 0; i < z.ile * polowa; i++) dodaj(id, id + "-" + (i % 2), z.wyglady[i % 2], z.skala, z.tempo, ...gdzies(6, HANDEL.promien));
+  // Osada ma własnych mieszkańców i jest ich tym więcej, im bardziej urosła.
+  const o = wioska();
+  if (o) for (let i = 0; i < dodatkowiMieszkancy() * polowa; i++) { const dziecko = i % 4 === 3, w = wygladMieszkanca(40 + i), a = i * 2.4, [x, z] = wOsadzie(o, Math.sin(a) * 6, Math.cos(a) * 6); if (dziecko) Object.assign(w[1], { broda: null, lysy: false, glowaR: 7 }); dodaj(dziecko ? "dziecko" : "dorosly", "osadnik-" + i, w, dziecko ? 0.64 : 1.02, dziecko ? 2.7 : 1.2, x, z, { osada: o }); }
   miejsce.mieszkancy = lista;
   miejsce.ptaki = postawPtaki(los);
 }
 // Dokąd teraz: do straganu, pod czyjś dom, za miasto po drodze albo gdziekolwiek na plac.
 function nowyCel(n) {
+  if (n.osada) { const a = Math.random() * 6.3, d = 2.5 + Math.random() * 6, [x, z] = wOsadzie(n.osada, Math.sin(a) * d, Math.cos(a) * d); return { x, z }; }
+  const p = planDnia(n);
+  if (n.rodzaj === "dorosly" && p === "wieczor" && Math.random() < 0.6) { const k = miejsce.npc.find((q) => q.id === "karczmarka"), a = Math.random() * 6.3, d = 1.8 + Math.random() * 3; if (k && Math.random() < 0.5) return { x: k.x * 0.8 + Math.sin(a) * d, z: k.z * 0.8 + Math.cos(a) * d }; return { x: Math.sin(a) * (5.4 + d * 0.6), z: Math.cos(a) * (5.4 + d * 0.6), kat: a + Math.PI }; }
+  if (n.rodzaj === "dorosly" && p === "rano" && Math.random() < 0.6) { const l = miejsce.postoje.filter((q) => !q.sprzedawca && !q.lawka); if (l.length) return losowyZ(Math.random, l); }
   if (n.rodzaj === "dziecko") { const inne = miejsce.mieszkancy.filter((m) => m.rodzaj === "dziecko" && m !== n); if (inne.length && Math.random() < 0.7) { const m = losowyZ(Math.random, inne); return { x: m.x + Math.random() * 3 - 1.5, z: m.z + Math.random() * 3 - 1.5 }; } }
   const q = Math.random();
   if (n.rodzaj === "dorosly") {
@@ -64,16 +80,21 @@ function ruszMieszkancow(dt) {
   if (!miejsce.mieszkancy) return;
   for (const n of miejsce.mieszkancy) {
     const doBohatera = odleglosc(n, bohater), g = n.model.grupa;
+    const p = planDnia(n), spi = p === "sen" && !n.nocny;
+    if (n.wDomu) { if (spi) { g.visible = false; n.dymek = null; continue; } n.wDomu = false; n.czeka = Math.random() * 6; }
+    // Pora spać: idzie do najbliższych drzwi, a sprzedawcy znikają, gdy gracz jest dalej.
+    if (spi && !n.droga?.doDomu) { if (n.stoi) { if (doBohatera > 16) n.wDomu = true; } else { const d = n.osada ? { x: n.osada.x + (n.x - n.osada.x) * 1.4, z: n.osada.z + (n.z - n.osada.z) * 1.4 } : [...miejsce.domy].sort((q, y) => odleglosc(q, n) - odleglosc(y, n))[0]; if (d) n.droga = { x: d.x, z: d.z, czas: 26, doDomu: true }; else n.wDomu = true; } }
     g.visible = doBohatera < 34;
     if (n.dymek && (n.dymek.t -= dt) <= 0) n.dymek = null;
     let chce = 0;
     if (!n.stoi) {
-      if (!n.droga && (n.czeka -= dt) <= 0) { const c1 = nowyCel(n); if (Math.hypot(c1.x, c1.z) < 42) n.droga = { ...c1, czas: 16 }; else n.czeka = 1; }
+      if (!n.droga && (n.czeka -= dt) <= 0) { const c1 = nowyCel(n); if (n.osada || Math.hypot(c1.x, c1.z) < 42) n.droga = { ...c1, czas: 16 }; else n.czeka = 1; }
       // Kury i koty uciekają spod nóg.
       if ((n.rodzaj === "kura" || n.rodzaj === "kot") && doBohatera < 1.8 && bohater.szybkosc !== 0) { const a = katDo(bohater, n); n.droga = { x: n.x + Math.sin(a) * 3, z: n.z + Math.cos(a) * 3, czas: 1.2, ucieka: true }; }
       if (n.droga) {
         const d = odleglosc(n.droga, n);
         n.droga.czas -= dt;
+        if (n.droga.doDomu && (d < 0.9 || n.droga.czas <= 0)) { n.wDomu = true; n.droga = null; continue; }
         if (d < 0.35 || n.droga.czas <= 0) {
           if (d < 1) { if (n.droga.rozmowca) { n.obrot = katDo(n, n.droga.rozmowca); if (!n.droga.rozmowca.stoi && !n.droga.rozmowca.droga) { n.droga.rozmowca.obrot = katDo(n.droga.rozmowca, n); n.droga.rozmowca.czeka = Math.max(n.droga.rozmowca.czeka, 6); } } else n.obrot = n.droga.kat; }
           n.czeka = n.rodzaj === "dziecko" ? Math.random() : 2 + Math.random() * 7;
@@ -98,7 +119,7 @@ function ruszMieszkancow(dt) {
     }
     // Od czasu do czasu ktoś się odezwie.
     const mowi = ["dorosly", "sprzedawca", "siedzi", "dziecko"].includes(n.rodzaj);
-    if (mowi && !n.dymek && doBohatera < 9 && Math.random() < dt * 0.045) n.dymek = { t: 3.2, tekst: losowyZ(Math.random, n.rodzaj === "dziecko" ? POWIEDZONKA_DZIECI : POWIEDZONKA) };
+    if (mowi && !n.dymek && doBohatera < 9 && Math.random() < dt * 0.045) n.dymek = { t: 3.2, tekst: losowyZ(Math.random, miejsce.swieto && Math.random() < 0.4 ? miejsce.swieto.gada : n.rodzaj === "dziecko" ? POWIEDZONKA_DZIECI : Math.random() < 0.5 && POWIEDZONKA_PORY[p] || POWIEDZONKA) };
     if (!g.visible) continue;
     g.position.set(n.x, n.y, n.z);
     g.rotation.y = n.kat;

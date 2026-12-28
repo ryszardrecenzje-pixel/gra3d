@@ -251,3 +251,8 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 @media (hover: none) and (pointer: coarse) { #rada { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #rada:not([hidden]) ~ #sledzone > :nth-child(n+3) { display: none; } }
 @media (hover: none) and (pointer: coarse) and (max-height: 520px) { #sledzone > :nth-child(n+3) { display: none; } }
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-height: 720px) { #hud:has(#obok:not([hidden])) #sledzone { display: none; } }
+
+/* Gry w karczmie */
+.kosci { gap: 12px; margin-bottom: 6px; } .kosc { font-size: 46px; line-height: 1; padding: 6px 12px; min-width: 64px; text-align: center; background: #f4ead8; color: #2a1c18; border: 2px solid #8a6242; border-radius: 12px; } .kosci button.kosc[aria-pressed="true"] { background: #ffd86a; border-color: #c8483c; transform: translateY(-4px); }
+.silowanie { height: 26px; border-radius: 13px; background: #7a2a30; overflow: hidden; margin: 14px 0; } .silowanie i { display: block; height: 100%; width: 50%; background: #4a9a5a; }
+.ciagnij { flex: 1; font-size: 22px; padding: 22px; touch-action: manipulation; user-select: none; }

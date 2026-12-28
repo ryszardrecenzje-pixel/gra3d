@@ -11,12 +11,14 @@ const STROJE = {
   smocza: { dzial: "plaszcz", nazwa: "Pogromcy smoka", kolor: "#c24a22", osiagniecie: "pogromcaSmoka" }, odkrywcy: { dzial: "plaszcz", nazwa: "Odkrywcy", kolor: "#2f7a5f", osiagniecie: "odkrywca" }, gwiazd: { dzial: "plaszcz", nazwa: "Gwiezdna", kolor: "#4a3fa8", osiagniecie: "gwiazdy" },
   wedrowca: { dzial: "plaszcz", nazwa: "Wiernego wędrowca", kolor: "#c9973a", powrot: 1 },
   rajdowa: { dzial: "plaszcz", nazwa: "Drużyny rajdu", kolor: "#d8b23a", rajd: true },
+  zimowa: { dzial: "plaszcz", nazwa: "Długiej Nocy", kolor: "#2f6a4f", swieto: "zima" }, kwietna: { dzial: "plaszcz", nazwa: "Kwietna", kolor: "#d87ab0", swieto: "wiosna" }, wianki: { dzial: "plaszcz", nazwa: "Nocy Wianków", kolor: "#e08a3a", swieto: "lato" }, dozynkowa: { dzial: "plaszcz", nazwa: "Dożynkowa", kolor: "#c89a3a", swieto: "jesien" },
   miedz: { dzial: "bron", nazwa: "Miedź", kolor: "#c87442", cena: 60 }, czern: { dzial: "bron", nazwa: "Czarna stal", kolor: "#33303c", cena: 90 }, zlocona: { dzial: "bron", nazwa: "Złocona", kolor: "#f0c04a", osiagniecie: "kowalskaDlon" },
   koszmarna: { dzial: "bron", nazwa: "Koszmarna", kolor: "#a02a5a", osiagniecie: "koszmar" }, wierna: { dzial: "bron", nazwa: "Stary przyjaciel", kolor: "#7fd0b0", powrot: 4 },
 };
 const maStroj = (id) => Boolean(konto.stroje?.[id] || STROJE[id].osiagniecie && konto.osiagniecia[STROJE[id].osiagniecie]);
 const cenaStroju = (id) => Math.round(STROJE[id].cena * (4 + postac.poziom));
-function skadStroj({ cena, osiagniecie, sezon, boss, powrot, ranking, tydzien, frakcja, gildia, rajd }) {
+function skadStroj({ cena, osiagniecie, sezon, boss, powrot, ranking, tydzien, frakcja, gildia, rajd, swieto: s1 }) {
+  if (s1) return `${SWIETA[s1].nazwa}: odbierz upominek w mieście przez 3 dni`;
   if (rajd) return "Ukończ rajd ze znajomymi";
   if (gildia) return `Gildia: ${gildia}`;
   if (frakcja) return `${FRAKCJE[frakcja].nazwa}: kolejne stopnie`;
