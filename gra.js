@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 40;
+const WERSJA = 41;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -175,15 +175,14 @@ function przygotujSterowanie() {
   element("mikstura-energii").onclick = () => wypijEnergie();
   element("bomba").onclick = () => rzucBombe();
   element("jazda").onclick = () => wsiadz();
-  element("przycisk-wspolna").onclick = () => { if (okno === "ranking" && widokRankingu.dzial === "wspolna") return zamknijOkno(); widokRankingu.dzial = "wspolna"; if (okno === "ranking") odswiezOkno(); else otworzOkno("ranking"); };
   for (const [id, zrob] of [["urzadz", rozmowaMebli], ["zarzadzaj", rozmowaDom], ["wyjdz", wyjdzZDomu], ["obroc", obrocMebel], ["odloz", odlozPrzymiarke]]) element("dom-" + id).onclick = zrob;
   element("lezysz-wyjdz").onclick = poddajSie;
   element("przycisk-powrot").onclick = () => zacznijPowrot();
   przygotujCzat();
   element("przycisk-auto").onclick = () => przelaczAutomat();
-  document.querySelectorAll("[data-okno]").forEach((b2) => { b2.onclick = () => otworzOkno(b2.dataset.okno); });
+  przygotujRady();
   przygotujDotyk(); podpiszKlawisze(); ustawWielkosc();
-  element("samouczek-pomin").onclick = () => { postac.samouczek = 99; if (wyprawa?.krater) wrocDoKrainy(); else zapiszGre(); };
+  element("samouczek-pomin").onclick = () => { if (spotkanie) return zamknijSpotkanie(); postac.samouczek = 99; if (wyprawa?.krater) wrocDoKrainy(); else zapiszGre(); };
   element("okno-zamknij").onclick = zamknijOkno;
   element("scena").onclick = (z) => { if (!z.target.closest("button")) dalejScena(); };
   element("scena-dalej").onclick = dalejScena; element("scena-pomin").onclick = pominScene;
@@ -221,7 +220,7 @@ function krokGry(dt) {
   ruszNpc(dt);
   if (!bohater || okno) return;
   ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujSzlaku(); pilnujDomu(); pilnujSezonu(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujSzlaku(); pilnujSpotkan(); pilnujDomu(); pilnujSezonu(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);

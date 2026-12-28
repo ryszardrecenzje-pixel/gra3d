@@ -36,7 +36,7 @@ function podpiszKlawisze() {
   for (const [id, k] of Object.entries({ mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", obok: "KeyE" })) element(id).querySelector("kbd").textContent = nazwaKlawisza(k);
   const podpisy = { mikstura: "KeyR", "mikstura-energii": "KeyT", bomba: "KeyF", jazda: "KeyV", "przycisk-auto": "KeyG", "przycisk-powrot": "KeyH", mapka: "KeyM" };
   for (const [id, k] of Object.entries(podpisy)) element(id).title = element(id).title.replace(/\([^)]*\)/, () => `(${nazwaKlawisza(k)})`);
-  for (const b2 of document.querySelectorAll("#menu [data-okno]")) { const k = { postac: "KeyC", rozwoj: "KeyL", ekwipunek: "KeyI", umiejetnosci: "KeyK", mapa: "KeyM", bestiariusz: "KeyB", niebo: "KeyN", sezon: "KeyJ" }[b2.dataset.okno]; if (k) b2.title = b2.title.replace(/\([^)]*\)/, () => `(${nazwaKlawisza(k)})`); }
+  for (const b2 of document.querySelectorAll("#menu [data-grupa]")) { const okna = GRUPY_OKIEN[b2.dataset.grupa][1].filter((id) => OKNA[id][1].length === 1); if (okna.length) b2.title = okna.map((id) => `${OKNA[id][0]} (${nazwaKlawisza("Key" + OKNA[id][1])})`).join(", "); }
 }
 function panelKlawiszy() {
   const przyciski = [], grupa = ([nazwa, lista]) => el("section", "", "", [el("h4", nazwa), ...Object.entries(lista).map(([k, opis]) => {
@@ -139,6 +139,7 @@ const SAMOUCZEK = [
 let stanSamouczka = null;
 function ruszSamouczek(dt) {
   const pole = element("samouczek"), wstep = Boolean(wyprawa?.krater), lista = wstep ? KROKI_POCZATKU : SAMOUCZEK, nr = wstep ? postac.widziane.krokPoczatku || 0 : postac.samouczek, krok = lista[nr];
+  if (spotkanie) return ustaw(pole, "ukryte", Boolean(okno));
   if (!krok || odlozonaPostac) return ustaw(pole, "ukryte", true);
   if (!stanSamouczka || stanSamouczka.nr !== nr || stanSamouczka.lista !== lista) { stanSamouczka = { nr, lista, droga: 0, obrot: 0, czas: 0, przewrot: false, x: bohater.x, z: bohater.z, kat: widok.kat }; element("samouczek-tekst").textContent = doDotyku && krok.dotyk || krok.tekst(); element("samouczek-krok").textContent = `${nr + 1} / ${lista.length}`; element("samouczek-pomin").textContent = wstep ? "Pomiń wstęp" : "Pomiń samouczek"; }
   const s = stanSamouczka;

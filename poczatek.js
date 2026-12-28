@@ -60,10 +60,10 @@ function odkryjOkna(cicho = false) {
   for (const [id, czy] of Object.entries(ODKRYWANE)) {
     if (postac.odkryte.includes(id) || !czy(postac)) continue;
     postac.odkryte.push(id);
-    const b2 = document.querySelector(`#menu [data-okno="${id}"]`);
+    const b2 = przyciskGrupy(id);
     if (cicho) continue;
     dziennik(`Nowe okno: ${OKNA[id][0]}${OKNA[id][1] ? ` (${nazwaKlawisza("Key" + OKNA[id][1])})` : ""}`, "#ffd86a");
     if (b2) { b2.classList.add("nowe"); setTimeout(() => b2.classList.remove("nowe"), 6000); }
   }
-  document.querySelectorAll("#menu [data-okno]").forEach((b2) => { b2.hidden = !oknoOdkryte(b2.dataset.okno); });
+  odswiezMenu();
 }

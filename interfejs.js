@@ -161,6 +161,7 @@ function odswiezHud() {
   ustaw(element("jazda"), "ukryte", !postac.stajnia.length || miejsce.rodzaj !== "kraina"); if (siedziNa || postac.stajnia.length) ustaw(element("jazda-znak"), "tekst", WIERZCHOWCE[maWierzchowca(postac.wierzchowiec) ? postac.wierzchowiec : postac.stajnia[0]].ikona);
   element("przycisk-czat").hidden = !wspolna;
   element("przycisk-auto").setAttribute("aria-pressed", automat || autoAtak); ustaw(element("auto-znak"), "tekst", autoAtak ? "🎯" : "🤖"); ustaw(element("auto-nazwa"), "tekst", automat ? "Auto: cała gra" : autoAtak ? "Auto: atak" : "Auto"); element("przycisk-powrot").setAttribute("aria-pressed", Boolean(powrot)); ustaw(element("przycisk-powrot"), "ukryte", Boolean(wyprawa?.krater)); ustaw(element("przycisk-wspolna"), "ukryte", Boolean(wyprawa?.krater)); element("przycisk-wspolna").setAttribute("aria-pressed", Boolean(wspolna)); // podświetlony, gdy gramy razem
+  odswiezRade();
   ustaw(element("kropka-sezon"), "ukryte", !czekaPowrot() && !czekaSezon());
   ustaw(element("kropka-postac"), "ukryte", !postac.punkty); ustaw(element("kropka-rozwoj"), "ukryte", !(UMIEJETNOSCI[postac.klasa].slice(0, 4).some((_, i) => mozliwaSpecjalizacja(i)) || wolneTalenty() > 0 && Object.keys(TALENTY).some(talentDostepny)));
   const bomba = wybranaBomba(), oB = b2.odnowienia.bomba || 0;
@@ -321,8 +322,8 @@ function otworzOkno(nazwa) {
 function odswiezOkno(przewin = false) {
   const [tytul, , rysuj] = OKNA[okno], tresc = element("okno-tresc"), y = tresc.scrollTop;
   element("okno-tytul").textContent = tytul;
-  element("okno-karty").replaceChildren(...Object.entries(OKNA).filter(([id]) => id === okno || oknoOdkryte(id)).map(([id, [t]]) => { const b2 = guzik(t, () => { okno = id; odswiezOkno(true); }); b2.setAttribute("aria-pressed", id === okno); return b2; }));
-  tresc.replaceChildren(...rysuj().filter(Boolean));
+  element("okno-karty").replaceChildren(...rysujKarty());
+  tresc.replaceChildren(...[opisPierwszegoRazu(okno), ...rysuj()].filter(Boolean));
   tresc.scrollTop = przewin ? 0 : y;
   element("okno-akcje").replaceChildren();
   element("zaslona").hidden = false; element("podpowiedz").hidden = true;
@@ -520,10 +521,10 @@ function rysujUstawienia() {
   const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = false; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");
   const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
   return [el("h3", "Klawisze"), panelKlawiszy(), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno. We wspólnym lochu toczy się dalej."].map((t) => el("li", t))),
-    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
+    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Bez podpowiedzi „co teraz” i opisów dla nowych graczy", "bezRad"), przelacz("Prostsza grafika (szybciej na słabym komputerze)", "prosto", ustawJakosc),
     el("details", "", "kafel", [el("summary", "Pad i telefon"), el("p", "Pad: lewa gałka rusza postacią, prawa kamerą. A atak, B przewrót, X rozmowa, Y mikstura życia, LB bomba, RB następny cel. Z przytrzymanym prawym spustem A B X Y to umiejętności 1–4, z lewym 5–8. Krzyżak: energia, wierzchowiec, postać, ekwipunek. W oknach krzyżak wybiera, A zatwierdza, B zamyka."), el("p", "Telefon: drążek rusza postacią, palec na świecie obraca kamerę, dwa palce przybliżają, a ataki same trafiają w najbliższego wroga.")]),
     el("p", "Budowle w dziczy i sprzęty w lochach: modele KayKit, autor Kay Lousberg (CC0). Silnik grafiki: three.js.", "ciche"),
-    el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Gra jako aplikacja"), panelAplikacji(), el("h3", "Konto i zapis w chmurze"), panelChmury(), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
+    el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż wszystkie podpowiedzi od nowa", () => { for (const k of Object.keys(postac.widziane)) if (/^(okno|raz)-/.test(k)) delete postac.widziane[k]; ustawienia.bezRad = false; zapiszKonto(); odswiezOkno(); }), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Gra jako aplikacja"), panelAplikacji(), el("h3", "Konto i zapis w chmurze"), panelChmury(), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
 }
 
 function pokazPorazke(kto, strata) {

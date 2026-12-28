@@ -237,3 +237,17 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 @media (max-width: 760px) and (orientation: portrait) { #wynik-lochu { top: 178px; } }
 @media (max-height: 520px) and (orientation: landscape) { #wynik-lochu { top: 8px; width: min(360px, 46vw); } #wynik-lochu .gracz { font-size: 13px; gap: 8px; padding: 3px 8px; } }
 #wynik-lochu:not([hidden]) ~ #samouczek { display: none; }
+
+/* Rada „co teraz”, opisy dla nowych i grupy okien */
+#rada { width: 100%; font-size: 13px; text-align: left; padding: 7px 10px; background: #3a2c5ae0; border-color: var(--zloty); color: #ffe9a0; }
+#rada[hidden] { display: none; }
+.pierwszy-raz { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: #3a2c5a; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.pierwszy-raz button { flex: none; }
+.grupy { border-bottom: 1px solid #ffffff20; padding-bottom: 8px; }
+.z-kropka::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--zloty); }
+@media (max-width: 760px) { #rada { font-size: 11px; padding: 6px 8px; } }
+@media (max-width: 760px) and (orientation: portrait) { #hud:has(#boss:not([hidden])) #rada { display: none; } }
+@media (max-height: 520px) and (orientation: landscape) { #okno-karty { display: flex; flex-wrap: wrap; gap: 0 14px; padding-bottom: 2px; } #okno-karty .wybor { margin-bottom: 4px; } .grupy { border: 0; padding: 0; } }
+@media (hover: none) and (pointer: coarse) { #rada { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #rada:not([hidden]) ~ #sledzone > :nth-child(n+3) { display: none; } }
+@media (hover: none) and (pointer: coarse) and (max-height: 520px) { #sledzone > :nth-child(n+3) { display: none; } }
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-height: 720px) { #hud:has(#obok:not([hidden])) #sledzone { display: none; } }
