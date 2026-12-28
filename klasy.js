@@ -13,8 +13,8 @@ const KLASY = {
   zabojca: {
     nazwa: "Zabójca", opis: "Mało życia, ale najszybsze ostrza i częste krytyki.",
     statystyki: { sila: 5, zrecznosc: 9, celnosc: 6, obrona: 2, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, moc: { start: 1, naPoziom: 0, przelom: 5, poPrzelomie: 0.01, poKresie: 0.01 },
-    cechy: { krytyk: 0.12, unik: 0.05 },
+    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, moc: { start: 1, naPoziom: 0, przelom: 5, poPrzelomie: 0.014, poKresie: 0.012 },
+    cechy: { krytyk: 0.12, unik: 0.05, zycieProc: 0.18, pancerz: 0.06 },
     cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   mag: {
@@ -83,7 +83,7 @@ const TURA = 1.5; // dawna tura trwa tyle sekund: tak przeliczamy czas z umieję
 // Podział punktów statystyk każdej klasy (w procentach). Korzysta z niego „Rozdaj automatycznie”, a statystyki z listy zalecane mają taki podpis w oknie postaci.
 const ROZDANIE = {
   wojownik: { zalecane: ["sila", "wytrzymalosc", "obrona"], udzial: { sila: 39, wytrzymalosc: 22, obrona: 16, kondycja: 13, celnosc: 10 } },
-  zabojca: { zalecane: ["sila", "zrecznosc", "celnosc"], udzial: { sila: 30, zrecznosc: 26, celnosc: 18, kondycja: 13, wytrzymalosc: 13 } },
+  zabojca: { zalecane: ["sila", "zrecznosc", "celnosc"], udzial: { sila: 30, zrecznosc: 22, celnosc: 16, kondycja: 13, wytrzymalosc: 19 } },
   mag: { zalecane: ["inteligencja", "kondycja", "wytrzymalosc"], udzial: { inteligencja: 48, kondycja: 20, wytrzymalosc: 16, celnosc: 11, obrona: 5 } },
   nekromanta: { zalecane: ["inteligencja", "kondycja", "wytrzymalosc"], udzial: { inteligencja: 48, kondycja: 20, wytrzymalosc: 16, celnosc: 11, obrona: 5 } },
   lowca: { zalecane: ["zrecznosc", "celnosc", "kondycja"], udzial: { zrecznosc: 34, celnosc: 26, kondycja: 18, wytrzymalosc: 16, obrona: 6 } },

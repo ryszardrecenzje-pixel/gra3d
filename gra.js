@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 55;
+const WERSJA = 56;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -329,6 +329,7 @@ function zacznij(id, zapis, zgoda = false) {
 }
 
 function uruchom() {
+  ustawienia.prosto ??= doDotyku; // telefon zaczyna od prostszej grafiki, a wybór z ustawień zostaje
   const plotno = element("swiat");
   try { rysownik = new THREE.WebGLRenderer({ canvas: plotno, antialias: true, powerPreference: "high-performance" }); } catch {
     element("start").replaceChildren(el("h1", "RPG Rozwój 3D"), el("p", "Ta przeglądarka nie potrafi pokazać grafiki 3D (WebGL). Włącz przyspieszenie sprzętowe w ustawieniach albo spróbuj w innej przeglądarce."));

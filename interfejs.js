@@ -525,7 +525,7 @@ function suwak(pole, wartosc, po) {
   s.oninput = () => { ustawienia[pole] = s.value / 100; if (pole === "muzyka" && s.value > 0) ustawienia.cisza = false; zapiszKonto(); po?.(); };
   return s;
 }
-const GRAFIKA = [["Pełna", "Cienie, gęsta trawa i daleki widok."], ["Prostsza", "Bez cieni i z rzadszą trawą."], ["Oszczędna", "Na słaby telefon: bliższy widok, mało trawy i proste powierzchnie. Mniej grzeje telefon."]];
+const GRAFIKA = [["Pełna", "Cienie, gęsta trawa i daleki widok."], ["Prostsza", "Bez cieni i z rzadszą trawą. Na telefonie włączona od początku."], ["Oszczędna", "Na słaby telefon: bliższy widok, mało trawy i proste powierzchnie. Mniej grzeje telefon."]];
 function wyborGrafiki() {
   const ktora = ustawienia.oszczednie ? 2 : ustawienia.prosto ? 1 : 0;
   return el("div", "", "grafika", [el("div", "", "wybor", [el("span", "Grafika"), ...GRAFIKA.map(([n], i) => { const b2 = guzik(n, () => { ustawienia.prosto = i > 0; ustawienia.oszczednie = i > 1; zapiszKonto(); ustawJakosc(); odswiezOkno(); }); b2.setAttribute("aria-pressed", i === ktora); return b2; })]), el("p", GRAFIKA[ktora][1], "ciche")]);

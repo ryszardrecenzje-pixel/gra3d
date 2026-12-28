@@ -153,11 +153,16 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
   #pasek .miejsce, #ciosy .miejsce { width: 50px; height: 50px; } #pasek .miejsce em { line-height: 50px; font-size: 18px; } .miejsce .znak { font-size: 25px; }
 }
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
-  #pasek { right: 184px; bottom: 76px; grid-template-columns: repeat(5, 50px); } #dziennik { bottom: 226px; } #drazek { bottom: 60px; } #dotyk-atak { bottom: 66px; } #dotyk-unik { bottom: 56px; }
+  /* Czary otaczają przycisk ataku przy prawej krawędzi, więc środek ekranu jest wolny. Pierwsze miejsca leżą najbliżej kciuka. */
+  #pasek { right: 14px; bottom: 50px; grid-template-columns: repeat(4, 46px); grid-template-rows: repeat(4, 46px); gap: 6px; } #pasek .miejsce { width: 46px; height: 46px; } #pasek .miejsce em { line-height: 46px; }
+  #pasek { pointer-events: none; } #pasek .miejsce { pointer-events: auto; }
+  #pasek :nth-child(1 of .miejsce) { grid-area: 3 / 3; } #pasek :nth-child(2 of .miejsce) { grid-area: 2 / 3; } #pasek :nth-child(3 of .miejsce) { grid-area: 2 / 2; } #pasek :nth-child(4 of .miejsce) { grid-area: 2 / 1; } #pasek :nth-child(5 of .miejsce) { grid-area: 4 / 4; }
+  #pasek :nth-child(6 of .miejsce) { grid-area: 3 / 4; } #pasek :nth-child(7 of .miejsce) { grid-area: 2 / 4; } #pasek :nth-child(8 of .miejsce) { grid-area: 1 / 3; } #pasek :nth-child(9 of .miejsce) { grid-area: 1 / 2; } #pasek :nth-child(10 of .miejsce) { grid-area: 1 / 1; }
+  #dziennik { bottom: 226px; } #drazek { bottom: 60px; } #dotyk-atak { bottom: 62px; } #dotyk-unik { bottom: 40px; }
 }
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   #menu { left: 10px; top: 134px; flex-direction: row; display: flex; gap: 4px; } #menu span { display: none; } #menu button { width: 34px; height: 34px; padding: 4px; } #drazek { bottom: 40px; width: 112px; height: 112px; }
-  #hud-postac { width: 200px; padding: 6px 10px; font-size: 13px; } #prawy { width: 170px; } #mapka { width: 106px; height: 106px; } #sledzone, #strefa { font-size: 11px; } #dziennik { bottom: 160px; } #samouczek { top: 8px; }
+  #hud-postac { width: 200px; padding: 6px 10px; font-size: 13px; } #prawy { width: 270px; top: 8px; display: block; min-height: 106px; padding-right: 114px; box-sizing: border-box; } #prawy #mapka { position: absolute; right: 0; top: 0; } #prawy > :not(#mapka) { margin-bottom: 4px; box-sizing: border-box; } #mapka { width: 106px; height: 106px; } #sledzone, #strefa { font-size: 11px; } #dziennik { bottom: 160px; } #samouczek { top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { #ogloszenie { transition: none; } }
 
@@ -174,10 +179,10 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
   #dziennik p:nth-last-child(n+4) { display: none; } #zloto { white-space: nowrap; }
 }
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 760px) { #menu { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } }
-@media (hover: none) and (pointer: coarse) and (orientation: landscape) { #obok { bottom: 194px; } }
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) { #obok { bottom: 96px; max-width: calc(100vw - 460px); } }
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
   #hud-postac .rzad { flex-wrap: nowrap; } #kim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #menu { top: 98px; } #dziennik p:nth-last-child(n+3) { display: none; }
-  #ogloszenie { top: 62px; } #ogloszenie strong { font-size: 22px; } #ogloszenie span { font-size: 14px; } #boss { width: 38vw; top: 8px; } #boss strong { font-size: 15px; } #boss .miernik { height: 11px; }
+  #ogloszenie { top: 62px; } #ogloszenie strong { font-size: 22px; } #ogloszenie span { font-size: 14px; } #hud:has(#boss:not([hidden])) :is(#sledzone, #rada, #strefa) { display: none; } #hud:has(#boss:not([hidden])) #prawy { width: 106px; padding: 0; } #boss { width: 38vw; top: 8px; } #boss strong { font-size: 15px; } #boss .miernik { height: 11px; }
 }
 
 /* Klawisze, dary i bestiariusz */
@@ -273,7 +278,8 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #klatki { position: fixed; z-index: 55; top: env(safe-area-inset-top); left: 50%; transform: translateX(-50%); padding: 1px 8px; font-size: 11px; white-space: nowrap; color: #d8ffd8; background: #000a; border-radius: 0 0 8px 8px; pointer-events: none; }
 #klatki[hidden] { display: none; }
 .grafika .wybor { align-items: center; }
-/* Niski telefon w poziomie: rozmowa obok przycisków menu, a cele nie wchodzą pod przycisk ataku */
-@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-width: 800px) { #obok { left: 60%; max-width: 32vw; } }
+/* Niski telefon w poziomie */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-width: 700px) { #obok { padding: 9px 10px; font-size: 14px; } }
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 390px) { #rada:not([hidden]) ~ #sledzone { display: none; } }
-@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-width: 700px) { #obok { left: 60.5%; max-width: 24vw; padding: 9px 10px; font-size: 14px; } }
+/* Telefon w pionie: wiadomości nie wchodzą pod trzy rzędy czarów */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 760px) { #dziennik { width: min(190px, calc(100vw - 256px)); } }
