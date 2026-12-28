@@ -3,14 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="RPG Rozwój 3D: walka w czasie rzeczywistym, dziewięć klas, cztery krainy i siedemnaście lochów.">
+<meta name="description" content="RPG Rozwój 3D: walka w czasie rzeczywistym, dziesięć klas, pięć krain i wspólne lochy ze znajomymi. Za darmo, w przeglądarce.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="RPG Rozwój 3D: zagraj ze mną">
+<meta property="og:description" content="Walka, lochy i bossowie prosto w przeglądarce, samotnie albo ze znajomymi. Za darmo i bez instalowania.">
+<meta property="og:url" content="https://ryszardrecenzje-pixel.github.io/gra3d/">
+<meta property="og:image" content="https://ryszardrecenzje-pixel.github.io/gra3d/podglad.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <title>RPG Rozwój 3D</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐲</text></svg>">
 <link rel="apple-touch-icon" href="ikona-192.png">
 <meta name="theme-color" content="#17131f">
-<link rel="stylesheet" href="styl.css?v=56">
+<link rel="stylesheet" href="styl.css?v=57">
 </head>
-<body data-wersja="56">
+<body data-wersja="57">
 <canvas id="swiat" aria-label="Świat gry"></canvas>
 <canvas id="warstwa" aria-hidden="true"></canvas>
 
@@ -29,7 +38,7 @@
     <div id="wzmocnienia"></div>
   </section>
   <section id="boss" hidden aria-label="Boss"><strong id="boss-nazwa"></strong><div class="miernik zycie" id="boss-zycie"><i></i></div></section>
-  <div id="dom-przyciski" role="group" aria-label="Dom" hidden><button type="button" id="dom-urzadz">🪑 Urządź</button><button type="button" id="dom-zarzadzaj">🏡 Rozbuduj</button><button type="button" id="dom-wyjdz">🚪 Wyjdź</button><button type="button" id="dom-obroc">🔄 Obróć</button><button type="button" id="dom-odloz">✕ Odłóż</button></div>
+  <div id="dom-przyciski" role="group" aria-label="Dom" hidden><button type="button" id="dom-urzadz">🪑 Urządź</button><button type="button" id="dom-zarzadzaj">🏡 Rozbuduj</button><button type="button" id="dom-ksiega">📖 Księga gości</button><button type="button" id="dom-wyjdz">🚪 Wyjdź</button><button type="button" id="dom-obroc">🔄 Obróć</button><button type="button" id="dom-odloz">✕ Odłóż</button></div>
   <section id="prawy">
     <canvas id="mapka" width="190" height="190" aria-label="Minimapa" title="Powiększ mapę (M)"></canvas>
     <div id="strefa"></div>
@@ -70,6 +79,7 @@
 <div id="klatki" aria-hidden="true" hidden></div>
 <div id="zaproszenie" role="status" hidden></div>
 <div id="lezysz" role="status" hidden><strong>Leżysz</strong><span>Znajomy podniesie cię, gdy stanie obok na 3 sekundy.</span><button type="button" id="lezysz-wyjdz">Wróć do miasta</button></div>
+<button type="button" id="pochwal" hidden></button>
 <section id="wynik-lochu" aria-label="Podsumowanie lochu" hidden></section>
 <div id="samouczek" role="status" hidden><small id="samouczek-krok"></small><span id="samouczek-tekst"></span><button type="button" id="samouczek-pomin">Pomiń samouczek</button></div>
 <div id="blad-zapisu" role="alert" hidden>⚠️ Gra nie może zapisać postępu. Przeglądarka blokuje zapis albo skończyło się miejsce. Otwórz Ustawienia (Esc) i pobierz plik z zapisem.</div>
@@ -91,114 +101,117 @@
 <div id="podpowiedz" hidden></div>
 
 <script src="biblioteki/three.min.js"></script>
-<script src="dzwieki.js?v=56"></script>
-<script src="rysik.js?v=56"></script>
-<script src="bron.js?v=56"></script>
-<script src="ikony.js?v=56"></script>
-<script src="wyglady.js?v=56"></script>
-<script src="klasy.js?v=56"></script>
-<script src="zywioly.js?v=56"></script>
-<script src="lochy.js?v=56"></script>
-<script src="przedmioty.js?v=56"></script>
-<script src="glebia.js?v=56"></script>
-<script src="umiejetnosci.js?v=56"></script>
-<script src="szczyty.js?v=56"></script>
-<script src="nowe-klasy.js?v=56"></script>
-<script src="plec.js?v=56"></script>
-<script src="ikony-um.js?v=56"></script>
-<script src="zasady.js?v=56"></script>
-<script src="rozwoj.js?v=56"></script>
-<script src="alchemia.js?v=56"></script>
-<script src="druzyna.js?v=56"></script>
-<script src="oboz.js?v=56"></script>
-<script src="reputacja.js?v=56"></script>
-<script src="konto.js?v=56"></script>
-<script src="zapisy.js?v=56"></script>
-<script src="koszmar.js?v=56"></script>
-<script src="otchlan.js?v=56"></script>
-<script src="wyzwanie.js?v=56"></script>
-<script src="zadania.js?v=56"></script>
-<script src="tekstury.js?v=56"></script>
-<script src="modele.js?v=56"></script>
-<script src="ruch.js?v=56"></script>
-<script src="rosliny.js?v=56"></script>
-<script src="swiat.js?v=56"></script>
-<script src="gotowe-dane.js?v=56"></script>
-<script src="gotowe.js?v=56"></script>
-<script src="uklady.js?v=56"></script>
-<script src="efekty.js?v=56"></script>
-<script src="widowiska.js?v=56"></script>
-<script src="widowiska-lista.js?v=56"></script>
-<script src="walka.js?v=56"></script>
-<script src="sluga.js?v=56"></script>
-<script src="labirynt.js?v=56"></script>
-<script src="bossowie.js?v=56"></script>
-<script src="nowe-ciosy.js?v=56"></script>
-<script src="komnaty3d.js?v=56"></script>
-<script src="lochy3d.js?v=56"></script>
-<script src="automat.js?v=56"></script>
-<script src="mieszkancy.js?v=56"></script>
-<script src="npc.js?v=56"></script>
-<script src="opowiesc.js?v=56"></script>
-<script src="sceny.js?v=56"></script>
-<script src="cele.js?v=56"></script>
-<script src="pogoda.js?v=56"></script>
-<script src="wierzchowce.js?v=56"></script>
-<script src="zbieractwo.js?v=56"></script>
-<script src="sekrety.js?v=56"></script>
-<script src="muzyka.js?v=56"></script>
-<script src="wygoda.js?v=56"></script>
-<script src="znajomi.js?v=56"></script>
-<script src="dary.js?v=56"></script>
-<script src="bestiariusz.js?v=56"></script>
-<script src="legendy.js?v=56"></script>
-<script src="zdarzenia.js?v=56"></script>
-<script src="zagadki.js?v=56"></script>
-<script src="pupil.js?v=56"></script>
-<script src="powroty.js?v=56"></script>
-<script src="wyglad.js?v=56"></script>
-<script src="sezony.js?v=56"></script>
-<script src="bossowieswiata.js?v=56"></script>
-<script src="podmorze.js?v=56"></script>
-<script src="frakcje.js?v=56"></script>
-<script src="tydzien.js?v=56"></script>
-<script src="dom.js?v=56"></script>
-<script src="wnetrze-domu.js?v=56"></script>
-<script src="zycie-domu.js?v=56"></script>
-<script src="wioski.js?v=56"></script>
-<script src="rozwoj-osad.js?v=56"></script>
-<script src="swieta.js?v=56"></script>
-<script src="karczma.js?v=56"></script>
-<script src="ranking.js?v=56"></script>
-<script src="gildie.js?v=56"></script>
-<script src="powrot.js?v=56"></script>
-<script src="przekaznik.js?v=56"></script>
-<script src="wspolna.js?v=56"></script>
-<script src="lista-znajomych.js?v=56"></script>
-<script src="spis-graczy.js?v=56"></script>
-<script src="wspolny-loch.js?v=56"></script>
-<script src="wspolne-pietro.js?v=56"></script>
-<script src="rajd.js?v=56"></script>
-<script src="wspolna-kraina.js?v=56"></script>
-<script src="wspolny-szlak.js?v=56"></script>
-<script src="scenki.js?v=56"></script>
-<script src="podsumowanie.js?v=56"></script>
-<script src="czat.js?v=56"></script>
-<script src="style-gry.js?v=56"></script>
-<script src="poczatek.js?v=56"></script>
-<script src="odmieniec.js?v=56"></script>
-<script src="wskazowki.js?v=56"></script>
-<script src="sploty.js?v=56"></script>
-<script src="refleks.js?v=56"></script>
-<script src="skrzynia.js?v=56"></script>
-<script src="jedno-zycie.js?v=56"></script>
-<script src="oblezenia.js?v=56"></script>
-<script src="wieza.js?v=56"></script>
-<script src="rywal.js?v=56"></script>
-<script src="watki-druzyny.js?v=56"></script>
-<script src="interfejs.js?v=56"></script>
-<script src="chmura.js?v=56"></script>
-<script src="gra.js?v=56"></script>
-<script src="aplikacja.js?v=56"></script>
+<script src="dzwieki.js?v=57"></script>
+<script src="rysik.js?v=57"></script>
+<script src="bron.js?v=57"></script>
+<script src="ikony.js?v=57"></script>
+<script src="wyglady.js?v=57"></script>
+<script src="klasy.js?v=57"></script>
+<script src="zywioly.js?v=57"></script>
+<script src="lochy.js?v=57"></script>
+<script src="przedmioty.js?v=57"></script>
+<script src="glebia.js?v=57"></script>
+<script src="umiejetnosci.js?v=57"></script>
+<script src="szczyty.js?v=57"></script>
+<script src="nowe-klasy.js?v=57"></script>
+<script src="plec.js?v=57"></script>
+<script src="ikony-um.js?v=57"></script>
+<script src="zasady.js?v=57"></script>
+<script src="rozwoj.js?v=57"></script>
+<script src="alchemia.js?v=57"></script>
+<script src="druzyna.js?v=57"></script>
+<script src="oboz.js?v=57"></script>
+<script src="reputacja.js?v=57"></script>
+<script src="konto.js?v=57"></script>
+<script src="zapisy.js?v=57"></script>
+<script src="koszmar.js?v=57"></script>
+<script src="otchlan.js?v=57"></script>
+<script src="wyzwanie.js?v=57"></script>
+<script src="zadania.js?v=57"></script>
+<script src="tekstury.js?v=57"></script>
+<script src="modele.js?v=57"></script>
+<script src="ruch.js?v=57"></script>
+<script src="rosliny.js?v=57"></script>
+<script src="swiat.js?v=57"></script>
+<script src="gotowe-dane.js?v=57"></script>
+<script src="gotowe.js?v=57"></script>
+<script src="uklady.js?v=57"></script>
+<script src="efekty.js?v=57"></script>
+<script src="widowiska.js?v=57"></script>
+<script src="widowiska-lista.js?v=57"></script>
+<script src="walka.js?v=57"></script>
+<script src="sluga.js?v=57"></script>
+<script src="labirynt.js?v=57"></script>
+<script src="bossowie.js?v=57"></script>
+<script src="nowe-ciosy.js?v=57"></script>
+<script src="komnaty3d.js?v=57"></script>
+<script src="lochy3d.js?v=57"></script>
+<script src="automat.js?v=57"></script>
+<script src="mieszkancy.js?v=57"></script>
+<script src="npc.js?v=57"></script>
+<script src="opowiesc.js?v=57"></script>
+<script src="sceny.js?v=57"></script>
+<script src="cele.js?v=57"></script>
+<script src="pogoda.js?v=57"></script>
+<script src="wierzchowce.js?v=57"></script>
+<script src="zbieractwo.js?v=57"></script>
+<script src="sekrety.js?v=57"></script>
+<script src="muzyka.js?v=57"></script>
+<script src="wygoda.js?v=57"></script>
+<script src="znajomi.js?v=57"></script>
+<script src="dary.js?v=57"></script>
+<script src="bestiariusz.js?v=57"></script>
+<script src="legendy.js?v=57"></script>
+<script src="zdarzenia.js?v=57"></script>
+<script src="zagadki.js?v=57"></script>
+<script src="pupil.js?v=57"></script>
+<script src="powroty.js?v=57"></script>
+<script src="wyglad.js?v=57"></script>
+<script src="sezony.js?v=57"></script>
+<script src="bossowieswiata.js?v=57"></script>
+<script src="podmorze.js?v=57"></script>
+<script src="frakcje.js?v=57"></script>
+<script src="tydzien.js?v=57"></script>
+<script src="dom.js?v=57"></script>
+<script src="wnetrze-domu.js?v=57"></script>
+<script src="zycie-domu.js?v=57"></script>
+<script src="wioski.js?v=57"></script>
+<script src="rozwoj-osad.js?v=57"></script>
+<script src="swieta.js?v=57"></script>
+<script src="karczma.js?v=57"></script>
+<script src="ranking.js?v=57"></script>
+<script src="gildie.js?v=57"></script>
+<script src="powrot.js?v=57"></script>
+<script src="przekaznik.js?v=57"></script>
+<script src="wspolna.js?v=57"></script>
+<script src="lista-znajomych.js?v=57"></script>
+<script src="spis-graczy.js?v=57"></script>
+<script src="wspolny-loch.js?v=57"></script>
+<script src="wspolne-pietro.js?v=57"></script>
+<script src="rajd.js?v=57"></script>
+<script src="wspolna-kraina.js?v=57"></script>
+<script src="wspolny-szlak.js?v=57"></script>
+<script src="scenki.js?v=57"></script>
+<script src="podsumowanie.js?v=57"></script>
+<script src="czat.js?v=57"></script>
+<script src="style-gry.js?v=57"></script>
+<script src="poczatek.js?v=57"></script>
+<script src="odmieniec.js?v=57"></script>
+<script src="wskazowki.js?v=57"></script>
+<script src="sploty.js?v=57"></script>
+<script src="refleks.js?v=57"></script>
+<script src="skrzynia.js?v=57"></script>
+<script src="jedno-zycie.js?v=57"></script>
+<script src="oblezenia.js?v=57"></script>
+<script src="pochwal.js?v=57"></script>
+<script src="ksiega.js?v=57"></script>
+<script src="duch.js?v=57"></script>
+<script src="wieza.js?v=57"></script>
+<script src="rywal.js?v=57"></script>
+<script src="watki-druzyny.js?v=57"></script>
+<script src="interfejs.js?v=57"></script>
+<script src="chmura.js?v=57"></script>
+<script src="gra.js?v=57"></script>
+<script src="aplikacja.js?v=57"></script>
 </body>
 </html>

@@ -283,3 +283,10 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 @media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 390px) { #rada:not([hidden]) ~ #sledzone { display: none; } }
 /* Telefon w pionie: wiadomości nie wchodzą pod trzy rzędy czarów */
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 760px) { #dziennik { width: min(190px, calc(100vw - 256px)); } }
+
+/* Pochwal się: obrazek i mały przycisk po rzadkim łupie */
+.pochwala { display: block; width: min(420px, 100%, 52dvh); margin: 0 auto 10px; border-radius: 12px; }
+#pochwal { position: fixed; left: 50%; top: 86px; transform: translateX(-50%); z-index: 3; padding: 9px 16px; border-color: var(--zloty); color: #ffe9a0; background: #1d1830f0; }
+#pochwal[hidden], #wynik-lochu:not([hidden]) ~ #pochwal, #pochwal:has(~ #wynik-lochu:not([hidden])) { display: none; }
+@media (max-width: 760px) and (orientation: portrait) { #pochwal { top: 178px; left: 60%; } }
+@media (max-height: 520px) and (orientation: landscape) { #pochwal { top: 8px; } }

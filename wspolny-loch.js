@@ -4,7 +4,7 @@
 // wyprawa.wspolny: loch dla drużyny, wyprawa.gosc: prowadzi ktoś inny, wyprawa.pietro: numer wspólny dla wszystkich, po którym odrzucamy spóźnione wiadomości.
 // Nowy rodzaj ciosu wroga idzie przez ostrzez, pociskWroga albo polozPole, wtedy goście zobaczą go sami. Nowy tryb wyprawy dopisz do NIE_WSPOLNE.
 
-const LOCH_WSPOLNY = { zycieZaOsobe: 0.4, zycieBossa: 0.8, atakZaOsobe: 0.1, sale: 2, arena: 2.5, podnoszenie: 3, zasieg: 2.6, poPodniesieniu: 0.4, czekaPortal: 4, poPorazce: 2.5, ponadPoziom: 5, coCiosy: 160, ulga: 0.88 };
+const LOCH_WSPOLNY = { wyrownanie: 0.9, zycieZaOsobe: 0.4, zycieBossa: 0.8, atakZaOsobe: 0.1, sale: 2, arena: 2.5, podnoszenie: 3, zasieg: 2.6, poPodniesieniu: 0.4, czekaPortal: 4, poPorazce: 2.5, ponadPoziom: 5, coCiosy: 160, ulga: 0.88 };
 const NIE_WSPOLNE = ["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "krater", "tydzien", "wieza"];
 let zdarzeniaLochu = [], nrPietra = 0, nrWroga = 0, nrOstrzezenia = 0, zSieci = false, zegarCiosow = 0, kolejnyWrog = 0, bylemGosciem = false, prowadzilem = false;
 
@@ -25,6 +25,15 @@ const dodatkowi = () => (wyprawa?.wspolny ? (wyprawa.druzyna || 1) - 1 : 0);
 const mnoznikDruzyny = (w, ilu = wyprawa?.ilu || 1) => 1 + (w.rodzaj === "boss" || w.rodzaj === "elita" ? LOCH_WSPOLNY.zycieBossa : LOCH_WSPOLNY.zycieZaOsobe) * (ilu - 1);
 const silaDruzyny = (ilu = wyprawa?.ilu || 1) => 1 + LOCH_WSPOLNY.atakZaOsobe * (ilu - 1);
 const moznaWspolnie = (opis) => Boolean(wspolna?.gospodarz && wspolna.osoby.size) && !NIE_WSPOLNE.some((x) => opis[x]);
+// Słabszy gracz w lochu ponad swój poziom bije i znosi ciosy prawie tak, jakby loch był na jego poziomie. Nagrody i tak ogranicza poziomNagrody.
+let poziomyWyrownania = "", mnoznikiWyrownania = null;
+function wyrownanie(co) {
+  if (!wyprawa?.wspolny || wyprawa.ilu < 2 || !bohater) return 1;
+  const p = postac.poziom, l = poziomWyprawy();
+  if (l <= p) return 1;
+  if (poziomyWyrownania !== p + "-" + l) { const a = liczbyWroga("szczur", p, "slaby"), b2 = liczbyWroga("szczur", l, "slaby"); poziomyWyrownania = p + "-" + l; mnoznikiWyrownania = { zycie: (b2.zycie / a.zycie) ** LOCH_WSPOLNY.wyrownanie, atak: (a.atak / b2.atak) ** LOCH_WSPOLNY.wyrownanie }; }
+  return mnoznikiWyrownania[co];
+}
 const zaokr = (x) => Math.round(x * 100) / 100;
 
 // ---------- Cele wrogów u gospodarza ----------

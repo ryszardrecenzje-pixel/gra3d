@@ -88,8 +88,20 @@ function myslAtak(dt) {
   if (!czarAutomatu(w, d, dt, true) && d <= klasa().zasieg) atakuj();
 }
 
+// Gdyby automat mimo wszystko utknął w lochu, po pół minuty bez postępu staje na środku najbliższej sali i szuka drogi od nowa.
+let ostatniPostep = { znak: "", od: 0 };
+function pilnujPostepu() {
+  if (!wyprawa || !miejsce.odcinki || graWspolnie()) return;
+  const b2 = bohater, znak = [wyprawa.komnata, wyprawa.stan, wrogowie.length, Math.round(wrogowie.reduce((s, w) => s + (w.martwy ? 0 : w.zycie), 0)), skrzynie().filter((s) => s.otwarta).length, Math.round(b2.x / 6), Math.round(b2.z / 6)].join();
+  if (znak !== ostatniPostep.znak) return void Object.assign(ostatniPostep, { znak, od: czasGry });
+  if (czasGry - ostatniPostep.od < 30) return;
+  ostatniPostep.od = czasGry; b2.trasa = null; b2.uparty = 0; objazd.do = 0; postoj.uciekaDo = 0; cel = null;
+  const [x1, z1, x2, z2] = [...miejsce.odcinki].sort((p, q) => Math.hypot((p[0] + p[2]) / 2 - b2.x, (p[1] + p[3]) / 2 - b2.z) - Math.hypot((q[0] + q[2]) / 2 - b2.x, (q[1] + q[3]) / 2 - b2.z))[0];
+  b2.x = (x1 + x2) / 2; b2.z = (z1 + z2) / 2; wypchnij(b2, 0.6);
+}
 function myslAutomat(dt) {
   const b2 = bohater;
+  pilnujPostepu();
   if (b2.martwy || miejsce.pokoje) { ruchAutomatu = [0, 0]; return; }
   if (b2.zycie < maksZycie() * 0.45) wypijMiksture();
   if (b2.energia < maksEnergia() * 0.15) wypijEnergie();

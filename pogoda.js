@@ -36,7 +36,7 @@ function oswietlSwiat() {
   lampaBohatera.intensity = 15 * (1 - d);
   if (miejsce.poswiata) miejsce.poswiata.material.opacity = 0.5 * (1 - d);
   if (miejsce.gwiazdki) miejsce.gwiazdki.visible = d < 0.5;
-  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_WODY]) m.envMapIntensity = (m === MATERIAL_WODY ? 0.3 : 0.75) * (0.25 + 0.75 * d);
+  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_DUCHA, MATERIAL_WODY]) m.envMapIntensity = (m === MATERIAL_WODY ? 0.3 : 0.75) * (0.25 + 0.75 * d);
 }
 // Blask pochodni i okien na ziemi. Nocą rozjaśnia się sam, bez dodatkowych lamp, więc nic nie zwalnia.
 const CIEPLO = new THREE.Color("#c89a6a");

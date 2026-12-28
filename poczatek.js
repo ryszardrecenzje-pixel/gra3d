@@ -3,8 +3,7 @@
 const POCZATEK = { straznik: "szkielet", sila: 0.8 };
 SCENY.poczatek = () => [
   ["", "Tej nocy z nieba nad Rozdrożem spadła gwiazda. Wszyscy we wsi pomyśleli życzenie i poszli spać. Tylko ty wychodzisz sprawdzić, czy nic jej się nie stało."],
-  ["", "Krater jeszcze dymi. Ziemia na jego brzegu jest cienka jak skorupka jajka. Pęka."],
-  ["", "Lądujesz w starej piwnicy. Nie ma tu żadnej gwiazdy. Są za to czyjeś oczy. Kilka par."],
+  ["", "Ziemia na brzegu krateru pęka. Lądujesz w starej piwnicy. W ciemności widać czyjeś oczy. Kilka par."],
 ];
 // Tylko dla kogoś, kto widzi grę pierwszy raz. Kolejne postacie zaczynają od razu na placu.
 const pierwszaGra = () => !Object.keys(konto.osiagniecia).length && !Object.keys(KLASY).some((id) => zapisyKlasy(id).length);
@@ -13,13 +12,21 @@ function zacznijPoczatek() {
   postac.widziane.poczatek = 1;
   pokazScene(SCENY.poczatek());
 }
+// Przy strażniku bohater dostaje na jedną walkę silny cios z dalszego poziomu, żeby było widać, na co warto rosnąć.
+function ciosPokazowy() {
+  if (!wyprawa?.krater || !wyprawa.komnata || wyprawa.stan !== "walka") return null;
+  const u = UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).filter((x) => x.cios?.mnoznik && !x.cios.przywolanie && ["wokol", "obszar", "stozek", "luk", "linia"].includes(formaCiosu(x.cios))).sort((x, y) => y.cios.mnoznik * y.cios.uderzenia - x.cios.mnoznik * x.cios.uderzenia)[0];
+  return u ? { ...u.cios, id: u.id, nazwa: u.nazwa, ikona: u.ikona, energia: 0, odnowienie: 5 } : null;
+}
 const trescPoczatku = () => (wyprawa.komnata ? { elita: POCZATEK.straznik } : { ids: ["szczur", "szczur", "szczur"], skrzynia: true });
 function ustawStraznikaPoczatku(w) {
   w.nazwa = "Strażnik krateru";
   oglos("Strażnik krateru", "Czerwone pole to zapowiedź ciosu. Uciekaj z niego!");
+  if (ciosPokazowy()) { odswiezPasek(); bohater.odnowienia[ciosPokazowy().id] = 0; }
   w.poSmierci = () => {
     if (postac.poziom < 2) dajDoswiadczenie(progPoziomu(1));
-    polozLup(w, { sprzet: losowyLup(1, null, "rzadki") });
+    slup(w.x, w.z, "swiatlo", 1.6); polozLup(w, { sprzet: losowyLup(1, null, "epicki") });
+    odswiezPasek();
   };
 }
 // Pierwsza skrzynia zawsze daje lepszą broń dla tej klasy.
@@ -29,7 +36,7 @@ function skrzyniaPoczatku(s) {
   for (let i = 0; i < 3; i++) polozLup(s, { zloto: 8 });
 }
 function wyjdzZPoczatku() {
-  wejdzDoKrainy("poludnie");
+  wejdzDoKrainy("poludnie"); odswiezPasek();
   if (postac.samouczek < 2) postac.samouczek = 2;
   zaplanujScene("prolog");
   zapiszGre();
@@ -42,6 +49,7 @@ const KROKI_POCZATKU = [
   { tekst: () => `W głębi stoi skrzynia. Podejdź i naciśnij ${K("KeyE")}.`, dotyk: "W głębi stoi skrzynia. Podejdź i stuknij przycisk na dole.", czy: () => wyprawa.komnata > 0 || skrzynie().some((s) => s.otwarta) },
   { tekst: () => `Zbierz łup i załóż nową broń: ${K("KeyI")}, a potem „Załóż najlepsze”.`, dotyk: "Zbierz łup i załóż nową broń: przycisk 🎒, a potem „Załóż najlepsze”.", czy: () => Object.values(postac.ekwipunek).some((p) => p && p.jakosc !== "zwykly") },
   { tekst: () => "Wejdź w świetlisty portal. Coś dużego rusza się niżej.", czy: () => wyprawa.komnata > 0 },
+  { tekst: () => `Dziwna siła z góry daje ci na chwilę potężny cios: ${K("Digit2")}. Kiedyś będzie twój na stałe.`, dotyk: "Dziwna siła z góry daje ci na chwilę potężny cios: nowy kafel obok pierwszego. Kiedyś będzie twój na stałe.", czy: () => !ciosPokazowy() || bohater.odnowienia[ciosPokazowy().id] > 0 || wyprawa.stan === "portal" },
   { tekst: () => `Zejdź z czerwonego pola albo zrób przewrót: ${K("ShiftLeft")}. Mało życia? Mikstura: ${K("KeyR")}.`, dotyk: "Zejdź z czerwonego pola albo zrób przewrót niebieskim przyciskiem. Mało życia? Stuknij serce.", czy: () => wyprawa.stan === "portal" },
   { tekst: () => "Udało się! Zabierz łup i wyjdź przez portal na powierzchnię.", czy: () => false },
 ];

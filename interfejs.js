@@ -127,6 +127,7 @@ let pasekCiosow = [];
 function odswiezPasek() {
   const ciosy = listaCiosow();
   pasekCiosow = Array.from({ length: 10 }, (_, i) => ciosy.find((c1) => c1.id === postac.pasek[i]) || null);
+  if (ciosPokazowy()) pasekCiosow[1] = ciosPokazowy();
   element("pasek").replaceChildren(...pasekCiosow.map((c1, i) => {
     const b2 = guzik("", () => c1 && uzyjCiosu(c1), false, "miejsce" + (c1 ? "" : " puste"));
     b2.append(el("kbd", nazwaKlawisza("Digit" + (i + 1) % 10)), c1 ? ikonaUmiejetnosci(c1) : el("span", "", "znak"), el("i"), el("em"));

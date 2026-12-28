@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 56;
+const WERSJA = 57;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -12,7 +12,7 @@ function ustawJakosc() {
   rysownik.shadowMap.enabled = !ustawienia.prosto;
   slonce.castShadow = !ustawienia.prosto;
   WSPOLNE.zasiegTrawy.value = ustawienia.oszczednie ? 11 : ustawienia.prosto ? 20 : 34;
-  const materialy = new Set([MATERIAL, MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_SWIATLA, MATERIAL_TERENU, MATERIAL_TRAWY, MATERIAL_WODY, MATERIAL_KRYSZTALU, ...Object.values(MATERIALY_LISCI)]);
+  const materialy = new Set([MATERIAL, MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_DUCHA, MATERIAL_SWIATLA, MATERIAL_TERENU, MATERIAL_TRAWY, MATERIAL_WODY, MATERIAL_KRYSZTALU, ...Object.values(MATERIALY_LISCI)]);
   scena.traverse((o) => { if (o.material) for (const m of [o.material].flat()) materialy.add(m); });
   for (const m of materialy) m.needsUpdate = true;
 }
@@ -192,7 +192,7 @@ function przygotujSterowanie() {
   element("mikstura-energii").onclick = () => wypijEnergie();
   element("bomba").onclick = () => rzucBombe();
   element("jazda").onclick = () => wsiadz();
-  for (const [id, zrob] of [["urzadz", rozmowaMebli], ["zarzadzaj", rozmowaDom], ["wyjdz", wyjdzZDomu], ["obroc", obrocMebel], ["odloz", odlozPrzymiarke]]) element("dom-" + id).onclick = zrob;
+  for (const [id, zrob] of [["urzadz", rozmowaMebli], ["zarzadzaj", rozmowaDom], ["ksiega", otworzKsiege], ["wyjdz", wyjdzZDomu], ["obroc", obrocMebel], ["odloz", odlozPrzymiarke]]) element("dom-" + id).onclick = zrob;
   element("lezysz-wyjdz").onclick = poddajSie;
   element("przycisk-powrot").onclick = () => zacznijPowrot();
   przygotujCzat();
@@ -230,7 +230,7 @@ function krokGry(dt) {
   if (lowienie) { ruszLowienie(dt, klawisze.has("Space") || myszAtakuje, sx || sz); sx = sz = 0; }
   else if (klawisze.has("Space") || myszAtakuje) atakuj();
   krokWalki(dt, sx, sz);
-  if (bohater && miejsce) ruszWnetrze(dt);
+  if (bohater && miejsce) { ruszWnetrze(dt); ruszPochwale(dt); wyslijDuchy(); }
   if (bohater) ruszPowrot(dt, sx || sz);
   if (miejsce && bohater) ruszDary(dt);
   if (!miejsce) return;

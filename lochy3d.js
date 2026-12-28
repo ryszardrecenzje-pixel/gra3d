@@ -85,6 +85,7 @@ function wejdzDoKomnaty() {
   else if (RODZAJE_KOMNAT[rodzaj].opis) oglos(`${RODZAJE_KOMNAT[rodzaj].ikona} ${RODZAJE_KOMNAT[rodzaj].nazwa}`, RODZAJE_KOMNAT[rodzaj].opis);
   wyprawa.stan = "walka"; budujePietro = false;
   poWejsciuNaPietro();
+  postawDuchy(); ostatniPostep.od = czasGry;
   zapamietajWyprawe();
   odswiezZadania();
 }
@@ -103,7 +104,7 @@ function ruszWyprawe(dt) {
   ruszMgle(dt);
   ruszZdarzenie(dt);
   ruszZagadke(dt);
-  ruszTydzien(dt); ruszWieze(dt); ruszRajd(dt);
+  ruszTydzien(dt); ruszDuchy(dt); ruszWieze(dt); ruszRajd(dt);
   ruszKomnate(dt);
   for (const s of skrzynie()) if (s.otwarta && s.kat < 1.6) { s.kat += dt * 4; s.model.czesci.wieko.rotation.x = -s.kat; }
   if (wyprawa.stan === "walka" && !goscLochu() && !zyjeStraz()) komnataCzysta();
@@ -157,6 +158,7 @@ function komnataCzysta() {
 }
 function ukonczLoch() {
   podsumujLoch();
+  if (graWspolnie()) dajStroj("kompanow");
   if (!lochSieLiczy()) { dajDoswiadczenie(progPoziomu() * 0.15); dziennik("Ten loch nie jest jeszcze dla ciebie otwarty, więc masz łupy i doświadczenie, ale nie liczy się do opowieści.", "#ffd8a0"); return oglos("Loch ukończony!", "Dobra robota, drużyno."); }
   const { loch, rozmiar } = wyprawa, l = LOCHY[loch], r = ROZMIARY[rozmiar], pierwszy = !postac.ukonczone[loch];
   postac.ukonczone[loch] = (postac.ukonczone[loch] || 0) + 1;

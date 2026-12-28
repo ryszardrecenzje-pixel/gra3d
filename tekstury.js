@@ -133,6 +133,9 @@ MATERIAL_TRAFIENIA.emissive.set("#ff9a78"); MATERIAL_TRAFIENIA.emissiveIntensity
 // Skamieniały wróg (Petryfikacja): własna szarość zagłusza kolory. Ten sam program co MATERIAL_POSTACI, więc nic się nie przycina.
 const MATERIAL_KAMIENIA = materialBryl(false);
 MATERIAL_KAMIENIA.color.set("#6a6e68"); MATERIAL_KAMIENIA.emissive.set("#8a8e86"); MATERIAL_KAMIENIA.emissiveIntensity = 0.42;
+// Duch z lochu tygodnia.
+const MATERIAL_DUCHA = materialBryl(false);
+Object.assign(MATERIAL_DUCHA, { transparent: true, opacity: 0.42 }); MATERIAL_DUCHA.color.set("#9fd0ff"); MATERIAL_DUCHA.emissive.set("#4a90d8"); MATERIAL_DUCHA.emissiveIntensity = 0.5;
 const MATERIAL_SWIATLA = dopisz(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), "swiatla", () => {});
 
 // Posadzki lochów. Numer na liście plus 2 to wartość „naga”, a pierwsza wolna liczba za listą to skały za murami.
@@ -221,5 +224,5 @@ function ustawOdbicia(niebo, ziemia, slonce) {
     odbiciaNieba[klucz] = pmrem.fromScene(s, 0.03).texture;
     pmrem.dispose();
   }
-  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_WODY]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
+  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_DUCHA, MATERIAL_WODY]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
 }

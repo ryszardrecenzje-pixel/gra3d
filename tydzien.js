@@ -49,6 +49,7 @@ function pietroTygodnia(ostatnie) {
   const t = wyprawa.tydzien, dawniej = wynikTygodnia(), punkty = punktyTygodnia(wyprawa.komnata + 1, t.czas, bohater.zycie / maksZycie(), ostatnie), ten = t.id === dawniej.id;
   if (ten) { konto.tydzien = { id: t.id, punkty: Math.max(punkty, dawniej.punkty), ukonczony: dawniej.ukonczony || ostatnie }; zapiszKonto(); }
   if (!ostatnie) return;
+  zapiszDucha(punkty);
   const pierwszy = ten && !dawniej.ukonczony, p = miejsce.plan.wy, gdzie = { x: p[0], z: p[1] + 3 };
   dajDoswiadczenie(progPoziomu() * (pierwszy ? 0.6 : 0.15));
   if (pierwszy) {
@@ -65,5 +66,6 @@ function kafleTygodnia() {
     el("div", "", "kafle", zasady.map((id) => { const z = ZASADY_TYGODNIA[id]; return el("div", "", "kafel" + (z.zla ? "" : " mam"), [el("strong", `${z.ikona} ${z.nazwa}`), el("small", z.opis)]); })),
     el("p", `Punkty: ${p.pietro} za piętro, a po bossie do ${p.zycie} za życie i do ${p.czas} za czas.`, "ciche"),
     el("p", `Twój wynik: ${liczba(w.punkty)} pkt. ${w.ukonczony ? "Nagroda tygodnia już odebrana, ale wynik można poprawić." : `Pierwsze ukończenie: legendarny i epicki przedmiot, esencja ×6 oraz peleryna „${STROJE.tygodniowa.nazwa}”.`}`, "nagroda"),
+    el("p", opisDuchow(), "ciche"), guzik(ustawienia.bezDuchow ? "Pokaż duchy" : "Ukryj duchy", () => { ustawienia.bezDuchow = !ustawienia.bezDuchow; zapiszKonto(); rozmowaWrozbita(); }),
     guzik("Zejdź do lochu tygodnia", ruszNaTydzien, false, "glowny")];
 }

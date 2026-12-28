@@ -333,7 +333,7 @@ function odswiezPrzyciskiDomu() {
   const w = wWnetrzu() && !okno, p = Boolean(przymiarka), u = Boolean(miejsce.cudzy);
   ustaw(element("dom-przyciski"), "ukryte", !w);
   if (!w) return;
-  for (const [id, widac1] of [["dom-urzadz", !p && !u], ["dom-zarzadzaj", !p && !u], ["dom-wyjdz", !p], ["dom-obroc", p && !MEBLE[przymiarka.co].sciana], ["dom-odloz", p]]) ustaw(element(id), "ukryte", !widac1);
+  for (const [id, widac1] of [["dom-urzadz", !p && !u], ["dom-zarzadzaj", !p && !u], ["dom-ksiega", !p], ["dom-wyjdz", !p], ["dom-obroc", p && !MEBLE[przymiarka.co].sciana], ["dom-odloz", p]]) ustaw(element(id), "ukryte", !widac1);
 }
 function rysujPlanDomu(p, X, Z, skala, opisy) {
   for (const [x1, z1, x2, z2] of miejsce.pokoje) { p.fillStyle = "#a88a62"; p.fillRect(X(x1), Z(z1), (x2 - x1) * skala, (z2 - z1) * skala); }

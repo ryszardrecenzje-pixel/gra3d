@@ -92,7 +92,7 @@ function mocKlasy() {
 }
 function silaAtaku() {
   const podstawa = Object.entries(klasa().obrazeniaZ).reduce((s, [id, czesc]) => s + statystyka(id) * czesc, 0);
-  return (podstawa + 1 + statystyka("inteligencja") * premia("zMagii") + statystyka("sila") * premia("zSily")) * mocKlasy() * Math.max(0.2, 1 + premia("obrazenia"));
+  return (podstawa + 1 + statystyka("inteligencja") * premia("zMagii") + statystyka("sila") * premia("zSily")) * mocKlasy() * Math.max(0.2, 1 + premia("obrazenia")) * wyrownanie("zycie");
 }
 
 function opisPochodnych() {
@@ -208,7 +208,7 @@ function listaCiosow() {
   const podstawowy = { id: "klasowy", ...cios, efekt: cios.efekt || { wojownik: "uderzenie", zabojca: "podwojne", mag: "lod", nekromanta: "mrok" }[postac.klasa],
     mnoznik: cios.mnoznik + premia("mnoznikCiosu"), uderzenia: cios.uderzenia + premia("uderzenia"), odepchniecie: cios.odepchniecie + premia("odepchniecie") || 0,
     odnowienie: Math.max(1, cios.odnowienie + premia("odnowienie")) };
-  return [podstawowy, ...UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).filter((u) => u.cios && mamUmiejetnosc(u)).map((u) => ({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...u.cios }))];
+  return [podstawowy, ...UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).filter((u) => u.cios && mamUmiejetnosc(u)).map((u) => ({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...u.cios })), ciosPokazowy()].filter(Boolean);
 }
 const ciosPoId = (id) => listaCiosow().find((x) => x.id === id);
 

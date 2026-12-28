@@ -45,11 +45,19 @@ const RADY = [
   [() => maKropke("rozwoj"), () => "Wybierz specjalizację albo talent", "rozwoj"],
   [() => postac.mikstury < 2, () => `Mało mikstur (${postac.mikstury}): kupisz je w mieście`, null],
   [() => Boolean(zaTrudno()), () => { const x = zaTrudno(); return `Cel jest na poziom ${x}. Zbierz doświadczenie w niższych strefach albo lochach`; }, "mapa"],
-  [() => !obecneZadanie() && Boolean(nastepnyLoch()), () => `Przejdź loch: ${LOCHY[nastepnyLoch()].nazwa}`, "mapa"],
-  [() => !mamDom() && postac.zloto >= DOM.stopnie[0].koszt.zloto * 1.5 && postac.poziom >= DOM.stopnie[0].poziom + 1, () => "Stać cię na własny dom: działka 🪧 leży na Południu", "mapa"],
+  [() => !obecneZadanie() && Boolean(nastepnyLoch()), () => `Przejdź loch: ${LOCHY[nastepnyLoch()].nazwa} (nagroda: rzadki sprzęt i dalsza opowieść)`, "mapa"],
+  [() => !mamDom() && postac.zloto >= DOM.stopnie[0].koszt.zloto * 1.5 && postac.poziom >= DOM.stopnie[0].poziom + 1, () => "Kup działkę 🪧 na Południu (nagroda: własny dom, ogród i odpoczynek)", "mapa"],
   [() => upominekCzeka(), () => `${miejsce.swieto.ikona} ${miejsce.swieto.nazwa}: na placu czeka upominek`, null],
   [() => maKropke("sezon"), () => "Odbierz nagrody", "sezon"],
+  // Dalej: gdy nie ma nic pilnego, zawsze jeden następny cel i to, co się za niego dostaje.
+  [() => obecneZadanie() && zadanieGotowe(), () => "Zadanie gotowe: wróć po nagrodę (złoto, doświadczenie i sprzęt)", "mapa"],
+  [() => obecneZadanie() && postac.poziom < 6, () => "Idź za gwiazdką na mapie (nagroda: doświadczenie i kolejne lochy)", "mapa"],
+  [() => postac.poziom >= TYDZIEN.odPoziomu && !wynikTygodnia().ukonczony, () => "Loch tygodnia u wróżbity (nagroda: legendarny przedmiot i peleryna)", null],
+  [() => Boolean(trudniejszyLoch()), () => { const id = trudniejszyLoch(), r = ukonczoneRozmiary(id); return `${LOCHY[id].nazwa}, ${ROZMIARY[r].nazwa.toLowerCase()} (nagroda: punkty umiejętności, ${PUNKTY_ZA_ROZMIAR[r]})`; }, "mapa"],
+  [() => obecneZadanie(), () => "Idź za gwiazdką na mapie (nagroda: doświadczenie i dalsza opowieść)", "mapa"],
+  [() => true, () => "Spróbuj Koszmaru albo Wieży Mistrzów (nagroda: lepszy sprzęt i wygląd)", "mapa"],
 ];
+const trudniejszyLoch = () => Object.keys(LOCHY).find((id) => krainaOtwarta(krainaLochu(id)) && ukonczoneRozmiary(id) > 0 && ukonczoneRozmiary(id) < 3 && poziomLochu(id) + ROZMIARY[ukonczoneRozmiary(id)].poziom <= postac.poziom + 1);
 const nastepnyLoch = () => Object.keys(LOCHY).find((id) => krainaOtwarta(krainaLochu(id)) && !postac.ukonczone[id] && poziomLochu(id) <= postac.poziom + 2);
 function zaTrudno() { const z = obecneZadanie(); if (!z || !zadaniePrzyjete() || zadanieGotowe()) return 0; const p = poziomLochu(z.strefa); return p > postac.poziom + 3 ? p : 0; }
 let ocenaPlecaka = { rzeczy: [], lepsze: false };

@@ -56,6 +56,7 @@ function pilnujBossaSwiata() {
   if (odleglosc(m, bohater) < 7) return; // nie wyrasta spod nóg
   const b2 = dodajWroga(id, m.x, m.z, poziom, { rodzaj: "boss", sila: BOSS_SWIATA.sila });
   Object.assign(b2, { swiatowy: true, klucz, poSmierci: () => {
+    zaproponujPochwale({ tytul: PRZECIWNICY[id].nazwa, opis: "Boss świata pokonany" });
     const pierwszy = !postac.bestiariusz[id] || postac.bestiariusz[id] === 1;
     postac.bossSwiata = klucz; postac.licznik.bossowieSwiata = (postac.licznik.bossowieSwiata || 0) + 1;
     polozLup(b2, { sprzet: losowyLup(poziom, null, "epicki") }); polozLup(b2, { material: "esencja", ile: 6 });

@@ -317,6 +317,7 @@ function zranBohatera(ile, w, opis = "") {
     if (w && !w.martwy && Math.random() < premia("kontra") && odleglosc(b2, w) < klasa().zasieg + 3) { napisNad(b2, "riposta!", "#ffe08a", 15); zran(w, silaAtaku() * 0.9, "#ffe08a"); }
     return;
   }
+  ile *= wyrownanie("atak");
   let d = ile * (0.9 + Math.random() * 0.2) * (1 - pancerz()) * (w?.trucizna > 0 ? 1 - Math.min(0.5, premia("oslabienie")) : 1) * oslonaBestii();
   if (zasadaWiezy("trzy") && w) d = maksZycie() * 0.34;
   else if (b2.tarcza > 0) { const s = Math.min(b2.tarcza, d); b2.tarcza -= s; d -= s; }
@@ -633,7 +634,7 @@ function ruszLupy(dt) {
     if (l.t < 0.5 || d > 1.1 || bohater.martwy) continue;
     if (l.sprzet) {
       if (plecakPelny()) { if (!l.pelny) { l.pelny = true; napisNad(bohater, "Plecak pełny", "#ff9a8a", 15); } continue; }
-      postac.plecak.push(l.sprzet); dziennik(`Znajdujesz: ${tytulPrzedmiotu(l.sprzet)}`, l.kolor);
+      postac.plecak.push(l.sprzet); dziennik(`Znajdujesz: ${tytulPrzedmiotu(l.sprzet)}`, l.kolor); if (["legendarny", "mityczny"].includes(l.sprzet.jakosc)) zaproponujPochwale({ tytul: wzor(l.sprzet).nazwa, opis: `${JAKOSCI[l.sprzet.jakosc].nazwa} łup` });
     } else if (l.zloto) { postac.zloto += l.zloto; napisNad(bohater, `+${liczba(l.zloto)} złota`, "#ffd86a", 13); }
     else if (l.mikstura) { postac.mikstury++; dziennik("Mikstura życia +1", "#ff9aa8"); }
     else { dodajMaterial(l.material, l.ile); dziennik(`${MATERIALY[l.material].ikona} ${MATERIALY[l.material].nazwa} +${l.ile}`); }

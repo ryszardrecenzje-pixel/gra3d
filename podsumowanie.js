@@ -43,10 +43,10 @@ function rysujWynikLochu() {
   p.hidden = !wpis;
   if (!wpis) return;
   const zamknij = guzik("✕", () => { p.hidden = true; }); zamknij.setAttribute("aria-label", "Zamknij podsumowanie");
-  const rada = radaSily(wynikiLochu);
+  const rada = radaSily(wynikiLochu), chwal = guzik("📣 Pochwal się", () => { p.hidden = true; pochwalSie({ tytul: LOCHY[wpis.loch].nazwa, opis: `${wpis.rajd ? "Rajd" : ROZMIARY[wpis.rozmiar].nazwa} ukończony w ${czasSlownie(wpis.czas)}${wszyscy.length > 1 ? `, ${wszyscy.length} osoby` : ""}` }); });
   p.replaceChildren(el("header", "", "", [el("strong", `${LOCHY[wpis.loch].nazwa} · ⏱ ${czasSlownie(wpis.czas)}${wpis.porazki ? ` · porażki: ${wpis.porazki}` : ""}`), zamknij]),
     ...wszyscy.sort((x, y) => y.zadane - x.zadane).map((g) => { const w = el("div", "", "gracz" + (g.ja ? " ja" : ""), [el("strong", g.imie), el("span", `⚔️ ${liczba(g.zadane)}`), el("span", `🛡️ ${liczba(g.otrzymane)}`), el("span", `💀 ${g.smierci}`), g.podniesieni ? el("span", `🤝 ${g.podniesieni}`) : null].filter(Boolean)); w.style.setProperty("--czesc", `${Math.round(g.zadane / najwiecej * 100)}%`); return w; }),
-    ...(rada ? [el("p", rada)] : []));
+    ...(rada ? [el("p", rada)] : []), ...(odlozonaPostac ? [] : [chwal]));
 }
 function ruszWynikLochu(dt) {
   if (!wynikiLochu || element("wynik-lochu").hidden) return;
