@@ -126,7 +126,7 @@ function ruszPodopiecznego(dt) {
     if (p.fala === fale) return koniecPodopiecznego(true);
     p.fala++; p.czas = 2.5;
     oglos(`Fala ${p.fala} z ${fale}`, p.fala === fale ? "To już ostatnia!" : "Idą!");
-    return napad(2 + p.fala + pomocnicySzlaku(), 13);
+    return p.nowaFala ? p.nowaFala(p) : napad(2 + p.fala + pomocnicySzlaku(), 13);
   }
   // Eskorta idzie tylko wtedy, gdy ktoś jest obok i nie ma walki.
   const doCelu = Math.hypot(p.celX - p.x, p.celZ - p.z), zostalo = doCelu + (p.punkty?.length ? Math.hypot(p.punkty[0][0] - p.celX, p.punkty[0][1] - p.celZ) : 0), u = 1 - zostalo / p.droga, idzie = odleglosc(p, bohater) < 13 && !napastnicy().length;
@@ -157,6 +157,7 @@ function ruszCele(dt) {
 function drogowskazy() {
   const r = (miejsce.cele || []).map((c1) => ({ x: c1.x, z: c1.z }));
   if (miejsce.wolanie) r.push(miejsce.wolanie);
+  if (miejsce.oblezenie) r.push(miejsce.oblezenie);
   if (cudzySzlak?.miejsce === miejsce) r.push(cudzySzlak);
   for (const [cele, ile] of trwajaceCele()) cele.forEach((c2, i) => {
     if ((ile[i] || 0) >= c2.ile) return;

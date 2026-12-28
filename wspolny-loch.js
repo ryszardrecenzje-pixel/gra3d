@@ -302,11 +302,12 @@ function podniesOsobe(nr) {
   if (Number.isInteger(nr) && wspolna.osoby.get(nr)?.lezy) zglos("podnies", nr);
 }
 function poddajSie() {
-  if (!bohater?.martwy) return;
+  if (!bohater?.martwy || ostatecznaSmierc("porażka we wspólnym lochu")) return;
   scena.remove(bohater.model.grupa); bohater = null; wyprawa = null;
   wejdzDoKrainy(postac.kraina);
 }
 function stratyDruzyny() {
+  if (ostatecznaSmierc("porażka drużyny")) return;
   const strata = Math.min(postac.doswiadczenie, Math.round(progPoziomu() * 0.04));
   postac.doswiadczenie -= strata;
   dziennik(`Cała drużyna padła. Tracisz ${liczba(strata)} doświadczenia i zaczynacie od ostatniego strażnika.`, "#ff9a8a");

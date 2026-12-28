@@ -20,7 +20,7 @@ const wolneMiejsceZapisu = (id) => { for (let m = 0; m < MIEJSCA_ZAPISU; m++) if
 let bladZapisu = false;
 function zapiszGre() {
   const prawdziwa = odlozonaPostac || postac; // bohatera dnia nigdy nie zapisujemy
-  if (!prawdziwa) return;
+  if (!prawdziwa || prawdziwa.polegla) return; // poległego z jednym życiem już nie zapisujemy
   prawdziwa.czasZapisu = Date.now();
   let blad = false;
   try { localStorage.setItem(kluczZapisu(prawdziwa.klasa, prawdziwa.miejsceZapisu), JSON.stringify({ wersja: WERSJA_ZAPISU, postac: prawdziwa })); } catch { blad = true; }

@@ -142,7 +142,7 @@ function odswiezHud() {
   ustaw(element("tarcza"), "--u", Math.min(1, b2.tarcza / mz).toFixed(3));
   ustaw(element("energia"), "--u", (b2.energia / me).toFixed(3)); ustaw(element("energia-tekst"), "tekst", `${Math.floor(b2.energia)} / ${Math.round(me)}`);
   ustaw(element("nauka"), "--u", (postac.doswiadczenie / progPoziomu()).toFixed(3)); ustaw(element("nauka-tekst"), "tekst", `Poziom ${postac.poziom} · ${Math.floor(postac.doswiadczenie / progPoziomu() * 100)}%`);
-  ustaw(element("kim"), "tekst", `${odlozonaPostac ? "" : postac.imie + " · "}${nazwaSpecjalizacji()}, poziom ${postac.poziom}`); ustaw(element("zloto"), "tekst", `🪙 ${liczba(postac.zloto)}`);
+  ustaw(element("kim"), "tekst", `${odlozonaPostac ? "" : znakZycia(postac) + postac.imie + " · "}${nazwaSpecjalizacji()}, poziom ${postac.poziom}`); ustaw(element("zloto"), "tekst", `🪙 ${liczba(postac.zloto)}`);
   ustaw(element("m-zycie"), "tekst", b2.miksturaOd > 0 ? String(Math.ceil(b2.miksturaOd)) : `${postac.mikstury}`); ustaw(element("m-energia"), "tekst", b2.energiaOd > 0 ? String(Math.ceil(b2.energiaOd)) : `${postac.miksturyEnergii}`);
   [...element("pasek").children].forEach((e, i) => {
     const c1 = pasekCiosow[i];
@@ -151,6 +151,7 @@ function odswiezHud() {
     ustaw(e, "--u", (od / (c1.odnowienie * TURA)).toFixed(2)); ustaw(e.lastChild, "tekst", od > 0 ? (od < 1 ? od.toFixed(1).replace(".", ",") : String(Math.ceil(od))) : "");
     e.classList.toggle("brak", b2.energia < c1.energia);
   });
+  podswietlSploty();
   const boss = bossObok();
   ustaw(element("boss"), "ukryte", !boss);
   if (boss) { ustaw(element("boss-nazwa"), "tekst", `${boss.nazwa}, poziom ${boss.poziom} ${ikonyCech(boss)}`); ustaw(element("boss-zycie"), "--u", (boss.zycie / boss.maks).toFixed(3)); }
@@ -314,7 +315,7 @@ function podpowiedz(e, tresc, dwa = false) {
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
   postac: ["Postać", "C", () => [...rysujPostac(), ...rysujOdmienca(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci], zestawy: ["Zestawy", "Z", rysujStyle],
-  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", () => [...rysujBestie(), ...rysujPupila()]], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Gracze", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
+  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", () => [...rysujBestie(), ...rysujPupila()]], skrzynia: ["Skrzynia", "", rysujSkrzynie], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Gracze", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
   if (okno === nazwa) return zamknijOkno();
@@ -397,7 +398,7 @@ function rysujUmiejetnosci() {
     const wybrany = ciosy.find((c1) => c1.id === postac.pasek[i]);
     uklad.append(el("label", "", "", [el("kbd", String((i + 1) % 10)), wybrany ? ikonaUmiejetnosci(wybrany) : el("span", "", "ikona-um pusta"), s]));
   }
-  return [...tresc, el("h3", "Ciosy pod cyframi"), uklad];
+  return [...tresc, el("h3", "Ciosy pod cyframi"), uklad, ...rysujSploty()];
 }
 
 // ---------- Sprzęt ----------
@@ -530,14 +531,15 @@ function wyborGrafiki() {
 function rysujUstawienia() {
   const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = false; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");
   const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
-  return [el("h3", "Klawisze"), panelKlawiszy(), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Unik w ostatniej chwili oddaje energię.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno. We wspólnym lochu toczy się dalej."].map((t) => el("li", t))),
-    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Bez podpowiedzi „co teraz” i opisów dla nowych graczy", "bezRad"), wyborGrafiki(), przelacz("Licznik klatek (pokazuje płynność gry)", "licznik"),
+  return [el("h3", "Klawisze"), panelKlawiszy(), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Przewrót albo tarcza tuż przed ciosem to idealny unik lub blok: czas na chwilę zwalnia, wraca energia, a następny atak jest mocniejszy o 60%.", "Niektóre umiejętności użyte jedna po drugiej łączą się. Listę połączeń znajdziesz pod umiejętnościami.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno. We wspólnym lochu toczy się dalej."].map((t) => el("li", t))),
+    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Bez zwalniania czasu po idealnym uniku", "bezZwolnien"), przelacz("Bez podpowiedzi „co teraz” i opisów dla nowych graczy", "bezRad"), wyborGrafiki(), przelacz("Licznik klatek (pokazuje płynność gry)", "licznik"),
     el("details", "", "kafel", [el("summary", "Pad i telefon"), el("p", "Pad: lewa gałka rusza postacią, prawa kamerą. A atak, B przewrót, X rozmowa, Y mikstura życia, LB bomba, RB następny cel. Z przytrzymanym prawym spustem A B X Y to umiejętności 1–4, z lewym 5–8. Krzyżak: energia, wierzchowiec, postać, ekwipunek. W oknach krzyżak wybiera, A zatwierdza, B zamyka."), el("p", "Telefon: drążek rusza postacią, palec na świecie obraca kamerę, dwa palce przybliżają, a ataki same trafiają w najbliższego wroga.")]),
     el("p", "Budowle w dziczy i sprzęty w lochach: modele KayKit, autor Kay Lousberg (CC0). Silnik grafiki: three.js.", "ciche"),
     el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż wszystkie podpowiedzi od nowa", () => { for (const k of Object.keys(postac.widziane)) if (/^(okno|raz)-/.test(k)) delete postac.widziane[k]; ustawienia.bezRad = false; zapiszKonto(); odswiezOkno(); }), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Gra jako aplikacja"), panelAplikacji(), el("h3", "Konto i zapis w chmurze"), panelChmury(), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
 }
 
 function pokazPorazke(kto, strata) {
+  if (ostatecznaSmierc(kto)) return;
   setTimeout(() => {
     pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, el("p", `Wskazówka: patrz na czerwone pola i używaj przewrotu (${nazwaKlawisza("ShiftLeft")}). Miksturę pijesz klawiszem ${nazwaKlawisza("KeyR")}.`, "ciche")], []);
     const punkt = postac.trwa && !wyprawa?.wyzwanie ? guzik(postac.trwa.krater ? "Spróbuj jeszcze raz" : `Wstań przy strażniku, komnata ${postac.trwa.komnata + 1} · ${liczba(postac.trwa.oplata)} zł`, wrocDoWyprawy, false, "glowny") : "";

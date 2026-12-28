@@ -51,7 +51,7 @@ const KROKI_POCZATKU = [
 // Okno pojawia się w menu dopiero wtedy, gdy jest po co tam zajrzeć. Klawisze działają od początku.
 const ODKRYWANE = {
   umiejetnosci: (p) => p.poziom >= 2, bestiariusz: (p) => p.licznik.zabici >= 12, sezon: (p) => p.poziom >= 3, rozwoj: (p) => p.poziom >= 5, niebo: (p) => p.widziane.prolog && p.poziom >= 2,
-  zestawy: (p) => p.poziom >= 8, wyglad: (p) => p.poziom >= 4, pupil: (p) => p.poziom >= 5 || p.bestie.length > 0, ranking: (p) => p.poziom >= 3 || Boolean(kodZaproszenia), osiagniecia: (p) => p.licznik.zabici >= 1,
+  zestawy: (p) => p.poziom >= 8, wyglad: (p) => p.poziom >= 4, skrzynia: (p) => p.poziom >= 6 || Boolean(konto.skrzynia?.zmiana), pupil: (p) => p.poziom >= 5 || p.bestie.length > 0, ranking: (p) => p.poziom >= 3 || Boolean(kodZaproszenia), osiagniecia: (p) => p.licznik.zabici >= 1,
 };
 const oknoOdkryte = (id) => !ODKRYWANE[id] || Boolean(odlozonaPostac) || postac.obieg > 0 || postac.odkryte.includes(id);
 // cicho: przy wczytaniu dawnego zapisu wszystko, co się należy, pojawia się bez ogłaszania.

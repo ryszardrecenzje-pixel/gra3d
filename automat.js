@@ -71,7 +71,7 @@ function czarAutomatu(w, d, dt, zMiejsca = false) {
     if (zMiejsca && f === "skok") return false;
     return d < (f === "luk" ? 3 : f === "wokol" ? (daleko ? 5 : 3.8) : f === "stozek" ? 6 : f === "skok" ? 8 : daleko ? 13 : 7);
   });
-  const wartosc = (c1) => (c1.przywolanie && !sluga ? 99 : 0) + c1.mnoznik * c1.uderzenia * (1 + (wielu - 1) * (c1.rozprysk || 0)) + (c1.mnoznik ? 0 : 5) + (c1.kruchosc ? 1 : 0);
+  const wartosc = (c1) => (c1.przywolanie && !sluga ? 99 : 0) + c1.mnoznik * c1.uderzenia * (1 + (wielu - 1) * (c1.rozprysk || 0)) + (c1.mnoznik ? 0 : 5) + (c1.kruchosc ? 1 : 0) + (gotowySplot(w, c1) ? 1.5 : 0);
   gotowe.sort((x, y) => wartosc(y) - wartosc(x));
   if (!zMiejsca && (["boss", "elita"].includes(w.rodzaj) || wielu > 3) && rzucBombe()) return true;
   if (!gotowe[0] || b2.atak >= 0.6) return false;

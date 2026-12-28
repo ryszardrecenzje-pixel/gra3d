@@ -118,7 +118,8 @@ function polaczKonta(tu, tam) {
   const r1 = tu.ranking, r2 = tam.ranking, ranking = r1 && r2 ? polaczRanking(r1, r2) : r1 || r2;
   const gildia = polaczGildie(tu.gildia, tam.gildia), znajomi = polaczZnajomych(tu.znajomi, tam.znajomi);
   const lochTygodnia = [tu.tydzien, tam.tydzien].filter(Boolean).sort((x, y) => (x.id === y.id ? y.punkty - x.punkty : x.id < y.id ? 1 : -1)), tydzien = lochTygodnia[0] && { ...lochTygodnia[0], ukonczony: lochTygodnia.some((x) => x.id === lochTygodnia[0].id && x.ukonczony) };
-  return { ...tam, ...tu, ...(tydzien ? { tydzien } : {}), ...(gildia ? { gildia } : {}), ...(znajomi ? { znajomi } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...bezGrafiki(tam.ustawienia), ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
+  const skrzynia = polaczSkrzynie(tu.skrzynia, tam.skrzynia), polegli = polaczPoleglych(tu.polegli, tam.polegli);
+  return { ...tam, ...tu, ...(skrzynia ? { skrzynia } : {}), ...(polegli.length ? { polegli } : {}), ...(tydzien ? { tydzien } : {}), ...(gildia ? { gildia } : {}), ...(znajomi ? { znajomi } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...bezGrafiki(tam.ustawienia), ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
 }
 async function synchronizujKonto(tam) {
   if (tam && !tam.tekst) return;

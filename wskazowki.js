@@ -5,7 +5,7 @@
 // Przycisk w menu otwiera grupę, a jej okna są zakładkami. Nowe okno z OKNA musi trafić do jednej z grup.
 const GRUPY_OKIEN = {
   postac: ["Postać", ["postac", "umiejetnosci", "rozwoj", "zestawy"]],
-  rzeczy: ["Rzeczy", ["ekwipunek", "wyglad", "pupil"]],
+  rzeczy: ["Rzeczy", ["ekwipunek", "skrzynia", "wyglad", "pupil"]],
   swiat: ["Świat", ["mapa", "bestiariusz", "niebo"]],
   nagrody: ["Nagrody", ["sezon", "osiagniecia"]],
   gracze: ["Gracze", ["ranking"]],
@@ -84,6 +84,7 @@ const PIERWSZE_OKNO = {
   sezon: "Codzienny prezent i zadania sezonu. Opuszczony dzień niczego nie zeruje.",
   niebo: "Każde znalezione wspomnienie zapala tu gwiazdę.",
   pupil: "Zwierzak zbiera łupy za ciebie i uczy się własnych sztuczek.",
+  skrzynia: "Sprzęt i materiały, które tu zostawisz, odbierze każda twoja postać. Rzecz innej klasy przekuwa się na odpowiednik.",
   wyglad: "Barwniki, peleryny i skórki. Zmieniają tylko wygląd, nigdy siłę.",
   osiagniecia: "Osiągnięcia są wspólne dla wszystkich postaci. Niżej znajdziesz liczby z ostatnich lochów.",
   ranking: "Tu zagrasz ze znajomymi: jedna osoba tworzy grę i podaje kod. Obok są gildie i ranking.",
@@ -103,6 +104,7 @@ const SPOTKANIA = {
   wydarzenie: [() => miejsce.rodzaj === "kraina" && (miejsce.wydarzenia || []).some((w) => odleglosc(w, bohater) < 15), "Niebieska kropka na mapie to spotkanie z wyborem. Decyzja zmienia twoją reputację."],
   zbior: [() => miejsce.rodzaj === "kraina" && !wBezpiecznym() && (miejsce.zbiory || []).some((z) => widacZbior(z) && odleglosc(z, bohater) < 9), "Zioła i rudy zbierzesz, gdy podejdziesz i użyjesz przycisku na dole. Przydadzą się u kowala i zielarki."],
   brama: [() => miejsce.rodzaj === "kraina" && miejsce.bramy.some((b2) => odleglosc(b2, bohater) < 14), "To wejście do lochu. Zacznij od wariantu łatwego: ma 5 pięter, a po przegranej możesz wrócić do ostatniego strażnika."],
+  zamach: [() => !automat && wrogowie.some((w) => w.rodzaj !== "slaby" && w.zamachCzas > 0 && w.cel === bohater && odleglosc(w, bohater) < 8), "Przewrót tuż przed ciosem to idealny unik: czas na chwilę zwalnia, a następny atak jest dużo mocniejszy. Tak samo działa umiejętność z tarczą."],
   noc: [() => pora() === "noc" && !wBezpiecznym(), "Zapadła noc. Wrogowie są groźniejsi, ale zostawiają lepsze łupy. Do rana prześpisz się w karczmie."],
   osada: [() => wWiosce(bohater.x, bohater.z), "Osada jest bezpieczna jak miasto. Starosta zleca karawany, a handlarka codziennie ma inne towary."],
   portal: [() => miejsce.rodzaj === "loch" && !wyprawa.krater && Boolean(miejsce.portal), "Piętro czyste. Zanim wejdziesz w portal, zajrzyj do skrzyń."],

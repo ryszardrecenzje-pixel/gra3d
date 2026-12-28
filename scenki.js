@@ -171,7 +171,7 @@ function miejsceObrony(s) {
 const nowaScenka = (c1, kat) => { const o = { c1, kat, osoby: [], konie: [], ogniska: [], przeszkody: [], stan: "czeka", zostan: 0, dymek: null, zegarDymka: 2 }; (miejsce.scenki ||= []).push(o); return (c1.scenka = o); };
 function zbudujScenke(c1, b2, s) {
   // Przodem do miasta, bo stamtąd przychodzi pomoc.
-  const { x, z, y, grupa } = c1, o = nowaScenka(c1, Math.atan2(-x, -z)), sn = Math.sin(o.kat), cs = Math.cos(o.kat);
+  const { x, z, y, grupa } = c1, osada = c1.c2.kto === NAZWA_BRAMY && wWiosce(x, z, 12) && wioska(), o = nowaScenka(c1, osada ? Math.atan2(osada.x - x, osada.z - z) : Math.atan2(-x, -z)), sn = Math.sin(o.kat), cs = Math.cos(o.kat);
   const swiat = (lx, lz) => [x + lx * cs + lz * sn, z + lz * cs - lx * sn], h = (lx, lz) => miejsce.wysokosc(...swiat(lx, lz)) - y;
   const dostaw = (model, lx, lz, kat) => { model.grupa.position.set(lx, h(lx, lz), lz); model.grupa.rotation.y = kat; grupa.add(model.grupa); return model; };
   const m = {

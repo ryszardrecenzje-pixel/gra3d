@@ -23,11 +23,26 @@ const odtracony = () => odmieniec() && !przebudzony();
 // W wyzwaniu dnia gra się innym bohaterem, ale prawdziwa postać czeka w odlozonaPostac.
 const tylkoSolo = () => (odlozonaPostac || postac)?.klasa === "odmieniec";
 const mnoznikNauki = () => stopienOdmienca()?.nauka || 1;
-const drozyzna = () => stopienOdmienca()?.cena || 1;
+const drozyzna = () => (stopienOdmienca()?.cena || 1) * (odmieniec() && postac.decyzje.odmieniec === "dom" ? 0.8 : 1);
 const punktyPrzebudzenia = (poziom = postac.poziom) => (odmieniec() && poziom >= ODMIENIEC.przebudzenie ? ODMIENIEC.punktyNaStart + poziom - ODMIENIEC.przebudzenie : 0);
 // Po przebudzeniu umiejętności bierne z kilkoma poziomami można rozwinąć o dwa dalej.
 const maksUmiejetnosci = (u) => u.maks + (przebudzony() && u.premie && u.maks > 1 ? 2 : 0);
 ZRODLA_PREMII.push((dodaj) => { const s = stopienOdmienca(); if (s) dodaj(s.premie); });
+
+// Zakończenie wybrane w scenie „odmieniec-koniec” (postac.decyzje.odmieniec). Każde daje inną moc na stałe.
+const ZAKONCZENIA_ODMIENCA = {
+  dom: { ikona: "🏡", nazwa: "Swój człowiek", opis: "Raz na 3 minuty śmiertelny cios nie zabija. Ceny niższe o 20%, a bram broni z tobą więcej straży.", premie: { drugaSzansa: 1, zycieProc: 0.15 } },
+  zemsta: { ikona: "🔥", nazwa: "Potwór z opowieści", opis: "Zatruty wróg, ginąc, zaraża wszystkich obok. Ludzie już zawsze będą się bali.", premie: { obrazenia: 0.15, mocTrucizny: 0.4 } },
+  droga: { ikona: "🌲", nazwa: "Pan bestii", opis: "Dwa dodatkowe miejsca w legowisku i dużo silniejsza bestia.", premie: { silaBestii: 0.6, zdobycz: 0.1 } },
+};
+const zakonczenieOdmienca = () => (odmieniec() && ZAKONCZENIA_ODMIENCA[postac.decyzje.odmieniec]) || null;
+ZRODLA_PREMII.push((dodaj) => { const k = zakonczenieOdmienca(); if (k) dodaj(k.premie); });
+function zarazPrzySmierci(w) {
+  if (!(w.trucizna > 0) || zakonczenieOdmienca() !== ZAKONCZENIA_ODMIENCA.zemsta) return;
+  pierscien(w.x, w.z, 4, "trucizna", 0.5);
+  for (const x of wrogowWokol(w.x, w.z, 4)) if (x !== w) { x.truciznaIle = Math.max(x.trucizna > 0 ? x.truciznaIle : 0, w.truciznaIle); x.trucizna = 4.5; }
+}
+function wybierzZakonczenie(co) { pamietaj("odmieniec", co); przeliczPostac(); zapiszGre(); }
 
 function ostrzezPrzedOdmiencem() {
   const [s0, s1] = ODMIENIEC.stopnie;
@@ -48,7 +63,7 @@ function rysujOdmienca() {
     Object.keys(s.premie).length ? el("small", opisRodzajow(s.premie)) : null,
     s.ranga ? el("small", `Wykuty sprzęt lepszy o ${s.ranga} ${s.ranga > 1 ? "rangi" : "rangę"}, ulepszanie do +${s.hart}, umiejętności bierne o 2 poziomy dalej, 3 punkty umiejętności za poziom`) : null,
     el("small", `Miejsca w legowisku: ${s.miejsca}`),
-  ])))];
+  ]))), ...(zakonczenieOdmienca() ? [el("div", "", "kafel mam", [el("strong", `${zakonczenieOdmienca().ikona} ${zakonczenieOdmienca().nazwa}`), el("small", zakonczenieOdmienca().opis), el("small", opisRodzajow(zakonczenieOdmienca().premie))])] : [])];
 }
 
 // ---------- Rozmowy ----------
@@ -96,7 +111,7 @@ const SZEPTY_ODMIENCA = [
   { dorosli: ["Cicho, bo usłyszy.", "Te oczy świecą… patrz w ziemię.", "Zejdźmy z drogi.", "Mówią, że zamienia ludzi w kamień.", "Ja nic nie mówiłem!"], dzieci: ["A pokaże pazury?", "Tata mówi, żeby nie mrugać.", "Wcale się nie boję!"] },
   { dorosli: ["Dobrze, że tu jesteś.", "Pod twoim okiem śpimy spokojnie.", "Pokój z tobą!", "To przez ciebie wilki się uspokoiły?", "Kiedyś było mi wstyd. Teraz jestem ci winien piwo."], dzieci: ["Też chcę takie pazury!", "Mogę pogłaskać bestię?", "Bawimy się w Odmieńca, ja jestem tobą!"] },
 ];
-const nastawienieLudzi = () => Math.min(2, nrStopniaOdmienca());
+const nastawienieLudzi = () => (postac.decyzje.odmieniec === "zemsta" ? 1 : Math.min(2, nrStopniaOdmienca())); // po zemście ludzie boją się już zawsze
 const szeptyOdmienca = (dziecko) => SZEPTY_ODMIENCA[nastawienieLudzi()][dziecko ? "dzieci" : "dorosli"];
 let ostatnieSlowo = { kto: "", tekst: "" };
 // Podmienia powitanie mieszkańca. Zakupy rysują to samo okno od nowa, więc wtedy zostają te same słowa.
@@ -156,7 +171,22 @@ Object.assign(SCENY, {
   "odmieniec-pelnia": () => [["", "Stajesz nad kałużą i pierwszy raz od lat patrzysz w odbicie. Ono patrzy spokojnie."], ["Iskra", "Wiesz, że w Rozdrożu dzieci malują sobie ręce na zielono? Kłócą się, które będzie tobą."], ["Ty", "Powiedz im, żeby myły je przed jedzeniem."], ["Iskra", "Żart! To był żart! Zapiszę to na niebie."]],
 });
 // Od jakiego poziomu dana scena. Sceny z ludźmi czekają na powrót z lochu.
-const SCENY_ODMIENCA = [[3, "odmieniec-studnia"], [12, "odmieniec-tolek"], [22, "odmieniec-widly"], [30, "odmieniec-przebudzenie", true], [50, "odmieniec-przeprosiny"], [70, "odmieniec-pelnia", true]];
+const SCENY_ODMIENCA = [[3, "odmieniec-studnia"], [12, "odmieniec-tolek"], [22, "odmieniec-widly"], [30, "odmieniec-przebudzenie", true], [50, "odmieniec-przeprosiny"], [70, "odmieniec-pelnia", true], [75, "odmieniec-koniec"]];
+Object.assign(SCENY, {
+  "odmieniec-oblezenie": () => (przebudzony() ? [["", "Ostatni napastnik znika w trawie. Przy zaporze ktoś zaczyna klaskać. Potem drugi. Potem wszyscy."], ["Sołtys Bogna", "Otworzyć bramę! I niech mi ktoś spróbuje powiedzieć, że nie ma miejsca przy stole."], ["Iskra", "Mówili o miejscu przy stole. O twoim miejscu."]]
+    : [["", "Ostatni napastnik znika w trawie. Zapora stoi. Ludzie wychodzą, liczą kury i dziękują straży."], ["Starzec z widłami", "Dobrze, że nasi chłopcy się postawili. A to coś? Pewnie samo je tu sprowadziło."], ["Iskra", "Ale to ty… Oni nawet nie… Ja widziałam. Policzyłam. Wszystkie fale."], ["Ty", "Kury żyją. Wystarczy."]]),
+  "odmieniec-koniec": () => {
+    const d = postac.decyzje, twardo = d.widly === "strach" || d.przeprosiny === "odrzucone", lagodnie = d.widly === "spokoj" || d.przeprosiny === "przyjete" || d.tolek;
+    return [["", "Na skraju Rozdroża stoi szopa bez okien. Ktoś zaczął ją rozbierać, a obok leżą nowe belki."], ["Tolek", "Budujemy ci dom! Z oknami. Wybrałem miejsce na kota."], ["Sołtys Bogna", "To nie jest zapłata. To pytanie. Zostaniesz z nami?"],
+      ["", d.przeprosiny === "przyjete" ? "Myślisz o kubku wody, przy którym nikt nie cofnął ręki." : d.przeprosiny === "odrzucone" ? "Myślisz o każdym słowie. Pamiętasz je wszystkie, w kolejności." : "Myślisz o wszystkich drzwiach, które się zamykały."],
+      ["", "Z lasu odzywa się znajome wycie. Tam też ktoś czeka."],
+      { wybor: [
+        lagodnie && ["„Zostanę. Ale okno ma być na wschód”.", () => wybierzZakonczenie("dom"), [["Tolek", "Mówiłem! Mówiłem, że na wschód!"], ["", "Wieczorem przy stole brakuje jednego krzesła. Bogna siada na wiadrze i twierdzi, że zawsze tak lubiła."], ["Iskra", "„Nikt ci nie podziękuje”, tak brzmiało to na początku. A jednak!"]]],
+        twardo && ["„Baliście się potwora. To go macie”.", () => wybierzZakonczenie("zemsta"), [["", "Jedno uderzenie i belki leżą w błocie. Nikomu nic się nie dzieje. Nikt się nie odzywa."], ["Tolek", "…A kot?"], ["", "Zabierasz kota. Od tej nocy matki mówią dzieciom, żeby były grzeczne, i nie muszą kończyć zdania."], ["Iskra", "Zostanę z tobą. Ktoś musi pamiętać, że umiesz się śmiać."]]],
+        ["„Dajcie ten dom komuś, komu zimno”.", () => wybierzZakonczenie("droga"), [["Sołtys Bogna", "A ty?"], ["Ty", "Mój dom ma cztery łapy i nie lubi dachu."], ["", "W lesie czekają oczy: żółte, zielone, czerwone. Rozsuwają się, robiąc miejsce pośrodku."], ["Iskra", "Oni nigdy nie pytali, jak wyglądasz. Tylko czy przyjdziesz."]]],
+      ].filter(Boolean) }];
+  },
+});
 function pilnujOdmienca() {
   for (const [od, id, wszedzie] of SCENY_ODMIENCA) if (postac.poziom >= od && (wszedzie || !wyprawa)) zaplanujScene(id);
   const n = nrStopniaOdmienca(), znany = postac.widziane.stopienOdmienca || 0;
@@ -170,7 +200,7 @@ function pilnujOdmienca() {
 
 // ---------- Oswajanie ----------
 
-// postac.bestie: { id, rodzaj, poziom, dosw }, a postac.bestia to numer tej, która idzie z bohaterem (−1: żadna).
+// postac.bestie: { id, rodzaj, poziom, dosw, imie }, postac.rozkaz: numer z ROZKAZY, a postac.bestia to numer tej, która idzie z bohaterem (−1: żadna).
 // szczescie: ile szczęścia trzeba do pewniejszej próby. Przy mniej niż połowie nie ma szans. atak: część ataku bohatera przy ciosie.
 const OSWAJANIE = {
   zycie: 0.7, zasieg: 3.6, maks: 0.9, przerwa: 8, maksPoziom: 30, prog: (n) => 12 + n * 9, wzrost: 0.02, tempo: 1.1,
@@ -180,7 +210,28 @@ const DZICY_LUDZIE = ["goblin", "ork", "topielec", "skrzat", "utopiony", "szkiel
 const CECHY_BESTII = { pajak: ["zatruwa", 0.25], skorpion: ["zatruwa", 0.25], golem: ["ogłusza", 0.12], smok: ["rani też sąsiadów", 0.5], wielkieOko: ["ogłusza", 0.12] }; // zależnie od budowy ciała
 const SKALE_BESTII = { smok: 0.42, golem: 0.72, skorpion: 0.6, wielkieOko: 0.62, pajak: 0.75, zywaKsiega: 0.8 };
 const daSieOswoic = (w) => !w.martwy && OSWAJANIE.rodzaje[w.rodzaj] && !w.swiatowy && !w.zlodziej && !w.obcy && WYGLADY[w.id] && !["skrzynia", "mimik", "kamien"].includes(WYGLADY[w.id][0]) && (WYGLADY[w.id][0] !== "czlowiek" || DZICY_LUDZIE.includes(w.id));
-const miejscaWLegowisku = () => stopienOdmienca()?.miejsca || 0;
+// Od tych poziomów bestia przybiera większą postać. Każda przemiana dodaje do ataku, a ostatnia także rani sąsiadów.
+const PRZEMIANY = [{ od: 1, znak: "", atak: 1, skala: 1 }, { od: 12, znak: " II", atak: 1.25, skala: 1.2 }, { od: 24, znak: " III", atak: 1.6, skala: 1.42 }];
+const przemiana = (b2) => PRZEMIANY.findLast((p) => b2.poziom >= p.od);
+const ROZKAZY = {
+  towarzysz: { ikona: "🐾", nazwa: "Idź ze mną", opis: "Bije tych, którzy już walczą." },
+  atakuj: { ikona: "⚔️", nazwa: "Atakuj", opis: "Rzuca się na twój cel, nawet gdy jeszcze śpi. Bije o 15% mocniej." },
+  bron: { ikona: "🛡️", nazwa: "Broń mnie", opis: "Nie odchodzi od ciebie i bierze na siebie 20% obrażeń." },
+};
+const rozkazBestii = () => (ROZKAZY[postac.rozkaz] ? postac.rozkaz : "towarzysz");
+function wydajRozkaz(id) {
+  if (!mojaBestia()) return void (odmieniec() && dziennik("Żadna bestia nie idzie teraz z tobą.", "#ffd8a0"));
+  const lista = Object.keys(ROZKAZY); postac.rozkaz = id || lista[(lista.indexOf(rozkazBestii()) + 1) % lista.length];
+  const r = ROZKAZY[postac.rozkaz]; napisNad(bestia || bohater, `${r.ikona} ${r.nazwa}!`, "#c8ff7a", 18); zagrajDzwiek("moneta");
+}
+// Kogo ma teraz bić bestia.
+function celBestii(s) {
+  const r = rozkazBestii();
+  if (r === "atakuj" && cel && !cel.martwy && !cel.schowany && odleglosc(cel, bohater) < 15) return cel;
+  return r === "bron" ? wrogowie.filter((w) => !w.martwy && w.stan === "goni" && odleglosc(w, bohater) < 5.5).sort((x, y) => odleglosc(x, s) - odleglosc(y, s))[0] || null : najblizszy(11, s);
+}
+const oslonaBestii = () => (bestia && rozkazBestii() === "bron" && odleglosc(bestia, bohater) < 7 ? 0.8 : 1);
+const miejscaWLegowisku = () => (stopienOdmienca()?.miejsca || 0) + (odmieniec() && postac.decyzje.odmieniec === "droga" ? 2 : 0);
 const potrzebneSzczescie = (w) => OSWAJANIE.rodzaje[w.rodzaj].szczescie * (1 + w.poziom / 250);
 function szansaOswojenia(w) {
   const r = szczescie() / potrzebneSzczescie(w);
@@ -214,15 +265,22 @@ function sprobujOswoic(w) {
   przeliczPostac(); zapiszGre(); sprawdzOsiagniecia();
 }
 const mojaBestia = () => postac.bestie[postac.bestia] || null;
-const silaBestii = (b2) => (OSWAJANIE.rodzaje[b2.rodzaj]?.atak || 0) * (1 + (b2.poziom - 1) * OSWAJANIE.wzrost) * (1 + premia("silaBestii"));
-const nazwaBestii = (b2) => (b2.rodzaj === "elita" ? "Herszt: " : "") + PRZECIWNICY[b2.id].nazwa;
+const silaBestii = (b2) => (OSWAJANIE.rodzaje[b2.rodzaj]?.atak || 0) * (1 + (b2.poziom - 1) * OSWAJANIE.wzrost) * przemiana(b2).atak * (1 + premia("silaBestii"));
+const nazwaBestii = (b2) => b2.imie || gatunekBestii(b2);
+const gatunekBestii = (b2) => (b2.rodzaj === "elita" ? "Herszt: " : "") + PRZECIWNICY[b2.id].nazwa + przemiana(b2).znak;
 function naukaBestii(w) {
   const b2 = mojaBestia();
   if (!b2 || b2.poziom >= OSWAJANIE.maksPoziom) return;
   b2.dosw += { boss: 25, elita: 5 }[w.rodzaj] || 1;
-  while (b2.poziom < OSWAJANIE.maksPoziom && b2.dosw >= OSWAJANIE.prog(b2.poziom)) { b2.dosw -= OSWAJANIE.prog(b2.poziom); b2.poziom++; dziennik(`🐾 ${nazwaBestii(b2)}: poziom ${b2.poziom}!`, "#c8ff7a"); }
+  while (b2.poziom < OSWAJANIE.maksPoziom && b2.dosw >= OSWAJANIE.prog(b2.poziom)) { b2.dosw -= OSWAJANIE.prog(b2.poziom); b2.poziom++; dziennik(`🐾 ${nazwaBestii(b2)}: poziom ${b2.poziom}!`, "#c8ff7a"); if (przemiana(b2).od === b2.poziom) przemienBestie(b2); }
 }
 
+function przemienBestie(b2) {
+  const { x, z } = bestia || bohater, y = miejsce.wysokosc(x, z);
+  usunBestie(); // nowy, większy model powstanie w następnej klatce
+  slup(x, z, "trucizna", 1.6); unoszace(x, y, z, "trucizna", 50, 1.4); pierscien(x, z, 6, "trucizna", 0.9); wstrzasnij(0.4); zagrajDzwiek("zwyciestwo");
+  oglos(`🐾 Przemiana: ${nazwaBestii(b2)}`, `Większa postać, cios ${procent(silaBestii(b2))} twojego ataku${b2.poziom >= PRZEMIANY[2].od ? ", a każde uderzenie rani też sąsiadów" : ""}.`);
+}
 let bestia = null, zegarOdmienca = 0; // model idący obok bohatera
 function usunBestie() { if (bestia) scena.remove(bestia.model.grupa); bestia = null; }
 function ruszBestie(dt) {
@@ -232,18 +290,21 @@ function ruszBestie(dt) {
   if (!b2 || !PRZECIWNICY[b2.id] || bohater.martwy || wWnetrzu()) return usunBestie();
   if (!bestia || bestia.ta !== b2 || bestia.miejsce !== miejsce) {
     usunBestie();
-    const [budowa] = WYGLADY[b2.id], skala = Math.min(1.25, (PRZECIWNICY[b2.id].rozmiar || 1) * (b2.rodzaj === "elita" ? 1.2 : 1)) * (SKALE_BESTII[budowa] || 1);
+    const [budowa] = WYGLADY[b2.id], skala = Math.min(1.25, (PRZECIWNICY[b2.id].rozmiar || 1) * (b2.rodzaj === "elita" ? 1.2 : 1)) * (SKALE_BESTII[budowa] || 1) * przemiana(b2).skala;
     bestia = { ta: b2, miejsce, budowa, x: bohater.x - 1.4, z: bohater.z + 1.2, y: bohater.y, r: 0.45, kat: bohater.kat, atak: -1, ktory: 0, idzie: 0, przerwa: 0.5, blysk: 0, model: zbudujModel(b2.id, WYGLADY[b2.id], skala) };
     scena.add(bestia.model.grupa);
   }
   const dom = { x: bohater.x - Math.sin(bohater.kat + 0.8) * 2.1, z: bohater.z - Math.cos(bohater.kat + 0.8) * 2.1 }, [cecha, ile] = CECHY_BESTII[bestia.budowa] || [];
+  const p = przemiana(b2);
+  if (p.znak && Math.random() < dt * (p.od > 12 ? 9 : 4)) czastka(bestia.x + (Math.random() - 0.5) * 1.2, bestia.y + Math.random() * 1.4, bestia.z + (Math.random() - 0.5) * 1.2, 0, 0.9, 0, p.od > 12 ? "#e8ff8a" : "#8ad84a", 0.8, -0.3);
   ruszSojusznika(bestia, dt, dom, OSWAJANIE.tempo, (w) => {
-    const d = silaAtaku() * silaBestii(b2);
+    const d = silaAtaku() * silaBestii(b2) * (rozkazBestii() === "atakuj" ? 1.15 : 1);
+    if (p.od > 12 && cecha !== "rani też sąsiadów") for (const x of wrogowWokol(w.x, w.z, 3)) if (x !== w) zran(x, d * 0.4, "#c8ff7a");
     if (cecha === "zatruwa") { w.trucizna = 4.5; w.truciznaIle = Math.max(w.truciznaIle || 0, d * ile); }
     else if (cecha === "ogłusza" && Math.random() < ile && !(w.odporny > 0) && !["odlamek", "boss"].includes(w.rodzaj)) { w.ogluszony = 1; w.odporny = 6; przerwijZamach(w); }
     else if (cecha === "rani też sąsiadów") for (const x of wrogowWokol(w.x, w.z, 3)) if (x !== w) zran(x, d * ile, "#c8ff7a");
     zran(w, d, "#c8ff7a");
-  });
+  }, celBestii);
 }
 
 function rysujBestie() {
@@ -252,12 +313,15 @@ function rysujBestie() {
     const idzie = postac.bestia === i, [cecha] = CECHY_BESTII[WYGLADY[b2.id]?.[0]] || [];
     let pewny = false;
     const wypusc = guzik("Wypuść", () => { if (!pewny) { pewny = true; wypusc.textContent = "Na pewno?"; return; } const teraz = mojaBestia(); postac.bestie.splice(i, 1); postac.bestia = postac.bestie.indexOf(teraz); if (idzie) postac.bestia = -1; poZmianie(); }, false, "usun");
-    return el("div", "", "kafel" + (idzie ? " mam" : ""), [el("strong", `🐾 ${nazwaBestii(b2)}, poziom ${b2.poziom}`), el("small", `Potęga: ${OSWAJANIE.rodzaje[b2.rodzaj].opis}. Cios: ${procent(silaBestii(b2))} twojego ataku${cecha ? `, ${cecha}` : ""}`),
+    const imie = el("input"), dalej = PRZEMIANY.find((p) => p.od > b2.poziom); imie.type = "text"; imie.maxLength = 18; imie.placeholder = "Nadaj imię"; imie.value = b2.imie || ""; imie.setAttribute("aria-label", `Imię bestii: ${gatunekBestii(b2)}`);
+    imie.onchange = () => { b2.imie = imie.value.trim(); poZmianie(); };
+    return el("div", "", "kafel" + (idzie ? " mam" : ""), [el("strong", `🐾 ${nazwaBestii(b2)}, poziom ${b2.poziom}`), b2.imie ? el("small", gatunekBestii(b2)) : null, imie, el("small", dalej ? `Przemiana na ${dalej.od}. poziomie` : "Najwyższa postać"), el("small", `Potęga: ${OSWAJANIE.rodzaje[b2.rodzaj].opis}. Cios: ${procent(silaBestii(b2))} twojego ataku${cecha ? `, ${cecha}` : ""}`),
       el("small", b2.poziom < OSWAJANIE.maksPoziom ? `Do awansu: ${OSWAJANIE.prog(b2.poziom) - b2.dosw} (wróg 1, herszt 5, boss 25)` : "Najwyższy poziom"),
       el("div", "", "rzad", [guzik(idzie ? "Zostań w legowisku" : "Chodź ze mną", () => { postac.bestia = idzie ? -1 : i; poZmianie(); }), wypusc])]);
   });
   return [el("h3", `Oswojone bestie (${postac.bestie.length} z ${miejscaWLegowisku()})`),
     el("p", `Osłab potwora poniżej ${procent(OSWAJANIE.zycie)} życia, podejdź i naciśnij ${nazwaKlawisza("KeyE")}. Im mniej ma życia, tym łatwiej, a ogłuszony ufa szybciej. Ludzi, Odłamków i bossów świata oswoić się nie da.`),
     el("p", `Twoje szczęście: ${procent(szczescie())}. Dają je charyzma i „lepsze znaleziska”. Potrzeba co najmniej: ${Object.values(OSWAJANIE.rodzaje).map((r) => `${r.opis} ${procent(r.szczescie / 2)}`).join(", ")}, a z poziomem potwora trochę więcej.`, "ciche"),
+    ...(mojaBestia() ? [el("h3", `Rozkaz (${nazwaKlawisza("KeyU")})`), el("div", "", "wybor", Object.entries(ROZKAZY).map(([id, r]) => { const b2 = guzik(`${r.ikona} ${r.nazwa}`, () => { wydajRozkaz(id); poZmianie(); }); b2.setAttribute("aria-pressed", rozkazBestii() === id); return b2; })), el("p", ROZKAZY[rozkazBestii()].opis, "ciche")] : []),
     kafle.length ? el("div", "", "kafle", kafle) : el("p", "Legowisko jest puste.", "ciche"), el("h3", "Pupil")];
 }

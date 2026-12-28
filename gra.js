@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 52;
+const WERSJA = 53;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -120,7 +120,7 @@ function nastepnyCel() {
 }
 const AKCJE = {
   ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: () => przelaczAutomat(), KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
-  Enter: () => otworzCzat(),
+  Enter: () => otworzCzat(), KeyU: () => wydajRozkaz(),
   KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyJ: () => otworzOkno("sezon"), KeyZ: () => otworzOkno("zestawy"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
 // Naciśnięty klawisz albo przycisk myszy. Zwraca true, gdy gra go użyła.
@@ -237,7 +237,7 @@ function krokGry(dt) {
   ruszNpc(dt);
   if (!bohater || okno) return;
   ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujSzlaku(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujSezonu(); pilnujZnajomych(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujSezonu(); pilnujZnajomych(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);
@@ -246,7 +246,7 @@ function petla(teraz) {
   pilnujPlynnosci((teraz - ostatniCzas) / 1000 || 0);
   ostatniCzas = teraz;
   ruszPada(dt);
-  krokGry(dt);
+  krokGry(dt * tempoCzasu(dt));
   ruszWspolna(dt);
   if (bohater) ruszSamouczek(okno ? 0 : dt);
   narysujKlatke(dt);
@@ -280,12 +280,12 @@ function rysujWybor() {
     const zapisy = zapisyKlasy(id), [zapis] = zapisy, otwarta = klasaOtwarta(id), o = OSIAGNIECIA[k.premium], b2 = guzik("", () => zacznij(id, zapis), !otwarta, "klasa" + (k.premium ? " premium" : "") + (k.ostrzezenie ? " ryzyko" : ""));
     const znak = el("span", otwarta ? k.ikona : "🔒", "znak"), kto = zapis || nowaPostac(id, plec);
     if (otwarta) portretNaKarte(znak, kto);
-    b2.append(znak, el("strong", `${otwarta ? k.ikona + " " : ""}${nazwaKlasy(kto)}`), el("small", k.opis.replace("Premium. ", "")), el("em", !otwarta ? `Odblokuj: ${o.opis}` : zapis ? `Graj dalej: ${zapis.imie}, poziom ${zapis.poziom}` : `Nowa postać: ${PLCI[plec][1].toLowerCase()}`));
+    b2.append(znak, el("strong", `${otwarta ? k.ikona + " " : ""}${nazwaKlasy(kto)}`), el("small", k.opis.replace("Premium. ", "")), el("em", !otwarta ? `Odblokuj: ${o.opis}` : zapis ? `Graj dalej: ${znakZycia(zapis)}${zapis.imie}, poziom ${zapis.poziom}` : `Nowa postać: ${PLCI[plec][1].toLowerCase()}${wybraneJedno ? ", jedno życie" : ""}`));
     b2.onmouseenter = b2.onfocus = () => pokazPodglad(id, zapis);
     const w = el("div", "", "wpis", [b2]);
     for (const z of zapisy) {
       let pewny = false;
-      const graj = guzik(`${z.imie}, poziom ${z.poziom}`, () => zacznij(id, z), false, "usun"), usun = guzik("Usuń", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Kliknij jeszcze raz"; return; } usunZapis(id, z.miejsceZapisu); rysujWybor(); }, false, "usun");
+      const graj = guzik(`${znakZycia(z)}${z.imie}, poziom ${z.poziom}`, () => zacznij(id, z), false, "usun"), usun = guzik("Usuń", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Kliknij jeszcze raz"; return; } usunZapis(id, z.miejsceZapisu); rysujWybor(); }, false, "usun");
       usun.setAttribute("aria-label", `Usuń postać ${z.imie}`);
       graj.onmouseenter = graj.onfocus = () => pokazPodglad(id, z);
       w.append(el("div", "", "zapis", zapisy.length > 1 ? [graj, usun] : [usun]));
@@ -301,10 +301,11 @@ function pokazPodglad(id, zapis) {
   scena.add(podgladPostaci.grupa);
 }
 function zacznij(id, zapis, zgoda = false) {
-  if (id === "odmieniec" && !zapis && !zgoda) return ostrzezPrzedOdmiencem().then((tak) => { if (tak) zacznij(id, null, true); });
+  const pytania = zapis || zgoda ? [] : [id === "odmieniec" && ostrzezPrzedOdmiencem, wybraneJedno && ostrzezPrzedJednym].filter(Boolean);
+  if (pytania.length) return void (async () => { for (const pytaj of pytania) if (!await pytaj()) return; zacznij(id, null, true); })();
   if (podgladPostaci) scena.remove(podgladPostaci.grupa);
   const pierwsza = !zapis && pierwszaGra();
-  postac = zapis || { ...nowaPostac(id, wybranaPlec()), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)) };
+  postac = zapis || { ...nowaPostac(id, wybranaPlec()), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)), jednoZycie: wybraneJedno };
   if (zapis) zrobKopie(zapis);
   const { trwa } = postac;
   dolozMoce(postac);

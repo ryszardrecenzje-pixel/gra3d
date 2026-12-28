@@ -70,7 +70,7 @@ function rysujWyborPlci() {
     const b2 = guzik(`${znak} ${nazwa}`, () => { ustawienia.plec = id; zapiszKonto(); rysujWybor(); pokazPodglad(ogladana, null); });
     b2.setAttribute("aria-pressed", wybranaPlec() === id);
     return b2;
-  }));
+  }), przyciskJednegoZycia());
 }
 // Portrety na kartach klas powstają po jednym, żeby ekran nie zamarł. Do tego czasu widać ikonę klasy.
 const portretyKlas = new Map(), kolejkaKart = [];
