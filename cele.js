@@ -11,38 +11,21 @@ function wolnePoleStrefy(s, los, od = 0.25, doIlu = 0.85) {
 }
 const naDrodzeDo = (s, d) => { const l = Math.hypot(s.x, s.z); return [s.x / l * d, s.z / l * d]; };
 
-const WYGLAD_CELU = {
-  zbierz: (b2, s) => { b2.dodaj(glaz(0.35, 1, 2), "#6d6058", [0, 0.05, 0], [], [1.3, 0.5, 1.1]); s.dodaj(new THREE.OctahedronGeometry(0.2), "#ffe08a", [0, 0.6, 0], [], [0.8, 1.2, 0.8]); },
-  slad: (b2, s) => { b2.dodaj(kostka(0.9, 0.12, 0.6), "#7a6a54", [0, 0.08, 0], [0, 0.5, 0]).dodaj(glaz(0.22, 2, 2), "#5d5850", [0.5, 0.08, 0.35]); s.dodaj(kolko(0.55, 0.035, Math.PI * 2, 20), "#8fe0ff", [0, 0.16, 0], [Math.PI / 2, 0, 0]); },
-  obrona: (b2, s) => {
-    b2.dodaj(kostka(2.4, 0.15, 2.4), "#7a5c3c", [0, 0.1, 0]);
-    for (const [x, z] of [[-1.5, -1.3], [1.5, -1.3], [-1.5, 1.3], [1.5, 1.3], [0, -1.8], [-1.9, 0], [1.9, 0]]) b2.dodaj(walec(0.11, 0.14, 1.7, 8), "#8a6840", [x, 0.8, z], [x * 0.09, 0, -z * 0.09]).dodaj(stozek(0.13, 0.4, 8), "#a88050", [x * 1.02, 1.8, z * 1.02]);
-    b2.dodaj(walec(0.07, 0.09, 3.6, 8), "#6a4a2a", [0, 1.8, 0]).dodaj(kostka(1.2, 0.75, 0.05), "#b03a30", [0.62, 3.1, 0]);
-    for (let i = 0; i < 3; i++) b2.dodaj(kostka(0.6, 0.5, 0.6), "#8a6238", [-0.7 + i * 0.7, 0.4, 0.7 - (i % 2) * 0.5], [0, i, 0]);
-    s.dodaj(kula(0.14), "#ffd27a", [0, 3.75, 0]);
-  },
-};
-BUDOWY.woz = () => [["korpus", "", [0, 0, 0], (b2, s) => {
-  b2.dodaj(kostka(1.5, 0.18, 2.5), "#8a6238", [0, 0.85, 0]);
-  for (const x of [-0.72, 0.72]) b2.dodaj(kostka(0.08, 0.55, 2.5), "#a07444", [x, 1.15, 0]);
-  for (const z of [-0.85, 0, 0.85]) b2.dodaj(kolko(0.78, 0.05, Math.PI, 14), "#7a5630", [0, 1.35, z]);
-  b2.dodaj(new THREE.CylinderGeometry(0.8, 0.8, 2.3, 16, 1, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), "#e8dcc0", [0, 1.35, 0]);
-  for (const x of [-0.85, 0.85]) for (const z of [-0.8, 0.8]) b2.dodaj(kolko(0.45, 0.07, Math.PI * 2, 14), "#5a4028", [x, 0.5, z], [0, Math.PI / 2, 0]).dodaj(walec(0.1, 0.1, 0.16, 8), "#8a6238", [x, 0.5, z], [0, 0, Math.PI / 2]);
-  s.dodaj(kula(0.1), "#ffd27a", [0.6, 1.9, 1.35]);
-}]];
+// Jak wygląda cel danego rodzaju: (b2, s, cel). Wypełnia to scenki.js, razem z wozem i miejscami do obrony.
+const WYGLAD_CELU = {};
 
-function usunCel(c1) { miejsce.grupa.remove(c1.grupa); c1.grupa.traverse((x) => { if (x.userData.wlasna) { x.geometry.dispose(); if (![MATERIAL, MATERIAL_SWIATLA].includes(x.material)) x.material.dispose(); } }); miejsce.cele = miejsce.cele.filter((x) => x !== c1); }
+function usunCel(c1) { sprzatnijScenke(c1); miejsce.grupa.remove(c1.grupa); c1.grupa.traverse((x) => { if (x.userData.wlasna) { x.geometry.dispose(); if (![MATERIAL, MATERIAL_SWIATLA].includes(x.material)) x.material.dispose(); } }); miejsce.cele = miejsce.cele.filter((x) => x !== c1); }
 function postawCel(dane, x, z) {
   const grupa = new THREE.Group(), y = miejsce.wysokosc(x, z), { c2 } = dane, b2 = new Bryla(), s = new Bryla();
-  let model = null;
-  if (c2.typ === "eskorta") { model = zbudujModel("eskorta-" + c2.wyglad, wygladPodopiecznego(c2.wyglad), c2.wyglad === "woz" ? 1.15 : c2.wyglad === "dziecko" ? 0.66 : 1); grupa.add(model.grupa); model.grupa.rotation.y = Math.atan2(x, z); }
-  else if (WYGLAD_CELU[c2.typ]) { WYGLAD_CELU[c2.typ](b2, s); for (const [q, m] of [[b2, MATERIAL], [s, MATERIAL_SWIATLA]]) { const o = new THREE.Mesh(q.siatka(), m); o.castShadow = m === MATERIAL; o.userData.wlasna = true; grupa.add(o); } }
+  const c1 = { ...dane, x, z, y, grupa, model: null, slupek: null };
+  if (c2.typ === "eskorta") { const model = c1.model = zbudujModel("eskorta-" + c2.wyglad, wygladPodopiecznego(c2.wyglad), c2.wyglad === "woz" ? 1.15 : c2.wyglad === "dziecko" ? 0.66 : 1); grupa.add(model.grupa); model.grupa.rotation.y = Math.atan2(x, z); if (c2.wyglad === "woz") zaprzegnij(c1); }
+  else if (WYGLAD_CELU[c2.typ]) { WYGLAD_CELU[c2.typ](b2, s, c1); for (const [q, m] of [[b2, MATERIAL], [s, MATERIAL_SWIATLA]]) { const o = new THREE.Mesh(q.siatka(), m); o.castShadow = o.receiveShadow = m === MATERIAL; o.userData.wlasna = true; grupa.add(o); } }
   // Złoty słup światła widać z daleka.
-  const slupek = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.5, 16, 10, 1, true), new THREE.MeshBasicMaterial({ color: "#ffd86a", transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }));
+  const slupek = c1.slupek = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.5, 16, 10, 1, true), new THREE.MeshBasicMaterial({ color: "#ffd86a", transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }));
   slupek.position.y = 8; slupek.userData.wlasna = true; grupa.add(slupek);
   grupa.position.set(x, y, z);
   miejsce.grupa.add(grupa);
-  miejsce.cele.push({ ...dane, x, z, y, grupa, model, slupek });
+  miejsce.cele.push(c1);
 }
 const wygladPodopiecznego = (id) => (id === "woz" ? ["woz", {}] : id === "dziecko" ? OSOBY_SCEN["Ocalona dziewczynka"] : id === "duch" ? WYGLADY.duch : WYGLADY[id]);
 
@@ -57,7 +40,7 @@ function odswiezCele() {
     chciane.add(klucz);
     const sa = miejsce.cele.filter((c1) => c1.klucz === klucz).length, ma = c2.typ === "zbierz" ? zostalo + 1 : zostalo, los = losowanie(LOCHY[c2.co].poziom * 19 + nazwa.length * 7 + i + (c2.ile - zostalo) * 3);
     if (podopieczny?.klucz === klucz) return;
-    for (let n = sa; n < ma; n++) { const [x, zz] = c2.typ === "eskorta" ? naDrodzeDo(s, SWIAT.miasto + 7) : c2.typ === "obrona" ? naDrodzeDo(s, Math.hypot(s.x, s.z) * 0.72).map((v, k) => v + (k ? -s.x : s.z) / Math.hypot(s.x, s.z) * 6) : wolnePoleStrefy(s, los); postawCel({ klucz, c2, i, ile, strefa: s, numer: n }, x, zz); }
+    for (let n = sa; n < ma; n++) { const [x, zz] = c2.typ === "eskorta" ? naDrodzeDo(s, SWIAT.miasto + 7) : c2.typ === "obrona" ? miejsceObrony(s) : wolnePoleStrefy(s, los); postawCel({ klucz, c2, i, ile, strefa: s, numer: n }, x, zz); }
     if (c2.typ === "elita") { const c1 = miejsce.cele.find((x) => x.klucz === klucz); if (c1 && !wrogowie.includes(c1.wrog)) wypuscOkaz(c1); }
   });
   for (const c1 of [...miejsce.cele]) if (!chciane.has(c1.klucz)) usunCel(c1);
@@ -125,7 +108,8 @@ function koniecPodopiecznego(udalo) {
   p.pomocnicy = pomocnicySzlaku();
   podopieczny = null;
   for (const w of napastnicy()) if (w.cel === p) w.cel = bohater;
-  usunCel(p.c1);
+  // Nieudane zadanie od razu wraca na to samo miejsce, więc stara scenka musi zniknąć.
+  if (udalo || p.poKoncu) pozegnajScenke(p.c1, udalo); else usunCel(p.c1);
   if (udalo) { zagrajDzwiek("zwyciestwo"); slup(p.x, p.z, "swiatlo", 1.4); if (!p.poKoncu) odnotuj(p.typ, p.c1.c2.co); } else { if (!p.poKoncu) oglos("Nie udało się", "Wróć na początek i spróbuj jeszcze raz."); zagrajDzwiek("porazka"); }
   p.poKoncu?.(udalo, p); koniecWspolnegoSzlaku(udalo);
   odswiezCele();
@@ -162,9 +146,9 @@ function ruszPodopiecznego(dt) {
 }
 function ruszCele(dt) {
   if (miejsce.rodzaj !== "kraina") { podopieczny = null; return; }
-  ruszPodopiecznego(dt); ruszCudzySzlak(dt);
+  ruszPodopiecznego(dt); ruszCudzySzlak(dt); ruszScenki(dt);
   for (const c1 of miejsce.cele || []) {
-    c1.grupa.visible = odleglosc(c1, bohater) < 95; c1.slupek.material.opacity = 0.16 + Math.sin(czasGry * 2.2) * 0.06;
+    c1.grupa.visible = odleglosc(c1, bohater) < 95; c1.slupek.material.opacity = (0.16 + Math.sin(czasGry * 2.2) * 0.06) * slupZBliska(c1);
     if (c1.c2.typ === "elita") { if (c1.wrog && !c1.wrog.martwy) { c1.x = c1.wrog.x; c1.z = c1.wrog.z; c1.grupa.position.set(c1.x, miejsce.wysokosc(c1.x, c1.z), c1.z); } else if (!wrogowie.includes(c1.wrog)) wypuscOkaz(c1); }
   }
   ruszZlecenie(dt);

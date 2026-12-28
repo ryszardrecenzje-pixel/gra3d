@@ -114,14 +114,15 @@ function usunWolanie() { if (miejsce?.wolanie) { if (podopieczny?.c1 !== miejsce
 // Raz na sekundę.
 function pilnujSzlaku() {
   if (miejsce.rodzaj !== "kraina" || odlozonaPostac) return;
+  NA_ZAPAS.shift()?.();
   if (wWiosce(bohater.x, bohater.z) && !postac.wioski?.byl?.[miejsce.kraina]) { const d = daneWiosek(); d.byl = { ...d.byl, [miejsce.kraina]: true }; oglos(`🏘️ ${WIOSKI[miejsce.kraina]}`, "Nowa osada. Od teraz trafisz tu szybką podróżą."); zapiszGre(); }
   const w = miejsce.wolanie;
   if (w) { if ((w.czas -= 1) <= 0 || odleglosc(w, bohater) > 130) usunWolanie(); return; }
   if (podopieczny || lowienie || wBezpiecznym() || bohater.wWalce || bohater.martwy || (wolanieZa -= 1) > 0) return;
   wolanieZa = 12;
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 40; i++) {
     const a = Math.random() * 6.3, d = 34 + Math.random() * 16, x = bohater.x + Math.sin(a) * d, z = bohater.z + Math.cos(a) * d;
-    if (!wDziczy(x, z) || !wolneMiejsce(x, z, 3)) continue;
+    if (!wDziczy(x, z) || !(i < 32 ? miejsceNaScenke(x, z) : wolneMiejsce(x, z, 3))) continue;
     const c1 = celSzlaku({ typ: "obrona", kto: "Podróżni", nazwa: "Podróżni w opałach" }, strefaSzlaku(x, z), x, z);
     miejsce.wolanie = { x, z, c1, czas: SZLAK.czeka }; wolanieZa = losuj(...SZLAK.odstep);
     oglos("🆘 Ktoś woła o pomoc", "Podróżni zabarykadowali się w dziczy. Miejsce jest na mapie."); zagrajDzwiek("sztuczka");

@@ -31,10 +31,9 @@ function postawZdarzenie(u, poziom, sila) {
     for (let i = 0; i < 7; i++) { const a = i * 0.9; b2.dodaj(glaz(0.22, i, 2), "#3a2a44", [Math.cos(a) * 1.5, 0.1, Math.sin(a) * 1.5]); sw.dodaj(kula(0.07), "#c060ff", [Math.cos(a) * 1.5, 0.42, Math.sin(a) * 1.5]); }
   } else if (rodzaj === "kupiec") {
     const m = z.osoba = zbudujModel("npc-kupiec", NPC.kupiec.wyglad, 1.1); m.grupa.position.set(s.x, 0, s.z); miejsce.grupa.add(m.grupa);
-    b2.dodaj(kostka(1.5, 0.75, 0.6), "#7a5438", [1.6, 0.38, 0]).dodaj(kostka(1.7, 0.08, 0.8), "#b0563a", [1.6, 0.8, 0]); sw.dodaj(kula(0.12), "#ffd27a", [1.1, 1.05, 0]).dodaj(new THREE.OctahedronGeometry(0.13), "#8ad8ff", [1.6, 1, 0]).dodaj(kula(0.1), "#ff6a7a", [2.05, 0.98, 0]);
+    wygladStraganu(b2, sw);
   } else {
-    b2.dodaj(walec(1.1, 1.35, 0.3, 8), "#4a3a44", [0, 0.15, 0]).dodaj(walec(0.55, 0.75, 0.8, 8), "#5e4a54", [0, 0.7, 0]).dodaj(walec(0.75, 0.5, 0.2, 10), "#4a3a44", [0, 1.18, 0]);
-    sw.dodaj(new THREE.CircleGeometry(0.62, 18).rotateX(-Math.PI / 2), "#d01838", [0, 1.29, 0]);
+    wygladOltarza(b2, sw);
   }
   dodajBryle(b2, sw, s.x, s.z); dodajPrzeszkode(s.x, s.z, 0.8);
 }

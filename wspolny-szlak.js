@@ -60,7 +60,7 @@ function zakonczCudzySzlak(udalo) {
   if (s.miejsce !== miejsce) return;
   for (const w of [...wrogowie]) if (w.cel === s) w.cel = bohater;
   for (const w of [...wrogowie]) if (w.kluczSzlaku && s.poznani.has(w.kluczSzlaku) && !w.martwy) usunWroga(w);
-  usunCel(s.c1);
+  pozegnajScenke(s.c1, udalo);
   if (!udalo) return void (s.pomagam && dziennik(`${s.nazwa}: tym razem się nie udało.`, "#ff9a8a"));
   slup(s.x, s.z, "swiatlo", 1.4); zagrajDzwiek("zwyciestwo");
   if (s.pomagam < SZLAK_DRUZYNY.sekund || bohater.martwy) return dziennik(`${s.kto} dowodzi: ${s.nazwa.toLowerCase()} bezpieczne. Nagrodę dostają ci, którzy byli obok.`, "#a8e4ff");

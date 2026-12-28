@@ -89,11 +89,14 @@ function smigla(o, nazwa, skala) {
   m.castShadow = true; g.position.set(a, miejsce.wysokosc(o.x, o.z) + y * skala, b2); g.rotation.y = o.kat; g.add(m);
   miejsce.grupa.add(g); miejsce.doZwolnienia.push(siatka); (miejsce.smigla ||= []).push(m);
 }
-function ognisko(o) {
-  const b2 = new Bryla(), s = new Bryla();
+function bryleOgniska(b2, s) {
   for (let i = 0; i < 8; i++) b2.dodaj(glaz(0.17, i, 2), "#8a847c", [Math.sin(i * 0.785) * 0.55, 0.06, Math.cos(i * 0.785) * 0.55]);
   for (let i = 0; i < 4; i++) b2.dodaj(walec(0.06, 0.07, 0.8, 6), "#5a3b26", [Math.sin(i * 1.57) * 0.16, 0.22, Math.cos(i * 1.57) * 0.16], [0.7 * Math.cos(i * 1.57), 0, -0.7 * Math.sin(i * 1.57)]);
   for (const [x, z, k] of [[0, 0, 1], [0.13, 0.08, 0.7], [-0.12, 0.05, 0.62]]) s.dodaj(toczony([[0, 0.1], [0.17 * k, 0.2], [0.15 * k, 0.4], [0.06 * k, 0.75 * k + 0.1], [0, 0.95 * k + 0.1]]), "#ffa23c", [x, 0, z]).dodaj(toczony([[0, 0.12], [0.1 * k, 0.2], [0.08 * k, 0.36], [0, 0.6 * k + 0.1]]), "#fff0b0", [x, 0.02, z + 0.02]);
+}
+function ognisko(o) {
+  const b2 = new Bryla(), s = new Bryla();
+  bryleOgniska(b2, s);
   dodajBryle(b2, s, o.x, o.z); dodajPrzeszkode(o.x, o.z, 0.6);
   miejsce.blaski?.push([o.x, o.z, 5, "#ffb05a"]); (miejsce.ogniska ||= []).push(o);
 }

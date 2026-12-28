@@ -78,6 +78,7 @@ function rysujWarstwe(dt) {
     if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom} ${w.rola ? ROLE[w.rola].ikona : ""}${ikonyCech(w)}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
     pasek(p, e[0], e[1], s, 5, w.zycie / w.maks, w.trucizna > 0 ? "#8fd84a" : w.rodzaj === "elita" ? "#ff9a3a" : "#e0483c");
   }
+  for (const o of miejsce.scenki || []) if (o.dymek) { const e = naEkran(o.c1.x, o.c1.y + 2.9, o.c1.z); if (e) podpis(p, o.dymek.tekst, e[0], e[1] + (obronaObok()?.c1 === o.c1 ? 26 : 0), "#fff8e4", 14, 600); }
   const chroniony = obronaObok();
   if (chroniony) { const e = naEkran(chroniony.x, chroniony.y + (chroniony.typ === "obrona" ? 4.3 : 2.9), chroniony.z); if (e) { podpis(p, chroniony.nazwa, e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 76, 6, chroniony.zycie / chroniony.maks, "#5fc8ff"); if (chroniony.dymek) podpis(p, chroniony.dymek.tekst, e[0], e[1] - 24, "#fff8e4", 14, 500); } }
   const krysztal = miejsce.komnata?.krysztal;

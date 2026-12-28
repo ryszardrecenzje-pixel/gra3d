@@ -23,23 +23,20 @@ function postawSekret(rodzaj, s, x, z) {
   if (rodzaj === "skrzynia") {
     o.model = zbudujModel("skrzynia", ["skrzynia", {}], 1.1); o.model.grupa.position.set(x, miejsce.wysokosc(x, z), z); o.model.grupa.rotation.y = Math.atan2(-x, -z);
     if (znaleziony) o.model.czesci.wieko.rotation.x = -1.6;
-    miejsce.grupa.add(o.model.grupa); dodajPrzeszkode(x, z, 0.8);
+    miejsce.grupa.add(o.model.grupa); dodajPrzeszkode(x, z, 0.8); otoczenieSkrzyni(x, z, Math.atan2(-x, -z));
   } else if (rodzaj === "krag") {
     const los = losowanie(LOCHY[s.id].poziom * 17 + 5), b2 = new Bryla(), sw = new Bryla();
     o.symbole = Object.keys(SYMBOLE).map((q) => [los(), q]).sort((a, q) => a[0] - q[0]).slice(0, 4).map((q) => q[1]);
     o.kolejnosc = o.symbole.map((q) => [los(), q]).sort((a, q) => a[0] - q[0]).map((q) => q[1]);
     o.dotkniete = znaleziony ? 4 : 0;
     o.kamienie = o.symbole.map((q, i) => { const a = i * Math.PI / 2 + 0.4; return { symbol: q, x: x + Math.cos(a) * 4, z: z + Math.sin(a) * 4 }; });
-    for (const k of o.kamienie) { const y = miejsce.wysokosc(k.x, k.z) - miejsce.wysokosc(x, z); b2.dodaj(glaz(0.62, 3, 3), "#77727e", [k.x - x, y + 0.8, k.z - z], [0, k.x, 0], [0.75, 2, 0.6]); dodajPrzeszkode(k.x, k.z, 0.6); }
-    b2.dodaj(glaz(0.7, 9, 2), "#6a6672", [0, 0.15, 0], [], [1.2, 0.6, 1]).dodaj(kostka(0.9, 0.08, 0.6), "#a8a2b0", [0, 0.55, 0.1], [0.35, 0, 0]);
+    wygladKregu(b2, sw, o, (qx, qz) => miejsce.wysokosc(x + qx, z + qz) - miejsce.wysokosc(x, z));
+    for (const k of o.kamienie) dodajPrzeszkode(k.x, k.z, 0.6);
     for (let i = 0; i < 28; i++) { const a = i * 0.2244, qx = Math.cos(a) * 4, qz = Math.sin(a) * 4; sw.dodaj(kula(0.07, 1), i % 2 ? "#a894f0" : "#7a68c0", [qx, miejsce.wysokosc(x + qx, z + qz) - miejsce.wysokosc(x, z) + 0.06, qz], [], [1, 0.6, 1]); }
     dodajBryle(b2, sw, x, z);
   } else {
     const b2 = new Bryla(), sw = new Bryla(), kat = Math.atan2(-x, -z);
-    for (let i = 0; i < 9; i++) { const a = i / 8 * Math.PI; b2.dodaj(glaz(0.8 + (i % 3) * 0.15, i, 3), i % 2 ? "#6a645e" : "#5c5752", [Math.cos(a) * 1.7, 0.2 + Math.sin(a) * 2, -0.2 * (i % 2)]); }
-    for (let i = 0; i < 6; i++) b2.dodaj(glaz(1.3, i + 20, 3), "#625c56", [(i - 2.5) * 0.9, 0.7 + (i % 2) * 0.9, -1.6]);
-    b2.dodaj(new THREE.CircleGeometry(1.5, 20), "#050308", [0, 0.9, -0.35]);
-    for (let i = 0; i < 5; i++) sw.dodaj(kula(0.05), "#9affd0", [(i - 2) * 0.45, 0.25 + (i % 2) * 0.2, 0.35]);
+    wygladJaskini(b2, sw);
     dodajBryle(b2, sw, x, z, kat); dodajPrzeszkode(x + Math.sin(kat) * -1.8, z + Math.cos(kat) * -1.8, 1.7);
     miejsce.blaski?.push([x, z, 2.5, "#4aa884"]);
   }
@@ -108,8 +105,8 @@ function ruszKopczyk(m, d) {
   if (miejsce.kopczyk && miejsce.kopczyk.skarb !== m) { miejsce.kopczyk.grupa.removeFromParent(); miejsce.kopczyk = null; }
   if (!m || m.kraina !== miejsce.kraina) return;
   if (!miejsce.kopczyk) {
-    const b2 = new Bryla().dodaj(glaz(1.1, 7, 3), "#7a5636", [0, 0.05, 0], [], [1.25, 0.4, 1.25]), sw = new Bryla();
-    for (const k of [0.785, -0.785]) sw.dodaj(kostka(1.7, 0.1, 0.3), "#ff5a3a", [0, 0.52, 0], [0, k, 0]);
+    const b2 = new Bryla(), sw = new Bryla();
+    wygladKopczyka(b2, sw);
     miejsce.kopczyk = { skarb: m, grupa: dodajBryle(b2, sw, m.x, m.z) };
   }
   miejsce.kopczyk.grupa.visible = d < 18;
