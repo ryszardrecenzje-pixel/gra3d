@@ -80,7 +80,8 @@ function podajDalej(l, d) {
 function odOsoby(nr, d) {
   const o = wspolna.osoby.get(nr);
   if (!o || !d || typeof d !== "object") return;
-  if (d.co === "dom?") napiszDo(nr, { co: "dom", dom: opisDomu() });
+  if (d.co === "znajomy" || d.co === "znajomyOk") listZGry(o, d);
+  else if (d.co === "dom?") napiszDo(nr, { co: "dom", dom: opisDomu() });
   else if (d.co === "dom") przyjmijDom(o, d.dom);
   else if (d.co === "dar" && Number.isInteger(d.id)) napiszDo(nr, { co: przyjmijDar(o, d) ? "darOk" : "darNie", id: d.id });
   else if ((d.co === "darOk" || d.co === "darNie") && Number.isInteger(d.id)) rozliczPaczke(d.id, d.co === "darOk", o.imie);

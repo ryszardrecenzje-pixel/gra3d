@@ -114,9 +114,9 @@ function polaczKonta(tu, tam) {
   const laczSezon = () => { const [a, d] = s1.tydzien >= s2.tydzien ? [s1, s2] : [s2, s1], e = s1.dzien >= s2.dzien ? [s1, s2] : [s2, s1]; return { id: a.id, punkty: Math.max(a.punkty, d.punkty), odebrane: Math.max(a.odebrane, d.odebrane), tydzien: a.tydzien, t: a.tydzien === d.tydzien ? wieksze(a.t, d.t) : a.t, dzien: e[0].dzien, d: s1.dzien === s2.dzien ? wieksze(s1.d, s2.d) : e[0].d }; };
   const sezonWspolny = s1 && s2 ? (s1.id === s2.id ? laczSezon() : s1.id > s2.id ? s1 : s2) : s1 || s2;
   const r1 = tu.ranking, r2 = tam.ranking, ranking = r1 && r2 ? polaczRanking(r1, r2) : r1 || r2;
-  const gildia = polaczGildie(tu.gildia, tam.gildia);
+  const gildia = polaczGildie(tu.gildia, tam.gildia), znajomi = polaczZnajomych(tu.znajomi, tam.znajomi);
   const lochTygodnia = [tu.tydzien, tam.tydzien].filter(Boolean).sort((x, y) => (x.id === y.id ? y.punkty - x.punkty : x.id < y.id ? 1 : -1)), tydzien = lochTygodnia[0] && { ...lochTygodnia[0], ukonczony: lochTygodnia.some((x) => x.id === lochTygodnia[0].id && x.ukonczony) };
-  return { ...tam, ...tu, ...(tydzien ? { tydzien } : {}), ...(gildia ? { gildia } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
+  return { ...tam, ...tu, ...(tydzien ? { tydzien } : {}), ...(gildia ? { gildia } : {}), ...(znajomi ? { znajomi } : {}), ...(ranking ? { ranking } : {}), ...(Object.keys(stroje).length ? { stroje } : {}), ...(powroty ? { powroty } : {}), ...(sezonWspolny ? { sezon: sezonWspolny } : {}), osiagniecia, ustawienia: { ...tam.ustawienia, ...tu.ustawienia }, ...(Object.keys(historia).length ? { historia } : {}), ...(lepsze ? { wyzwanie: lepsze } : {}) };
 }
 async function synchronizujKonto(tam) {
   if (tam && !tam.tekst) return;
@@ -170,7 +170,7 @@ async function synchronizuj() {
       const co = await zapytaj("Inne konto", ["Postacie na tym urządzeniu należą do innego konta. Co zrobić?"], [["Dołącz je do tego konta", "dolacz"], ["Wyloguj mnie", "wyloguj"]]);
       if (co === "wyloguj") { await firebase.auth().signOut(); pamiecChmury.wylogowany = true; zapiszPamiecChmury(); return; }
     }
-    if (pamiecChmury.uid !== chmura.gracz.uid) { pamiecChmury = { uid: chmura.gracz.uid, znane: {}, usuniete: [] }; zapiszPamiecChmury(); delete konto.ranking; delete konto.gildia; zapiszKonto(); } // zgoda na ranking i gildia dotyczą jednego konta
+    if (pamiecChmury.uid !== chmura.gracz.uid) { pamiecChmury = { uid: chmura.gracz.uid, znane: {}, usuniete: [] }; zapiszPamiecChmury(); delete konto.ranking; delete konto.gildia; delete konto.znajomi; zapiszKonto(); } // zgoda na ranking, gildia i znajomi dotyczą jednego konta
     chmura.spis = await pobierzZapisy();
     if (wGrze) return; // gracz nie czekał: zapis wyśle się w trakcie gry
     await synchronizujKonto(chmura.spis[KLUCZ_KONTA]);
@@ -231,7 +231,8 @@ async function usunKonto() {
     for (const d of documents) await zapytajChmure("/" + d.name.split("/").pop(), { method: "DELETE" });
     await usunWpisy(mojRanking().slady).catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
     await wyjdzZGildii().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
-    delete konto.ranking; delete konto.gildia; zapiszKonto();
+    await wylaczZnajomych().catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; });
+    delete konto.ranking; delete konto.gildia; delete konto.znajomi; zapiszKonto();
     await chmura.gracz.delete();
     pamiecChmury = { uid: null, znane: {}, usuniete: [] }; zapiszPamiecChmury();
     chmura.blad = "Konto i zapisy w chmurze są usunięte. Postacie na tym urządzeniu zostały.";
@@ -246,7 +247,7 @@ function trescChmury() {
   if (!chmura.gracz) return [
     el("p", "Zaloguj się, a swoje postacie znajdziesz na każdym urządzeniu. Bez logowania gra zapisuje się tylko w tej przeglądarce."),
     guzik(chmura.gotowa ? "Zaloguj przez Google" : chmura.wczytuje ? "Wczytuję logowanie…" : "Włącz logowanie", () => (chmura.gotowa ? zaloguj() : wczytajLogowanie()), Boolean(chmura.wczytuje) && !chmura.gotowa, "glowny"), ...uwaga,
-    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą tylko do logowania i zapisu gry. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik, a do gildii to samo. Przy wspólnej grze na chwilę łączenia zapisujemy adresy sieciowe potrzebne do połączenia, a potem je kasujemy. Gdy sieć nie pozwala połączyć graczy bezpośrednio, ich ruchy przechodzą przez nasz serwer i znikają po zakończeniu gry. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
+    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą tylko do logowania i zapisu gry. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik, a do gildii to samo. Kto włączy listę znajomych, udostępnia osobom z jego kodem imię i klasę ostatniej postaci oraz to, czy teraz gra. Przy wspólnej grze na chwilę łączenia zapisujemy adresy sieciowe potrzebne do połączenia, a potem je kasujemy. Gdy sieć nie pozwala połączyć graczy bezpośrednio, ich ruchy przechodzą przez nasz serwer i znikają po zakończeniu gry. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
   let pewny = false;
   const usun = guzik("Usuń konto", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Zapisy z chmury znikną na zawsze"; return; } usunKonto(); }, chmura.trwa, "usun");
   const stan = wGrze && pamiecChmury.uid !== chmura.gracz.uid ? "Kliknij „Zmień postać”, żeby połączyć zapisy z chmurą." : chmura.trwa ? "Łączę zapisy z chmurą…" : chmura.blad ? "" : chmura.ostatnio ? "Zapisy w chmurze są aktualne." : "";

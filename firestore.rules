@@ -82,6 +82,37 @@ service cloud.firestore {
       }
     }
 
+    // Lista znajomych. Skrzynkę widzi tylko ten, kto zna jej kod, a listy w niej czyta wyłącznie właściciel.
+    match /skrzynki/{kod} {
+      function skrzynka(k) { return get(/databases/$(database)/documents/skrzynki/$(k)).data; }
+      function dobraSkrzynka(w) {
+        return w.keys().hasOnly(['wlasciciel', 'imie', 'klasa', 'kiedy']) && w.keys().hasAll(['wlasciciel', 'imie', 'klasa', 'kiedy'])
+          && w.wlasciciel == request.auth.uid
+          && w.imie is string && w.imie.matches('[\\p{L}0-9][\\p{L}0-9 _-]{1,17}')
+          && w.klasa is string && w.klasa.matches('[a-z]{3,12}')
+          && w.kiedy is int;
+      }
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && kod.matches('[A-HJ-NP-Z2-9]{8}') && dobraSkrzynka(request.resource.data);
+      allow update: if request.auth != null && resource.data.wlasciciel == request.auth.uid && dobraSkrzynka(request.resource.data);
+      allow delete: if request.auth != null && resource.data.wlasciciel == request.auth.uid;
+
+      // Każdy nadawca ma jeden list i może podać tylko własną skrzynkę, więc nikt nie podszyje się pod znajomego.
+      match /listy/{uid} {
+        function dobryList(w) {
+          return w.keys().hasOnly(['rodzaj', 'imie', 'skrzynka', 'gra', 'kiedy']) && w.keys().hasAll(['rodzaj', 'imie', 'skrzynka', 'gra', 'kiedy'])
+            && w.rodzaj in ['prosba', 'zgoda', 'gra']
+            && w.imie is string && w.imie.matches('[\\p{L}0-9][\\p{L}0-9 _-]{1,17}')
+            && w.skrzynka is string && w.skrzynka.matches('[A-HJ-NP-Z2-9]{8}') && skrzynka(w.skrzynka).wlasciciel == request.auth.uid
+            && w.gra is string && (w.gra == '' || w.gra.matches('[A-HJ-NP-Z2-9]{8}'))
+            && w.kiedy is int;
+        }
+        allow list: if request.auth != null && request.query.limit <= 20 && skrzynka(kod).wlasciciel == request.auth.uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid && skrzynka(kod).wlasciciel != uid && dobryList(request.resource.data);
+        allow delete: if request.auth != null && (request.auth.uid == uid || skrzynka(kod).wlasciciel == request.auth.uid);
+      }
+    }
+
     // Gildie. Bez kodu nie da się ich znaleźć, bo listy gildii nikt nie może pobrać.
     match /gildie/{kod} {
       function opis() { return get(/databases/$(database)/documents/gildie/$(kod)).data; }
