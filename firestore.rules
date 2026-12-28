@@ -220,6 +220,26 @@ service cloud.firestore {
         allow update: if request.auth != null && request.auth.uid == uid
           && dobry(request.resource.data) && ciagDalszy(request.resource.data, resource.data);
       }
+
+      // Cegły na siedzibę: najwyżej 10 dziennie (dzień UTC), a suma tylko rośnie. Bez imion.
+      match /wplaty/{uid} {
+        function dobra(w) {
+          return w.keys().hasOnly(['razem', 'dzis', 'dzien']) && w.keys().hasAll(['razem', 'dzis', 'dzien'])
+            && w.razem is int && w.dzis is int && w.dzien is int
+            && w.dzis >= 1 && w.dzis <= 10 && w.dzien == request.time.toMillis() / 86400000;
+        }
+        function dolozone(w, przed) {
+          return (w.dzien == przed.dzien && w.dzis > przed.dzis && w.razem == przed.razem + w.dzis - przed.dzis)
+            || (w.dzien > przed.dzien && w.razem == przed.razem + w.dzis);
+        }
+        allow get: if request.auth != null && (request.auth.uid == uid || czlonek());
+        allow list: if request.auth != null && request.query.limit <= 100 && czlonek();
+        allow delete: if request.auth != null && (request.auth.uid == uid || opis().zalozyl == request.auth.uid);
+        allow create: if request.auth != null && request.auth.uid == uid && czlonek()
+          && dobra(request.resource.data) && request.resource.data.razem == request.resource.data.dzis;
+        allow update: if request.auth != null && request.auth.uid == uid && czlonek()
+          && dobra(request.resource.data) && dolozone(request.resource.data, resource.data);
+      }
     }
   }
 }

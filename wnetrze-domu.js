@@ -291,6 +291,7 @@ function wyjdzZDomu() {
 function wnetrzeObok() {
   if (przymiarka) return { opis: przymiarka.dobrze ? `Postaw: ${MEBLE[przymiarka.co].nazwa}` : "Tu się nie zmieści", zrob: postawPrzymiarke };
   if (odleglosc(bohater, WEJSCIE_DOMU) < 1.5) return { opis: "Wyjdź na dwór", zrob: wyjdzZDomu };
+  if (wSiedzibie()) return siedzibaObok();
   if (miejsce.cudzy) return null;
   const m = mebleDomu().filter((x) => MEBLE[x.co] && odleglosc(x, bohater) < zajmuje(x.co) + (MEBLE[x.co].r ? 0.95 : -0.2)).sort((x, y) => (warstwa(y.co) > 0) - (warstwa(x.co) > 0) || odleglosc(x, bohater) - odleglosc(y, bohater))[0];
   // Gość ustępuje meblowi, przy którym gracz stoi bliżej.
@@ -333,11 +334,11 @@ function odswiezPrzyciskiDomu() {
   const w = wWnetrzu() && !okno, p = Boolean(przymiarka), u = Boolean(miejsce.cudzy);
   ustaw(element("dom-przyciski"), "ukryte", !w);
   if (!w) return;
-  for (const [id, widac1] of [["dom-urzadz", !p && !u], ["dom-zarzadzaj", !p && !u], ["dom-ksiega", !p], ["dom-wyjdz", !p], ["dom-obroc", p && !MEBLE[przymiarka.co].sciana], ["dom-odloz", p]]) ustaw(element(id), "ukryte", !widac1);
+  for (const [id, widac1] of [["dom-urzadz", !p && !u], ["dom-zarzadzaj", !p && !u], ["dom-ksiega", !p && !wSiedzibie()], ["dom-wyjdz", !p], ["dom-obroc", p && !MEBLE[przymiarka.co].sciana], ["dom-odloz", p]]) ustaw(element(id), "ukryte", !widac1);
 }
 function rysujPlanDomu(p, X, Z, skala, opisy) {
   for (const [x1, z1, x2, z2] of miejsce.pokoje) { p.fillStyle = "#a88a62"; p.fillRect(X(x1), Z(z1), (x2 - x1) * skala, (z2 - z1) * skala); }
   for (const m of mebleDomu()) if (MEBLE[m.co]) { const { r, sciana } = MEBLE[m.co]; p.fillStyle = sciana ? "#d8a848" : r ? "#5c3c26" : "#8a4a44"; p.beginPath(); p.arc(X(m.x), Z(m.z), (sciana ? 0.2 : zajmuje(m.co) * 0.8) * skala, 0, 7); p.fill(); }
   podpis(p, "🚪", X(0), Z(4) + 4, "#ffffff", opisy ? 18 : 13);
-  if (opisy) for (const [nazwa, x1, z1, x2, z2] of pokojeDomu()) podpis(p, nazwa, X((x1 + x2) / 2), Z((z1 + z2) / 2), "#ffffff", 14);
+  if (opisy) for (const [nazwa, x1, z1, x2, z2] of pokojeDomu()) podpis(p, nazwaPokoju(nazwa), X((x1 + x2) / 2), Z((z1 + z2) / 2), "#ffffff", 14);
 }

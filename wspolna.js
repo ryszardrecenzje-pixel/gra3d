@@ -4,7 +4,7 @@
 // Walka w krainach, odwiedziny i podarunki: wspolna-kraina.js. Lochy: wspolny-loch.js.
 // Dane przychodzą z cudzego komputera, więc każda wiadomość przechodzi przez sprawdzRuch lub odczytajBohatera.
 
-const WSPOLNA = { osob: 4, wersja: 7, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
+const WSPOLNA = { osob: 4, wersja: 8, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
 const ZNAKI_GRACZA = { hej: "👋 Hej!", chodz: "🏃 Chodź za mną", pomoc: "🆘 Pomocy!", dobrze: "👍 Dobra", nie: "✋ Czekaj", smiech: "😂", brawo: "👏 Brawo!", loch: "🚪 Do lochu?" };
 const SERWERY_ADRESOW = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
 const KLUCZ_POKOJU = "rozwoj3d-pokoj";
@@ -36,7 +36,7 @@ function usunOsobe(nr, zerwane = false) {
 }
 const widzeOsobe = (o) => miejsce?.rodzaj === "loch" ? Boolean(wyprawa?.wspolny && o.f === wyprawa.pietro && o.slady.length) : miejsce?.rodzaj === "dom" ? o.dm === (miejsce.cudzy ? miejsce.cudzy.nr : wspolna.nr) && o.slady.length > 0 : miejsce?.rodzaj === "kraina" && o.dm === null && o.gdzie && !o.gdzie[1] && o.gdzie[0] === miejsce.kraina && o.slady.length > 0;
 const osobyObok = () => (wspolna && bohater ? [...wspolna.osoby.values()].filter(widzeOsobe) : []);
-const gdzieJest = (o) => (!o.gdzie ? "łączy się" : o.dm !== null ? (o.dm === o.nr ? "w swoim domu" : o.dm === wspolna.nr ? "u ciebie w domu" : "w odwiedzinach") : o.gdzie[1] ? `w lochu: ${LOCHY[o.gdzie[1]].nazwa}` : KRAINY[o.gdzie[0]]);
+const gdzieJest = (o) => (!o.gdzie ? "łączy się" : o.dm !== null ? (o.dm === o.nr ? "w swoim domu" : o.dm === wspolna.nr ? "u ciebie w domu" : o.dm >= 100 ? "w siedzibie gildii" : "w odwiedzinach") : o.gdzie[1] ? `w lochu: ${LOCHY[o.gdzie[1]].nazwa}` : KRAINY[o.gdzie[0]]);
 
 // ---------- Wiadomości ----------
 
@@ -58,7 +58,7 @@ function sprawdzRuch(d) {
   if (RODZAJE_CIOSU.includes(d.a)) Object.assign(r, { a: d.a, c: liczbaOd(d.c, 0.2, 2) ?? 0.5 });
   if (Array.isArray(d.p) && typeof d.p[0] === "string" && Object.hasOwn(RUCHY, d.p[0])) r.p = [d.p[0], liczbaOd(d.p[1], 0.2, 4) ?? 0.8, liczbaOd(d.p[2], 0.05, 0.9) ?? 0.4];
   if (Number.isInteger(d.f) && d.f > 0) { r.f = d.f; r.h = liczbaOd(d.h, 0, 100) ?? 100; }
-  if (Number.isInteger(d.dm) && d.dm >= 0 && d.dm < WSPOLNA.osob) r.dm = d.dm;
+  if (Number.isInteger(d.dm) && d.dm >= 0 && (d.dm < WSPOLNA.osob || d.dm >= 100 && d.dm < 9100)) r.dm = d.dm;
   if (typeof d.j === "string" && Object.hasOwn(WIERZCHOWCE, d.j)) r.j = d.j;
   return r;
 }

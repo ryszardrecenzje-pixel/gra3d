@@ -293,3 +293,6 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 
 /* Wspólny pasek życia bossa weekendu */
 .weekend { display: grid; gap: 7px; padding: 11px 13px; margin: 10px 0; border: 1px solid var(--zloty); border-radius: 11px; } .weekend p { margin: 0; }
+
+/* Budowa siedziby gildii */
+.siedziba { display: grid; gap: 7px; padding: 11px 13px; margin: 10px 0; border: 1px solid var(--zloty); border-radius: 11px; } .siedziba p { margin: 0; }

@@ -183,7 +183,7 @@ function nazwaMiejsca() {
   if (wyprawa?.rajd) return `🐉 Rajd, ${LOCHY[wyprawa.loch].nazwa}: piętro ${wyprawa.komnata + 1} z ${RAJD.komnaty}`;
   if (wyprawa?.pojedynek) return `Pojedynek: ${wyprawa.pojedynek.imie}`;
   if (wyprawa) return `${wyprawa.koszmar ? `😈 Koszmar ${wyprawa.koszmar}: ` : ""}${LOCHY[wyprawa.loch].nazwa}, ${ROZMIARY[wyprawa.rozmiar].nazwa.toLowerCase()}: ${wyprawa.tajny && !wyprawa.czekaTajny ? "ukryta komnata" : `piętro ${wyprawa.komnata + 1} z ${ROZMIARY[wyprawa.rozmiar].komnaty}`}`;
-  if (miejsce.pokoje) return `${miejsce.cudzy ? `Dom gracza ${miejsce.cudzy.imie}` : "Twój dom"}: ${pokojW(bohater.x, bohater.z)[0]}`;
+  if (miejsce.pokoje) return `${wSiedzibie() ? miejsce.cudzy.imie : miejsce.cudzy ? `Dom gracza ${miejsce.cudzy.imie}` : "Twój dom"}: ${nazwaPokoju(pokojW(bohater.x, bohater.z)[0])}`;
   if (wWiosce(bohater.x, bohater.z)) return `${WIOSKI[miejsce.kraina]} (bezpieczna osada)`;
   if (wBezpiecznym()) return `${MIASTA[miejsce.kraina]} (bezpieczne miasto)`;
   const s = miejsce.strefy.find((x) => odleglosc(x, bohater) < SWIAT.strefa + 4);

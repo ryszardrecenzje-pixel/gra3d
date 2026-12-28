@@ -56,7 +56,7 @@ async function pobierzGildie() {
   if (!opis) { await zapytajBaze(adresCzlonka(g.kod), { method: "DELETE" }); opuscNaUrzadzeniu(); throw new BladChmury("poza", "Założyciel rozwiązał tę gildię."); }
   const body = JSON.stringify({ structuredQuery: { from: [{ collectionId: "czlonkowie" }], orderBy: [{ field: { fieldPath: "punkty" }, direction: "DESCENDING" }], limit: GILDIA.ile } });
   const odp = await zapytajBaze(`gildie/${g.kod}:runQuery`, { method: "POST", body });
-  const lista = odp.filter((x) => x.document?.fields).map(({ document: d }) => { const x = zPol(d), uid = d.name.split("/").pop(); return { uid, ja: uid === chmura.gracz.uid, imie: String(x.imie || "?").slice(0, 18), klasa: KLASY[x.klasa]?.nazwa || "", tydzien: x.tydzien, punkty: Number(x.punkty) || 0, dawnyTydzien: x.dawnyTydzien, dawne: Number(x.dawne) || 0 }; });
+  const lista = odp.filter((x) => x.document?.fields).map(({ document: d }) => { const x = zPol(d), uid = d.name.split("/").pop(); return { uid, ja: uid === chmura.gracz.uid, imie: String(x.imie || "?").slice(0, 18), idKlasy: x.klasa, klasa: KLASY[x.klasa]?.nazwa || "", tydzien: x.tydzien, punkty: Number(x.punkty) || 0, dawnyTydzien: x.dawnyTydzien, dawne: Number(x.dawne) || 0 }; });
   wgranaGildia = { kod: g.kod, zalozyl: opis.zalozyl === chmura.gracz.uid, lista };
   nagrodyGildii(lista);
   return wgranaGildia;
@@ -92,7 +92,7 @@ async function wyjdzZGildii() {
   const g = mojaGildia();
   if (!g) return;
   const opis = await pobierzDokument("gildie/" + g.kod);
-  if (opis?.zalozyl === chmura.gracz.uid) { const { lista } = await pobierzGildie(); for (const x of lista) if (!x.ja) await zapytajBaze(adresCzlonka(g.kod, x.uid), { method: "DELETE" }); await zapytajBaze("gildie/" + g.kod, { method: "DELETE" }); }
+  if (opis?.zalozyl === chmura.gracz.uid) { const { lista } = await pobierzGildie(); for (const x of lista) if (!x.ja) await zapytajBaze(adresCzlonka(g.kod, x.uid), { method: "DELETE" }); await usunWplatyGildii(g.kod).catch((b2) => { if (b2.rodzaj !== "reguly") throw b2; }); await zapytajBaze("gildie/" + g.kod, { method: "DELETE" }); }
   await zapytajBaze(adresCzlonka(g.kod), { method: "DELETE" });
   opuscNaUrzadzeniu();
 }
@@ -128,6 +128,6 @@ function rysujGildie() {
   if (wgranaGildia?.kod === g.kod) pokazListe(wgranaGildia); else cel1.append(progi(0));
   wczytaj();
   const kopiuj = guzik(`Kopiuj kod: ${g.kod}`, () => navigator.clipboard?.writeText(g.kod).then(() => { kopiuj.textContent = "Skopiowano"; }, () => {}));
-  return [el("h3", `🏰 ${g.nazwa}`), cel1, el("p", `Twój wkład: ${g.punkty} pkt (najwyżej ${GILDIA.dzien} za każdy dzień tygodnia). Nagrodę dostaje każdy, kto dołożył co najmniej ${GILDIA.najmniej}. Tygodnie z ostatnim progiem: ${g.pelne} z ${GILDIA.tygodni}.`), tabela,
+  return [el("h3", `🏰 ${g.nazwa}`), cel1, el("p", `Twój wkład: ${g.punkty} pkt (najwyżej ${GILDIA.dzien} za każdy dzień tygodnia). Nagrodę dostaje każdy, kto dołożył co najmniej ${GILDIA.najmniej}. Tygodnie z ostatnim progiem: ${g.pelne} z ${GILDIA.tygodni}.`), ...panelSiedziby(proba), el("h3", "Członkowie"), tabela,
     el("h3", "Zaproś znajomych"), el("p", "Wyślij im ten kod. Kto go zna, może dołączyć.", "ciche"), el("div", "", "rzad", [kopiuj, odejdz]), uwaga];
 }
