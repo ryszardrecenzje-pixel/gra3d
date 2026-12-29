@@ -130,7 +130,7 @@ function zbudujKomnate(id, ziarno, uklad = "sala") {
       if (los() < 0.7) { const q = 0.12 + los() ** 2 * 0.5, w = 0.9 + los() * 1.6; b2.dodaj(glaz(q, i, 2), blok(), [x - Math.sin(a) * w, q * 0.25, z - Math.cos(a) * w], [0, los() * 6, 0]); }
     }
   });
-  if (u.most) { const plynna = m.kaluze && barwa(m.kaluze), goraca = plynna && plynna.r > plynna.b; woda(0, 0, zasieg + 26, m.kaluze ? barwa(m.kaluze, "#3a0a04", goraca ? 0.45 : 0.2).getStyle() : barwa(podloga, "#000000", 0.55).getStyle(), -4.5, Boolean(goraca)); for (let i = 0; i < 70; i++) { const a = los() * 6.3, d = Math.sqrt(los()) * (zasieg + 20), x = Math.cos(a) * d, z = Math.sin(a) * d; if (wnetrze(x, z)[0] < -3) b2.dodaj(glaz(0.6 + los() * 1.8, i, 3), blok(), [x, -4.5, z], [0, los() * 6, 0], [1.2, 0.35, 1]); } }
+  if (u.most && !u.bezWody) { const plynna = m.kaluze && barwa(m.kaluze), goraca = plynna && plynna.r > plynna.b; woda(0, 0, zasieg + 26, m.kaluze ? barwa(m.kaluze, "#3a0a04", goraca ? 0.45 : 0.2).getStyle() : barwa(podloga, "#000000", 0.55).getStyle(), -4.5, Boolean(goraca)); for (let i = 0; i < 70; i++) { const a = los() * 6.3, d = Math.sqrt(los()) * (zasieg + 20), x = Math.cos(a) * d, z = Math.sin(a) * d; if (wnetrze(x, z)[0] < -3) b2.dodaj(glaz(0.6 + los() * 1.8, i, 3), blok(), [x, -4.5, z], [0, los() * 6, 0], [1.2, 0.35, 1]); } }
   for (const [x, z, r] of miejsce.duze) {
     // Zwalona wieża pośrodku komnaty.
     for (let w = 0; w < 6; w++) for (let k = 0; k < 13; k++) { const a = (k + (w % 2) * 0.5) * 0.4833; if (w < 3 || los() > (w - 2) * 0.24) b2.dodaj(kostka(r * 0.5, 0.94, 1.5), blok(), [x + Math.sin(a) * (r - 0.7), 0.4 + w * 0.9, z + Math.cos(a) * (r - 0.7)], [0, a, 0]); }

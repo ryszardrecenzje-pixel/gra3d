@@ -10,7 +10,7 @@ const LABIRYNT = {
   naukaTla: 0.55,                 // wrogowie spoza straży przejścia uczą mniej, bo jest ich dużo
 };
 // Które wyprawy idą przez labirynt. Boss, ciche miejsce i osobne tryby mają zwykłą komnatę.
-const wLabiryncie = (t, rodzaj) => !t.boss && rodzaj !== "kapliczka" && !["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "tajny", "krater", "wieza", "weekend", "potyczka"].some((x) => wyprawa[x]);
+const wLabiryncie = (t, rodzaj) => !t.boss && rodzaj !== "kapliczka" && !OSOBLIWOSCI[rodzaj] && !["otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "tajny", "krater", "wieza", "weekend", "potyczka"].some((x) => wyprawa[x]);
 const odlegloscOdcinka = (x, z, [x1, z1, x2, z2]) => { const dx = x2 - x1, dz = z2 - z1, dd = dx * dx + dz * dz, t = dd ? ogranicz(((x - x1) * dx + (z - z1) * dz) / dd, 0, 1) : 0; return Math.hypot(x - x1 - dx * t, z - z1 - dz * t); };
 
 // ---------- Plan piętra ----------
@@ -69,7 +69,7 @@ function miejsceUkrytej({ sale, odc }, los) {
 function planPietra() {
   const los = losKomnaty(21), [od, doIlu] = LABIRYNT.sale[wyprawa.rozmiar], pewne = [0, 1, 2, 3][wyprawa.ziarno % 4];
   los();
-  const ile = od + Math.floor(los() * (doIlu - od + 1)) + dodatkowi() * LOCH_WSPOLNY.sale, zUkryta = wyprawa.komnata === pewne || los() < LABIRYNT.ukryta;
+  const ile = od + Math.floor(los() * (doIlu - od + 1)) + dodatkowi() * LOCH_WSPOLNY.sale + dodatkoweSale(), zUkryta = wyprawa.komnata === pewne || los() < LABIRYNT.ukryta;
   // Przejście ma być przynajmniej trzy sale od wejścia i ma być choć jeden ślepy zaułek.
   for (let i = 0; ; i++) { const u = planLabiryntu(los, ile, zUkryta, LABIRYNT.bok + (dodatkowi() ? 1 : 0)); if (i > 11 || u.daleko > 2 && u.slepe.length && (!zUkryta || u.ukryta)) return u; }
 }

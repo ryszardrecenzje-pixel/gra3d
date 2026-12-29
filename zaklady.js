@@ -64,4 +64,4 @@ function ruszZaklad(dt) {
 }
 const stanZakladu = () => { const z = wyprawa.zaklad; return z.przegrany ? "przegrany" : z.wygrany ? "wygrany!" : z.ids.map((id) => ZAKLADY[id].ikona + (id === "zegar" ? " " + minuty(czasZakladu(wyprawa.rozmiar) - z.czas) : "")).join("  "); };
 // Wiersze na liście zadań: zakład i pochodnia.
-const wierszeLochu = () => [...(wyprawa?.zaklad ? [el("strong", "🤝 Zakład"), el("span", stanZakladu(), wyprawa.zaklad.wygrany ? "gotowe" : "")] : []), ...(miejsce?.pochodnia ? [el("strong", "🔥 Pochodnia"), el("span", stanPochodni())] : [])];
+const wierszeLochu = () => [...(miejsce?.osobliwosc ? [el("strong", `${OSOBLIWOSCI[miejsce.osobliwosc.rodzaj].ikona} ${OSOBLIWOSCI[miejsce.osobliwosc.rodzaj].nazwa}`), el("span", stanOsobliwosci())] : []), ...(wyprawa?.zaklad ? [el("strong", "🤝 Zakład"), el("span", stanZakladu(), wyprawa.zaklad.wygrany ? "gotowe" : "")] : []), ...(miejsce?.pochodnia ? [el("strong", "🔥 Pochodnia"), el("span", stanPochodni())] : [])];

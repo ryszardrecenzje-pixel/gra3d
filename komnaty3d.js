@@ -15,7 +15,7 @@ function rodzajKomnaty(t) {
   if (wyprawa.wieza) return PIETRA_WIEZY[wyprawa.wieza.nr - 1][5] || "walka";
   if (t.boss || t.elita || wyprawa.tajny || wyprawa.potyczka) return "walka";
   if (wyprawa.wspolny) return !wyprawa.komnata || t.skrzynia ? "walka" : ["walka", "pulapki", "fale"][Math.floor(losKomnaty(5)() * 3)]; // reszta rodzajów działa tylko dla jednej osoby
-  if ((!wyprawa.wybrana || wyprawa.wybrana === "walka") && przygodaPietra()) return "walka";
+  if (!wyprawa.wybrana || wyprawa.wybrana === "walka") { const inne = osobliwoscPietra(); if (inne) return inne; if (przygodaPietra()) return "walka"; }
   if (wyprawa.wybrana) return wyprawa.wybrana;
   const l = losKomnaty(5)();
   if (!wyprawa.komnata || t.skrzynia || l < 0.4) return "walka";
@@ -115,6 +115,7 @@ function ruszKomnate(dt) {
 }
 // Zwraca true, gdy komnata naprawdę się skończyła.
 function komnataSkonczona() {
+  if (!osobliwoscSkonczona()) return false;
   const k = miejsce.komnata;
   if (!k?.fale) return true;
   k.fale--; if (!k.fale) return true;
@@ -131,8 +132,8 @@ function nagrodaKomnaty() {
 // Rozwidlenie: dwa portale i dwie różne komnaty do wyboru. Nie przed strażnikiem ani bossem.
 function rozwidlenie() {
   const { komnata, tytan, otchlan, wyzwanie, tajny } = wyprawa, nast = komnata + 1;
-  if (wyprawa.wspolny || tytan || otchlan || wyzwanie || tajny || nast >= ileKomnat() - 1 || nast % 5 === 4 || nast % 5 === 2 || losKomnaty(3)() < 0.35) return null;
-  const los = losKomnaty(4), losowa = los() < 0.45 ? zListy(["skarbiec", "kapliczka"], los) : "walka", rzadka = przygodaPietra(nast) ? "walka" : losowa;
+  if (wyprawa.wspolny || tytan || otchlan || wyzwanie || tajny || nast >= ileKomnat() - 1 || nast % 5 === 4 || nast % 5 === 2 || niespodziankaPietra(nast) || losKomnaty(3)() < 0.35) return null;
+  const los = losKomnaty(4), losowa = los() < 0.45 ? zListy(["skarbiec", "kapliczka"], los) : "walka", rzadka = przygodaPietra(nast) || osobliwoscPietra(nast) ? "walka" : losowa;
   return [zListy(["pulapki", "obrona", "fale", "runy"], los), rzadka];
 }
 const zListy = (lista, los) => lista[Math.floor(los() * lista.length)];

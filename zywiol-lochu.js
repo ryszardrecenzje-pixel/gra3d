@@ -25,7 +25,7 @@ const zywiolJest = (id) => miejsce?.zywiol?.id === id;
 function ustawZywiol(u, rodzaj, poziom, sila) {
   const id = ZYWIOL_LOCHU[wyprawa.loch], przygoda = miejsce.przygoda?.rodzaj;
   // W pierwszym lochu nowa postać uczy się zwykłej walki.
-  if (!id || !zwyklaDroga() && !wyprawa.tajny || wyprawa.wspolny || rodzaj === "kapliczka" || rodzaj === "targ" || ["spiacy", "ucieczka"].includes(przygoda) || !rozneLochy()) return;
+  if (!id || !zwyklaDroga() && !wyprawa.tajny || wyprawa.wspolny || rodzaj === "kapliczka" || OSOBLIWOSCI[rodzaj] || ["spiacy", "ucieczka"].includes(przygoda) || !rozneLochy()) return;
   const los = losKomnaty(91);
   miejsce.zywiol = { id, t: 0, kat: los() * 6.3, rana: { nazwa: RODZAJE_ZYWIOLU[id].nazwa, sila: liczbyWroga(mieszkancy(wyprawa.loch)[1], poziom, "sredni", sila).atak, wsciekly: 1, martwy: 1, x: 0, z: 0 } };
   if (id === "grzyby") postawGrzyby(u, los);

@@ -20,12 +20,12 @@ function przygodyOtwarte() { return rozneLochy() >= PRZYGODY.odLochow; }
 const zwyklaDroga = () => Boolean(wyprawa) && !["wspolny", "tydzien", "rajd", "otchlan", "wyzwanie", "jaskinia", "tytan", "pojedynek", "tajny", "krater", "wieza", "weekend", "potyczka"].some((x) => wyprawa[x]);
 // Kolejność przygód jest potasowana ziarnem wyprawy, więc obok siebie nigdy nie ma dwóch takich samych. Co trzecie piętro jest zwykłe.
 function przygodaPietra(komnata = wyprawa.komnata) {
-  if (!zwyklaDroga() || !przygodyOtwarte() || komnata % 5 === 4 || komnata >= ileKomnat() - 1 || (komnata + wyprawa.ziarno) % 3 === 0) return null;
+  if (!zwyklaDroga() || !przygodyOtwarte() || komnata % 5 === 4 || komnata >= ileKomnat() - 1 || (komnata + wyprawa.ziarno) % 3 === 0 || niespodziankaPietra(komnata)) return null;
   const los = losowanie(wyprawa.ziarno * 17 + 3), lista = Object.keys(RODZAJE_PRZYGOD);
   for (let i = lista.length - 1; i > 0; i--) { const j = Math.floor(los() * (i + 1)); [lista[i], lista[j]] = [lista[j], lista[i]]; }
   return lista[komnata % lista.length];
 }
-const nazwaDrogi = (dokad) => { const r = dokad === "walka" && RODZAJE_PRZYGOD[przygodaPietra(wyprawa.komnata + 1)] || RODZAJE_KOMNAT[dokad]; return `${r.ikona} ${r.nazwa}`; };
+const nazwaDrogi = (dokad) => { const r = dokad === "walka" && (OSOBLIWOSCI[osobliwoscPietra(wyprawa.komnata + 1)] || RODZAJE_PRZYGOD[przygodaPietra(wyprawa.komnata + 1)]) || RODZAJE_KOMNAT[dokad]; return `${r.ikona} ${r.nazwa}`; };
 
 // ---------- Przybysze ----------
 

@@ -63,8 +63,8 @@ function wejdzDoKomnaty() {
   posprzatajWalke();
   // Drużyna spotyka więcej wrogów: przy przejściu, a u bossa stoi też jego straż.
   if (dodatkowi()) t.ids = [...(t.ids || []), ...Array.from({ length: dodatkowi() * (t.boss ? 1 : 2) }, (_, i) => mieszkancy(loch)[t.boss || i % 2 ? 1 : 0])];
-  const rodzaj = rodzajKomnaty(t), labirynt = wLabiryncie(t, rodzaj), uklad = labirynt ? planPietra() : wybierzUklad(t), u = zbudujKomnate(loch, wyprawa.tajny ? 99 : wyprawa.ziarno + komnata, uklad), pierwsza = u.grupy[0], glowna = u.grupy.at(-1);
-  if (rodzaj === "kapliczka") t.ids = [];
+  const rodzaj = rodzajKomnaty(t), labirynt = wLabiryncie(t, rodzaj), uklad = labirynt ? planPietra() : OSOBLIWOSCI[rodzaj]?.uklad || wybierzUklad(t), u = zbudujKomnate(loch, wyprawa.tajny ? 99 : wyprawa.ziarno + komnata, uklad), pierwsza = u.grupy[0], glowna = u.grupy.at(-1);
+  if (rodzaj === "kapliczka" || OSOBLIWOSCI[rodzaj]?.pusto) t.ids = [];
   if (rodzaj === "skarbiec") { t.skrzynia = true; t.ids = []; t.elitaSkarbu = mieszkancy(loch).at(-1); }
   ustawDrobinki([MOTYWY[loch].pochodnie, 0.2, -0.5]);
   postawBohatera(...u.we, katDo({ x: u.we[0], z: u.we[1] }, { x: (u.patrz || pierwsza)[0], z: (u.patrz || pierwsza)[1] }));
@@ -81,11 +81,11 @@ function wejdzDoKomnaty() {
   if (t.boss) { const w = dodaj(t.boss, 0, 1, { rodzaj: "boss", sila: sila * (wyprawa.tajny ? 1.15 : 1) }); if (wyprawa.pojedynek) ubierzRywala(w); else if (!tytan && !wyprawa.weekend) oglos(w.nazwa, wyprawa.tajny ? LOCHY[loch].tajny.plotka : otchlan ? `Strażnik ${komnata + 1}. piętra` : "Boss lochu"); }
   if (t.elitaSkarbu) dodaj(t.elitaSkarbu, 0, 1, { rodzaj: "elita" });
   if (t.skrzynia) postawSkrzynie(...u.skrzynia);
-  if (!wyprawa.tajny && !tytan && !wyzwanie && !wyprawa.krater && komnata % 5 === 1) postawWydarzenie(...u.wydarzenie, poziomNagrody(poziom), loch);
+  if (!wyprawa.tajny && !tytan && !wyzwanie && !wyprawa.krater && !OSOBLIWOSCI[rodzaj] && komnata % 5 === 1) postawWydarzenie(...u.wydarzenie, poziomNagrody(poziom), loch);
   if (t.boss && !tytan && !otchlan && !wyzwanie && !wyprawa.tajny && !wyprawa.pojedynek && !odmienioneZasady() && !wyprawa.rajd && !wyprawa.weekend && !wyprawa.wspolny) zaplanujScene("boss-" + loch);
   miejsce.silaKomnaty = sila;
-  urzadzKomnate(rodzaj, u, poziom, sila); urzadzRajd();
-  if (labirynt) { zaludnijLabirynt(u, poziomNagrody(poziom), sila, poziom); postawZagadke(u, poziom, t); postawZdarzenie(u, poziom, sila); const przygoda = rodzaj === "walka" && !t.elita && przygodaPietra(); if (przygoda) postawPrzygode(u, przygoda, poziom, sila); postawNemezis(u, poziom, sila); postawPochodnie(u); przygotujMgle(u); zapowiedzPrzybyszow(); if (!przygoda) oglos(`Piętro ${komnata + 1} z ${ileKomnat()}`, t.elita ? "Znajdź przejście w dół. Pilnuje go strażnik." : "Znajdź przejście w dół i pokonaj jego straż."); }
+  urzadzKomnate(rodzaj, u, poziom, sila); urzadzOsobliwosc(rodzaj, u, poziom, sila); urzadzRajd();
+  if (labirynt) { zaludnijLabirynt(u, poziomNagrody(poziom), sila, poziom); postawZagadke(u, poziom, t); postawZdarzenie(u, poziom, sila); const przygoda = rodzaj === "walka" && !t.elita && przygodaPietra(); if (przygoda) postawPrzygode(u, przygoda, poziom, sila); postawNemezis(u, poziom, sila); postawPochodnie(u); przygotujPamiec(u, poziom, sila); przygotujMgle(u); zapowiedzPrzybyszow(); if (!przygoda) oglos(`Piętro ${komnata + 1} z ${ileKomnat()}`, t.elita ? "Znajdź przejście w dół. Pilnuje go strażnik." : "Znajdź przejście w dół i pokonaj jego straż."); }
   else if (RODZAJE_KOMNAT[rodzaj].opis) oglos(`${RODZAJE_KOMNAT[rodzaj].ikona} ${RODZAJE_KOMNAT[rodzaj].nazwa}`, RODZAJE_KOMNAT[rodzaj].opis);
   ustawZywiol(u, rodzaj, poziom, sila);
   wyprawa.stan = "walka"; budujePietro = false;
@@ -112,7 +112,7 @@ function ruszWyprawe(dt) {
   ruszZagadke(dt);
   ruszTydzien(dt); ruszDuchy(dt); ruszWieze(dt); ruszWeekend(dt); if (!wyprawa) return; ruszRajd(dt);
   ruszKomnate(dt); ruszPrzygode(dt); ruszNemezis();
-  ruszZywiol(dt); ruszPochodnie(dt); ruszZaklad(dt);
+  ruszZywiol(dt); ruszPochodnie(dt); ruszZaklad(dt); ruszOsobliwosc(dt);
   for (const s of skrzynie()) if (s.otwarta && s.kat < 1.6) { s.kat += dt * 4; s.model.czesci.wieko.rotation.x = -s.kat; }
   if (wyprawa.stan === "walka" && !goscLochu() && !zyjeStraz()) komnataCzysta();
   const wPortalu = wyprawa.stan === "portal" && !bohater.martwy && [miejsce.portal, miejsce.portal2].find((p) => p && Math.hypot(bohater.x - p.x, bohater.z - p.z) < 1.6);
