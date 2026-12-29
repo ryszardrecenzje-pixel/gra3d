@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 79;
+const WERSJA = 80;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -85,15 +85,16 @@ function wejdzDoKrainy(kraina, odLochu = null) {
 // ---------- Kamera ----------
 
 function ustawKamere(dt) {
+  const wzrok = podniesWzrok(dt), film = kameraUjecia(dt);
   const w = widok, m = Math.min(1, dt * 9);
   w.x += (bohater.x - w.x) * m; w.z += (bohater.z - w.z) * m; w.y += (bohater.y - w.y) * m;
   const d = w.odleglosc, drgania = wstrzas * wstrzas * 0.9, r = () => (Math.random() - 0.5) * drgania;
   // Widok z góry, pod skosem. Im bliżej, tym niżej schodzi kamera.
-  const wysoko = smukle(4, 21, d), bok = d * (0.93 - 0.2 * wysoko), gora = d * (0.36 + 0.4 * wysoko);
-  kamera.position.set(w.x + Math.sin(w.kat) * bok + r(), w.y + 0.6 + gora + r(), w.z + Math.cos(w.kat) * bok + r());
+  const wysoko = smukle(4, 21, d), zPrzodu = d * (0.93 - 0.2 * wysoko), zGory = d * (0.36 + 0.4 * wysoko), bok = zPrzodu + (34 - zPrzodu) * wzrok, gora = zGory + (8 - zGory) * wzrok;
+  if (!film) kamera.position.set(w.x + Math.sin(w.kat) * bok + r(), w.y + 0.6 + gora + r(), w.z + Math.cos(w.kat) * bok + r());
   const teren = miejsce.wysokosc(kamera.position.x, kamera.position.z) + 2;
   if (kamera.position.y < teren) kamera.position.y = teren;
-  kamera.lookAt(w.x, w.y + 1, w.z);
+  if (!film) kamera.lookAt(w.x, w.y + 1 + wzrok * 5.5, w.z);
   const [px, py, pz] = miejsce.rodzaj === "kraina" && pogoda.slonce || [-22, 30, 15];
   slonce.position.set(w.x + px, w.y + py, w.z + pz);
   slonce.target.position.set(w.x, w.y, w.z);

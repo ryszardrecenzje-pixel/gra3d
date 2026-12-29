@@ -149,13 +149,15 @@ function rozmowaSzlaku() {
 
 function drogowskazyRubiezy() { const s = szlakTu(), n = napadTu(); return [...(n ? [n] : []), ...(s && s.rodzaj !== "szkic" ? s.punkty.filter((q) => !q.byl) : [])]; }
 function rysujRubiezeNaMapie(p, X, Z, opisy) {
-  const s = szlakTu(), n = napadTu();
+  const s = szlakTu(), n = napadTu(), k = kolosTu();
+  if (k && k.stan !== "spi") podpis(p, "🗿", X(k.x), Z(k.z), "#ffffff", opisy ? 26 : 19);
   if (n) podpis(p, "🔥", X(n.x), Z(n.z) - 7, "#ffffff", opisy ? 20 : 15);
   if (s && s.rodzaj !== "szkic") for (const q of s.punkty) if (!q.byl) podpis(p, SZLAKI[s.rodzaj].ikona, X(q.x), Z(q.z) - (opisy ? 9 : 6), "#ffffff", opisy ? 17 : 13);
 }
 function wierszeRubiezy() {
   const s = szlakTu(), n = napadTu(), x = miejsce?.napad;
-  return [...(n ? [el("strong", `🔥 Napad: ${NAZWY_OBOZOW[miejsce.kraina][n.nr]}`), el("span", x ? `Fala ${x.fala} z ${NAPAD.fale}` : "Obroń obóz")] : []), ...(s ? [el("strong", `${SZLAKI[s.rodzaj].ikona} ${SZLAKI[s.rodzaj].nazwa}`), el("span", s.rodzaj === "szkic" ? "Szkic pokaże ci Sawa albo okno Cele" : `${s.ile} z ${s.punkty.length}`)] : [])];
+  const k = kolosTu();
+  return [...(k && k.stan !== "idzie" && k.stan !== "spi" ? [el("strong", `🗿 ${k.o.nazwa}`), el("span", { walka: "Rozbij kryształy przy stopach", lezy: "Wbiegnij na plecy i zniszcz serce" }[k.stan] || "")] : []), ...(n ? [el("strong", `🔥 Napad: ${NAZWY_OBOZOW[miejsce.kraina][n.nr]}`), el("span", x ? `Fala ${x.fala} z ${NAPAD.fale}` : "Obroń obóz")] : []), ...(s ? [el("strong", `${SZLAKI[s.rodzaj].ikona} ${SZLAKI[s.rodzaj].nazwa}`), el("span", s.rodzaj === "szkic" ? "Szkic pokaże ci Sawa albo okno Cele" : `${s.ile} z ${s.punkty.length}`)] : [])];
 }
 function pilnujRubiezy() { pilnujNapadow(); pilnujOpowiesci(); pilnujSzlaku1(); pilnujKolekcji(); }
 

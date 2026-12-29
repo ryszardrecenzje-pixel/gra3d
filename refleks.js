@@ -32,6 +32,7 @@ function odwet() {
 }
 // We wspólnej grze czas płynie u wszystkich tak samo, więc zostaje samo wzmocnienie.
 function tempoCzasu(dt) {
+  if (ujecie) return UJECIE.tempo;
   if (zwolnienie <= 0) return 1;
   zwolnienie -= dt;
   return graWspolnie() || okno ? 1 : REFLEKS.tempo;

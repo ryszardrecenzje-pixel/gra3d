@@ -59,7 +59,7 @@ function rzeczObok() {
   if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };
   if (skrzyniaBlisko()) return { opis: "🔒 Skrzynia: najpierw pokonaj wrogów", zrob: () => napisNad(bohater, "Najpierw pokonaj wrogów", "#ffd8a0", 15) };
   if (ukryta && !ukryta.otwarta && odleglosc(ukryta.sciana, bohater) < 3.2) return { opis: "Rozbij popękaną ścianę", zrob: () => zrobNaPietrze("sciana") };
-  return pochodniaObok();
+  return pochodniaObok() || kolosObok();
 }
 
 // ---------- Rozmowy ----------

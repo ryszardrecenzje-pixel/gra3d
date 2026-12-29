@@ -476,7 +476,7 @@ function ruszWroga(w, dt) {
   if (w.trucizna > 0) { w.trucizna -= dt; w.jadOd = (w.jadOd || 0) + dt; if (w.jadOd > 0.75) { w.jadOd = 0; rozzlosc(w, bohater); zran(w, w.truciznaIle * 0.75, "#b8f07a"); if (w.martwy) return; } }
   w.x += w.pchX * dt; w.z += w.pchZ * dt; w.pchX *= 0.86; w.pchZ *= 0.86;
   let idzie = 0;
-  if (w.rodzaj === "odlamek") { /* stoi w miejscu */ }
+  if (w.rodzaj === "odlamek" || w.czescKolosa) { /* stoi w miejscu */ }
   else if (w.ogluszony > 0) { w.ogluszony -= dt; if (Math.random() < dt * 8) czastka(w.x, w.y + 2 * w.skala, w.z, Math.random() - 0.5, 0.6, Math.random() - 0.5, "#ffe08a", 0.5, 0); }
   else if (w.szarza) {
     const v = (w.szarza.v || 24) * dt; w.x += Math.sin(w.szarza.kat) * v; w.z += Math.cos(w.szarza.kat) * v; w.szarza.zostalo -= v; idzie = 1;
@@ -495,7 +495,7 @@ function ruszWroga(w, dt) {
   } else { idzie = polujWrog(w, dt); if (!wrogowie.includes(w)) return; }
   // Rozsuwa tłum.
   for (const x of wrogowie) if (x !== w && !x.martwy && Math.abs(x.x - w.x) < 3 && Math.abs(x.z - w.z) < 3) { const d = odleglosc(w, x) || 0.1, min = (w.r + x.r) * 0.9; if (d < min) { const s = (min - d) * 0.5; w.x += (w.x - x.x) / d * s; w.z += (w.z - x.z) / d * s; } }
-  if (w.rodzaj !== "odlamek") wypchnij(w, Math.min(w.r, 0.9));
+  if (w.rodzaj !== "odlamek" && !w.czescKolosa) wypchnij(w, Math.min(w.r, 0.9));
   w.y = miejsce.wysokosc(w.x, w.z);
   w.idzie += (idzie - w.idzie) * Math.min(1, dt * 10);
   if (w.atak >= 0) { w.atak += dt / 0.45; if (w.atak >= 1) w.atak = -1; }
@@ -564,6 +564,7 @@ function uderzenieWroga(w) {
 }
 
 function zabij(w) {
+  if (w.naSmierc) { w.martwy = 0.01; w.zycie = 0; if (cel === w) cel = null; return w.naSmierc(); }
   w.martwy = 0.01; w.zycie = 0;
   zglos("smierc", w.nr);
   if (w.mojCios) policz("pokonani");
@@ -591,7 +592,7 @@ function zabij(w) {
   w.poSmierci?.();
   if (wyprawa) { wstajaKosci(w); lupyZMroku(w); }
   if (w.gniazdo) { w.gniazdo.zywi--; if (w.gniazdo.zywi <= 0) w.gniazdo.czas = w.gniazdo.odnowienie; }
-  if (w.rodzaj === "boss") { wstrzasnij(0.7); pierscien(w.x, w.z, 9, "swiatlo", 0.8); if (PRZECIWNICY[w.id].tajny || Object.values(LOCHY).some((l) => l.tajny?.boss === w.id)) postac.licznik.tajni++; }
+  if (w.rodzaj === "boss") { ostatniCios(w); wstrzasnij(0.7); pierscien(w.x, w.z, 9, "swiatlo", 0.8); if (PRZECIWNICY[w.id].tajny || Object.values(LOCHY).some((l) => l.tajny?.boss === w.id)) postac.licznik.tajni++; }
   sprawdzOsiagniecia();
 }
 function dajDoswiadczenie(ile) {
@@ -797,6 +798,7 @@ function krokWalki(dt, sx, sz) {
   ruszBestie(dt);
   ruszStraz(dt);
   for (const w of [...wrogowie]) ruszWroga(w, dt * tempoWroga(w));
+  ruszKolosa(dt);
   ruszOstrzezenia(dt);
   ruszPola(dt);
   ruszPociski(dt);
