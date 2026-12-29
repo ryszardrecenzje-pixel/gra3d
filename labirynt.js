@@ -6,6 +6,7 @@ const LABIRYNT = {
   wzrok: 12.5,                    // tak daleko bohater rozgania mgłę
   ukryta: 0.45,                   // szansa na ukrytą komnatę na piętrze (jedno piętro w lochu ma ją zawsze)
   mimik: 0.5,                     // szansa, że skrzynia w ukrytej komnacie to mimik
+  mimikZwykly: 0.2,               // tak samo dla każdej innej skrzyni w lochu
   naukaTla: 0.55,                 // wrogowie spoza straży przejścia uczą mniej, bo jest ich dużo
 };
 // Które wyprawy idą przez labirynt. Boss, ciche miejsce i osobne tryby mają zwykłą komnatę.
@@ -169,30 +170,57 @@ function rozbijSciane() {
   if (!wyprawa.zabrane?.includes(wyprawa.komnata)) postawSkrzynie(...ukryta.skrzynia, { ukryta: true });
   oglos("Ukryta komnata!", "Tego miejsca nie ma na żadnej mapie.");
 }
-const szansaMimika = () => Math.max(0, LABIRYNT.mimik - premia("rozbrajanie"));
-function otworzUkryta(s) {
-  s.otwarta = true;
-  const mimik = losKomnaty(31)() < szansaMimika();
-  if (mimik && wyprawa.wspolny) { s.otwarta = false; return zrobNaPietrze("mimik"); }
-  // Zapamiętane, żeby po ponownym wejściu na to piętro skrzyni już nie było.
-  (wyprawa.zabrane ||= []).push(wyprawa.komnata);
-  if (!mimik) {
-    if (premia("rozbrajanie") > 0) dziennik("Skrzynia sprawdzona. Żadnych zębów.", "#a8ffb8");
-    s.kat = 0; skarbUkrytej(s);
-    zapamietajZabrane();
-    return;
+// Mimikiem może być każda skrzynia w lochu poza samouczkiem. Klucz i los wynikają z miejsca, więc u całej drużyny są takie same.
+const kluczSkrzyni = (s) => (s.ukryta ? 0 : 1 + (Math.round(s.x) + 200) * 401 + Math.round(s.z) + 200);
+const losMimika = (s) => losKomnaty(31 + kluczSkrzyni(s))();
+const podstawaMimika = (s) => (wyprawa.krater ? 0 : s.ukryta ? LABIRYNT.mimik : LABIRYNT.mimikZwykly);
+// Pełne rozbrajanie zeruje szansę przy każdej skrzyni.
+const szansaMimika = (s) => podstawaMimika(s) * Math.max(0, 1 - premia("rozbrajanie") / LABIRYNT.mimik);
+function otworzSkrzynie(s = skrzyniaObok()) {
+  if (!s || s.otwarta) return;
+  if (!miejsce.mimiki?.has(kluczSkrzyni(s)) && losMimika(s) < szansaMimika(s)) {
+    if (!wyprawa.wspolny) return wypuscMimika(s, bohater);
+    // O mimiku we wspólnym lochu rozstrzyga gospodarz. Gdy przez 2 sekundy nie odpowie, skrzynia otwiera się zwyczajnie.
+    if (s.prosba === undefined) { s.prosba = czasGry; return zrobNaPietrze("mimik", kluczSkrzyni(s)); }
+    if (czasGry - s.prosba < 2) return;
   }
-  miejsce.grupa.remove(s.model.grupa);
+  if (premia("rozbrajanie") > 0 && !wyprawa.krater) dziennik("Skrzynia sprawdzona. Żadnych zębów.", "#a8ffb8");
+  s.otwarta = true; s.kat = 0;
+  if (s.ukryta) zapamietajZabrane();
+  zawartoscSkrzyni(s, s);
+}
+// Skarb ze skrzyni s wypada w miejscu o: przy skrzyni albo przy pokonanym mimiku.
+function zawartoscSkrzyni(s, o) {
+  if (s.ukryta) return skarbUkrytej(o);
+  if (s.zagadka) return otworzSkarbiec(o);
+  const w = { x: o.x, z: o.z + (o === s ? 1.6 : 0), id: "kamienGlosu", rodzaj: "elita", poziom: poziomNagrody(poziomWyprawy()), strefa: wyprawa.loch };
+  if (wyprawa.krater) skrzyniaPoczatku(w); else wyrzucLupy(w);
+  rozprysnij(o.x, 1, o.z, "swiatlo", 30); zagrajDzwiek("skrzynia");
+}
+// miejsce.mimiki: klucz skrzyni → { nr wroga, skrzynia }. Skrzyni nie ma, gdy ten gracz otworzył swoją wcześniej, więc nie dostaje skarbu drugi raz.
+function zapiszMimika(klucz, nr, s) {
+  const zamknieta = s && !s.otwarta ? s : null;
+  (miejsce.mimiki ||= new Map()).set(klucz, { nr, skrzynia: zamknieta });
+  if (!zamknieta) return;
+  s.otwarta = true; miejsce.grupa.remove(s.model.grupa);
+  for (const [k, lista] of miejsce.przeszkody) miejsce.przeszkody.set(k, lista.filter(([x, z]) => x !== s.x || z !== s.z));
+  if (s.ukryta) zapamietajZabrane();
+}
+function skarbMimika(w) { const m = [...(miejsce.mimiki?.values() || [])].find((x) => x.nr === w.nr); if (m?.skrzynia) zawartoscSkrzyni(m.skrzynia, w); }
+// Mimik jest jeden na całą drużynę, a skarb po nim dostaje każdy, kto nie otworzył swojej skrzyni wcześniej.
+function wypuscMimika(s, kto) {
   const w = dodajWroga("mimik", s.x, s.z, poziomWyprawy(), { rodzaj: "elita", sila: miejsce.silaKomnaty });
-  w.nazwa = "Mimik"; w.tlo = true; w.kat = katDo(w, bohater); w.model.grupa.rotation.y = w.kat; w.poSmierci = () => skarbUkrytej(w);
+  w.nr ||= ++nrWroga;
+  w.nazwa = "Mimik"; w.tlo = true; w.kat = katDo(w, kto); w.model.grupa.rotation.y = w.kat; w.poSmierci = () => skarbMimika(w);
+  zapiszMimika(kluczSkrzyni(s), w.nr, s);
   oglos("To mimik!", "Skrzynia miała zęby.");
   zagrajDzwiek("sztuczka"); wstrzasnij(0.4); rozprysnij(s.x, 1, s.z, "krew", 20);
   // Pierwsze ugryzienie jest z zaskoczenia, ale samo nie zabija.
-  w.atak = 0; zranBohatera(Math.min(w.sila * 1.6, bohater.zycie * 0.5), w, "ugryzienie mimika");
-  rozzlosc(w, bohater); w.cel = bohater; w.przerwa = 0.9;
-  zapamietajZabrane();
+  if (!wyprawa.wspolny) { w.atak = 0; zranBohatera(Math.min(w.sila * 1.6, bohater.zycie * 0.5), w, "ugryzienie mimika"); }
+  rozzlosc(w, kto); w.cel = kto; w.przerwa = 0.9;
 }
-function zapamietajZabrane() { if (postac.trwa) { postac.trwa.zabrane = [...wyprawa.zabrane]; zapiszGre(); } }
+// Zapamiętane, żeby po ponownym wejściu na to piętro ukrytej skrzyni już nie było.
+function zapamietajZabrane() { (wyprawa.zabrane ||= []).push(wyprawa.komnata); if (postac.trwa) { postac.trwa.zabrane = [...wyprawa.zabrane]; zapiszGre(); } }
 function skarbUkrytej(o) {
   const { loch, rozmiar } = wyprawa, poziom = poziomNagrody(poziomWyprawy()), { ranga } = ROZMIARY[rozmiar], gdzie = { x: o.x, z: o.z };
   polozLup(gdzie, { sprzet: losowyLup(poziom, loch, Math.random() < 0.2 ? "epicki" : "rzadki", ranga) });

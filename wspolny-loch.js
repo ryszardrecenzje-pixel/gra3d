@@ -162,7 +162,7 @@ function dodajObcego(e) {
   zSieci = false;
   Object.assign(w, { obcy: true, nr, maks, zycie: ogranicz(zycie, 1, maks), kat, sila: Math.max(0, sila), cechy: Array.isArray(cechy) ? cechy.filter((c1) => typeof c1 === "string" && Object.hasOwn(CECHY, c1)).slice(0, 4) : [], tlo: Boolean(znaki & 1), straznik: Boolean(znaki & 2), doswiadczenie: ogranicz(nauka, 0, w.doswiadczenie * 4), dokadX: w.x, dokadZ: w.z, znane: {}, zadane: 0 });
   if (w.straznik) w.nazwa = "Strażnik: " + PRZECIWNICY[id].nazwa;
-  if (id === "mimik") { w.nazwa = "Mimik"; w.poSmierci = () => { if (miejsce.zMimika) skarbUkrytej(w); }; }
+  if (id === "mimik") { w.nazwa = "Mimik"; w.poSmierci = () => { skarbMimika(w); }; }
   if (znaki & 4) { przebierzGoblina(w); if (miejsce.zdarzenie) miejsce.zdarzenie.wrog = w; }
   if (wyprawa.potyczka) ubierzBota(w); else if (rodzaj === "boss") oglos(w.nazwa, "Boss lochu");
   return w;

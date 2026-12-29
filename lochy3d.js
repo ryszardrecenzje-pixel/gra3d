@@ -93,7 +93,7 @@ function wejdzDoKomnaty() {
   odswiezZadania();
 }
 
-// miejsce.skrzynie: w labiryncie może ich być kilka. opcje.ukryta: skrzynia z ukrytej komnaty, czasem mimik.
+// miejsce.skrzynie: w labiryncie może ich być kilka. opcje.ukryta: skrzynia z ukrytej komnaty. Otwieranie skrzyń i mimiki są w labirynt.js.
 function postawSkrzynie(x, z, opcje = {}) {
   if (skrzynie().some((s) => !s.otwarta && Math.hypot(s.x - x, s.z - z) < 1.5)) return;
   const model = zbudujModel("skrzynia", ["skrzynia", {}], 1.2);
@@ -192,16 +192,6 @@ const ktosPrzeszkadza = () => wrogowie.some((w) => !w.martwy && (!miejsce.mgla |
 const skrzyniaBlisko = (d = 3) => skrzynie().find((s) => !s.otwarta && odleglosc(s, bohater) < d);
 // Skrzynia, którą można teraz otworzyć.
 const skrzyniaObok = (d = 3) => (ktosPrzeszkadza() ? undefined : skrzyniaBlisko(d));
-function otworzSkrzynie(s = skrzyniaObok()) {
-  if (!s || s.otwarta) return;
-  if (s.ukryta) return otworzUkryta(s);
-  if (s.zagadka) return otworzSkarbiec(s);
-  s.otwarta = true; s.kat = 0;
-  const w = { x: s.x, z: s.z + 1.6, id: "kamienGlosu", rodzaj: "elita", poziom: poziomNagrody(poziomWyprawy()), strefa: wyprawa.loch };
-  if (wyprawa.krater) skrzyniaPoczatku(w); else wyrzucLupy(w);
-  rozprysnij(s.x, 1, s.z, "swiatlo", 30);
-  zagrajDzwiek("skrzynia");
-}
 function wrocDoKrainy() {
   if (wyprawa.wyzwanie) return zakonczWyzwanie();
   if (wyprawa.potyczka) return zakonczPotyczke();

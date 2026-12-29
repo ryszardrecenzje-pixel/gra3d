@@ -8,7 +8,7 @@ let budujePietro = false, ostatniStan = "", proszeni = new Map(); // proszeni: n
 
 function stanPietra() {
   const z = miejsce.zagadka, k = miejsce.zdarzenie;
-  return { rj: stanRajdu(), u: miejsce.mgla?.plan.ukryta?.otwarta ? 1 : 0, m: miejsce.mimik ? 1 : 0, k: k?.rodzaj !== "przekleta" ? 0 : k.klatwa ? 1 : k.wynik || 0,
+  return { rj: stanRajdu(), u: miejsce.mgla?.plan.ukryta?.otwarta ? 1 : 0, m: [...(miejsce.mimiki || [])].map(([klucz, m]) => [klucz, m.nr]), k: k?.rodzaj !== "przekleta" ? 0 : k.klatwa ? 1 : k.wynik || 0,
     z: z ? { k: z.klucz ? 1 : 0, o: z.otwarta ? 1 : 0, d: z.dzwignie?.map((d) => (d.w ? 1 : 0)), p: z.plyty?.map((p) => (p.w ? 1 : 0)), n: z.potrzeba } : null };
 }
 // Co gość musi wiedzieć, zanim zbuduje piętro.
@@ -23,7 +23,13 @@ function wczytajStanPietra(s, spokojnie = false) {
   if (!goscLochu() || !s || typeof s !== "object") return;
   const { mgla, zagadka: z, zdarzenie: k } = miejsce;
   if (s.u && mgla?.plan.ukryta && !mgla.plan.ukryta.otwarta) rozbijSciane();
-  if (s.m && !miejsce.mimik) { miejsce.mimik = true; (wyprawa.zabrane ||= []).push(wyprawa.komnata); const x = skrzynie().find((q) => q.ukryta); if (x && !x.otwarta) { x.otwarta = true; miejsce.zMimika = true; miejsce.grupa.remove(x.model.grupa); } if (!spokojnie) oglos("To mimik!", "Skrzynia miała zęby."); }
+  if (Array.isArray(s.m)) for (const m of s.m.slice(0, 20)) {
+    const [klucz, nr] = Array.isArray(m) ? m : [];
+    if (!Number.isInteger(klucz) || !Number.isInteger(nr) || miejsce.mimiki?.has(klucz)) continue;
+    // Kto wszedł już po walce z mimikiem, zastaje zwykłą skrzynię.
+    zapiszMimika(klucz, nr, spokojnie && !wrogowie.some((w) => w.nr === nr) ? null : skrzynie().find((q) => !q.otwarta && kluczSkrzyni(q) === klucz));
+    if (!spokojnie) { oglos("To mimik!", "Skrzynia miała zęby."); zagrajDzwiek("sztuczka"); }
+  }
   if (k?.rodzaj === "przekleta") {
     if (s.k === 1 && !k.klatwa && !k.koniec) { k.klatwa = { czas: 40, straz: [{ martwy: 0 }] }; if (!spokojnie) { zagrajDzwiek("sztuczka"); oglos("☠️ Klątwa zbudzona!", "Pokonajcie strażników w 40 sekund, a skarb będzie lepszy."); } }
     if (s.k > 1 && !k.koniec) { if (k.klatwa && !spokojnie) { k.klatwa.czas = s.k === 2 ? 1 : 0; otworzPrzekleta(k); } else { k.koniec = true; k.klatwa = null; k.model.czesci.wieko.rotation.x = -1.6; } }
@@ -50,7 +56,7 @@ const CZYNY_PIETRA = {
   dzwignia: (kto, i) => { const z = miejsce.zagadka, d = !z?.otwarta && z?.dzwignie?.[i]; if (d && odleglosc(kto, d) < 6) pociagnijDzwignie(z, d); },
   krata: (kto) => { const z = miejsce.zagadka; if (z?.klucz && !z.otwarta && odleglosc(kto, z) < 8) otworzKrate(z); },
   sciana: (kto) => { const u = miejsce.mgla?.plan.ukryta; if (u && !u.otwarta && odleglosc(kto, u.sciana) < 8) rozbijSciane(); },
-  mimik: (kto) => { const u = miejsce.mgla?.plan.ukryta; if (u?.otwarta && !miejsce.mimik && losKomnaty(31)() < LABIRYNT.mimik) wypuscMimika(kto); },
+  mimik: (kto, klucz) => { const s = skrzynie().find((q) => kluczSkrzyni(q) === klucz); if (s && !miejsce.mimiki?.has(klucz) && odleglosc(kto, s) < 8 && losMimika(s) < podstawaMimika(s)) wypuscMimika(s, kto); },
   klatwa: (kto) => { const z = miejsce.zdarzenie; if (z?.rodzaj === "przekleta" && !z.koniec && !z.klatwa && odleglosc(kto, z) < 8) budzKlatwe(z); },
 };
 // Robi to od razu albo prosi gospodarza.
@@ -66,17 +72,6 @@ function prosbaGoscia(o, d) {
   const w = dodajWroga(d.id, x, z, poziomWyprawy(), { rodzaj: d.el ? "elita" : undefined, sila: miejsce.silaKomnaty });
   wypchnij(w, 0.7); w.tlo = true; w.domX = w.x; w.domZ = w.z; rozzlosc(w, o);
 }
-// Mimik jest jeden na całą drużynę, a skarb po nim dostaje każdy, kto nie otworzył swojej skrzyni wcześniej.
-function wypuscMimika(kto) {
-  const [x, z] = miejsce.mgla.plan.ukryta.skrzynia, s = skrzynie().find((q) => q.ukryta);
-  miejsce.mimik = true; (wyprawa.zabrane ||= []).push(wyprawa.komnata);
-  if (s && !s.otwarta) { s.otwarta = true; miejsce.zMimika = true; miejsce.grupa.remove(s.model.grupa); }
-  const w = dodajWroga("mimik", x, z, poziomWyprawy(), { rodzaj: "elita", sila: miejsce.silaKomnaty });
-  w.nazwa = "Mimik"; w.tlo = true; w.poSmierci = () => { if (miejsce.zMimika) skarbUkrytej(w); };
-  oglos("To mimik!", "Skrzynia miała zęby."); zagrajDzwiek("sztuczka"); wstrzasnij(0.4);
-  rozzlosc(w, kto); w.cel = kto; w.przerwa = 0.9;
-}
-
 // ---------- Płyty dla kilku osób ----------
 
 const naPlycie = (p) => [bohater, ...wLochuZeMna().filter(zywaOsoba)].filter((o) => !o.martwy && odleglosc(o, p) < 1.05);
