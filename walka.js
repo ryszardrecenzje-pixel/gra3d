@@ -612,6 +612,7 @@ function wyrzucLupy(w) {
   if (loch && Math.random() < (boss ? 1 : elita || kamien ? 0.8 : 0.12)) polozLup(w, { material: SUROWCE_LOCHOW[loch], ile: boss ? 3 : 1 });
   if (Math.random() < 0.05 || boss) polozLup(w, { mikstura: 1 });
   if (w.zlodziej) { polozLup(w, { zloto: zloto * 14 }); polozLup(w, { sprzet: losowyLup(w.poziom, null, "rzadki") }); postac.licznik.chochliki = (postac.licznik.chochliki || 0) + 1; }
+  if (w.zeStawu) lupyZeStawu(w);
   if (w.nocny) { polozLup(w, { zloto }); if (Math.random() < 0.2) polozLup(w, { sprzet: losowyLup(w.poziom, loch, "solidny") }); if (Math.random() < 0.3) polozLup(w, { material: "kwiatNocy", ile: 1 }); }
   if (elita && !wyprawa && Math.random() < 0.15 || w.nocny && Math.random() < 0.04) znajdzMapeSkarbu("Wróg miał przy sobie zwiniętą mapę.");
   const ile = boss ? 2 : elita ? 1 : kamien ? 2 : Math.random() < 0.09 * Math.sqrt(szczescie()) ? 1 : 0;

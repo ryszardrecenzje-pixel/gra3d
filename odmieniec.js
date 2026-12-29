@@ -128,7 +128,7 @@ function karczmaOdmienca() {
   pokazRozmowe("Karczmarka Jagna", [SLOWA_JAGNY[n], el("p", `${stopienReputacji().ikona} ${odmien(stopienReputacji().nazwa)}, reputacja ${zeZnakiem(postac.reputacja)}. Masz ${liczba(postac.zloto)} zł.`), el("p", "Nikt nie da się namówić na wspólną drogę, więc towarzyszy tu nie będzie. Za to potwory nie wybrzydzają: osłabionego wroga można oswoić.", "ciche")],
     [[`Ciepły posiłek (życie +15% na 10 minut) · ${cena} zł`, () => { postac.zloto -= cena; zjedz("posilek"); rozmowaKarczma(); }, postac.zloto < cena],
       [`Zupa rybna: to samo za 2 ryby (masz ${postac.materialy.ryba || 0})`, () => { postac.materialy.ryba -= 2; zjedz("posilek"); rozmowaKarczma(); }, (postac.materialy.ryba || 0) < 2],
-      ["🐾 Moje bestie", () => { zamknijOkno(); otworzOkno("pupil"); }], n ? ["🎲 Gry w karczmie", rozmowaGier] : ["🎲 Nikt nie siądzie z tobą do gry", () => { /* wyłączone */ }, true],
+      ["🎣 Ryby: zamówienie, dania i spis", rozmowaRyb], ["🐾 Moje bestie", () => { zamknijOkno(); otworzOkno("pupil"); }], n ? ["🎲 Gry w karczmie", rozmowaGier] : ["🎲 Nikt nie siądzie z tobą do gry", () => { /* wyłączone */ }, true],
       ["🛏️ Prześpij się do rana", () => spij(7, "Nowy dzień")], ["🌙 Zdrzemnij się do zmroku", () => spij(21.5, "Zapada noc")]]);
 }
 

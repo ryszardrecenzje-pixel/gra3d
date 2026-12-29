@@ -51,7 +51,7 @@ function rysujBestiariusz() {
     return el("div", "", "kafel wrog" + (g === 4 ? " mam" : ""), [obraz, el("div", "", "", [el("strong", p.nazwa), el("span", "⭐".repeat(g) + "☆".repeat(4 - g), "gwiazdki"), el("small", nastepny ? `Pokonani: ${ile} z ${nastepny}` : `Pokonani: ${ile}. Wiesz o nim wszystko.`), g && slabe.length ? el("small", `Słabość: ${nazwy(slabe)}`) : null, g > 1 && odporne.length ? el("small", `Odporność: ${nazwy(odporne)}`) : null].filter(Boolean))]);
   };
   const tresc = [...kafleNemezis(), el("p", `Poznane rodzaje: ${poznane} z ${SPIS_WROGOW.size}. Gwiazdki: ${razem} z ${wszystkie}. Do następnego punktu umiejętności: ${GWIAZDKI.naPunkt - razem % GWIAZDKI.naPunkt}.`), el("p", `Każda gwiazdka to złoto i o ${Math.round(GWIAZDKI.wiedza * 100)}% mocniejsze ciosy w ten rodzaj wroga. Pierwsza zdradza słabość, druga odporność.`, "ciche"),
-    ...[...grupy].flatMap(([nazwa, lista]) => { const znane = lista.filter(([id]) => postac.bestiariusz[id]).length; const d = el("details", "", "", [el("summary", `${nazwa}: ${znane} z ${lista.length}`), el("div", "", "kafle wrogowie", lista.map(karta))]); d.open = znane > 0; return [d]; })];
+    ...[...grupy].flatMap(([nazwa, lista]) => { const znane = lista.filter(([id]) => postac.bestiariusz[id]).length; const d = el("details", "", "", [el("summary", `${nazwa}: ${znane} z ${lista.length}`), el("div", "", "kafle wrogowie", lista.map(karta))]); d.open = znane > 0; return [d]; }), el("h3", "🎣 Spis ryb"), ...spisRyb()];
   setTimeout(malujPortrety, 60);
   return tresc;
 }

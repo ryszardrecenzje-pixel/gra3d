@@ -59,6 +59,7 @@ function plonObok() {
   return stawObok() && !siedziNa ? { opis: "Zarzuć wędkę", zrob: () => zacznijLowic(stawObok()) } : null;
 }
 function ruszZbiory(dt) {
+  pluskajLawice(dt);
   for (const z of miejsce.zbiory || []) { if (z.od > 0) z.od -= dt; z.grupa.visible = widacZbior(z) && odleglosc(z, bohater) < 70; }
 }
 
@@ -72,7 +73,7 @@ function zacznijLowic(staw) {
   bohater.kat = katDo(bohater, staw);
   const a = katDo(staw, bohater), d = staw.r * 0.55, x = staw.x + Math.sin(a) * d, z = staw.z + Math.cos(a) * d, s = new Bryla(), b2 = new Bryla();
   b2.dodaj(kula(0.12), "#d8402e", [0, 0.06, 0]).dodaj(kula(0.1), "#f4f0e8", [0, -0.02, 0]);
-  lowienie = { staw, etap: "czeka", czas: 1.5 + Math.random() * 3.5, x, z, splawik: dodajBryle(b2, s, x, z), zlota: Math.random() < 0.09 + (["deszcz", "burza"].includes(pogoda.rodzaj) ? 0.1 : 0) + (pora() === "noc" ? 0.06 : 0) };
+  lowienie = { staw, gatunek: losujGatunek(staw), etap: "czeka", czas: (1.5 + Math.random() * 3.5) * (staw === lawica() ? 0.6 : 1), x, z, splawik: dodajBryle(b2, s, x, z), zlota: Math.random() < 0.09 + (["deszcz", "burza"].includes(pogoda.rodzaj) ? 0.1 : 0) + (pora() === "noc" ? 0.06 : 0) };
   lowienie.y = staw.poziom; lowienie.splawik.position.y = staw.poziom;
   zagrajDzwiek("plusk"); element("lowienie").hidden = false;
   klawisze.delete("Space");
@@ -99,8 +100,9 @@ function ruszLowienie(dt, ciagnie, rusza) {
     else if (l.czas <= 0) koniecLowienia("Uciekła…");
   } else {
     pole.dataset.etap = "holuje"; ustaw(element("lowienie-tekst"), "tekst", "Trzymaj rybę w zielonym polu");
-    if (l.czas <= 0) { l.celRyby = Math.random(); l.czas = (l.zlota ? 0.5 : 0.9) + Math.random() * 0.8; }
-    l.ryba += (l.celRyby - l.ryba) * Math.min(1, dt * (l.zlota ? 3 : 2));
+    const trudna = l.zlota || l.gatunek === 3;
+    if (l.czas <= 0) { l.celRyby = Math.random(); l.czas = (trudna ? 0.5 : 0.9) + Math.random() * 0.8; }
+    l.ryba += (l.celRyby - l.ryba) * Math.min(1, dt * (trudna ? 3 : 2));
     l.v += ((automat ? l.ryba > l.pole + l.szer / 2 : ciagnie) ? 2.6 : -2.2) * dt; l.v *= 1 - dt * 1.5;
     l.pole += l.v * dt;
     if (l.pole < 0 || l.pole > 1 - l.szer) { l.pole = ogranicz(l.pole, 0, 1 - l.szer); l.v = 0; }
@@ -109,13 +111,6 @@ function ruszLowienie(dt, ciagnie, rusza) {
     if (trafia && Math.random() < dt * 6) rozprysnij(l.x, l.y + 0.1, l.z, "lod", 3, 2);
     pole.style.setProperty("--ryba", l.ryba.toFixed(3)); pole.style.setProperty("--pole", l.pole.toFixed(3)); pole.style.setProperty("--szer", l.szer.toFixed(3)); pole.style.setProperty("--postep", ogranicz(l.postep, 0, 1).toFixed(3));
     if (l.postep <= 0) return koniecLowienia("Zerwała się!");
-    if (l.postep >= 1) {
-      const co = l.zlota ? "zlotaRyba" : "ryba", cm = losuj(12, 45) + postac.zbieractwo.poziom * 2 + (l.zlota ? 20 : 0), rekord = cm > (postac.licznik.ryba || 0);
-      dodajMaterial(co, 1); wprawaZbieracza(l.zlota ? 5 : 2); postac.licznik.ryby = (postac.licznik.ryby || 0) + 1; sezonowo("ryba");
-      if (rekord) postac.licznik.ryba = cm;
-      zagrajDzwiek("skrzynia"); koniecLowienia(`${MATERIALY[co].ikona} ${MATERIALY[co].nazwa}, ${cm} cm${rekord ? ", rekord!" : ""}`);
-      if (Math.random() < 0.08) { zagrajDzwiek("wspomnienie"); znajdzMapeSkarbu("W brzuchu ryby była zwinięta mapa!"); }
-      sprawdzOsiagniecia();
-    }
+    if (l.postep >= 1) zlowiono(l);
   }
 }

@@ -229,6 +229,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   for (const s of miejsce.strefy) kolo(s.x, s.z, SWIAT.strefa * skala, LOCHY[s.id].podloga);
   if (!wyprawa && !miejsce.pokoje) kolo(0, 0, SWIAT.miasto * skala * 0.75, "#b0a89c");
   p.textAlign = "center"; p.lineJoin = "round";
+  if (miejsce.rodzaj === "kraina") rysujWodyNaMapie(p, X, Z, skala, opisy);
   for (const b2 of miejsce.bramy) kolo(b2.x, b2.z, opisy ? 5 : 3.5, "#ffe08a");
   for (const w of miejsce.wydarzenia || []) if (znane(w)) kolo(w.x, w.z, opisy ? 4 : 3, "#8fe0ff");
   for (const n of miejsce.npc) if (n.id) kolo(n.x, n.z, opisy ? 3 : 2.5, "#7dff9a");
@@ -490,7 +491,7 @@ function rysujOknoMapy() {
   const mapa = mapaDoPrzyblizania(Math.min(680, innerWidth - 60, Math.max(240, innerHeight - 200)));
   const w = !bohater.wWalce;
   if (miejsce.pokoje) return [el("p", nazwaMiejsca()), ...mapa, el("div", "", "rzad", [guzik("Wyjdź na dwór", () => { zamknijOkno(); wyjdzZDomu(); }), guzik("Wróć do miasta", () => { zamknijOkno(); zacznijPowrot(); })])];
-  return [el("p", nazwaMiejsca()), ...mapa, el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else zacznijPowrot(); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
+  return [el("p", nazwaMiejsca()), ...mapa, miejsce.rodzaj === "kraina" && opisWod(), el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else zacznijPowrot(); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
     !wyprawa && el("h3", "Szybka podróż"), !wyprawa && el("div", "", "wybor", miejsce.strefy.map((s) => guzik(postac.odwiedzone[s.id] ? LOCHY[s.id].nazwa : "🔒 Nieodkryte", () => podrozuj(s), !postac.odwiedzone[s.id] || !w || Boolean(podopieczny))).concat(wioska() ? guzik(postac.wioski?.byl?.[miejsce.kraina] ? `🏘️ ${WIOSKI[miejsce.kraina]}` : "🔒 Nieodkryta osada", podrozujDoWioski, !postac.wioski?.byl?.[miejsce.kraina] || !w || Boolean(podopieczny)) : [])),
     !wyprawa && !odlozonaPostac && mamDom() && el("div", "", "rzad", [guzik("🏡 Wróć do swojego domu", () => wrocDoDomu(), !w || Boolean(podopieczny))]), !wyprawa && el("h3", "Bossowie świata"), ...(wyprawa ? [] : kafleBossowSwiata()),
     !wyprawa && el("p", `Sekrety tej krainy: ${sekretyKrainy().filter((s) => s.znaleziony).length} z ${sekretyKrainy().length}. Szukaj w dziczy i na krańcach świata: skrzyń, kamiennych kręgów i jaskiń.`),
