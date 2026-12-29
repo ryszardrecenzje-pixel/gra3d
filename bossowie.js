@@ -10,8 +10,8 @@ const POLA = {
 let pola = [];
 function polozPole(w, styl, x, z, r, czas) {
   if (pola.length > 40) usunPole(pola[0]);
-  const siatka = new THREE.CircleGeometry(r, 28).rotateX(-Math.PI / 2), m = new THREE.Mesh(siatka, new THREE.MeshBasicMaterial({ color: POLA[styl].kolor, transparent: true, opacity: 0.32, depthWrite: false, toneMapped: false }));
-  m.position.set(x, miejsce.wysokosc(x, z) + 0.1 + pola.length * 0.001, z);
+  const m = new THREE.Mesh(siatkaPola({ ksztalt: "kolo", x, z, r }), new THREE.MeshBasicMaterial({ color: POLA[styl].kolor, transparent: true, side: THREE.DoubleSide, opacity: 0.32, depthWrite: false, toneMapped: false }));
+  m.position.set(x, wysokoscWidoczna(x, z) + 0.1 + pola.length * 0.001, z);
   scena.add(m);
   pola.push({ ksztalt: "kolo", x, z, r, styl, zostalo: czas, wrog: w, sila: w.sila, m, od: 0.6 });
   zglos("pole", w.nr || 0, styl, zaokr(x), zaokr(z), r, czas, Math.round(w.sila));

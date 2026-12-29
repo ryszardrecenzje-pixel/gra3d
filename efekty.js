@@ -86,23 +86,60 @@ function slup(x, z, styl, r = 1) {
   m.position.set(x, y + 6, z);
 }
 
+// Wysokość tego, co widać: na stawie lustro wody, a nie dno.
+function wysokoscWidoczna(x, z) {
+  let h = miejsce.wysokosc(x, z);
+  for (const q of miejsce.stawy || []) if (Math.hypot(x - q.x, z - q.z) < q.r + 2.5) h = Math.max(h, q.poziom - 0.12);
+  return h;
+}
+// Siatka pola na ziemi, ułożona na nierównościach terenu. Wiersze idą od środka na zewnątrz, a w linii od wroga w dal.
+// Metoda wypelnij(u) skraca wiersze do ułamka u, a wysokości bierze z policzonych na początku.
+function siatkaPola({ ksztalt, x, z, r, r1 = 0, kat = 0, luk, szer, dl }) {
+  const linia = ksztalt === "linia", stozek = ksztalt === "stozek", od = ksztalt === "pierscien" ? Math.max(0.01, r1) : 0, dlugosc = linia ? dl : r - od, plasko = miejsce.rodzaj !== "kraina";
+  const wierszy = plasko ? 1 : Math.max(2, Math.ceil(dlugosc / 0.9)), kolumn = linia ? (plasko ? 1 : Math.max(2, Math.ceil(szer / 0.9))) : stozek ? 24 : 40, n = kolumn + 1;
+  const dane = new Float32Array(n * (wierszy + 1) * 3), indeks = [], y0 = wysokoscWidoczna(x, z), sk = Math.sin(kat), ck = Math.cos(kat);
+  for (let w = 0, i = 0; w <= wierszy; w++) for (let k = 0; k < n; k++, i += 3) {
+    const d = od + dlugosc * w / wierszy, a = stozek ? -luk + 2 * luk * k / kolumn : k / kolumn * Math.PI * 2, px = linia ? (k / kolumn - 0.5) * szer : Math.sin(a) * d, pz = linia ? d : Math.cos(a) * d;
+    dane[i] = px; dane[i + 1] = plasko ? 0 : wysokoscWidoczna(x + px * ck + pz * sk, z - px * sk + pz * ck) - y0; dane[i + 2] = pz;
+    if (w < wierszy && k < kolumn) { const q = w * n + k; indeks.push(q, q + n, q + 1, q + 1, q + n, q + n + 1); }
+  }
+  const g = new THREE.BufferGeometry(), miejsca = new THREE.BufferAttribute(dane.slice(), 3);
+  g.setAttribute("position", miejsca); g.setIndex(indeks); g.computeBoundingSphere();
+  g.wypelnij = (u) => {
+    for (let w = 0, i = 0; w <= wierszy; w++) {
+      const q = w * u, nizej = Math.min(wierszy - 1, Math.floor(q)), t = q - nizej;
+      for (let k = 0; k < n; k++) for (let j = 0; j < 3; j++, i++) { const p = (nizej * n + k) * 3 + j; miejsca.array[i] = dane[p] + (dane[p + n * 3] - dane[p]) * t; }
+    }
+    miejsca.needsUpdate = true;
+  };
+  // Zamknięta linia po brzegu pola.
+  g.obrys = () => {
+    const brzeg = [], dodaj = (w, k) => { const p = (w * n + k) * 3; brzeg.push(dane[p], dane[p + 1], dane[p + 2]); };
+    for (let k = 0; k <= kolumn; k++) dodaj(wierszy, k);
+    if (linia || stozek) { for (let w = wierszy - 1; w >= 0; w--) dodaj(w, kolumn); for (let k = kolumn - 1; k >= 0; k--) dodaj(0, k); for (let w = 1; w < wierszy; w++) dodaj(w, 0); }
+    return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(brzeg, 3));
+  };
+  return g;
+}
+
 // Czerwone pole ostrzega przed ciosem wroga. Wypełnia się, a gdy się zapełni, cios spada.
 function rysujOstrzezenie(o) {
   const g = new THREE.Group(), mat = (krycie) => new THREE.MeshBasicMaterial({ color: "#ff2a1c", transparent: true, opacity: krycie, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
-  const ksztalt = o.ksztalt === "stozek" ? new THREE.CircleGeometry(o.r, 28, Math.PI / 2 - o.luk, o.luk * 2).rotateX(-Math.PI / 2).scale(1, 1, -1) : o.ksztalt === "pierscien" ? new THREE.RingGeometry(Math.max(0.01, o.r1), o.r, 40).rotateX(-Math.PI / 2) : o.ksztalt === "linia" ? new THREE.PlaneGeometry(o.szer, o.dl).rotateX(-Math.PI / 2).translate(0, 0, o.dl / 2) : new THREE.CircleGeometry(o.r, 32).rotateX(-Math.PI / 2);
-  const tlo = new THREE.Mesh(ksztalt, mat(0.22)), srodek = new THREE.Mesh(ksztalt, mat(0.4));
+  const tlo = new THREE.Mesh(siatkaPola(o), mat(0.22)), srodek = new THREE.Mesh(siatkaPola(o), mat(0.4));
   srodek.position.y = 0.02;
   g.add(tlo, srodek);
+  // Obrys widać także przez pagórki, skały i kolumny, żeby teren nigdy nie zasłonił ciosu.
+  if (o.ksztalt !== "wszedzie") { const m = new THREE.LineLoop(tlo.geometry.obrys(), new THREE.LineBasicMaterial({ color: "#ff5a48", transparent: true, opacity: 0.75, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.position.y = 0.04; g.add(m); }
   // Miejsca bezpieczne świecą na zielono.
   const zielony = () => new THREE.MeshBasicMaterial({ color: "#4dff9a", transparent: true, opacity: 0.55, depthWrite: false, depthTest: true, side: THREE.DoubleSide, toneMapped: false, fog: false });
-  for (const s of o.schrony || []) { const m = new THREE.Mesh(new THREE.CircleGeometry(s.r, 28).rotateX(-Math.PI / 2), zielony()); m.position.set(s.x - o.x, 0.06, s.z - o.z); g.add(m); }
+  for (const s of o.schrony || []) { const m = new THREE.Mesh(siatkaPola({ ksztalt: "kolo", x: s.x, z: s.z, r: s.r }), zielony()); m.position.set(s.x - o.x, wysokoscWidoczna(s.x, s.z) - wysokoscWidoczna(o.x, o.z) + 0.06, s.z - o.z); g.add(m); }
   for (const k of o.zaslony || []) { const L = DLUGOSC_CIENIA, m = new THREE.Mesh(new THREE.BufferGeometry(), zielony()), p = k.r + 0.25, q = p + L * 0.12; m.geometry.setAttribute("position", new THREE.Float32BufferAttribute([-p, 0, 0, p, 0, 0, q, 0, L, -p, 0, 0, q, 0, L, -q, 0, L], 3)); m.position.set(k.x - o.x, 0.06, k.z - o.z); m.rotation.y = katDo(o, k); g.add(m); }
-  if (o.ksztalt === "kolo") g.add(new THREE.Mesh(new THREE.RingGeometry(o.r * 0.95, o.r, 36).rotateX(-Math.PI / 2), mat(0.8)));
-  g.position.set(o.x, miejsce.wysokosc(o.x, o.z) + 0.16, o.z);
+  if (o.ksztalt === "kolo") g.add(new THREE.Mesh(siatkaPola({ ...o, ksztalt: "pierscien", r1: o.r * 0.95 }), mat(0.8)));
+  g.position.set(o.x, wysokoscWidoczna(o.x, o.z) + 0.16, o.z);
   g.rotation.y = o.kat || 0;
   scena.add(g);
   if (o.ksztalt === "pierscien") o.wypelnij = (u) => { srodek.material.opacity = 0.1 + u * 0.45; };
-  else o.wypelnij = (u) => (o.ksztalt === "linia" ? srodek.scale.set(1, 1, Math.max(0.01, u)) : srodek.scale.setScalar(Math.max(0.01, u)));
+  else o.wypelnij = (u) => srodek.geometry.wypelnij(Math.max(0.01, u));
   o.usun = () => { scena.remove(g); g.traverse((x) => { x.geometry?.dispose(); x.material?.dispose(); }); };
 }
 
