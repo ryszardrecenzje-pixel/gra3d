@@ -190,7 +190,7 @@ function nazwaMiejsca() {
   return s ? `${LOCHY[s.id].nazwa}, poziom ${s.poziom}–${s.poziom + 4}` : `${KRAINY[miejsce.kraina]}: dzicz`;
 }
 
-const BARWY_MAPY = { poludnie: "#5f8a42", polnoc: "#c8d6e0", zaswiaty: "#7a6a90", gwiazdy: "#30346a", glebia: "#2a7a84" };
+const BARWY_MAPY = { poludnie: "#5f8a42", polnoc: "#c8d6e0", zaswiaty: "#7a6a90", gwiazdy: "#30346a", glebia: "#2a7a84", wyspy: "#7fae5e" };
 // Plan piętra: jasne to, co odkryte, a z kupioną mapą także zarys reszty.
 let plotnoPlanu = null;
 function rysujPlanLabiryntu(p, rozmiar, skala, X, Z, opisy) {
@@ -220,6 +220,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   if (miejsce.pokoje) rysujPlanDomu(p, X, Z, skala, opisy);
   else if (miejsce.mgla) rysujPlanLabiryntu(p, rozmiar, skala, X, Z, opisy);
   else if (miejsce.odcinki) { p.strokeStyle = LOCHY[wyprawa.loch].podloga; p.lineCap = "round"; for (const [x1, z1, x2, z2, r] of miejsce.odcinki) { p.lineWidth = r * 2 * skala; p.beginPath(); p.moveTo(X(x1), Z(z1)); p.lineTo(X(x2) + 0.01, Z(z2)); p.stroke(); } }
+  else if (miejsce.wyspy) rysujWyspyNaMapie(p, X, Z, skala);
   else kolo(0, 0, miejsce.granica * skala, BARWY_MAPY[miejsce.kraina]);
   p.strokeStyle = "#b89a6a"; p.lineWidth = Math.max(2, 4 * skala);
   for (const s of miejsce.strefy) { p.beginPath(); p.moveTo(X(0), Z(0)); p.lineTo(X(s.x), Z(s.z)); p.stroke(); }

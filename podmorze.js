@@ -22,14 +22,14 @@ Object.assign(OZDOBY, {
 
 // ---------- Ciosy bossów ----------
 
-// Wir ciągnie bohatera do środka. Unik i bieg pod prąd wystarczą, żeby się wyrwać.
+// Wir ciągnie bohatera do środka, a z ujemną prędkością v odpycha. Unik i bieg pod prąd wystarczą, żeby się wyrwać.
 function ciagnij(w, czas, v) {
   const krok = 0.05;
   kroki(w, krok, Array.from({ length: Math.round(czas / krok) }, () => () => {
     const d = odleglosc(w, bohater);
     if (bohater.martwy || bohater.nietykalny > 0 || d < 2.2 || d > 22) return;
     const a = katDo(bohater, w); bohater.x += Math.sin(a) * v * krok; bohater.z += Math.cos(a) * v * krok; wypchnij(bohater, 0.5);
-    if (Math.random() < 0.7) { const q = Math.random() * 6.3; czastka(w.x + Math.cos(q) * 6, 0.4, w.z + Math.sin(q) * 6, -Math.cos(q) * 5 - Math.sin(q) * 3, 0.4, -Math.sin(q) * 5 + Math.cos(q) * 3, "#9ff0ff", 0.8, 0); }
+    if (Math.random() < 0.7) { const q = Math.random() * 6.3; czastka(w.x + Math.cos(q) * 6, 0.4, w.z + Math.sin(q) * 6, (-Math.cos(q) * 5 - Math.sin(q) * 3) * Math.sign(v), 0.4, (-Math.sin(q) * 5 + Math.cos(q) * 3) * Math.sign(v), "#9ff0ff", 0.8, 0); }
   }));
 }
 Object.assign(WLASNE_CIOSY, {

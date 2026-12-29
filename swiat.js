@@ -1,4 +1,4 @@
-// Świat 3D: pięć krain z miastem w środku, strefy łowów wokół niego i komnaty lochów.
+// Świat 3D: sześć krain z miastem w środku, strefy łowów wokół niego i komnaty lochów.
 
 const SWIAT = { granica: 215, miasto: 30, strefa: 34 };
 const smukle = (a, b2, x) => { const t = ogranicz((x - a) / (b2 - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -136,11 +136,12 @@ function wypchnij(o, r) {
     if (d < min) { o.x = x + dx / d * min; o.z = z + dz / d * min; }
   }
   if (miejsce.pokoje) return pilnujPokoi(o, r);
+  if (miejsce.wyspy) return pilnujBrzegu(o, r);
   if (miejsce.odcinki) return pilnujMurow(o, r);
   const d = Math.hypot(o.x, o.z), granica = miejsce.granica - r;
   if (d > granica) { o.x *= granica / d; o.z *= granica / d; }
 }
-const wolneMiejsce = (x, z, r) => (miejsce.pokoje ? wPokojach(x, z, r) : miejsce.odcinki ? wnetrze(x, z)[0] > r : Math.hypot(x, z) < miejsce.granica - r) && !(miejsce.przeszkody.get(kluczKratki(x, z)) || []).some(([a, b2, pr]) => Math.hypot(a - x, b2 - z) < pr + r);
+const wolneMiejsce = (x, z, r) => (miejsce.pokoje ? wPokojach(x, z, r) : miejsce.odcinki ? wnetrze(x, z)[0] > r : miejsce.wyspy ? brzegWysp(x, z) > r : Math.hypot(x, z) < miejsce.granica - r) && !(miejsce.przeszkody.get(kluczKratki(x, z)) || []).some(([a, b2, pr]) => Math.hypot(a - x, b2 - z) < pr + r);
 
 // ---------- Kraina ----------
 
@@ -152,6 +153,7 @@ function paczkaOzdob() {
   const listy = new Map();
   return {
     dodaj(kawalek, nazwa, x, z, skala, obrot, kolor) {
+      if (miejsce.wyspy && !ozdobaNaWyspie(x, z, (OZDOBY[ODMIANY[nazwa]?.[0] || nazwa].r || 0) * skala)) return;
       const o = ODMIANY[nazwa], rodzaj = o ? o[Math.floor(Math.abs(x * 7.3 + z * 3.1)) % o.length] : nazwa;
       // Oszczędna grafika pomija połowę drobiazgów, ale nigdy tego, na co można wpaść.
       if (ustawienia.oszczednie && kawalek !== "miasto" && !OZDOBY[rodzaj].r && !OZDOBY[rodzaj].swieci && Math.floor(Math.abs(x * 5.1 + z * 7.7)) % 2) return;
@@ -211,18 +213,19 @@ function zbudujKraine(kraina) {
     for (const o of osady) { const q = Math.hypot(x - o.x, z - o.z); if (q < o.r + 9) h += (o.poziom - h) * (1 - smukle(o.r, o.r + 9, q)); }
     for (const s of strefy) h *= 0.25 + 0.75 * smukle(SWIAT.strefa * 0.7, SWIAT.strefa * 1.3, Math.hypot(x - s.x, z - s.z));
     for (const q of stawy) { const o = Math.hypot(x - q.x, z - q.z); if (o < q.r + 11) h = h + (q.poziom + 0.25 - h) * (1 - smukle(q.r, q.r + 11, o)) - 0.95 * (1 - smukle(q.r * 0.5, q.r + 1, o)); }
-    return h + smukle(SWIAT.granica + 1, SWIAT.granica + 26, d) * (15 + Math.sin(x * 0.13) * 5 + Math.cos(z * 0.17) * 5);
+    return kraina === "wyspy" ? h : h + smukle(SWIAT.granica + 1, SWIAT.granica + 26, d) * (15 + Math.sin(x * 0.13) * 5 + Math.cos(z * 0.17) * 5);
   };
   miejsce = { rodzaj: "kraina", kraina, grupa, strefy, stawy, osady, przeszkody: new Map(), wysokosc, granica: SWIAT.granica, doZwolnienia: [], bramy: [], npc: [], blaski: [] };
+  if (kraina === "wyspy") miejsce.wyspy = zaplanujWyspy(strefy, stawy, osady);
   ustawKlimat(k);
 
   // Teren z kolorami: trawa, drogi, plac w mieście i barwa każdej strefy.
   const teren = new THREE.PlaneGeometry(520, 520, 278, 278).rotateX(-Math.PI / 2), p = teren.attributes.position, barwy = new Float32Array(p.count * 3), wagi = new Float32Array(p.count);
-  const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : kraina === "glebia" ? "#2f5a66" : "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : kraina === "glebia" ? "#c8bc94" : "#8a86a0"), c1 = new THREE.Color();
+  const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : kraina === "glebia" ? "#2f5a66" : kraina === "wyspy" ? "#94897a" : "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : kraina === "glebia" ? "#c8bc94" : "#8a86a0"), c1 = new THREE.Color();
   WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : kraina === "glebia" ? "#c0b48c" : "#8e7450");
   WSPOLNE.bruk.value.set(kraina === "gwiazdy" ? "#a8a6c8" : "#a89e90");
   // Barwa trawy bez faktury oraz ile gdzie bruku, drogi i gołej ziemi.
-  const nagaZiemia = { kuznia: 0.95, twierdza: 0.9, huta: 0.95, wydmy: 0.95, ksiezyc: 0.95, komety: 0.8, pustka: 0.85, lodowiec: 0.8, jaskinia: 0.4, krypta: 0.25, zegar: 0.45, korona: 0.5, tron: 0.55, rafa: 0.7, wraki: 0.75, row: 0.92, tafla: 0.6 };
+  const nagaZiemia = { kuznia: 0.95, twierdza: 0.9, huta: 0.95, wydmy: 0.95, ksiezyc: 0.95, komety: 0.8, pustka: 0.85, lodowiec: 0.8, jaskinia: 0.4, krypta: 0.25, zegar: 0.45, korona: 0.5, tron: 0.55, rafa: 0.7, wraki: 0.75, row: 0.92, tafla: 0.6, gniazdaBurz: 0.45, mlyny: 0.3, porzucone: 0.35, okoCyklonu: 0.7 };
   const podloze = (x, z, kolor) => {
     kolor.copy(t1).lerp(t2, 0.5 + 0.3 * Math.sin(x * 0.11 + 1) * Math.cos(z * 0.09) + 0.2 * Math.sin(x * 0.31 - z * 0.27));
     let drogi = 0, naga = 0;
@@ -239,14 +242,21 @@ function zbudujKraine(kraina) {
     return [1 - smukle(15.5, 21, d), drogi, naga, d];
   };
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), [, , naga, d] = podloze(x, z, c1), gora = smukle(SWIAT.granica + 2, SWIAT.granica + 16, d);
-    p.setY(i, wysokosc(x, z));
+    let x = p.getX(i), z = p.getZ(i), klif = 0;
+    if (miejsce.wyspy) {
+      // Wierzchołki tuż przy krawędzi przesuwają się dokładnie na nią, a dalsze spadają pod chmury. Dzięki temu brzeg jest gładki.
+      const ile = ladWysp(x, z);
+      if (Math.abs(ile) < 1.05) { const gx = ladWysp(x + 1, z) - ladWysp(x - 1, z), gz = ladWysp(x, z + 1) - ladWysp(x, z - 1), dg = Math.hypot(gx, gz) || 1; x -= gx / dg * ile; z -= gz / dg * ile; p.setX(i, x); p.setZ(i, z); klif = 0.35; } else if (ile < 0) klif = 1 + smukle(1, 4.5, -ile) * 11 + smukle(2.5, 13, -ile) * 24 + Math.sin(x * 0.9) * Math.cos(z * 0.8) * 1.1;
+    }
+    const [, , naga, d] = podloze(x, z, c1), gora = miejsce.wyspy ? Math.min(1, klif) : smukle(SWIAT.granica + 2, SWIAT.granica + 16, d);
+    p.setY(i, wysokosc(x, z) - (klif > 1 ? klif : 0));
     c1.lerp(skala, gora * 0.85);
+    if (klif > 1) c1.multiplyScalar(0.86 - Math.min(0.42, klif / 55) + 0.13 * Math.sin(klif * 1.7 + x * 0.06 + z * 0.05)); // warstwy skały, ciemniejsze ku dołowi
     barwy.set([c1.r, c1.g, c1.b], i * 3);
     wagi[i] = Math.max(naga, gora);
   }
   // Ile trawy rośnie w danym miejscu; przy okazji ustawia jej barwę.
-  miejsce.porost = (x, z, kolor) => { const [bruk, drogi, naga, d] = podloze(x, z, kolor); return bruk > 0.12 || drogi > 0.3 ? 0 : (1 - naga) ** 1.5 * (0.75 + 0.35 * Math.sin(x * 0.17 + 2) * Math.cos(z * 0.21)) * (d < 27 ? 0.7 : 1) * (kraina === "polnoc" ? 0.4 : 1) + (naga < 0.5 ? 0.12 : 0); };
+  miejsce.porost = (x, z, kolor) => { if (miejsce.wyspy && ladWysp(x, z) < 0.5) return 0; const [bruk, drogi, naga, d] = podloze(x, z, kolor); return bruk > 0.12 || drogi > 0.3 ? 0 : (1 - naga) ** 1.5 * (0.75 + 0.35 * Math.sin(x * 0.17 + 2) * Math.cos(z * 0.21)) * (d < 27 ? 0.7 : 1) * (kraina === "polnoc" ? 0.4 : 1) + (naga < 0.5 ? 0.12 : 0); };
   teren.setAttribute("color", new THREE.BufferAttribute(barwy, 3));
   teren.setAttribute("naga", new THREE.BufferAttribute(wagi, 1));
   WSPOLNE.konceDrog.value.forEach((v, i) => v.set(strefy[i]?.x || 0, strefy[i]?.z || 0));
@@ -287,6 +297,7 @@ function zbudujKraine(kraina) {
     for (let i = 0; i < 90 * (1 - naga); i++) { const a = los() * 6.3, d = Math.sqrt(los()) * SWIAT.strefa * 1.1, x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d; if (odlegloscOdDrogi(x, z, s) > 4 && naSciezce(x, z) > 3.5 && Math.hypot(x - s.x - kx * SWIAT.strefa * 0.72, z - s.z - kz * SWIAT.strefa * 0.72) > 5 && wolneMiejsce(x, z, 0.8)) ozdoby.dodaj(s.id, losuj(d > SWIAT.strefa * 0.75 && los() < 0.4 ? wysokie : niskie), x, z, 0.6 + los() * 0.6, los() * 6.3, "#ffffff"); }
   }
   ozdoby.gotowe(grupa);
+  if (miejsce.wyspy) zbudujNiebo1();
   if (k.gwiazdy) grupa.add(niebieskieGwiazdy(los));
   dodajPoswiate(los);
   scena.add(grupa);
@@ -439,7 +450,7 @@ function urzadzPlac(k, ozdoby, los, przyDrodze) {
   const ustaw = (a, d, rysuj, r = 0) => { const b2 = new Bryla(), s = new Bryla(), l = new Listowie(); rysuj(b2, s, l); const x = Math.sin(a) * d, z = Math.cos(a) * d; dodajBryle(b2, s, x, z, a + Math.PI, l.p.length ? l : null); if (r) dodajPrzeszkode(x, z, r); };
   // Szuka przy obwodzie placu wolnego miejsca z dala od dróg.
   const zajete = [], wolnyKat = (a, ile) => { for (let i = 0; i < 80; i++, a += 0.08) if (!przyDrodze(a, 0.13 + ile) && !zajete.some(([q, w]) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q))) < w + ile)) { zajete.push([a, ile]); return a; } return null; };
-  const drzewo = { poludnie: "drzewo", polnoc: "swierkSnieg", zaswiaty: "drzewoDuchow", gwiazdy: "drzewoGwiezdne", glebia: "wodorost" }[miejsce.kraina], krzak = { poludnie: "krzakKwitnacy", polnoc: "krzakSnieg", zaswiaty: "krzakDuchow", gwiazdy: "krzakGwiezdny", glebia: "trawaMorska" }[miejsce.kraina];
+  const drzewo = { poludnie: "drzewo", polnoc: "swierkSnieg", zaswiaty: "drzewoDuchow", gwiazdy: "drzewoGwiezdne", glebia: "wodorost", wyspy: "wisnia" }[miejsce.kraina], krzak = { poludnie: "krzakKwitnacy", polnoc: "krzakSnieg", zaswiaty: "krzakDuchow", gwiazdy: "krzakGwiezdny", glebia: "trawaMorska", wyspy: "krzakWrzosu" }[miejsce.kraina];
   miejsce.postoje = [];
   [["#b8443a", "#f0e4cc"], ["#3f7a5a", "#f0e4cc"], ["#c9973a", "#f4ead8"], ["#4a5f9a", "#e8e4f0"]].forEach(([c1, c2], nr) => {
     const a = wolnyKat(nr * 1.55 + 0.5, 0.15);

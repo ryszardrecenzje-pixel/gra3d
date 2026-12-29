@@ -63,6 +63,7 @@ function kosztyDrogi(cel) {
   return koszt;
 }
 function naDrodze(kto, cel) {
+  if (miejsce.wyspy) return drogaWyspami(kto, cel);
   const t = kto.trasa, uparty = kto.uparty > czasGry; // uparty: utknął, więc idzie pewną drogą przez środki sal i jej nie zmienia
   if (uparty && t && t.pewna && !minal(kto, t.przez) && miejsce.wezly.includes(t.przez)) return t.przez;
   if (!miejsce.odcinki || miejsce.odcinki.length === 1 && !miejsce.duze.length || widac(kto, cel)) { kto.trasa = null; return cel; }

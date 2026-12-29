@@ -738,6 +738,7 @@ function ruszBohatera(dt, sx, sz) {
   wzmocnieniaPostaci = wzmocnieniaPostaci.filter((w) => (w.zostalo -= dt) > 0);
   let idzie = 0;
   if (b2.martwy) b2.martwy += dt;
+  else if (b2.lot) return lecBohaterem(dt);
   else {
     b2.energia = Math.min(maksEnergia(), b2.energia + przyrostEnergii() * dt * (b2.wWalce ? 1 : 2.5));
     b2.zycie = Math.min(maksZycie(), b2.zycie + maksZycie() * dt * (b2.wWalce ? 0.003 : wBezpiecznym() ? 0.15 : 0.035));

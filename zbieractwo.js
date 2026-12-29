@@ -26,7 +26,7 @@ function wprawaZbieracza(ile) {
   z.wprawa += ile;
   while (z.wprawa >= progZbieractwa()) { z.wprawa -= progZbieractwa(); z.poziom++; oglos("Wprawa zbieracza", `Poziom ${z.poziom}: większe zbiory i szybsze ryby.`); }
 }
-const wDziczy = (x, z) => !wDomu(x, z, 3) && !wWiosce(x, z, 8) && Math.hypot(x, z) > SWIAT.miasto + 8 && Math.hypot(x, z) < SWIAT.granica - 10 && miejsce.strefy.every((s) => Math.hypot(x - s.x, z - s.z) > SWIAT.strefa + 4 && odlegloscOdDrogi(x, z, s) > 5) && miejsce.stawy.every((q) => Math.hypot(x - q.x, z - q.z) > q.r + 3) && wolneMiejsce(x, z, 1.4);
+const wDziczy = (x, z) => !(miejsce.wyspy && Math.hypot(x, z) > 184) && !wDomu(x, z, 3) && !wWiosce(x, z, 8) && Math.hypot(x, z) > SWIAT.miasto + 8 && Math.hypot(x, z) < SWIAT.granica - 10 && miejsce.strefy.every((s) => Math.hypot(x - s.x, z - s.z) > SWIAT.strefa + 4 && odlegloscOdDrogi(x, z, s) > 5) && miejsce.stawy.every((q) => Math.hypot(x - q.x, z - q.z) > q.r + 3) && wolneMiejsce(x, z, 1.4);
 function dzikieMiejsce(los) {
   for (let i = 0; i < 200; i++) { const a = los() * 6.3, d = SWIAT.miasto + 10 + los() * (SWIAT.granica - SWIAT.miasto - 22), x = Math.cos(a) * d, z = Math.sin(a) * d; if (wDziczy(x, z)) return [x, z]; }
   return null;

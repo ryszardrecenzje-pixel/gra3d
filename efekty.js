@@ -129,7 +129,7 @@ function ustawDrobinki([kolor, wiatr, opadanie] = []) {
 }
 
 function ruszEfekty(dt, bx, bz) {
-  ruszOsady(dt); ruszWidowiska(dt);
+  ruszOsady(dt); ruszWyspy(dt); ruszWidowiska(dt);
   const c1 = czastki;
   for (let i = 0; i < ILE_CZASTEK; i++) {
     if (c1.t[i] <= 0) continue;

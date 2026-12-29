@@ -36,7 +36,7 @@ function rozbudujOsade(o, dom1) {
   if (s >= 1) { drobiazg(o, "stolek", 2.2, 0.8); drobiazg(o, "klody", 7.4, -3); drobiazg(o, "worek", -4.6, -3.4); }
   if (s >= 2) { drobiazg(o, "beczka", 4.7, -3.6); drobiazg(o, "stojakBroni", 5.4, -2.6, -0.8); for (const k of [-1, 1]) { const [x, z] = wOsadzie(o, 5.2 * k, 7.6); pochodnia(o.ozdoby, "osada", x, z, "#ffcf7a"); } }
   if (s < 3) return;
-  const b2 = new Bryla(), barwa1 = { poludnie: "#a8323a", polnoc: "#3a6fb8", zaswiaty: "#6a3aa0", gwiazdy: "#c9973a", glebia: "#2f9a8a" }[miejsce.kraina];
+  const b2 = new Bryla(), barwa1 = { poludnie: "#a8323a", polnoc: "#3a6fb8", zaswiaty: "#6a3aa0", gwiazdy: "#c9973a", glebia: "#2f9a8a", wyspy: "#4a7fae" }[miejsce.kraina];
   for (const k of [-1, 1]) {
     const x = 2.7 * k;
     b2.dodaj(walec(0.09, 0.12, 5.2, 8), "#5c4230", [x, 2.6, 12.6]).dodaj(kostka(1.1, 2.2, 0.06), barwa1, [x, 3.8, 12.72]).dodaj(kostka(1.1, 0.12, 0.1), "#f0c04a", [x, 4.95, 12.72]).dodaj(kula(0.16), "#f0c04a", [x, 5.3, 12.6]);

@@ -19,7 +19,7 @@ function postawCel(dane, x, z) {
   const grupa = new THREE.Group(), y = miejsce.wysokosc(x, z), { c2 } = dane, b2 = new Bryla(), s = new Bryla();
   const c1 = { ...dane, x, z, y, grupa, model: null, slupek: null };
   if (c2.typ === "eskorta") { const model = c1.model = zbudujModel("eskorta-" + c2.wyglad, wygladPodopiecznego(c2.wyglad), c2.wyglad === "woz" ? 1.15 : c2.wyglad === "dziecko" ? 0.66 : 1); grupa.add(model.grupa); model.grupa.rotation.y = Math.atan2(x, z); if (c2.wyglad === "woz") zaprzegnij(c1); }
-  else if (WYGLAD_CELU[c2.typ]) { WYGLAD_CELU[c2.typ](b2, s, c1); for (const [q, m] of [[b2, MATERIAL], [s, MATERIAL_SWIATLA]]) { const o = new THREE.Mesh(q.siatka(), m); o.castShadow = o.receiveShadow = m === MATERIAL; o.userData.wlasna = true; grupa.add(o); } }
+  else if (WYGLAD_CELU[c2.typ]) { WYGLAD_CELU[c2.typ](b2, s, c1); for (const [q, m] of [[b2, MATERIAL], [s, MATERIAL_SWIATLA]]) { const ksztalt = q.siatka(); if (!ksztalt) continue; const o = new THREE.Mesh(ksztalt, m); o.castShadow = o.receiveShadow = m === MATERIAL; o.userData.wlasna = true; grupa.add(o); } }
   // Złoty słup światła widać z daleka.
   const slupek = c1.slupek = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.5, 16, 10, 1, true), new THREE.MeshBasicMaterial({ color: "#ffd86a", transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }));
   slupek.position.y = 8; slupek.userData.wlasna = true; grupa.add(slupek);
