@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 69;
+const WERSJA = 70;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -118,8 +118,9 @@ function nastepnyCel() {
   const lista = wrogowie.filter((w) => !w.martwy && odleglosc(w, bohater) < 20).sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater));
   if (lista.length) cel = celReczny = lista[(lista.indexOf(cel) + 1) % lista.length];
 }
+let nacisnietoE = -1e9; // kiedy gracz sam zaczął rozmowę
 const AKCJE = {
-  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => rzeczObok()?.zrob(), KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: () => przelaczAutomat(), KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
+  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => { nacisnietoE = performance.now(); rzeczObok()?.zrob(); }, KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: () => przelaczAutomat(), KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
   Enter: () => otworzCzat(), KeyU: () => wydajRozkaz(),
   KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyJ: () => otworzOkno("sezon"), KeyZ: () => otworzOkno("zestawy"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
@@ -128,6 +129,9 @@ function wcisnijKlawisz(fizyczny, powtorka = false) {
   if (czekaNaKlawisz) { const k = czekaNaKlawisz; czekaNaKlawisz = null; if (fizyczny !== "Escape") zmienKlawisz(k, fizyczny); odswiezOkno(); return true; }
   const kod = domyslnyKlawisz(fizyczny), numer = /^(Digit|Numpad)(\d)$/.exec(kod);
   if (okno === "rozmowa" && darPokazany && wyprawa?.doWyboru && numer) { if (!powtorka) wezDar(wyprawa.doWyboru[numer[2] - 1]); return true; }
+  const cyfra = okno === "rozmowa" && /^(?:Digit|Numpad)(\d)$/.exec(fizyczny);
+  if (cyfra) { if (!powtorka) wybierzCyfra(cyfra[1]); return true; }
+  if (okno === "rozmowa" && /^Arrow(Left|Right)$/.test(fizyczny)) { numerujWybory(fizyczny === "ArrowRight" ? 1 : -1); return true; }
   if (okno && (!AKCJE[kod] || !/^(Key[BCIJKLMNOPEZ]|Escape)$/.test(kod))) return false;
   if (okno && kod === "KeyE") { zamknijOkno(); return true; }
   const znany = Boolean(AKCJE[kod] || KIERUNKI[kod] || kod === "Space" || numer);

@@ -339,18 +339,37 @@ function odswiezOkno(przewin = false) {
   element("okno-karty").replaceChildren(...rysujKarty());
   tresc.replaceChildren(...[opisPierwszegoRazu(okno), ...rysuj()].filter(Boolean));
   tresc.scrollTop = przewin ? 0 : y;
-  element("okno-akcje").replaceChildren();
+  element("okno-akcje").replaceChildren(); delete element("okno-akcje").dataset.strony;
   element("zaslona").hidden = false; element("podpowiedz").hidden = true;
 }
+// Odpowiedzi w rozmowie wybiera się cyframi: najpierw przyciski na dole, potem te w treści, a 0 zamyka. Gdy jest ich więcej niż 9, strzałki w bok przenoszą numery na następne. Numer rysuje styl (data-nr), więc napis przycisku się nie zmienia.
+let stronaCyfr = 0, cyfryOd = 0; // okno, które otwiera się samo, przez sekundę nie słucha cyfr, bo gracz może właśnie rzucać umiejętność
+function numerujWybory(krok = 0) {
+  if (!wGrze) return;
+  const dol = [...element("okno-akcje").querySelectorAll("button")], zamyka = dol.find((b2) => b2.onclick === zamknijOkno);
+  const lista = [...dol.filter((b2) => b2 !== zamyka), ...element("okno-tresc").querySelectorAll("button")].filter((b2) => !b2.querySelector("kbd") && b2.checkVisibility());
+  for (const b2 of dol.concat(lista)) delete b2.dataset.nr;
+  const ostatnia = Math.max(0, Math.ceil(lista.length / 9) - 1);
+  stronaCyfr = ogranicz(stronaCyfr + krok, 0, ostatnia);
+  const teraz = lista.slice(stronaCyfr * 9, stronaCyfr * 9 + 9);
+  teraz.forEach((b2, i) => { b2.dataset.nr = i + 1; });
+  if (ostatnia) element("okno-akcje").dataset.strony = `← → kolejne cyfry (${stronaCyfr + 1} z ${ostatnia + 1})`; else delete element("okno-akcje").dataset.strony;
+  if (krok) teraz[0]?.scrollIntoView({ block: "nearest" });
+  if (zamyka) zamyka.dataset.nr = 0;
+}
+function wybierzCyfra(nr) { if (performance.now() >= cyfryOd) element("okno").querySelector(`button[data-nr="${nr}"]`)?.click(); }
 function pokazRozmowe(tytul, tresc, przyciski) {
   const ta_sama = okno === "rozmowa" && element("okno-tytul").textContent === tytul, y = element("okno-tresc").scrollTop;
   tresc = slowaDoOdmienca(tytul, tresc, ta_sama);
+  if (!okno && performance.now() - nacisnietoE > 500) cyfryOd = performance.now() + 1000;
   okno = "rozmowa";
   element("okno-tytul").textContent = tytul;
   element("okno-karty").replaceChildren();
   element("okno-tresc").replaceChildren(...tresc.filter(Boolean).map((t) => (typeof t === "string" ? el("p", t) : t)));
   element("okno-akcje").replaceChildren(...przyciski.map(([t, zrob, wyl]) => guzik(t, zrob, wyl, "glowny")), guzik("Zamknij", zamknijOkno));
   element("zaslona").hidden = false; element("podpowiedz").hidden = true;
+  if (!ta_sama) stronaCyfr = 0;
+  numerujWybory();
   if (ta_sama) element("okno-tresc").scrollTop = y; else { element("okno-tresc").scrollTop = 0; element("okno").focus(); }
 }
 function zamknijOkno() {
@@ -527,5 +546,6 @@ function pokazPorazke(kto, strata, pogromca = "") {
     pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, pogromca ? el("p", `🗡️ ${pogromca}`, "ostrzezenie") : null, el("p", `Wskazówka: patrz na czerwone pola i używaj przewrotu (${nazwaKlawisza("ShiftLeft")}). Miksturę pijesz klawiszem ${nazwaKlawisza("KeyR")}.`, "ciche")], []);
     const w9 = wyprawa?.wieza, punkt = w9 ? guzik("Spróbuj jeszcze raz", () => { okno = null; element("zaslona").hidden = true; scena.remove(bohater.model.grupa); bohater = null; ruszNaWieze(w9.nr); }, false, "glowny") : postac.trwa && !wyprawa?.wyzwanie ? guzik(postac.trwa.krater ? "Spróbuj jeszcze raz" : `Wstań przy strażniku, komnata ${postac.trwa.komnata + 1} · ${liczba(postac.trwa.oplata)} zł`, wrocDoWyprawy, false, "glowny") : "";
     element("okno-akcje").replaceChildren(punkt, guzik("Wstań w mieście", () => { const k = miejsce.kraina; okno = null; element("zaslona").hidden = true; if (wyprawa?.wyzwanie) return zakonczWyzwanie(); bohater = (scena.remove(bohater.model.grupa), null); wyprawa = null; wejdzDoKrainy(k || postac.kraina); }, false, "glowny"));
+    numerujWybory();
   }, 1100);
 }
