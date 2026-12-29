@@ -36,7 +36,7 @@ function przyjmijKraine(nr, d) {
     if (w.swiatowy) wzmocnijBossaSwiata(w, nr);
     const ile = w.maks * promil / 1000;
     w.zycie = padl ? 0 : Math.max(1, w.zycie - ile); w.nadaneZycie = w.zycie / w.maks; w.blysk = 0.09;
-    if (ile >= 1) napisNad(w, liczba(ile), WSPOLNA.kolory[nr], 12);
+    if (ile >= 1) napisRany(w, liczba(ile), WSPOLNA.kolory[nr], 12);
     if (padl) padaOdZnajomego(w);
     else { if (w.rodzaj !== "odlamek" && w.stan !== "goni") rozzlosc(w, o); ubytekZycia(w); }
   }

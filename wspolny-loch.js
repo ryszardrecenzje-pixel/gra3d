@@ -144,7 +144,7 @@ function ciosOdGoscia(w, o, [, ile, oglusz, krucho, jad, kruchoIle, jadIle, px, 
   if ((px || pz) && !PRZECIWNICY[w.id].ciezki && w.rodzaj !== "boss") { w.pchX = ogranicz(px, -12, 12); w.pchZ = ogranicz(pz, -12, 12); }
   if (!(ile > 0) || w.ukryty > 0 || oslonietyRajdem(w)) return;
   w.zycie -= Math.min(ile, w.maks); w.blysk = 0.09;
-  napisNad(w, liczba(ile), WSPOLNA.kolory[o.nr], 12);
+  napisRany(w, liczba(ile), WSPOLNA.kolory[o.nr], 12);
   ubytekZycia(w);
 }
 

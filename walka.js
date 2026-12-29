@@ -248,6 +248,8 @@ function wypijEnergie() {
 
 // ---------- Obrażenia ----------
 
+// Liczba obrażeń nad głową. Osobno można ukryć rany wrogów i własne (Ustawienia).
+const napisRany = (o, ...reszta) => (ustawienia[o === bohater ? "bezRan" : "bezObrazen"] ? null : napisNad(o, ...reszta));
 // cios: umiejętność albo null przy zwykłym ataku. Obrażenia od szkieletu, kolców i trucizny idą przez zran.
 function zadaj(w, ile, cios) {
   if (w.martwy || w.ukryty > 0) return;
@@ -287,7 +289,7 @@ function zran(w, d, kolor = "#ffffff", duze = false) {
   if (w.martwy) return;
   if (oslonietyRajdem(w) || oslonietyWieza(w)) return void (czasGry - (w.odbil ?? -9) > 0.5 && (w.odbil = czasGry, napisNad(w, "osłona", "#ffe08a", 16)));
   w.blysk = 0.09;
-  napisNad(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
+  napisRany(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
   zagrajDzwiek(duze ? "krytyk" : "cios");
   policz("zadane", Math.min(d, w.zycie));
@@ -332,7 +334,7 @@ function zranBohatera(ile, w, opis = "") {
   b2.zycie -= d; b2.blysk = 0.1; policz("otrzymane", d);
   if (w && !w.martwy && maCeche(w, "krwiopijca")) w.zycie = Math.min(w.maks, w.zycie + w.maks * (w.rodzaj === "boss" ? 0.01 : 0.04));
   cwicz("hart");
-  napisNad(b2, "−" + liczba(d), "#ff6a5a", 19);
+  napisRany(b2, "−" + liczba(d), "#ff6a5a", 19);
   zagrajDzwiek("bol");
   if (d > maksZycie() * 0.12) wstrzasnij(0.45);
   if (b2.zycie > 0) return;

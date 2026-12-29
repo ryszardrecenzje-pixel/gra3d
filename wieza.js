@@ -82,7 +82,7 @@ function ruszWieze(dt) {
 // Ból od podłogi: omija uniki i pancerz, ale też może zabić.
 function bolWiezy(ile, skad) {
   const b2 = bohater;
-  if (b2.zycie > ile) { b2.zycie -= ile; b2.blysk = 0.1; napisNad(b2, "−" + liczba(ile), "#ff8a4a", 17); return; }
+  if (b2.zycie > ile) { b2.zycie -= ile; b2.blysk = 0.1; napisRany(b2, "−" + liczba(ile), "#ff8a4a", 17); return; }
   b2.nietykalny = 0; b2.przewrot = -1; b2.oslonaOd = -9; b2.tarcza = 0; b2.zycie = 1; for (let i = 0; i < 40 && !b2.martwy && b2.zycie <= 1; i++) zranBohatera(maksZycie() * 9, null, skad);
 }
 // „Przetrwaj”: zamiast końca komnaty przychodzą następni.

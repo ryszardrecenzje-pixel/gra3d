@@ -117,7 +117,7 @@ function postawSojusznika() {
 function zranSojusznika(ile) {
   const s = sojusznik;
   if (!s || s.zycie <= 0) return;
-  const d = ile * 0.6; s.zycie -= d; s.blysk = 0.1; napisNad(s, "−" + liczba(d), "#ffb08a", 14);
+  const d = ile * 0.6; s.zycie -= d; s.blysk = 0.1; if (!ustawienia.bezRan) napisNad(s, "−" + liczba(d), "#ffb08a", 14);
   if (s.zycie <= 0) { s.zycie = 0; s.pada = 0.01; dziennik(`${s.nazwa} pada!`, "#ff9a8a"); zagrajDzwiek("porazka"); }
 }
 function ruszSojusznikaPotyczki(dt) {
