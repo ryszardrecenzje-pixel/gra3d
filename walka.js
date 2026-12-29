@@ -595,7 +595,7 @@ function zabij(w) {
 function dajDoswiadczenie(ile) {
   ile *= mnoznikNauki();
   if (ile < 1) return;
-  napisNad(bohater, `+${liczba(ile)} dośw.`, "#c8a8ff", 13);
+  if (!ustawienia.bezDoswiadczenia) napisNad(bohater, `+${liczba(ile)} dośw.`, "#c8a8ff", 13);
   if (!dodajDoswiadczenie(ile)) return;
   bohater.zycie = maksZycie(); bohater.energia = maksEnergia();
   slup(bohater.x, bohater.z, "swiatlo", 1.4); unoszace(bohater.x, bohater.y, bohater.z, "swiatlo", 40, 1.4); pierscien(bohater.x, bohater.z, 5, "swiatlo", 0.8);
@@ -653,7 +653,7 @@ function ruszLupy(dt) {
       if (slaby && rozbierzLup(l.sprzet)) { zagrajDzwiek("moneta"); usunLup(l); continue; }
       if (plecakPelny()) { if (!l.pelny) { l.pelny = true; napisNad(bohater, "Plecak pełny", "#ff9a8a", 15); } continue; }
       postac.plecak.push(l.sprzet); dziennik(`Znajdujesz: ${tytulPrzedmiotu(l.sprzet)}`, l.kolor); if (["legendarny", "mityczny"].includes(l.sprzet.jakosc)) zaproponujPochwale({ tytul: wzor(l.sprzet).nazwa, opis: `${JAKOSCI[l.sprzet.jakosc].nazwa} łup` });
-    } else if (l.zloto) { postac.zloto += l.zloto; napisNad(bohater, `+${liczba(l.zloto)} złota`, "#ffd86a", 13); }
+    } else if (l.zloto) { postac.zloto += l.zloto; if (!ustawienia.bezZlota) napisNad(bohater, `+${liczba(l.zloto)} złota`, "#ffd86a", 13); }
     else if (l.mikstura) { postac.mikstury++; dziennik("Mikstura życia +1", "#ff9aa8"); }
     else { dodajMaterial(l.material, l.ile); dziennik(`${MATERIALY[l.material].ikona} ${MATERIALY[l.material].nazwa} +${l.ile}`); }
     zagrajDzwiek("moneta");
