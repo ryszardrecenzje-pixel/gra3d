@@ -11,7 +11,7 @@ function zModelu(wyglad, idzie = 0) {
   model.faza = 0; ruszModel(model, { t: 0.16, idzie, atak: -1, zamach: 0, pada: 0, przewrot: -1, ktory: 0 });
   model.grupa.updateMatrixWorld(true);
   for (const m of model.bryly) {
-    const g = m.geometry; mn.getNormalMatrix(m.matrixWorld);
+    const g = m.geometry.toNonIndexed(); mn.getNormalMatrix(m.matrixWorld);
     for (let i = 0; i < g.attributes.position.count; i++) { v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(m.matrixWorld); p.push(v.x, v.y, v.z); v.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(mn).normalize(); n.push(v.x, v.y, v.z); }
   }
   const g = new THREE.BufferGeometry();

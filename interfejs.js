@@ -48,7 +48,7 @@ function pasek(p, x, y, s, w, u, kolor) {
   p.fillStyle = kolor; p.fillRect(x - s / 2, y, s * ogranicz(u, 0, 1), w);
 }
 function rysujWarstwe(dt) {
-  const plotno = element("warstwa"), g = Math.min(ustawienia.oszczednie ? 1 : 2, devicePixelRatio || 1);
+  const plotno = element("warstwa"), g = Math.min(ustawienia.oszczednie ? 1 : ustawienia.prosto ? 1.5 : 2, devicePixelRatio || 1);
   if (plotno.width !== Math.round(innerWidth * g) || plotno.height !== Math.round(innerHeight * g)) { plotno.width = Math.round(innerWidth * g); plotno.height = Math.round(innerHeight * g); }
   const p = plotno.getContext("2d");
   p.setTransform(g, 0, 0, g, 0, 0);
@@ -540,7 +540,7 @@ function suwak(pole, wartosc, po) {
 const GRAFIKA = [["Pełna", "Cienie, gęsta trawa i daleki widok."], ["Prostsza", "Bez cieni i z rzadszą trawą. Na telefonie włączona od początku."], ["Oszczędna", "Na słaby telefon: bliższy widok, mało trawy i proste powierzchnie. Mniej grzeje telefon."]];
 function wyborGrafiki() {
   const ktora = ustawienia.oszczednie ? 2 : ustawienia.prosto ? 1 : 0;
-  return el("div", "", "grafika", [el("div", "", "wybor", [el("span", "Grafika"), ...GRAFIKA.map(([n], i) => { const b2 = guzik(n, () => { ustawienia.prosto = i > 0; ustawienia.oszczednie = i > 1; zapiszKonto(); ustawJakosc(); odswiezOkno(); }); b2.setAttribute("aria-pressed", i === ktora); return b2; })]), el("p", GRAFIKA[ktora][1], "ciche")]);
+  return el("div", "", "grafika", [el("div", "", "wybor", [el("span", "Grafika"), ...GRAFIKA.map(([n], i) => { const b2 = guzik(n, () => { ustawienia.prosto = i > 0; ustawienia.oszczednie = i > 1; ustawienia.grafikaWybrana = true; zapiszKonto(); ustawJakosc(); odswiezOkno(); }); b2.setAttribute("aria-pressed", i === ktora); return b2; })]), el("p", GRAFIKA[ktora][1], "ciche")]);
 }
 function rysujUstawienia() {
   const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = false; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");

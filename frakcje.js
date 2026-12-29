@@ -142,7 +142,7 @@ function dolacz(id) {
   postac.frakcja = { id, punkty: 0, pieczecie: 0, nr: 0, ile: 0, sceny: [] };
   zmienReputacje(x.reputacja); przeliczPostac(); patrolOd = 45;
   const n = miejsce.npc.find((q) => q.id === "posel");
-  if (n) { miejsce.grupa.remove(n.model.grupa); const g = n.model.grupa; n.model = zbudujModel(NPC.posel.klucz, NPC.posel.wyglad, 1.1); n.model.grupa.position.copy(g.position); n.model.grupa.rotation.copy(g.rotation); miejsce.grupa.add(n.model.grupa); n.nazwa = x.kto; rozprysnij(n.x, n.y + 1, n.z, "swiatlo", 30); }
+  if (n) { miejsce.grupa.remove(n.model.grupa); const g = n.model.grupa; n.model = sklejModel(zbudujModel(NPC.posel.klucz, NPC.posel.wyglad, 1.1), true); n.model.grupa.position.copy(g.position); n.model.grupa.rotation.copy(g.rotation); miejsce.grupa.add(n.model.grupa); n.nazwa = x.kto; rozprysnij(n.x, n.y + 1, n.z, "swiatlo", 30); }
   zapiszGre(); odswiezZadania(); zagrajDzwiek("zwyciestwo"); oglos(`${x.ikona} ${x.nazwa}`, `${odmien(x.stopnie[0])}. Uważaj w dziczy: pozostałe strony już wiedzą.`);
 }
 function rozmowaStrony() {

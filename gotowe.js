@@ -10,7 +10,8 @@ function daneModelu(nazwa) {
 // Dokłada gotowy model do bryły, więc dalej zachowuje się jak każda ozdoba rysowana w kodzie.
 Bryla.prototype.gotowy = function (nazwa, skala = 1, [x, y, z] = [0, 0, 0], obrot = 0, powierzchnia = "kamien") {
   const { p, n, k, i: trojkaty, m, barwy } = daneModelu(nazwa), s = Math.sin(obrot), c1 = Math.cos(obrot), cecha = POWIERZCHNIE[powierzchnia], q = m * skala;
-  for (const i of trojkaty) {
+  this.dodajTrojkaty(this.punkty.length / 3, trojkaty);
+  for (let i = 0; i < p.length / 3; i++) {
     const a = p[i * 3] * q, w = p[i * 3 + 2] * q, na = n[i * 3] / 127, nw = n[i * 3 + 2] / 127, b2 = barwy[k[i]];
     this.punkty.push(a * c1 + w * s + x, p[i * 3 + 1] * q + y, w * c1 - a * s + z);
     this.normalne.push(na * c1 + nw * s, n[i * 3 + 1] / 127, nw * c1 - na * s);

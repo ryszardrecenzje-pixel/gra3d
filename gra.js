@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 80;
+const WERSJA = 81;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -30,6 +30,7 @@ function pilnujPlynnosci(dt) {
   if (pilnujOdciazenia(srednio)) return;
   const cel1 = najostrzej(), dol = najmniejOstro();
   zaWolno = srednio > 0.031 && ostrosc <= dol + 0.01 ? zaWolno + 1 : 0;
+  if (zaWolno >= 4) uproscGrafike();
   odOstatniej += srednio * 60;
   if (srednio > 0.023 && ostrosc > dol) {
     // Jeśli zwolniło zaraz po wyostrzeniu, następna próba będzie dużo później.
@@ -263,6 +264,7 @@ function narysujKlatke(dt) {
   if (!okno || graWspolnie()) ruszEfekty(dt, bohater.x, bohater.z);
   ustawKamere(dt);
   if (miejsce.sciany) schowajSciany();
+  przejrzyjScene();
   // Cienie liczymy co drugą klatkę: różnicy nie widać, a to połowa ich kosztu.
   klatkaCieni = (klatkaCieni + 1) % ODCIAZENIE.cienie[odciazenie];
   if (!klatkaCieni) rysownik.shadowMap.needsUpdate = true;

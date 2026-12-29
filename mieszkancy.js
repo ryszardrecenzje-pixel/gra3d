@@ -36,11 +36,9 @@ const HANDEL = { dorosli: 20, dzieci: 5, promien: 19.2 };
 function postawMieszkancow() {
   const los = losowanie(miejsce.kraina.length * 53 + 9), polowa = ustawienia.prosto ? 0.5 : 1, lista = [];
   const dodaj = (rodzaj, klucz, wyglad, skala, tempo, x, z, reszta = {}) => {
-    const model = zbudujModel(klucz, wyglad, skala), n = { rodzaj, model, x, z, y: miejsce.wysokosc(x, z), tempo, kat: los() * 6.3, predkosc: 0, czeka: los() * 4, droga: null, skala, nocny: rodzaj === "dorosly" && lista.length % 7 === 3, ...reszta };
+    const model = sklejModel(zbudujModel(klucz, wyglad, skala), true), n = { rodzaj, model, x, z, y: miejsce.wysokosc(x, z), tempo, kat: los() * 6.3, predkosc: 0, czeka: los() * 4, droga: null, skala, nocny: rodzaj === "dorosly" && lista.length % 7 === 3, ...reszta };
     if (planDnia(n) === "sen" && !n.nocny) n.wDomu = true;
     model.grupa.position.set(x, n.y, z); model.grupa.rotation.y = n.kat;
-    // Cień samego tułowia i głowy wygląda tak samo, a rysuje się dużo szybciej.
-    for (const [nazwa, c1] of Object.entries(model.czesci)) if (nazwa !== "korpus" && nazwa !== "glowa") c1.children.forEach((m) => { m.castShadow = false; });
     miejsce.grupa.add(model.grupa);
     lista.push(n);
     return n;
@@ -84,7 +82,7 @@ function ruszMieszkancow(dt) {
     if (n.wDomu) { if (spi) { g.visible = false; n.dymek = null; continue; } n.wDomu = false; n.czeka = Math.random() * 6; }
     // Pora spać: idzie do najbliższych drzwi, a sprzedawcy znikają, gdy gracz jest dalej.
     if (spi && !n.droga?.doDomu) { if (n.stoi) { if (doBohatera > 16) n.wDomu = true; } else { const d = n.osada ? { x: n.osada.x + (n.x - n.osada.x) * 1.4, z: n.osada.z + (n.z - n.osada.z) * 1.4 } : [...miejsce.domy].sort((q, y) => odleglosc(q, n) - odleglosc(y, n))[0]; if (d) n.droga = { x: d.x, z: d.z, czas: 26, doDomu: true }; else n.wDomu = true; } }
-    g.visible = doBohatera < 34;
+    g.visible = doBohatera < 34 && wKadrze(n);
     if (n.dymek && (n.dymek.t -= dt) <= 0) n.dymek = null;
     let chce = 0;
     if (!n.stoi) {

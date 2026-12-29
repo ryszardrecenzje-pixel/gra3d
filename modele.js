@@ -11,29 +11,37 @@ const STALE_POWIERZCHNIE = { [ZLOTO]: "metal", [STAL]: "metal", [DREWNO]: "drewn
 
 // Zbiera wiele brył w jedną siatkę z kolorami, żeby karta graficzna rysowała je za jednym razem.
 class Bryla {
-  constructor() { this.punkty = []; this.normalne = []; this.kolory = []; this.cechy = []; this.powierzchnie = STALE_POWIERZCHNIE; }
+  constructor() { this.punkty = []; this.normalne = []; this.kolory = []; this.cechy = []; this.indeks = []; this.powierzchnie = STALE_POWIERZCHNIE; }
   dodaj(ksztalt, kolor, [x = 0, y = 0, z = 0] = [], [rx = 0, ry = 0, rz = 0] = [], skala = 1) {
-    const g = ksztalt.index ? ksztalt.toNonIndexed() : ksztalt, p = g.attributes.position, n = g.attributes.normal, k = stonowana(barwa(kolor), this.nasycenie), v = new THREE.Vector3();
+    const g = ksztalt, p = g.attributes.position, n = g.attributes.normal, k = stonowana(barwa(kolor), this.nasycenie);
     const s = Array.isArray(skala) ? new THREE.Vector3(...skala) : new THREE.Vector3(skala, skala, skala);
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), s);
     const mn = new THREE.Matrix3().getNormalMatrix(m);
     const cecha = POWIERZCHNIE[this.powierzchnie[kolor] || this.powierzchnie["*"] || "kamien"];
     let dol = Infinity, gora = -Infinity;
-    const od = this.punkty.length;
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i).applyMatrix4(m);
-      this.punkty.push(v.x, v.y, v.z);
-      this.cechy.push(...cecha);
-      dol = Math.min(dol, v.y); gora = Math.max(gora, v.y);
-      v.fromBufferAttribute(n, i).applyMatrix3(mn).normalize();
-      this.normalne.push(v.x, v.y, v.z);
+    const od = this.punkty.length, { punkty, normalne, cechy } = this, a = p.array, b2 = n.array, e = m.elements, f = mn.elements, [c1, c2, c3] = cecha;
+    // Liczone wprost na tablicach, bo przy wejściu do krainy przechodzi tędy milion wierzchołków.
+    for (let i = 0, ile = p.count * 3; i < ile; i += 3) {
+      const px = a[i], py = a[i + 1], pz = a[i + 2], nx = b2[i], ny = b2[i + 1], nz = b2[i + 2], wys = e[1] * px + e[5] * py + e[9] * pz + e[13];
+      punkty.push(e[0] * px + e[4] * py + e[8] * pz + e[12], wys, e[2] * px + e[6] * py + e[10] * pz + e[14]);
+      cechy.push(c1, c2, c3);
+      if (wys < dol) dol = wys;
+      if (wys > gora) gora = wys;
+      const qx = f[0] * nx + f[3] * ny + f[6] * nz, qy = f[1] * nx + f[4] * ny + f[7] * nz, qz = f[2] * nx + f[5] * ny + f[8] * nz, dl = Math.sqrt(qx * qx + qy * qy + qz * qz) || 1;
+      normalne.push(qx / dl, qy / dl, qz / dl);
     }
+    this.dodajTrojkaty(od / 3, g.index ? g.index.array : p.count);
     // Dół każdej bryły jest trochę ciemniejszy, co daje wrażenie cienia.
     for (let i = od; i < this.punkty.length; i += 3) {
       const j = this.nasycenie ? 0.92 + 0.1 * (gora > dol ? (this.punkty[i + 1] - dol) / (gora - dol) : 1) : 0.82 + 0.24 * (gora > dol ? (this.punkty[i + 1] - dol) / (gora - dol) : 1);
       this.kolory.push(k.r * j, k.g * j, k.b * j);
     }
     return this;
+  }
+  // Trójkąty wskazują wspólne wierzchołki, więc karta graficzna liczy każdy z nich raz, a nie kilka razy.
+  dodajTrojkaty(od, numery) {
+    const { indeks } = this;
+    if (typeof numery === "number") for (let i = 0; i < numery; i++) indeks.push(od + i); else for (let i = 0; i < numery.length; i++) indeks.push(od + numery[i]);
   }
   siatka() {
     if (!this.punkty.length) return null;
@@ -42,6 +50,7 @@ class Bryla {
     g.setAttribute("color", new THREE.Float32BufferAttribute(this.kolory, 3));
     g.setAttribute("cecha", new THREE.Float32BufferAttribute(this.cechy, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.normalne, 3));
+    g.setIndex(this.indeks);
     g.computeBoundingSphere();
     return g;
   }
@@ -64,7 +73,26 @@ function kostka(s, w, g = s) {
   }
   return k;
 }
-const kula = (r, d = 1) => new THREE.IcosahedronGeometry(r, d && !prosciej ? 2 : 1);
+const kula = (r, d = 1) => kulista(r, d && !prosciej ? 2 : 1);
+// Kula z trójkątów jest droga w obliczeniu, a kul są tysiące, więc liczymy ją raz i tylko zmieniamy rozmiar.
+const wzoryKul = new Map();
+function kulista(r, detal) {
+  if (!wzoryKul.has(detal)) {
+    // Silnik daje każdemu trójkątowi osobne rogi, a tu te same rogi stają się jednym wierzchołkiem.
+    const z = new THREE.IcosahedronGeometry(1, detal), p = z.attributes.position.array, n = z.attributes.normal.array, byly = new Map(), indeks = [], np = [], nn = [];
+    for (let i = 0; i < p.length; i += 3) {
+      const klucz = [p[i], p[i + 1], p[i + 2], n[i], n[i + 1], n[i + 2]].map((x) => Math.round(x * 1e4)).join();
+      if (!byly.has(klucz)) { byly.set(klucz, np.length / 3); np.push(p[i], p[i + 1], p[i + 2]); nn.push(n[i], n[i + 1], n[i + 2]); }
+      indeks.push(byly.get(klucz));
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(np, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nn, 3)); g.setIndex(indeks);
+    wzoryKul.set(detal, g);
+  }
+  const g = wzoryKul.get(detal).clone(), p = g.attributes.position.array;
+  for (let i = 0; i < p.length; i++) p[i] *= r;
+  return g;
+}
 // Bryła toczona jak na kole garncarskim: gładka linia przez punkty [promień, wysokość]. faldy: głębokość fałd materiału u dołu.
 function toczony(punkty, n = 12, faldy = 0) {
   const lista = [...punkty].sort((a, b2) => a[1] - b2[1]), linia = new THREE.SplineCurve(lista.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(lista.length + (prosciej ? 0 : 3)), g = new THREE.LatheGeometry(linia.map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), faldy ? n : boki(n, 7));
@@ -578,7 +606,7 @@ function zbudujModel(klucz, wyglad, skala = 1) {
 }
 const blysnij = (model, biale, kamien) => { for (const m of model.bryly) { const x = biale ? MATERIAL_TRAFIENIA : kamien ? MATERIAL_KAMIENIA : MATERIAL_POSTACI; m.material = m.isSkinnedMesh ? MATERIALY_SKLEJONE.get(x) : x; } };
 
-// Wróg na oszczędnej grafice: wszystkie części w jednej siatce, a dawne części służą za kości. Zamiast dziewięciu poleceń rysowania na wroga jest jedno lub dwa.
+// Wróg albo mieszkaniec: wszystkie części w jednej siatce, a dawne części służą za kości. Zamiast dziewięciu poleceń rysowania na wroga jest jedno lub dwa.
 const gotoweSklejone = new Map(); // siatka pierwszej części -> [bryła, światło]
 // Scala rogi leżące w tej samej kratce, na tej samej części i o podobnym kolorze, a trójkąty, które się przez to zapadły, wyrzuca.
 // Wróg na oszczędnej grafice ma kilkadziesiąt pikseli, więc szczegółów mniejszych niż kratka i tak nie widać.
@@ -620,6 +648,7 @@ function scalRogi(g, kratka) {
   wynik.setIndex(indeks);
   return wynik;
 }
+// Bez kratki siatka zostaje dokładnie taka, jaka była w częściach.
 function sklejGeometrie(czesci, kratka) {
   if (!czesci.some(([, g]) => g)) return null;
   const wynik = new THREE.BufferGeometry(), ile = czesci.reduce((s, [, g]) => s + (g ? g.attributes.position.count : 0), 0), kosc = new Uint16Array(ile * 4), waga = new Float32Array(ile * 4);
@@ -631,13 +660,17 @@ function sklejGeometrie(czesci, kratka) {
   let i = 0;
   for (const [nr, g] of czesci) if (g) for (let k = 0; k < g.attributes.position.count; k++, i++) { kosc[i * 4] = nr; waga[i * 4] = 1; }
   wynik.setAttribute("skinIndex", new THREE.BufferAttribute(kosc, 4)); wynik.setAttribute("skinWeight", new THREE.BufferAttribute(waga, 4));
-  return scalRogi(wynik, kratka);
+  const indeks = []; let od1 = 0;
+  for (const [, g] of czesci) if (g) { for (const nr of g.index.array) indeks.push(od1 + nr); od1 += g.attributes.position.count; }
+  wynik.setIndex(indeks);
+  return kratka ? scalRogi(wynik.toNonIndexed(), kratka) : wynik;
 }
-function sklejModel(model) {
-  if (!ustawienia.oszczednie) return model;
+// dokladnie: bez scalania rogów także na oszczędnej grafice, bo mieszkańcom gracz patrzy w twarz.
+function sklejModel(model, dokladnie = false) {
+  const scalaj = Boolean(ustawienia.oszczednie) && !dokladnie;
   const kosci = Object.values(model.czesci), siatki = kosci.map((w) => [MATERIAL_POSTACI, MATERIAL_SWIATLA].map((x) => w.children.find((q) => q.isMesh && q.material === x))), klucz = siatki.flat().find(Boolean)?.geometry;
   if (!klucz) return model;
-  if (!gotoweSklejone.has(klucz)) gotoweSklejone.set(klucz, [0, 1].map((k) => sklejGeometrie(siatki.map((s, nr) => [nr, s[k]?.geometry]), k ? 0.015 : 0.065)));
+  if (!gotoweSklejone.has(klucz)) gotoweSklejone.set(klucz, [0, 1].map((k) => sklejGeometrie(siatki.map((s, nr) => [nr, s[k]?.geometry]), scalaj && (k ? 0.015 : 0.065))));
   siatki.forEach((s, nr) => { for (const q of s) if (q) kosci[nr].remove(q); });
   // Kula, w której mieści się cały wróg w każdej pozie: bez niej silnik liczyłby ją z każdego wierzchołka.
   const zasieg = Math.max(...siatki.flatMap((s, nr) => s.filter(Boolean).map((q) => { let l = q.geometry.boundingSphere.center.length() + q.geometry.boundingSphere.radius; for (let w = kosci[nr]; w && w !== model.srodek; w = w.parent) l += w.position.length(); return l; })));

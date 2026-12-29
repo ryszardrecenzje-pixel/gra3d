@@ -48,7 +48,7 @@ function postawWioske() {
   if (!o) return;
   for (const [id, n] of Object.entries(NPC_WIOSKI)) {
     if ((n.od || 0) > stopienOsady()) continue;
-    const [x, z] = wOsadzie(o, n.lx, n.lz), y = miejsce.wysokosc(x, z), model = zbudujModel("npc-" + id, n.wyglad, 1.1);
+    const [x, z] = wOsadzie(o, n.lx, n.lz), y = miejsce.wysokosc(x, z), model = sklejModel(zbudujModel("npc-" + id, n.wyglad, 1.1), true);
     model.grupa.position.set(x, y, z); model.grupa.rotation.y = o.kat; miejsce.grupa.add(model.grupa); dodajPrzeszkode(x, z, 0.5);
     miejsce.npc.push({ id, ...n, x, z, y, model, obrot: o.kat });
   }

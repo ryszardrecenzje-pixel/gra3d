@@ -32,7 +32,7 @@ function rura(b2, p1, p2, r1, r2, kolor, n = 7) {
 }
 // Głaz: kula powyginana szumem, z lekko widocznymi krawędziami.
 function glaz(r, ziarno = 1, detal = 2) {
-  const g = new THREE.IcosahedronGeometry(r, detal), p = g.attributes.position, v = new THREE.Vector3(), s = (a, b2, c1) => Math.sin(a * 1.9 + ziarno) * Math.cos(b2 * 2.3 + ziarno * 1.7) + 0.6 * Math.sin(c1 * 3.7 + a * 2.1 + ziarno * 2.9) + 0.3 * Math.sin(b2 * 7 + c1 * 5 + ziarno);
+  const g = kulista(r, detal).toNonIndexed(), p = g.attributes.position, v = new THREE.Vector3(), s = (a, b2, c1) => Math.sin(a * 1.9 + ziarno) * Math.cos(b2 * 2.3 + ziarno * 1.7) + 0.6 * Math.sin(c1 * 3.7 + a * 2.1 + ziarno * 2.9) + 0.3 * Math.sin(b2 * 7 + c1 * 5 + ziarno);
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).divideScalar(r); const d = 1 + 0.17 * s(v.x, v.y, v.z); p.setXYZ(i, v.x * d * r, v.y * d * r, v.z * d * r); }
   const gladkie = g.attributes.normal.array.slice();
   g.computeVertexNormals();
@@ -105,7 +105,7 @@ function lan(i, j) {
   return [[kepkaTrawy ||= kepka(false), trawa], [kepkaKwiatow ||= kepka(true), kwiaty]].filter(([, l]) => l.length).map(([g, l]) => {
     const s = new THREE.InstancedMesh(g, MATERIAL_TRAWY, l.length);
     l.forEach(([x, y, z, skala, kat, k], n) => { s.setMatrixAt(n, m.compose(new THREE.Vector3(x, y, z), obrot.setFromAxisAngle(os, kat), new THREE.Vector3(skala, skala, skala))); s.setColorAt(n, kolor.set(k)); });
-    s.receiveShadow = true; s.computeBoundingSphere();
+    s.receiveShadow = true; s.computeBoundingSphere(); zamroz(s);
     miejsce.grupa.add(s);
     return s;
   });

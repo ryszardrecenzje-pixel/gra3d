@@ -104,7 +104,7 @@ function polaczGildie(g1, g2) {
 }
 // Osiągnięcia i kalendarz się sumują, a ustawienia zostają takie, jakie są na tym urządzeniu.
 // Grafika i licznik klatek należą do urządzenia: telefon nie może pogorszyć obrazu na komputerze.
-const bezGrafiki = ({ prosto, oszczednie, licznik, ...reszta } = {}) => reszta;
+const bezGrafiki = ({ prosto, oszczednie, grafikaWybrana, licznik, ...reszta } = {}) => reszta;
 function polaczKonta(tu, tam) {
   const osiagniecia = { ...tu.osiagniecia, ...tam.osiagniecia }, historia = { ...tu.historia, ...tam.historia };
   for (const id in tu.osiagniecia) osiagniecia[id] = Math.min(osiagniecia[id], tu.osiagniecia[id]);

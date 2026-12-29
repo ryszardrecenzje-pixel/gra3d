@@ -20,7 +20,7 @@ function postawNpc() {
     let kat = n.kat;
     for (let i = 0; i < 60 && (miejsce.strefy.some((s) => Math.abs(roznicaKatow(kat, katStrefy(s))) < 0.22) || zajete.some((k) => Math.abs(roznicaKatow(kat, k)) < 0.3)); i++) kat += 0.06;
     zajete.push(kat);
-    const x = Math.sin(kat) * 11, z = Math.cos(kat) * 11, model = zbudujModel(n.klucz || "npc-" + id, n.wyglad, 1.1);
+    const x = Math.sin(kat) * 11, z = Math.cos(kat) * 11, model = sklejModel(zbudujModel(n.klucz || "npc-" + id, n.wyglad, 1.1), true);
     model.grupa.position.set(x, miejsce.wysokosc(x, z), z);
     model.grupa.rotation.y = kat + Math.PI;
     miejsce.grupa.add(model.grupa);
@@ -35,7 +35,7 @@ function ruszNpc(dt) {
   for (const n of miejsce.npc) {
     const blisko = odleglosc(n, bohater) < 7, g = n.model.grupa;
     g.rotation.y += roznicaKatow(blisko ? katDo(n, bohater) : n.obrot, g.rotation.y) * Math.min(1, dt * 5);
-    g.visible = odleglosc(n, bohater) < 50;
+    g.visible = odleglosc(n, bohater) < 50 && wKadrze(n);
     if (g.visible) ruszModel(n.model, { t: czasGry, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 });
   }
   ruszMieszkancow(dt); ruszRywala();

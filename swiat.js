@@ -177,7 +177,7 @@ function paczkaOzdob() {
           s.castShadow = !o.swieci && !o.bezCienia;
           s.receiveShadow = !o.swieci && !(o.liscie && material !== MATERIAL); // liście mają cieniowanie wpisane w barwy
           s.computeBoundingSphere();
-          grupa.add(s);
+          grupa.add(s); nieruchome(s);
         }
       }
     },
@@ -190,7 +190,7 @@ function usunMiejsce() {
   // Kształty postaci i ozdób są wspólne, więc zwalniamy tylko to, co zrobiono dla tego miejsca.
   for (const g of miejsce.doZwolnienia) g.dispose();
   miejsce.poswiata?.material.dispose();
-  miejsce.grupa.traverse((o) => { if (o.isInstancedMesh) o.dispose(); });
+  miejsce.grupa.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.isSkinnedMesh) o.skeleton.dispose(); });
   zapomnijTrawe();
   miejsce = null;
 }
@@ -263,10 +263,7 @@ function zbudujKraine(kraina) {
   teren.setAttribute("naga", new THREE.BufferAttribute(wagi, 1));
   WSPOLNE.konceDrog.value.forEach((v, i) => v.set(strefy[i]?.x || 0, strefy[i]?.z || 0));
   teren.computeVertexNormals();
-  const ziemia = new THREE.Mesh(teren, MATERIAL_TERENU);
-  ziemia.receiveShadow = true;
-  grupa.add(ziemia);
-  miejsce.doZwolnienia.push(teren);
+  for (const g of podzielTeren(teren, oczka)) { const ziemia = new THREE.Mesh(g, MATERIAL_TERENU); ziemia.receiveShadow = true; grupa.add(ziemia); nieruchome(ziemia); miejsce.doZwolnienia.push(g); }
 
   const ozdoby = paczkaOzdob();
   zbudujMiasto(k, strefy, ozdoby, los);

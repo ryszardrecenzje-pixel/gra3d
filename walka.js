@@ -467,7 +467,8 @@ function ruszWroga(w, dt) {
   if (doBohatera > 62 && w.stan === "stoi") { w.model.grupa.visible = false; return; }
   // We mgle wojny wrogów nie widać, a daleko od bohatera stoją i nic nie liczą.
   w.schowany = !!miejsce.mgla && !widoczne(w);
-  w.model.grupa.visible = !w.schowany;
+  const naEkranie = wKadrze(w, 9 + 3 * w.skala);
+  w.model.grupa.visible = !w.schowany && naEkranie;
   if (w.schowany && w.stan === "stoi" && doBohatera > 22 && !(w.trucizna > 0)) return;
   w.blysk -= dt; w.kruchosc -= dt; w.odporny -= dt;
   if (w.kamien && !(w.ogluszony > 0)) { w.kamien = false; rozprysnij(w.x, w.y + w.skala, w.z, "ziemia", 26, 5); }
@@ -504,7 +505,7 @@ function ruszWroga(w, dt) {
   g.position.set(w.x, w.y - (w.ukryty > 0 ? 6 : 0), w.z);
   g.rotation.y += roznicaKatow(w.kat, g.rotation.y) * Math.min(1, dt * 12);
   // Skamieniały wróg zastyga w tej pozie, w której go trafiono.
-  if (!w.kamien) ruszModel(w.model, { t: czasGry, idzie: w.idzie, atak: w.atak, rodzaj: w.zDystansu ? "czar" : "ciecie", ktory: w.ktory, zamach: w.zamachCzas > 0 ? Math.min(1, w.zamach) : 0, ogluszony: w.ogluszony > 0 || w.spi, trafiony: w.blysk > 0, walka: w.stan === "goni", pada: 0, przewrot: -1 });
+  if (!w.kamien && naEkranie) ruszModel(w.model, { t: czasGry, idzie: w.idzie, atak: w.atak, rodzaj: w.zDystansu ? "czar" : "ciecie", ktory: w.ktory, zamach: w.zamachCzas > 0 ? Math.min(1, w.zamach) : 0, ogluszony: w.ogluszony > 0 || w.spi, trafiony: w.blysk > 0, walka: w.stan === "goni", pada: 0, przewrot: -1 });
 }
 function idzDo(w, d, krok) {
   d = naDrodze(w, d);

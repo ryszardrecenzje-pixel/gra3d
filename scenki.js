@@ -9,6 +9,7 @@ const SCENKA = { zostan: 28, zniknij: 60, widac: 95, ruch: 55 }; // sekundy i me
 // Kopiuje gotową bryłę w inne miejsce, obróconą i przechyloną, więc drogie kształty liczą się raz.
 function wstawBryle(dokad, skad, [x, y, z], [rx, ry, rz] = [0, 0, 0], skala = 1) {
   const e = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(skala, skala, skala)).elements, { punkty: p, normalne: n } = skad;
+  dokad.dodajTrojkaty(dokad.punkty.length / 3, skad.indeks);
   for (let i = 0; i < p.length; i += 3) {
     const a = p[i], d = p[i + 1], f = p[i + 2], g = n[i] / skala, h = n[i + 1] / skala, l = n[i + 2] / skala;
     dokad.punkty.push(e[0] * a + e[4] * d + e[8] * f + e[12], e[1] * a + e[5] * d + e[9] * f + e[13], e[2] * a + e[6] * d + e[10] * f + e[14]);
