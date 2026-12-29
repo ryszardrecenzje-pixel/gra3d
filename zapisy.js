@@ -75,6 +75,7 @@ const kosztPowrotu = () => Math.round(postac.zloto * 0.1);
 // Po porażce zostaje tylko droga od ostatniego strażnika. oplata: zapłata przy powrocie, także po ponownym otwarciu gry.
 function wyprawaPoPorazce() {
   if (wyprawa?.wyzwanie) return;
+  przegrajZaklad("padasz w lochu");
   if (postac.trwa) for (const k of ["zycie", "energia", "szansaOd"]) delete postac.trwa[k]; // po porażce wstaje się zdrowym
   if (wyprawa?.spotkanieRywala) poSpotkaniu(false);
   zaliczWeekend();

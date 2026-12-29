@@ -34,7 +34,7 @@ const wBezpiecznym = () => wWnetrzu() || miejsce.rodzaj === "kraina" && (Math.hy
 
 function przewrot(dx, dz) {
   const b2 = bohater;
-  if (zasadaWiezy("bezUniku")) return napisNad(b2, "Za ciężkie buty", "#c8c4d8", 14), false;
+  if (zasadaWiezy("bezUniku") || zakladJest("buty")) return napisNad(b2, "Za ciężkie buty", "#c8c4d8", 14), false;
   if (b2.martwy || b2.przewrot >= 0 || b2.przewrotOd > 0 || b2.energia < RUCH.energiaPrzewrotu) return false;
   if (dx || dz) b2.kat = Math.atan2(dx, dz);
   b2.przewrot = 0; b2.atak = -1; b2.energia -= RUCH.energiaPrzewrotu;
@@ -230,6 +230,7 @@ function ulecz(ile) {
 function wypijMiksture() {
   const b2 = bohater;
   if (b2.martwy || b2.miksturaOd > 0 || !postac.mikstury || b2.zycie >= maksZycie()) return false;
+  if (zakladJest("sucho")) { b2.miksturaOd = 3; napisNad(b2, "Zakład: bez mikstur", "#ffb08a", 15); return false; }
   if (zasadaTygodnia("susza")) { b2.miksturaOd = 3; napisNad(b2, "Susza! Mikstury nie działają", "#ffb08a", 15); return false; }
   postac.mikstury--; b2.miksturaOd = 9;
   ulecz(maksZycie() * 0.4);
@@ -322,7 +323,7 @@ function zranBohatera(ile, w, opis = "") {
     if (w && !w.martwy && Math.random() < premia("kontra") && odleglosc(b2, w) < klasa().zasieg + 3) { napisNad(b2, "riposta!", "#ffe08a", 15); zran(w, silaAtaku() * 0.9, "#ffe08a"); }
     return;
   }
-  ile *= wyrownanie("atak");
+  ile *= wyrownanie("atak") * atakWMroku();
   let d = ile * (0.9 + Math.random() * 0.2) * (1 - pancerz()) * (w?.trucizna > 0 ? 1 - Math.min(0.5, premia("oslabienie")) : 1) * oslonaBestii();
   if (zasadaWiezy("trzy") && w) d = maksZycie() * 0.34;
   else if (b2.tarcza > 0) { const s = Math.min(b2.tarcza, d); b2.tarcza -= s; d -= s; }
@@ -355,7 +356,7 @@ function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo
   const skala = (wz.rozmiar || 1) * (r0 === "elita" ? 1.35 : r0 === "boss" ? 1.3 : 1) * 1.05, model = sklejModel(zbudujModel(id, WYGLADY[id], skala));
   const w = { id, x, z, y: miejsce.wysokosc(x, z), kat: Math.random() * 6, poziom, rodzaj: r0, nazwa: (r0 === "elita" ? "Herszt: " : "") + wz.nazwa, zycie: l.zycie, maks: l.zycie, sila: l.atak, doswiadczenie: l.doswiadczenie, r: 0.5 * skala * (["pajak", "smok", "golem", "skorpion"].includes(WYGLADY[id][0]) ? 1.35 : 1), skala, model, strefa, gniazdo, straznik,
     domX: x, domZ: z, stan: "stoi", przerwa: 0.5 + Math.random(), wedruje: Math.random() * 4, idzie: 0, zamach: 0, ogluszony: 0, blysk: 0, trucizna: 0, kruchosc: 0, odporny: 0, atak: -1, ktory: 0, zDystansu: wz.zDystansu, martwy: 0, pchX: 0, pchZ: 0, nastepnaSztuczka: 4, faza: 0, fale: 3, wsciekly: 1 };
-  if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie") * mnoznikTygodnia("zycie") * mnoznikDruzyny(w) * wzmocnienieWspolne()); if (wyprawa.wspolny) w.doswiadczenie *= silaWspolna().nagroda; w.sila *= silaDruzyny() * wzmocnienieWspolne() * mnoznikWrogow("atak") * mnoznikTygodnia("atak"); }
+  if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie") * mnoznikTygodnia("zycie") * mnoznikZakladu("zycie") * mnoznikDruzyny(w) * wzmocnienieWspolne()); if (wyprawa.wspolny) w.doswiadczenie *= silaWspolna().nagroda; w.sila *= silaDruzyny() * wzmocnienieWspolne() * mnoznikWrogow("atak") * mnoznikTygodnia("atak") * mnoznikZakladu("atak"); }
   w.cechy = losujCechy(id, r0 === "boss");
   if (zasadaTygodnia("wybuchy")) w.cechy = [...new Set([...w.cechy, "msciwy"])];
   scena.add(model.grupa);
@@ -484,7 +485,7 @@ function ruszWroga(w, dt) {
     if (w.wedruje < 0) { w.wedruje = 3 + Math.random() * 6; w.dokad = { x: w.domX + (Math.random() - 0.5) * 7, z: w.domZ + (Math.random() - 0.5) * 7 }; }
     if (w.dokad && odleglosc(w, w.dokad) > 0.5) { idzie = 0.45; idzDo(w, w.dokad, 1.8 * dt); }
     // Dużo słabsi wrogowie boją się zacząć walkę.
-    const wzrok = miejsce.rodzaj === "loch" ? ({ boss: 15, elita: 9 }[w.rodzaj] || 7.5) * (1 - premia("cichyKrok")) : w.swiatowy ? BOSS_SWIATA.widzi : w.rodzaj === "boss" ? 40 : postac.poziom > w.poziom + 12 ? 0 : w.poziom <= 2 ? 5 : 9;
+    const wzrok = miejsce.rodzaj === "loch" ? ({ boss: 15, elita: 9 }[w.rodzaj] || 7.5) * (1 - premia("cichyKrok")) * czujnoscWMroku() : w.swiatowy ? BOSS_SWIATA.widzi : w.rodzaj === "boss" ? 40 : postac.poziom > w.poziom + 12 ? 0 : w.poziom <= 2 ? 5 : 9;
     if (obok ? doBohatera < wzrok && widac(w, obok) : !bohater.martwy && doBohatera < wzrok && !wBezpiecznym() && widac(w, bohater)) rozzlosc(w, obok || bohater);
   } else if (w.stan === "wraca") {
     idzie = 1; idzDo(w, { x: w.domX, z: w.domZ }, 8 * dt); w.zycie = Math.min(w.maks, w.zycie + w.maks * (w.swiatowy ? 0.04 : 0.3) * dt);
@@ -586,6 +587,7 @@ function zabij(w) {
   if (w.rodzaj === "boss" && iskra) iskraMowi(losowy(GADANIE_ISKRY.zwyciestwo));
   if (!w.bezLupow) { wyrzucLupy(w); if (zasadaTygodnia("susza")) wyrzucLupy(w); }
   w.poSmierci?.();
+  if (wyprawa) { wstajaKosci(w); lupyZMroku(w); }
   if (w.gniazdo) { w.gniazdo.zywi--; if (w.gniazdo.zywi <= 0) w.gniazdo.czas = w.gniazdo.odnowienie; }
   if (w.rodzaj === "boss") { wstrzasnij(0.7); pierscien(w.x, w.z, 9, "swiatlo", 0.8); if (PRZECIWNICY[w.id].tajny || Object.values(LOCHY).some((l) => l.tajny?.boss === w.id)) postac.licznik.tajni++; }
   sprawdzOsiagniecia();
@@ -757,7 +759,8 @@ function ruszBohatera(dt, sx, sz) {
     const dl = Math.hypot(sx, sz);
     if (b2.przewrot >= 0) {
       b2.przewrot += dt / RUCH.przewrot;
-      b2.x += Math.sin(b2.kat) * RUCH.predkoscPrzewrotu * dt * (1.25 - b2.przewrot * 0.5); b2.z += Math.cos(b2.kat) * RUCH.predkoscPrzewrotu * dt * (1.25 - b2.przewrot * 0.5);
+      const v = RUCH.predkoscPrzewrotu * lekkiPrzewrot() * dt * (1.25 - b2.przewrot * 0.5);
+      b2.x += Math.sin(b2.kat) * v; b2.z += Math.cos(b2.kat) * v;
       if (b2.przewrot >= 1) b2.przewrot = -1;
     } else if (dl > 0.05) {
       const v = RUCH.predkosc * Math.min(1, dl) * (b2.atak >= 0 ? 0.55 : 1) * (b2.spowolniony ? 0.55 : 1) * (b2.wWalce ? 1 : tempoJazdy());
@@ -783,14 +786,14 @@ function krokWalki(dt, sx, sz) {
   czasGry += dt;
   ruszWypite(dt);
   for (const o of [...opoznione]) if ((o.t -= dt) <= 0) { opoznione = opoznione.filter((x) => x !== o); o.zrob(); }
-  ruszBohatera(dt, sx, sz);
+  ruszBohatera(dt, ...poslizg(dt, sx, sz));
   ruszWierzchowca();
   ruszSluge(dt);
   ruszDruzyne(dt);
   ruszPupila(dt);
   ruszBestie(dt);
   ruszStraz(dt);
-  for (const w of [...wrogowie]) ruszWroga(w, dt);
+  for (const w of [...wrogowie]) ruszWroga(w, dt * tempoWroga(w));
   ruszOstrzezenia(dt);
   ruszPola(dt);
   ruszPociski(dt);

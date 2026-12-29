@@ -12,7 +12,8 @@ function ruszNaWyprawe(id, r) {
   const koszmar = Math.min(postac.wybranyKoszmar, maksKoszmar());
   const mapa = Boolean(postac.mapyLochow[id]);
   delete postac.mapyLochow[id];
-  zacznijWyprawe({ loch: id, rozmiar: r, koszmar, mapa });
+  const zaklad = przyjmijZaklad(r);
+  zacznijWyprawe({ loch: id, rozmiar: r, koszmar, mapa, ...(zaklad ? { zaklad } : {}) });
   oglos(`${ROZMIARY[r].ikona} ${LOCHY[id].nazwa}`, koszmar ? `😈 Koszmar ${koszmar}` : LOCHY[id].opis);
 }
 // opis: { loch, rozmiar } oraz koszmar, tytan, otchlan albo wyzwanie (osobne pliki).
@@ -84,8 +85,9 @@ function wejdzDoKomnaty() {
   if (t.boss && !tytan && !otchlan && !wyzwanie && !wyprawa.tajny && !wyprawa.pojedynek && !odmienioneZasady() && !wyprawa.rajd && !wyprawa.weekend && !wyprawa.wspolny) zaplanujScene("boss-" + loch);
   miejsce.silaKomnaty = sila;
   urzadzKomnate(rodzaj, u, poziom, sila); urzadzRajd();
-  if (labirynt) { zaludnijLabirynt(u, poziomNagrody(poziom), sila, poziom); postawZagadke(u, poziom, t); postawZdarzenie(u, poziom, sila); const przygoda = rodzaj === "walka" && !t.elita && przygodaPietra(); if (przygoda) postawPrzygode(u, przygoda, poziom, sila); postawNemezis(u, poziom, sila); przygotujMgle(u); zapowiedzPrzybyszow(); if (!przygoda) oglos(`Piętro ${komnata + 1} z ${ileKomnat()}`, t.elita ? "Znajdź przejście w dół. Pilnuje go strażnik." : "Znajdź przejście w dół i pokonaj jego straż."); }
+  if (labirynt) { zaludnijLabirynt(u, poziomNagrody(poziom), sila, poziom); postawZagadke(u, poziom, t); postawZdarzenie(u, poziom, sila); const przygoda = rodzaj === "walka" && !t.elita && przygodaPietra(); if (przygoda) postawPrzygode(u, przygoda, poziom, sila); postawNemezis(u, poziom, sila); postawPochodnie(u); przygotujMgle(u); zapowiedzPrzybyszow(); if (!przygoda) oglos(`Piętro ${komnata + 1} z ${ileKomnat()}`, t.elita ? "Znajdź przejście w dół. Pilnuje go strażnik." : "Znajdź przejście w dół i pokonaj jego straż."); }
   else if (RODZAJE_KOMNAT[rodzaj].opis) oglos(`${RODZAJE_KOMNAT[rodzaj].ikona} ${RODZAJE_KOMNAT[rodzaj].nazwa}`, RODZAJE_KOMNAT[rodzaj].opis);
+  ustawZywiol(u, rodzaj, poziom, sila);
   wyprawa.stan = "walka"; budujePietro = false;
   poWejsciuNaPietro();
   postawDuchy(); ostatniPostep.od = czasGry;
@@ -110,6 +112,7 @@ function ruszWyprawe(dt) {
   ruszZagadke(dt);
   ruszTydzien(dt); ruszDuchy(dt); ruszWieze(dt); ruszWeekend(dt); if (!wyprawa) return; ruszRajd(dt);
   ruszKomnate(dt); ruszPrzygode(dt); ruszNemezis();
+  ruszZywiol(dt); ruszPochodnie(dt); ruszZaklad(dt);
   for (const s of skrzynie()) if (s.otwarta && s.kat < 1.6) { s.kat += dt * 4; s.model.czesci.wieko.rotation.x = -s.kat; }
   if (wyprawa.stan === "walka" && !goscLochu() && !zyjeStraz()) komnataCzysta();
   const wPortalu = wyprawa.stan === "portal" && !bohater.martwy && [miejsce.portal, miejsce.portal2].find((p) => p && Math.hypot(bohater.x - p.x, bohater.z - p.z) < 1.6);
@@ -163,6 +166,7 @@ function komnataCzysta() {
   odswiezZadania();
 }
 function ukonczLoch() {
+  wygrajZaklad();
   podsumujLoch();
   if (graWspolnie()) dajStroj("kompanow");
   if (!lochSieLiczy()) { dajDoswiadczenie(progPoziomu() * 0.15); dziennik("Ten loch nie jest jeszcze dla ciebie otwarty, więc masz łupy i doświadczenie, ale nie liczy się do opowieści.", "#ffd8a0"); return oglos("Loch ukończony!", "Dobra robota, drużyno."); }

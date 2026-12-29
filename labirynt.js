@@ -120,7 +120,7 @@ function przygotujMgle(u) {
 const kratkaMgly = (x, z) => { const m = miejsce.mgla, i = Math.floor((x + m.rozmiar / 2) / m.krok), j = Math.floor((z + m.rozmiar / 2) / m.krok); return i < 0 || j < 0 || i >= m.n || j >= m.n ? 0 : m.stan[j * m.n + i]; };
 const odkryte = (o) => !miejsce.mgla || kratkaMgly(o.x, o.z) > 0, widoczne = (o) => !miejsce.mgla || kratkaMgly(o.x, o.z) === 2;
 function odkrywaj() {
-  const m = miejsce.mgla, r = LABIRYNT.wzrok * (zasadaTygodnia("ciemnosc") ? 0.5 : 1) * (1 + premia("zwiad")) * wzrokPrzygody(), pol = m.rozmiar / 2, od = (p) => Math.max(0, Math.floor((p - r + pol) / m.krok)), doIlu = (p) => Math.min(m.n - 1, Math.ceil((p + r + pol) / m.krok));
+  const m = miejsce.mgla, r = LABIRYNT.wzrok * (zasadaTygodnia("ciemnosc") ? 0.5 : 1) * (1 + premia("zwiad")) * wzrokPrzygody() * wzrokPochodni(), pol = m.rozmiar / 2, od = (p) => Math.max(0, Math.floor((p - r + pol) / m.krok)), doIlu = (p) => Math.min(m.n - 1, Math.ceil((p + r + pol) / m.krok));
   let nowe = false;
   for (let i = 0; i < m.stan.length; i++) if (m.stan[i] === 2) m.stan[i] = 1;
   // We wspólnym lochu mgłę rozgania cała drużyna.

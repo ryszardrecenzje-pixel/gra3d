@@ -59,7 +59,7 @@ function rzeczObok() {
   if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };
   if (skrzyniaBlisko()) return { opis: "🔒 Skrzynia: najpierw pokonaj wrogów", zrob: () => napisNad(bohater, "Najpierw pokonaj wrogów", "#ffd8a0", 15) };
   if (ukryta && !ukryta.otwarta && odleglosc(ukryta.sciana, bohater) < 3.2) return { opis: "Rozbij popękaną ścianę", zrob: () => zrobNaPietrze("sciana") };
-  return null;
+  return pochodniaObok();
 }
 
 // ---------- Rozmowy ----------
@@ -116,7 +116,7 @@ function rozmowaBrama(id) {
     lista.append(b2);
   });
   const druzynowo = !wspolna ? null : el("p", wspolna.gospodarz ? (wspolna.osoby.size ? "🤝 Znajomi dostaną zaproszenie i przejdą ten loch razem z tobą." : "🤝 Nikt jeszcze nie dołączył, więc wejdziesz bez drużyny.") : "🤝 Do wspólnego lochu prowadzi gospodarz. Tędy wejdziesz bez drużyny.", "nagroda");
-  pokazRozmowe(l.nazwa, [l.wstep, druzynowo, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), wyborKoszmaru(id), lista, el("p", mamMape ? "🗺️ Masz mapę tego lochu. Zużyje się w najbliższej wyprawie." : "🗺️ Mapa pokazuje sale, przejście, skrzynie i wydarzenia na wszystkich piętrach jednej wyprawy. Ukrytych komnat na niej nie ma, bo nikt o nich nie wie.", "ciche")], mamMape ? [] : [[`Kup mapę lochu · ${liczba(cenaMapy)} zł`, () => { if (postac.zloto < cenaMapy) return dziennik("Za mało złota.", "#ff9a8a"); postac.zloto -= cenaMapy; postac.mapyLochow[id] = 1; zagrajDzwiek("moneta"); zapiszGre(); rozmowaBrama(id); }, postac.zloto < cenaMapy]]);
+  pokazRozmowe(l.nazwa, [l.wstep, druzynowo, el("p", `Sugerowany poziom: ${poziomLochu(id)}. Boss: ${PRZECIWNICY[bossLochu(id)].nazwa}.`, poziomLochu(id) > postac.poziom + 2 ? "ostrzezenie" : ""), opisZywiolu(id) && rozneLochy() ? el("p", opisZywiolu(id), "ciche") : null, wyborKoszmaru(id), wybranyZaklad.length ? el("p", `🤝 Zakład: ${wybranyZaklad.map((x) => ZAKLADY[x].nazwa).join(", ")}. Stawka: ${ROZMIARY.map((r, i) => `${r.ikona} ${liczba(stawkaZakladu(i))} zł`).join(", ")}.`, "nagroda") : null, lista, el("p", mamMape ? "🗺️ Masz mapę tego lochu. Zużyje się w najbliższej wyprawie." : "🗺️ Mapa pokazuje sale, przejście, skrzynie i wydarzenia na wszystkich piętrach jednej wyprawy. Ukrytych komnat na niej nie ma, bo nikt o nich nie wie.", "ciche")], [["🤝 Zakład z odźwiernym", () => rozmowaZakladu(id)], ...(mamMape ? [] : [[`Kup mapę lochu · ${liczba(cenaMapy)} zł`, () => { if (postac.zloto < cenaMapy) return dziennik("Za mało złota.", "#ff9a8a"); postac.zloto -= cenaMapy; postac.mapyLochow[id] = 1; zagrajDzwiek("moneta"); zapiszGre(); rozmowaBrama(id); }, postac.zloto < cenaMapy]])]);
 }
 
 function rozmowaKupiec() {
