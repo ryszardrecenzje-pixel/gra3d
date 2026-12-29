@@ -390,7 +390,7 @@ function ostrzez(w, o) {
 const wPolu = (o, c1) => {
   if (o.ksztalt !== "linia") {
     const d = Math.hypot(c1.x - o.x, c1.z - o.z);
-    if (o.ksztalt === "wszedzie") return !o.schrony.some((s) => Math.hypot(c1.x - s.x, c1.z - s.z) < s.r) && !o.zaslony?.some((k) => wCieniu(o, k, c1));
+    if (o.ksztalt === "wszedzie") return (miejsce.odcinki || Math.hypot(c1.x - o.x, c1.z - o.z) < o.r) && !o.schrony.some((s) => Math.hypot(c1.x - s.x, c1.z - s.z) < s.r) && !o.zaslony?.some((k) => wCieniu(o, k, c1));
     if (d >= o.r + c1.r * 0.5) return false;
     if (o.ksztalt === "pierscien") return d > o.r1 - c1.r * 0.5;
     return o.ksztalt !== "stozek" || d < 0.8 || Math.abs(roznicaKatow(katDo(o, c1), o.kat)) < o.luk + 0.25 / d;

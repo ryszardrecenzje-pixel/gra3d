@@ -38,9 +38,10 @@ const kolo = (w, x, z, r, czas, sila, styl, potem) => ostrzez(w, { ksztalt: "kol
 const kroki = (w, co, lista) => lista.forEach((zrob, i) => poCzasie(i * co, () => { if (zyje(w) && !(w.ogluszony > 0)) zrob(i); }));
 const obokCelu = (w, d) => { const a = Math.random() * 6.3, r = Math.sqrt(Math.random()) * d; return [w.cel.x + Math.cos(a) * r, w.cel.z + Math.sin(a) * r]; };
 const ileWKomnacie = () => (miejsce.odcinki ? miejsce.granica : 16);
+// Na dworze środek mapy to miasto, więc punkty leżą wokół bohatera.
 function losowePunkty(ile, odstep = 5) {
-  const p = [];
-  for (let i = 0; i < 200 && p.length < ile; i++) { const a = Math.random() * 6.3, d = Math.sqrt(Math.random()) * (ileWKomnacie() - 3), x = Math.cos(a) * d, z = Math.sin(a) * d; if (wolneMiejsce(x, z, 1.5) && p.every(([q, y]) => Math.hypot(q - x, y - z) > odstep)) p.push([x, z]); }
+  const p = [], sx = miejsce.odcinki ? 0 : bohater.x, sz = miejsce.odcinki ? 0 : bohater.z;
+  for (let i = 0; i < 200 && p.length < ile; i++) { const a = Math.random() * 6.3, d = Math.sqrt(Math.random()) * (ileWKomnacie() - 3), x = sx + Math.cos(a) * d, z = sz + Math.sin(a) * d; if (wolneMiejsce(x, z, 1.5) && p.every(([q, y]) => Math.hypot(q - x, y - z) > odstep)) p.push([x, z]); }
   return p;
 }
 // Cios w całą komnatę. Ratunek: cień kolumny (kolumny: true) albo jasne kręgi.

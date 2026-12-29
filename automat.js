@@ -25,7 +25,7 @@ function kierunekUcieczki() {
   // Cios w całą komnatę: biegnie do najbliższego bezpiecznego miejsca.
   const wielki = grozne.find((o) => o.ksztalt === "wszedzie");
   if (wielki) {
-    const miejsca = [...wielki.schrony, ...(wielki.zaslony || []).map((k) => { const a = katDo(wielki, k); return { x: k.x + Math.sin(a) * 2, z: k.z + Math.cos(a) * 2 }; })].filter((p) => wnetrze(p.x, p.z)[0] > 0.5).sort((x, y) => odleglosc(b2, x) - odleglosc(b2, y));
+    const miejsca = [...wielki.schrony, ...(wielki.zaslony || []).map((k) => { const a = katDo(wielki, k); return { x: k.x + Math.sin(a) * 2, z: k.z + Math.cos(a) * 2 }; })].filter((p) => (miejsce.odcinki ? wnetrze(p.x, p.z)[0] > 0.5 : wolneMiejsce(p.x, p.z, 0.5))).sort((x, y) => odleglosc(b2, x) - odleglosc(b2, y));
     if (miejsca[0]) { const [sx, sz] = kuCelowi(miejsca[0]), d = odleglosc(b2, miejsca[0]); return { kat: Math.atan2(sx, sz), pilne: d > 4 && d / RUCH.predkosc > wielki.czas - wielki.t }; }
   }
   // Sprawdza 16 kierunków i wybiera najkrótszą drogę poza wszystkie pola.
