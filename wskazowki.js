@@ -6,7 +6,7 @@
 const GRUPY_OKIEN = {
   postac: ["Postać", ["postac", "umiejetnosci", "rozwoj", "zestawy"]],
   rzeczy: ["Rzeczy", ["ekwipunek", "skrzynia", "wyglad", "pupil"]],
-  swiat: ["Świat", ["mapa", "bestiariusz", "niebo"]],
+  swiat: ["Świat", ["mapa", "cele", "bestiariusz", "niebo"]],
   nagrody: ["Nagrody", ["sezon", "osiagniecia"]],
   gracze: ["Gracze", ["ranking"]],
   ustawienia: ["Ustawienia", ["ustawienia"]],
@@ -89,6 +89,7 @@ const PIERWSZE_OKNO = {
   rozwoj: "Specjalizacja wzmacnia wybraną drogę umiejętności, a talenty zależą od statystyk.",
   zestawy: "Zapamiętaj sprzęt i umiejętności jako zestaw, a potem zmieniaj cały styl gry jednym przyciskiem.",
   mapa: "Kolorowe koła to strefy lochów z poziomem wrogów. Gwiazdka prowadzi do zadania, a do odwiedzonych stref trafisz szybką podróżą.",
+  cele: "Lista tego, co opłaca się dokończyć. Najwyżej jest to, co najbliżej nagrody.",
   bestiariusz: "Za pokonanych wrogów dostajesz gwiazdki, a z nimi stałą premię do obrażeń.",
   sezon: "Codzienny prezent i zadania sezonu. Opuszczony dzień niczego nie zeruje.",
   niebo: "Każde znalezione wspomnienie zapala tu gwiazdę.",

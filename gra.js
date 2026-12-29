@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 76;
+const WERSJA = 77;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -11,7 +11,7 @@ function ustawJakosc() {
   rysownik.setPixelRatio(ostrosc);
   rysownik.shadowMap.enabled = !ustawienia.prosto;
   slonce.castShadow = !ustawienia.prosto;
-  WSPOLNE.zasiegTrawy.value = ustawienia.oszczednie ? 11 : ustawienia.prosto ? 20 : 34;
+  WSPOLNE.zasiegTrawy.value = zasiegTrawyTeraz();
   const materialy = new Set([MATERIAL, MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_DUCHA, MATERIAL_SWIATLA, MATERIAL_TERENU, MATERIAL_TRAWY, MATERIAL_WODY, MATERIAL_KRYSZTALU, ...Object.values(MATERIALY_LISCI), ...MATERIALY_SKLEJONE.values()]);
   scena.traverse((o) => { if (o.material) for (const m of [o.material].flat()) materialy.add(m); });
   for (const m of materialy) m.needsUpdate = true;
@@ -19,7 +19,7 @@ function ustawJakosc() {
 const najostrzej = () => (ustawienia.oszczednie ? 0.85 : ustawienia.prosto ? 1 : Math.min(1.5, devicePixelRatio || 1)), najmniejOstro = () => (ustawienia.oszczednie ? 0.5 : 0.6);
 let zaWolno = 0; // ile razy z rzędu gra zwalniała mimo najmniejszej ostrości; wtedy rada proponuje oszczędną grafikę
 // Gdy komputer nie nadąża, obraz robi się odrobinę mniej ostry, za to gra zostaje płynna.
-let ostrosc = 1, plynnosc = { czas: 0, klatki: 0 }, parzysta = false;
+let ostrosc = 1, plynnosc = { czas: 0, klatki: 0 }, klatkaCieni = 0;
 function pilnujPlynnosci(dt) {
   licznikKlatek(dt);
   if (dt > 0.25 || document.hidden) return void (plynnosc = { czas: 0, klatki: 0 });
@@ -27,6 +27,7 @@ function pilnujPlynnosci(dt) {
   if (++plynnosc.klatki < 60) return;
   const srednio = plynnosc.czas / plynnosc.klatki;
   plynnosc = { czas: 0, klatki: 0 };
+  if (pilnujOdciazenia(srednio)) return;
   const cel1 = najostrzej(), dol = najmniejOstro();
   zaWolno = srednio > 0.031 && ostrosc <= dol + 0.01 ? zaWolno + 1 : 0;
   odOstatniej += srednio * 60;
@@ -241,7 +242,7 @@ function krokGry(dt) {
   ruszNpc(dt);
   if (!bohater || okno) return;
   ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt); ruszOdkrycia(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujRywala(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujSezonu(); pilnujZnajomych(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujZnacznika(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujRywala(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujSezonu(); pilnujZnajomych(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);
@@ -262,8 +263,8 @@ function narysujKlatke(dt) {
   ustawKamere(dt);
   if (miejsce.sciany) schowajSciany();
   // Cienie liczymy co drugą klatkę: różnicy nie widać, a to połowa ich kosztu.
-  parzysta = !parzysta;
-  if (parzysta) rysownik.shadowMap.needsUpdate = true;
+  klatkaCieni = (klatkaCieni + 1) % ODCIAZENIE.cienie[odciazenie];
+  if (!klatkaCieni) rysownik.shadowMap.needsUpdate = true;
   // Oszczędna grafika: to, co i tak ginie we mgle, w ogóle się nie rysuje.
   const daleko = ustawienia.oszczednie && miejsce.rodzaj === "kraina" ? Math.ceil(scena.fog.far / 5) * 5 + 5 : 420;
   if (kamera.far !== daleko) { kamera.far = daleko; kamera.updateProjectionMatrix(); }
@@ -346,7 +347,7 @@ function uruchom() {
   kamera = new THREE.PerspectiveCamera(42, 1, 0.5, 420);
   przygotujScene();
   przygotujEfekty();
-  ustawJakosc();
+  ustawJakosc(); ustawCzystyEkran();
   dopasujEkran();
   przygotujSterowanie();
   // W tle ekranu wyboru stoi postać na placu miasta.

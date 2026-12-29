@@ -249,7 +249,7 @@ function wypijEnergie() {
 // ---------- Obrażenia ----------
 
 // Liczba obrażeń nad głową. Osobno można ukryć rany wrogów i własne (Ustawienia).
-const napisRany = (o, ...reszta) => (ustawienia[o === bohater ? "bezRan" : "bezObrazen"] ? null : napisNad(o, ...reszta));
+const napisRany = (o, ...reszta) => (bezNapisu(o === bohater ? "bezRan" : "bezObrazen") ? null : napisNad(o, ...reszta));
 // cios: umiejętność albo null przy zwykłym ataku. Obrażenia od szkieletu, kolców i trucizny idą przez zran.
 function zadaj(w, ile, cios) {
   if (w.martwy || w.ukryty > 0) return;
@@ -361,7 +361,7 @@ function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo
   if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie") * mnoznikTygodnia("zycie") * mnoznikZakladu("zycie") * mnoznikDruzyny(w) * wzmocnienieWspolne()); if (wyprawa.wspolny) w.doswiadczenie *= silaWspolna().nagroda; w.sila *= silaDruzyny() * wzmocnienieWspolne() * mnoznikWrogow("atak") * mnoznikTygodnia("atak") * mnoznikZakladu("atak"); }
   w.cechy = losujCechy(id, r0 === "boss");
   if (zasadaTygodnia("wybuchy")) w.cechy = [...new Set([...w.cechy, "msciwy"])];
-  scena.add(model.grupa);
+  scena.add(model.grupa); if (odciazenie) cienWroga(w);
   if (r0 === "boss") w.sztuczki = ["kolo", "krag", "szarza", "deszcz", "fala", "skok", "zamach"].filter((_, i) => (id.length * 7 + id.charCodeAt(1) + i * 3) % 7 < 3);
   w.rola = r0 === "boss" || r0 === "odlamek" || poziom < 5 ? null : ROLA_WROGA[id];
   wrogowie.push(w);
@@ -597,7 +597,7 @@ function zabij(w) {
 function dajDoswiadczenie(ile) {
   ile *= mnoznikNauki();
   if (ile < 1) return;
-  if (!ustawienia.bezDoswiadczenia) napisNad(bohater, `+${liczba(ile)} dośw.`, "#c8a8ff", 13);
+  if (!bezNapisu("bezDoswiadczenia")) napisNad(bohater, `+${liczba(ile)} dośw.`, "#c8a8ff", 13);
   if (!dodajDoswiadczenie(ile)) return;
   bohater.zycie = maksZycie(); bohater.energia = maksEnergia();
   slup(bohater.x, bohater.z, "swiatlo", 1.4); unoszace(bohater.x, bohater.y, bohater.z, "swiatlo", 40, 1.4); pierscien(bohater.x, bohater.z, 5, "swiatlo", 0.8);
@@ -655,7 +655,7 @@ function ruszLupy(dt) {
       if (slaby && rozbierzLup(l.sprzet)) { zagrajDzwiek("moneta"); usunLup(l); continue; }
       if (plecakPelny()) { if (!l.pelny) { l.pelny = true; napisNad(bohater, "Plecak pełny", "#ff9a8a", 15); } continue; }
       postac.plecak.push(l.sprzet); dziennik(`Znajdujesz: ${tytulPrzedmiotu(l.sprzet)}`, l.kolor); if (["legendarny", "mityczny"].includes(l.sprzet.jakosc)) zaproponujPochwale({ tytul: wzor(l.sprzet).nazwa, opis: `${JAKOSCI[l.sprzet.jakosc].nazwa} łup` });
-    } else if (l.zloto) { postac.zloto += l.zloto; if (!ustawienia.bezZlota) napisNad(bohater, `+${liczba(l.zloto)} złota`, "#ffd86a", 13); }
+    } else if (l.zloto) { postac.zloto += l.zloto; if (!bezNapisu("bezZlota")) napisNad(bohater, `+${liczba(l.zloto)} złota`, "#ffd86a", 13); }
     else if (l.mikstura) { postac.mikstury++; dziennik("Mikstura życia +1", "#ff9aa8"); }
     else { dodajMaterial(l.material, l.ile); dziennik(`${MATERIALY[l.material].ikona} ${MATERIALY[l.material].nazwa} +${l.ile}`); }
     zagrajDzwiek("moneta");

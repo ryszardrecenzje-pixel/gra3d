@@ -101,13 +101,13 @@ function rysujWarstwe(dt) {
 
 // Strzałka przy bohaterze pokazuje najbliższy cel i odległość do niego.
 function rysujStrzalke(p) {
-  const cele = drogowskazy(), b2 = bohater;
+  const mojZnak = znacznik(), cele = mojZnak ? [mojZnak] : drogowskazy(), b2 = bohater; // własny znacznik ma pierwszeństwo przed zadaniami
   if (!cele.length || b2.wWalce || lowienie) return;
   const c1 = cele.reduce((a, x) => (odleglosc(x, b2) < odleglosc(a, b2) ? x : a)), d = odleglosc(c1, b2);
   if (d < 14) return;
   const kat = katDo(b2, c1), e = naEkran(b2.x + Math.sin(kat) * 2.6, b2.y + 0.15, b2.z + Math.cos(kat) * 2.6), o = naEkran(b2.x + Math.sin(kat) * 2, b2.y + 0.15, b2.z + Math.cos(kat) * 2);
   if (!e || !o) return;
-  p.save(); p.translate(e[0], e[1]); p.rotate(Math.atan2(e[1] - o[1], e[0] - o[0])); p.globalAlpha = 0.85; p.fillStyle = "#ffd24a"; p.strokeStyle = "#17131f"; p.lineWidth = 2;
+  p.save(); p.translate(e[0], e[1]); p.rotate(Math.atan2(e[1] - o[1], e[0] - o[0])); p.globalAlpha = 0.85; p.fillStyle = mojZnak ? "#7ae8ff" : "#ffd24a"; p.strokeStyle = "#17131f"; p.lineWidth = 2;
   p.beginPath(); p.moveTo(13, 0); p.lineTo(-7, -9); p.lineTo(-3, 0); p.lineTo(-7, 9); p.closePath(); p.fill(); p.stroke(); p.restore();
   podpis(p, `${Math.round(d)} m`, e[0], e[1] + 25, "#ffe9a0", 12, 600);
 }
@@ -229,19 +229,19 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   for (const s of miejsce.strefy) kolo(s.x, s.z, SWIAT.strefa * skala, LOCHY[s.id].podloga);
   if (!wyprawa && !miejsce.pokoje) kolo(0, 0, SWIAT.miasto * skala * 0.75, "#b0a89c");
   p.textAlign = "center"; p.lineJoin = "round";
-  if (miejsce.rodzaj === "kraina") rysujWodyNaMapie(p, X, Z, skala, opisy);
-  for (const b2 of miejsce.bramy) kolo(b2.x, b2.z, opisy ? 5 : 3.5, "#ffe08a");
+  if (miejsce.rodzaj === "kraina" && naMapie("wody")) rysujWodyNaMapie(p, X, Z, skala, opisy);
+  if (naMapie("lochy") || wyprawa) for (const b2 of miejsce.bramy) kolo(b2.x, b2.z, opisy ? 5 : 3.5, "#ffe08a");
   for (const w of miejsce.wydarzenia || []) if (znane(w)) kolo(w.x, w.z, opisy ? 4 : 3, "#8fe0ff");
-  for (const n of miejsce.npc) if (n.id) kolo(n.x, n.z, opisy ? 3 : 2.5, "#7dff9a");
+  if (naMapie("ludzie") || wyprawa) for (const n of miejsce.npc) if (n.id) kolo(n.x, n.z, opisy ? 3 : 2.5, "#7dff9a");
   for (const w of wrogowie) if (!w.martwy && !w.schowany && !opisy) kolo(w.x, w.z, ["boss", "elita", "odlamek"].includes(w.rodzaj) ? 3.5 : 2, w.rodzaj === "odlamek" ? "#c08aff" : "#ff5a4a");
-  if (opisy) for (const s of miejsce.strefy) { podpis(p, LOCHY[s.id].nazwa, X(s.x), Z(s.z) - 6, "#ffffff", 13); podpis(p, `poziom ${s.poziom}`, X(s.x), Z(s.z) + 10, s.poziom > postac.poziom + 3 ? "#ff9a8a" : "#a8ffb8", 12, 400); if (postac.ukonczone[s.id]) podpis(p, "✔", X(s.x), Z(s.z) + 27, "#ffe08a", 14); }
-  if (opisy && !wyprawa && !miejsce.pokoje) podpis(p, MIASTA[miejsce.kraina], X(0), Z(0) + 4, "#ffffff", 13);
-  { const o = wioska(); if (o) { if (!opisy) kolo(o.x, o.z, o.r * skala * 0.75, "#b0a89c"); podpis(p, "🏘️", X(o.x), Z(o.z) + 6, "#ffffff", opisy ? 20 : 14); if (opisy) podpis(p, WIOSKI[miejsce.kraina], X(o.x), Z(o.z) + 21, "#ffffff", 13); } if (miejsce.wolanie) podpis(p, "🆘", X(miejsce.wolanie.x), Z(miejsce.wolanie.z) - 8, "#ffffff", opisy ? 18 : 14); }
+  if (opisy && naMapie("lochy")) for (const s of miejsce.strefy) etykieta(X(s.x), Z(s.z), [[LOCHY[s.id].nazwa, "#ffffff", 13], [`poziom ${s.poziom}${postac.ukonczone[s.id] ? " ✔" : ""}`, s.poziom > postac.poziom + 3 ? "#ff9a8a" : "#a8ffb8", 12]], 8);
+  if (opisy && !wyprawa && !miejsce.pokoje) etykieta(X(0), Z(0) + 20, [[MIASTA[miejsce.kraina], "#ffffff", 13]], 9);
+  { const o = wioska(); if (o) { if (!opisy) kolo(o.x, o.z, o.r * skala * 0.75, "#b0a89c"); podpis(p, "🏘️", X(o.x), Z(o.z) + 6, "#ffffff", opisy ? 20 : 14); if (opisy) etykieta(X(o.x), Z(o.z) + 20, [[WIOSKI[miejsce.kraina], "#ffffff", 13]], 7); } if (miejsce.wolanie) podpis(p, "🆘", X(miejsce.wolanie.x), Z(miejsce.wolanie.z) - 8, "#ffffff", opisy ? 18 : 14); }
   for (const o of osobyObok()) { kolo(o.x, o.z, opisy ? 6 : 4.5, "#17131f"); kolo(o.x, o.z, opisy ? 5 : 3.5, WSPOLNA.kolory[o.nr]); if (opisy) podpis(p, o.imie, X(o.x), Z(o.z) - 8, WSPOLNA.kolory[o.nr], 13); }
   for (const x of [miejsce.portal, miejsce.portal2]) if (x) kolo(x.x, x.z, 4, "#ffffff");
   if (miejsce.rajd) for (const x of [...miejsce.rajd.plyty.filter((p) => p.czynna), ...miejsce.rajd.kola]) kolo(x.x, x.z, 6, "#ffd24a");
   // Drogowskazy: gdy cel jest poza minimapą, gwiazdka stoi na jej brzegu.
-  if (!wyprawa && !miejsce.pokoje) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
+  if (!wyprawa && !miejsce.pokoje && naMapie("zadania")) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
   if (miejsce.przygoda) rysujPrzygodeNaMapie(p, X, Z, opisy);
   for (const k of miejsce.pochodnia?.koksowniki || []) if (k.pali && odkryte(k)) podpis(p, "🔥", X(k.x), Z(k.z) + 5, "#ffffff", opisy ? 17 : 12);
@@ -250,13 +250,15 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   if (!wyprawa && !miejsce.pokoje) {
     const o1 = dzialka(), b1 = znakBossaSwiata();
     if (o1 && !odlozonaPostac) podpis(p, mamDom() ? "🏡" : "🪧", X(o1.x), Z(o1.z) + 5, "#ffffff", opisy ? 17 : 13);
-    if (b1) { podpis(p, "👹", X(b1.x), Z(b1.z) + 6, "#ffffff", opisy ? 22 : 16); if (opisy) podpis(p, b1.opis, X(b1.x), Z(b1.z) + 21, "#ffb0a0", 12); }
-    for (const o of miejsce.sekrety || []) if (o.znaleziony) podpis(p, { skrzynia: "🎁", krag: "🗿", jaskinia: "🕳️" }[o.rodzaj], X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 15 : 12);
+    if (b1) { podpis(p, "👹", X(b1.x), Z(b1.z) + 6, "#ffffff", opisy ? 22 : 16); if (opisy) etykieta(X(b1.x), Z(b1.z) + 19, [[b1.opis, "#ffb0a0", 12]], 6); }
+    if (naMapie("miejsca")) for (const o of miejsce.sekrety || []) if (o.znaleziony) podpis(p, { skrzynia: "🎁", krag: "🗿", jaskinia: "🕳️" }[o.rodzaj], X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 15 : 12);
     if (!opisy) for (const z of miejsce.zbiory || []) if (widacZbior(z) && odleglosc(z, bohater) < 60) kolo(z.x, z.z, 2, { ziele: "#a8ff7a", ruda: "#e0a070", krysztal: "#8ad8ff", kwiatNocy: "#c8a0ff" }[z.rodzaj]);
     const m = postac.mapaSkarbu;
     if (m?.kraina === miejsce.kraina && !odlozonaPostac) { p.strokeStyle = "#ff5a4a"; p.lineWidth = 2; p.setLineDash([5, 4]); p.beginPath(); p.arc(X(m.bx), Z(m.bz), 18 * skala, 0, 7); if (!m.widziany) p.stroke(); p.setLineDash([]); const [sx, sz] = m.widziany ? [m.x, m.z] : [m.bx, m.bz]; podpis(p, m.widziany ? "✖" : "?", X(sx), Z(sz) + 6, "#ff5a4a", opisy ? 20 : 15, 800); }
   }
   for (const s of skrzynie()) if (!s.otwarta && znane(s)) kolo(s.x, s.z, 3.5, "#ffd24a");
+  if (opisy) rysujEtykiety(p, rozmiar);
+  rysujZnacznik(p, rozmiar, skala, srodek, opisy);
   // Strzałka pokazuje, w którą stronę patrzy kamera, więc obraca się razem z nią. Tak chciał użytkownik.
   p.save(); p.translate(X(bohater.x), Z(bohater.z)); p.rotate(-widok.kat); p.fillStyle = "#ffffff"; p.strokeStyle = "#17131f"; p.lineWidth = 1.5; p.beginPath(); p.moveTo(0, -8); p.lineTo(5, 6); p.lineTo(0, 3); p.lineTo(-5, 6); p.closePath(); p.fill(); p.stroke(); p.restore();
 }
@@ -280,6 +282,7 @@ function odswiezZadania() {
 
 function dziennik(tekst, kolor = "#e8e4f0") {
   const w = el("p", tekst), d = element("dziennik");
+  if (["#ff9a8a", "#ff6a5a", "#ff8a8a"].includes(kolor)) w.className = "wazne";
   w.style.color = kolor || "#e8e4f0";
   d.append(w);
   while (d.children.length > 6) d.firstChild.remove();
@@ -328,7 +331,7 @@ function podpowiedz(e, tresc, dwa = false) {
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
   postac: ["Postać", "C", () => [...rysujPostac(), ...rysujOdmienca(), ...rysujWampira(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci], zestawy: ["Zestawy", "Z", rysujStyle],
-  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", () => [...rysujBestie(), ...rysujPupila()]], skrzynia: ["Skrzynia", "", rysujSkrzynie], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Gracze", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
+  mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", () => [...rysujBestie(), ...rysujPupila()]], skrzynia: ["Skrzynia", "", rysujSkrzynie], cele: ["Cele", "", rysujCele], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Gracze", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
   if (okno === nazwa) return zamknijOkno();
@@ -487,7 +490,8 @@ function rysujEkwipunek() {
 
 // Duża mapa: kółko myszy, dwa palce albo przyciski przybliżają, a przeciąganie przesuwa.
 function mapaDoPrzyblizania(r) {
-  const m = el("canvas", "", "duza-mapa"), calosc = r / (miejsce.granica * 2.1), palce = new Map();
+  const m = el("canvas", "", "duza-mapa"), calosc = r / (miejsce.granica * 2.1), palce = new Map(), klikalna = miejsce.rodzaj === "kraina" && !odlozonaPostac;
+  let klik = null; // krótkie stuknięcie bez przesuwania stawia znacznik
   let razy = 1, x = 0, z = 0;
   m.style.width = m.style.height = r + "px";
   const rysuj = () => { const g = miejsce.granica * 1.05 * (1 - 1 / razy); x = ogranicz(x, -g, g); z = ogranicz(z, -g, g); rysujMape(m, r, calosc * razy, { x, z }, true); };
@@ -495,19 +499,24 @@ function mapaDoPrzyblizania(r) {
   const przybliz = (ile, px = r / 2, pz = r / 2) => { const stare = calosc * razy; razy = ogranicz(razy * ile, 1, 8); const nowe = calosc * razy; x += (px - r / 2) * (1 / stare - 1 / nowe); z += (pz - r / 2) * (1 / stare - 1 / nowe); rysuj(); };
   const gdzie = (q) => { const o = m.getBoundingClientRect(), s = r / (o.width || r); return [(q.clientX - o.left) * s, (q.clientY - o.top) * s]; };
   m.addEventListener("wheel", (q) => { q.preventDefault(); przybliz(q.deltaY < 0 ? 1.25 : 0.8, ...gdzie(q)); }, { passive: false });
-  m.addEventListener("pointerdown", (q) => { m.setPointerCapture(q.pointerId); palce.set(q.pointerId, gdzie(q)); });
+  m.addEventListener("pointerdown", (q) => { m.setPointerCapture(q.pointerId); palce.set(q.pointerId, gdzie(q)); klik = palce.size === 1 && !q.button ? gdzie(q) : null; });
   m.addEventListener("pointermove", (q) => {
     const stary = palce.get(q.pointerId), nowy = gdzie(q);
     if (!stary) return;
+    if (klik && Math.hypot(nowy[0] - klik[0], nowy[1] - klik[1]) > 7) klik = null;
     const inny = [...palce].find(([id]) => id !== q.pointerId)?.[1];
     if (inny) { const od = Math.hypot(stary[0] - inny[0], stary[1] - inny[1]), teraz = Math.hypot(nowy[0] - inny[0], nowy[1] - inny[1]); przybliz(teraz / Math.max(1, od), (nowy[0] + inny[0]) / 2, (nowy[1] + inny[1]) / 2); }
     else if (razy === 1) { element("okno-tresc").scrollTop -= nowy[1] - stary[1]; palce.set(q.pointerId, gdzie(q)); return; } // cała mapa: palec przewija okno
     else { x -= (nowy[0] - stary[0]) / (calosc * razy); z -= (nowy[1] - stary[1]) / (calosc * razy); rysuj(); }
     palce.set(q.pointerId, nowy);
   });
-  for (const n of ["pointerup", "pointercancel"]) m.addEventListener(n, (q) => palce.delete(q.pointerId));
+  for (const n of ["pointerup", "pointercancel"]) m.addEventListener(n, (q) => {
+    palce.delete(q.pointerId);
+    if (n === "pointerup" && klik && klikalna) { const s = calosc * razy; kliknijMape(x + (klik[0] - r / 2) / s, z + (klik[1] - r / 2) / s, 15 / s); rysuj(); }
+    klik = null;
+  });
   rysuj();
-  return [m, el("div", "", "wybor", [guzik("➕ Przybliż", () => przybliz(1.5)), guzik("➖ Oddal", () => przybliz(1 / 1.5)), guzik("📍 Pokaż mnie", () => { razy = Math.max(razy, 3); x = bohater.x; z = bohater.z; rysuj(); }), guzik("Cała mapa", () => { razy = 1; rysuj(); })])];
+  return [m, el("div", "", "wybor", [guzik("➕ Przybliż", () => przybliz(1.5)), guzik("➖ Oddal", () => przybliz(1 / 1.5)), guzik("📍 Pokaż mnie", () => { razy = Math.max(razy, 3); x = bohater.x; z = bohater.z; rysuj(); }), guzik("Cała mapa", () => { razy = 1; rysuj(); })]), ...(klikalna ? [filtryMapy(rysuj), el("p", "Stuknij mapę, żeby postawić znacznik 📌. Strzałka obok bohatera poprowadzi do niego, a drugie stuknięcie go zdejmie. Po przybliżeniu widać więcej nazw.", "ciche")] : [])];
 }
 function rysujOknoMapy() {
   const mapa = mapaDoPrzyblizania(Math.min(680, innerWidth - 60, Math.max(240, innerHeight - 200)));
@@ -537,7 +546,7 @@ function rysujUstawienia() {
   const glos = el("input"); glos.type = "range"; glos.min = 0; glos.max = 100; glos.value = glosnosc() * 100; glos.oninput = () => { ustawienia.glosnosc = glos.value / 100; ustawienia.cisza = false; zapiszKonto(); }; glos.onchange = () => zagrajDzwiek("moneta");
   const przelacz = (tekst, pole, po) => { const c1 = el("input"); c1.type = "checkbox"; c1.checked = Boolean(ustawienia[pole]); c1.onchange = () => { ustawienia[pole] = c1.checked; zapiszKonto(); po?.(); }; return el("label", "", "przelacznik", [c1, el("span", tekst)]); };
   return [el("h3", "Klawisze"), panelKlawiszy(), el("h3", "Jak wygrywać"), el("ul", "", "", ["Czerwone pole na ziemi to zapowiedź ciosu. Zejdź z niego albo zrób przewrót.", "Przewrót albo tarcza tuż przed ciosem to idealny unik lub blok: czas na chwilę zwalnia, wraca energia, a następny atak jest mocniejszy o 60%.", "Niektóre umiejętności użyte jedna po drugiej łączą się. Listę połączeń znajdziesz pod umiejętnościami.", "Odłamki Głosu to fioletowe kryształy. Co ćwierć życia budzą obrońców, ale dają dobre łupy.", "W mieście nikt cię nie zaatakuje, a życie wraca bardzo szybko.", "Gra stoi, gdy otwarte jest jakieś okno. We wspólnym lochu toczy się dalej."].map((t) => el("li", t))),
-    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Bez zwalniania czasu po idealnym uniku", "bezZwolnien"), przelacz("Bez liczb obrażeń zadawanych wrogom", "bezObrazen"), przelacz("Bez liczb obrażeń, które dostajesz", "bezRan"), przelacz("Bez napisów o podniesionym złocie", "bezZlota"), przelacz("Bez napisów o zdobytym doświadczeniu", "bezDoswiadczenia"), przelacz("Bez podpowiedzi „co teraz” i opisów dla nowych graczy", "bezRad"), wyborGrafiki(), przelacz("Licznik klatek (pokazuje płynność gry)", "licznik"),
+    el("h3", "Ustawienia"), el("label", "", "przelacznik", [el("span", "Dźwięki"), glos]), el("label", "", "przelacznik", [el("span", "Muzyka"), suwak("muzyka", glosnoscMuzyki())]), wyborWielkosci(), przelacz("Bez wstrząsów ekranu", "spokojnie"), przelacz("Bez zwalniania czasu po idealnym uniku", "bezZwolnien"), przelacz("Czysty ekran: bez liczb, podpowiedzi i mniej ważnych komunikatów", "czysto", ustawCzystyEkran), przelacz("Bez liczb obrażeń zadawanych wrogom", "bezObrazen"), przelacz("Bez liczb obrażeń, które dostajesz", "bezRan"), przelacz("Bez napisów o podniesionym złocie", "bezZlota"), przelacz("Bez napisów o zdobytym doświadczeniu", "bezDoswiadczenia"), przelacz("Bez podpowiedzi „co teraz” i opisów dla nowych graczy", "bezRad"), wyborGrafiki(), przelacz("Bez samoczynnego upraszczania grafiki w dużej walce", "bezOdciazania"), przelacz("Licznik klatek (pokazuje płynność gry)", "licznik"),
     el("details", "", "kafel", [el("summary", "Pad i telefon"), el("p", "Pad: lewa gałka rusza postacią, prawa kamerą. A atak, B przewrót, X rozmowa, Y mikstura życia, LB bomba, RB następny cel. Z przytrzymanym prawym spustem A B X Y to umiejętności 1–4, z lewym 5–8. Krzyżak: energia, wierzchowiec, postać, ekwipunek. W oknach krzyżak wybiera, A zatwierdza, B zamyka."), el("p", "Telefon: drążek rusza postacią, palec na świecie obraca kamerę, dwa palce przybliżają, a ataki same trafiają w najbliższego wroga.")]),
     el("p", "Budowle w dziczy i sprzęty w lochach: modele KayKit, autor Kay Lousberg (CC0). Silnik grafiki: three.js.", "ciche"),
     el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż wszystkie podpowiedzi od nowa", () => { for (const k of Object.keys(postac.widziane)) if (/^(okno|raz)-/.test(k)) delete postac.widziane[k]; ustawienia.bezRad = false; zapiszKonto(); odswiezOkno(); }), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Gra jako aplikacja"), panelAplikacji(), el("h3", "Konto i zapis w chmurze"), panelChmury(), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];

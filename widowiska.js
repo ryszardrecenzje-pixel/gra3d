@@ -125,7 +125,7 @@ function rozgrzejWidowiska(x, y, z) {
 // ---------- Klocki ----------
 
 // m (miejsce ciosu): x, z, y (ziemia u celu), kat, bx, by, bz (bohater), za (za ile sekund cios trafi), nr (które uderzenie), b (bohater)
-const los1 = (r) => (Math.random() - 0.5) * 2 * r, tyle = (ile) => (ustawienia.prosto ? Math.ceil(ile * 0.55) : ile);
+const los1 = (r) => (Math.random() - 0.5) * 2 * r, tyle = (ile) => (ustawienia.prosto || odciazenie ? Math.ceil(ile * (odciazenie > 1 ? 0.35 : 0.55)) : ile);
 const przod = (m, d, bok = 0) => [m.bx + Math.sin(m.kat) * d + Math.cos(m.kat) * bok, m.bz + Math.cos(m.kat) * d - Math.sin(m.kat) * bok];
 const srodek = (m, gdzie) => (gdzie === "ja" ? [m.bx, m.by, m.bz] : [m.x, m.y, m.z]);
 const grunt = (x, z) => miejsce.wysokosc(x, z);

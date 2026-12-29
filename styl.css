@@ -318,3 +318,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 @media (max-width: 760px) { .opis-um { grid-template-columns: 38px 1fr; padding: 7px 9px; } .opis-um .ikona-um { width: 38px; height: 38px; } .opis-um > .kup { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; } .kup button { flex: 1; padding: 7px; } }
 @media (max-height: 520px) and (orientation: landscape) { .opis-um { padding: 4px 10px; bottom: -10px; grid-template-columns: 38px 1fr auto; } .opis-um > div:not(.kup) { min-height: 0; } .opis-um > .kup { grid-column: auto; flex-direction: column; } .kup button { padding: 4px 12px; } .opis-um span { font-size: 12.5px; } .opis-um small { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { .drewno .rosnie, .lisc.rosnie, .wezel.rosnie, .wezel.wolna { animation: none; } }
+/* Czysty ekran, filtry mapy i okno „Cele” */
+.czysty #dziennik p:not(.wazne), .czysty #rada { display: none; }
+.filtry button[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+.postep-celu { height: 6px; border-radius: 3px; background: #0006; margin: 5px 0; overflow: hidden; } .postep-celu i { display: block; height: 100%; background: var(--zloty); }

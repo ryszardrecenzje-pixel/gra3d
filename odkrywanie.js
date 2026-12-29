@@ -462,13 +462,16 @@ function odkrycieObok() {
 const IKONY_POLAN = { widok: "🗼", obozWroga: "⛺", probaWalki: "⛩️", probaZrecznosci: "⛩️", probaRozumu: "⛩️", posag: "🗿", ruinaKluczy: "🗝️", legowisko: "🐾" };
 function rysujOdkryciaNaMapie(p, X, Z, opisy) {
   const o = miejsce.odkrycia; if (!o) return;
-  for (const q of polany()) {
+  const zblizenie = opisy && (X(1) - X(0)) * miejsce.granica * 2.1 / (p.canvas.width / 2) > 2.2;
+  if (naMapie("miejsca")) for (const q of polany()) {
     if (q.co !== "widok" && !odsloniete(q)) continue; // wieże widać zawsze, bo od nich zaczyna się zwiedzanie
     if (q.co === "legowisko" && etapTropu() < o.slady.length) continue;
     const zrobione = znalezione({ widok: "w" + q.nr, obozWroga: "o" + q.nr, posag: "posag", ruinaKluczy: "ruina", legowisko: "bestia" }[q.co] || q.co);
     podpis(p, IKONY_POLAN[q.co], X(q.x), Z(q.z) + 6, "#ffffff", opisy ? 19 : 14);
+    if (zblizenie) etykieta(X(q.x), Z(q.z) + 21, [[q.co === "obozWroga" ? NAZWY_OBOZOW[miejsce.kraina][q.nr] : OSADY[q.co].nazwa, "#d8f8e8", 12]], 2);
     if (zrobione) podpis(p, "✔", X(q.x) + 9, Z(q.z) + 9, "#8fe08a", opisy ? 13 : 10);
   }
+  if (!naMapie("znajdzki")) return;
   const punkt = (q, kolor, r) => { p.fillStyle = "#17131f"; p.beginPath(); p.arc(X(q.x), Z(q.z), r + 1.4, 0, 7); p.fill(); p.fillStyle = kolor; p.beginPath(); p.arc(X(q.x), Z(q.z), r, 0, 7); p.fill(); };
   for (const q of o.znajdzki) if (!q.mam && odsloniete(q)) punkt(q, ZNAJDZKI[miejsce.kraina].kolor, opisy ? 3.6 : 3);
   for (const q of o.czesci) if (!q.mam && odsloniete(q)) punkt(q, "#d8d0d8", opisy ? 4.4 : 3.6);

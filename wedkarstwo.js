@@ -126,6 +126,6 @@ function rysujWodyNaMapie(p, X, Z, skala, opisy) {
     p.fillStyle = "#3f9fe8"; p.fill();
     p.strokeStyle = q === wLawicy ? "#ffd24a" : "#d4f0ff"; p.lineWidth = q === wLawicy ? 3 : 1.5; p.stroke();
     if (opisy) podpis(p, "🎣", X(q.x), Z(q.z) + 5, "#ffffff", 14);
-    if (q === wLawicy) podpis(p, opisy ? "Ławica" : "🐟", X(q.x), Z(q.z) + (opisy ? r + 13 : 4), "#ffd24a", opisy ? 12 : 11);
+    if (q === wLawicy) { if (opisy) etykieta(X(q.x), Z(q.z) + r + 9, [["Ławica", "#ffd24a", 12]], 3); else podpis(p, "🐟", X(q.x), Z(q.z) + 4, "#ffd24a", 11); }
   }
 }
