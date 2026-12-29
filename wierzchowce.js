@@ -44,8 +44,10 @@ function sprawdzStajnie() {
   for (const [id, w] of Object.entries(WIERZCHOWCE)) if (!maWierzchowca(id) && w.warunek?.(postac)) dajWierzchowca(id);
 }
 function dajWierzchowca(id) {
-  postac.stajnia.push(id); postac.wierzchowiec = id;
-  oglos(`${WIERZCHOWCE[id].ikona} ${WIERZCHOWCE[id].nazwa}`, `Nowy wierzchowiec! Wsiadasz i zsiadasz klawiszem ${nazwaKlawisza("KeyV")}.`);
+  // Nowy trafia do stajni, a gracz dalej jeździ na tym, którego wybrał. Sam wybiera się tylko pierwszy.
+  const zostaje = maWierzchowca(postac.wierzchowiec);
+  postac.stajnia.push(id); if (!zostaje) postac.wierzchowiec = id;
+  oglos(`${WIERZCHOWCE[id].ikona} ${WIERZCHOWCE[id].nazwa}`, zostaje ? `Nowy wierzchowiec czeka w stajni. Wybierzesz go w oknie mapy (${nazwaKlawisza("KeyM")}).` : `Nowy wierzchowiec! Wsiadasz i zsiadasz klawiszem ${nazwaKlawisza("KeyV")}.`);
   zagrajDzwiek("zwyciestwo");
 }
 function wsiadz() {
