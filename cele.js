@@ -159,6 +159,7 @@ function drogowskazy() {
   if (miejsce.wolanie) r.push(miejsce.wolanie);
   if (miejsce.oblezenie) r.push(miejsce.oblezenie);
   if (miejsce.rywal) r.push(miejsce.rywal);
+  r.push(...drogowskazyRubiezy());
   if (cudzySzlak?.miejsce === miejsce) r.push(cudzySzlak);
   for (const [cele, ile] of trwajaceCele()) cele.forEach((c2, i) => {
     if ((ile[i] || 0) >= c2.ile) return;

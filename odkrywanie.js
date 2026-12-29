@@ -3,6 +3,9 @@
 // postac.odkrycia: { "kraina/klucz": 1 }, tam jest wszystko, co znaleziono. konto.posagi: { kraina: czas }, premia dla wszystkich postaci gracza.
 
 const ODKRYWANIE = { znajdzki: 30, prog: 10, wieza: 110, blisko: 26, czesci: 5, klucze: 4, slady: 4, stada: 12, wagi: { znajdzki: 1, wieze: 4, kapliczki: 5, posag: 2, obozy: 5, bestia: 8, ruina: 8, sekrety: 3 } };
+// Ile razy mocniejsi od zwykłych wrogów tego samego poziomu są przeciwnicy z polan. Na Południu mniej, bo tam gracz ma jeszcze słaby sprzęt.
+const SILA_POLAN = { bestia: 1.6, proba: 1.5, oboz: 2, klucznik: 1.4, napad: 1.8 };
+const silaPolany = (co, kraina = miejsce.kraina) => 1 + (SILA_POLAN[co] - 1) * (kraina !== "poludnie" ? 1 : co === "bestia" ? 0.1 : 0.4);
 const ZNAJDZKI = {
   poludnie: { nazwa: "Złoty żołądź", wiele: "Złote żołędzie", ikona: "🌰", kolor: "#ffc83a", stroj: "zoledziowa" }, polnoc: { nazwa: "Lodowy dzwoneczek", wiele: "Lodowe dzwoneczki", ikona: "🔔", kolor: "#8fe4ff", stroj: "dzwonkowa" },
   zaswiaty: { nazwa: "Zgubiona świeczka", wiele: "Zgubione świeczki", ikona: "🕯️", kolor: "#ffb0f0", stroj: "swiecowa" }, gwiazdy: { nazwa: "Okruch komety", wiele: "Okruchy komet", ikona: "☄️", kolor: "#fff08a", stroj: "kometowa" },
@@ -165,17 +168,17 @@ function rozstawGniazdaOdkryc() {
   for (let i = 0; i < ODKRYWANIE.klucze; i++) {
     const s = miejsce.strefy[i % miejsce.strefy.length], m = mieszkancy(s.id);
     for (let k = 0; k < 200; k++) { const a = los() * 6.3, d = SWIAT.strefa * (0.4 + los() * 0.5), x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d; if (!wolneMiejsce(x, z, 1.4) || k < 150 && gniazda.some((g) => Math.hypot(g.x - x, g.z - z) < 7)) continue;
-      gniazda.push({ x, z, ids: [m[m.length - 1]], poziom: s.poziom + 2, strefa: s.id, rodzaj: "elita", odnowienie: 1e9, czas: 0, zywi: 0, leniwe: true, klucznik: i, przystroj: (w) => { w.nazwa = "Klucznik"; w.klucznik = true; }, zamkniete: () => znalezione("k" + i), poWybiciu: () => wezKlucz(i) }); break; }
+      gniazda.push({ x, z, ids: [m[m.length - 1]], poziom: s.poziom + 2, strefa: s.id, rodzaj: "elita", odnowienie: 1e9, czas: 0, zywi: 0, leniwe: true, sila: silaPolany("klucznik"), klucznik: i, przystroj: (w) => { w.nazwa = "Klucznik"; w.klucznik = true; }, zamkniete: () => znalezione("k" + i), poWybiciu: () => wezKlucz(i) }); break; }
   }
   for (const p of polany("obozWroga")) {
-    const s = strefaNajblizsza(p), m = mieszkancy(s.id), wspolne = { poziom: s.poziom + 2, strefa: s.id, odnowienie: 1e9, czas: 0, zywi: 0, leniwe: true, oboz: p, zamkniete: () => znalezione("o" + p.nr), poWybiciu: () => sprawdzOboz(p) };
-    p.gniazda = [[-1.5, 3.5, [m[1], m[0], m[0], m[1]]], [2, -5.2, [m[2] || m[1]], "elita"]].map(([x, z, ids, rodzaj]) => { const [a, b2] = wOsadzie(p, x, z), g = { ...wspolne, x: a, z: b2, ids, ...(rodzaj ? { rodzaj, przystroj: (w) => { w.nazwa = `Herszt: ${NAZWY_OBOZOW[kraina][p.nr]}`; } } : {}) }; gniazda.push(g); return g; });
+    const s = strefaNajblizsza(p), m = mieszkancy(s.id), wspolne = { poziom: s.poziom + 2, strefa: s.id, odnowienie: 1e9, czas: 0, zywi: 0, leniwe: true, sila: silaPolany("oboz"), oboz: p, zamkniete: () => znalezione("o" + p.nr), poWybiciu: () => sprawdzOboz(p) };
+    p.gniazda = [[-1.5, 3.5, [m[1], m[0], m[0], m[1], m[0], m[1]]], [2, -5.2, [m[2] || m[1]], "elita"]].map(([x, z, ids, rodzaj]) => { const [a, b2] = wOsadzie(p, x, z), g = { ...wspolne, x: a, z: b2, ids, ...(rodzaj ? { rodzaj, przystroj: (w) => { w.nazwa = `Herszt: ${NAZWY_OBOZOW[kraina][p.nr]}`; } } : {}) }; gniazda.push(g); return g; });
   }
   // Stada na Rubieżach: silniejsze niż w strefie obok i też budzą się dopiero w pobliżu.
   for (let i = 0, stada = []; i < ODKRYWANIE.stada; i++) {
     const q = punktOdkrycia(los, SWIAT.srodek + 3, zewnatrz, [...stada, ...polany()], 40); if (!q) continue;
     const s = strefaNajblizsza(q), m = mieszkancy(s.id); stada.push(q);
-    gniazda.push({ ...q, ids: [m[1], m[0], ...(i % 2 ? [m[0]] : [])], poziom: s.poziom + 2, strefa: s.id, odnowienie: 90, czas: 0, zywi: 0, leniwe: true, zamkniete: () => false, poWybiciu: () => {} });
+    gniazda.push({ ...q, ids: [m[1], m[0], ...(i % 2 ? [m[0]] : [])], poziom: s.poziom + 2, strefa: s.id, odnowienie: 90, czas: 0, zywi: 0, leniwe: true, stado: i, zamkniete: () => false, poWybiciu: () => wybiteStado(i) });
   }
 }
 function postawOdkrycia() {
@@ -329,7 +332,7 @@ function ruszProbe(dt) {
     if (x.fala >= 2) return koniecProby(true);
     if (x.t < 1.4) return;
     const s = strefaNajblizsza(x.p), m = mieszkancy(s.id); x.fala++; x.t = 0;
-    x.straz = (x.fala === 1 ? [m[0], m[0], m[1]] : [m[2] || m[1], m[1], m[1]]).map((id, i) => { const a = i * 2.1 + x.fala, w = dodajWroga(id, x.p.x + Math.sin(a) * 5, x.p.z + Math.cos(a) * 5, s.poziom + 1, { strefa: s.id, ...(x.fala === 2 && !i ? { rodzaj: "elita" } : {}) }); wypchnij(w, 0.7); rozprysnij(w.x, w.y + 0.8, w.z, "swiatlo", 16); rozzlosc(w, bohater); return w; });
+    x.straz = (x.fala === 1 ? [m[0], m[0], m[1], m[1]] : [m[2] || m[1], m[1], m[1], m[0], m[0]]).map((id, i) => { const a = i * 2.1 + x.fala, w = dodajWroga(id, x.p.x + Math.sin(a) * 5, x.p.z + Math.cos(a) * 5, s.poziom + 1, { strefa: s.id, sila: silaPolany("proba"), ...(x.fala === 2 && !i ? { rodzaj: "elita" } : {}) }); wypchnij(w, 0.7); rozprysnij(w.x, w.y + 0.8, w.z, "swiatlo", 16); rozzlosc(w, bohater); return w; });
   }
   if (x.co === "probaZrecznosci") {
     for (const s of [...x.swiatla]) { s.m.rotation.y += dt * 3; if (odleglosc(s, bohater) < 1.5) { x.swiatla.splice(x.swiatla.indexOf(s), 1); miejsce.grupa.remove(s.m); rozprysnij(s.x, bohater.y + 1, s.z, "leczenie", 16); zagrajDzwiek("moneta"); napisNad(bohater, x.swiatla.length ? `zostało: ${x.swiatla.length}` : "Komplet!", "#7affb0", 17); } }
@@ -373,7 +376,7 @@ function pilnujBestii() {
   if (!p) return;
   if (o.bestia && !o.bestia.martwy) { if (odleglosc(p, bohater) > 90) { usunWroga(o.bestia); o.bestia = null; } return; }
   if (etapTropu() < o.slady.length || odleglosc(p, bohater) > 24 || odleglosc(p, bohater) < 5) return;
-  const { id, trofeum } = BESTIE[miejsce.kraina], poziom = Math.max(strefaNajblizsza(p).poziom + 3, postac.poziom), kraina = miejsce.kraina, w = o.bestia = dodajWroga(id, p.x, p.z, poziom, { rodzaj: "boss", sila: 1.05 });
+  const { id, trofeum } = BESTIE[miejsce.kraina], poziom = Math.max(strefaNajblizsza(p).poziom + 3, postac.poziom), kraina = miejsce.kraina, w = o.bestia = dodajWroga(id, p.x, p.z, poziom, { rodzaj: "boss", sila: silaPolany("bestia") });
   w.poSmierci = () => {
     const pierwszy = !znalezione("bestia", kraina); odkryj("bestia"); odkryj("trop", 0); odkryj("dzien", dzisiaj());
     polozLup(w, { sprzet: losowyLup(poziom, null, pierwszy ? "legendarny" : "epicki") }); polozLup(w, { material: "esencja", ile: 5 }); if (pierwszy) polozLup(w, { material: "klejnot", ile: 2 });
@@ -406,9 +409,10 @@ function postawKupcaObozu(p) {
 }
 function rozmowaObozu(p) {
   const s = strefaNajblizsza(p), poziom = Math.max(s.poziom, Math.min(postac.poziom, s.poziom + 6)), cena = (x) => Math.round(x * (1 + poziom * 0.3) * mnoznikCen()), po = () => { zagrajDzwiek("moneta"); zapiszGre(); rozmowaObozu(p); };
-  p.towar ||= ["rzadki", "epicki"].map((j) => losowyLup(poziom, s.id, j));
+  if (napadTu() === p) return pokazRozmowe(`⛺ ${NAZWY_OBOZOW[miejsce.kraina][p.nr]}`, ["„Ciszej! Wrócili. Porozmawiamy, jak już będzie z kim.”"], []);
+  p.towar ||= towaryObozu(p).map((j) => losowyLup(poziom, s.id, j));
   const kup = (tekst, ile, zrob) => [`${tekst} · ${liczba(ile)} zł`, () => { if (postac.zloto < ile) return; postac.zloto -= ile; zrob(); po(); }, postac.zloto < ile];
-  const rzeczy = p.towar.map((r) => { const ile = cena(r.jakosc === "rzadki" ? 90 : 260); return el("div", "", "kafel", [kartaRzeczy(r), porownanie(r), guzik(`Kup · ${liczba(ile)} zł`, () => { if (postac.zloto < ile) return; if (plecakPelny()) return dziennik("Plecak jest pełny.", "#ff9a8a"); postac.zloto -= ile; postac.plecak.push(r); p.towar = p.towar.filter((x) => x !== r); po(); }, postac.zloto < ile)]); });
+  const rzeczy = p.towar.map((r) => { const ile = cena(cenaTowaru[r.jakosc] || 260); return el("div", "", "kafel", [kartaRzeczy(r), porownanie(r), guzik(`Kup · ${liczba(ile)} zł`, () => { if (postac.zloto < ile) return; if (plecakPelny()) return dziennik("Plecak jest pełny.", "#ff9a8a"); postac.zloto -= ile; postac.plecak.push(r); p.towar = p.towar.filter((x) => x !== r); po(); }, postac.zloto < ile)]); });
   pokazRozmowe(`⛺ ${NAZWY_OBOZOW[miejsce.kraina][p.nr]}`, ["„Odkąd tamtych nie ma, da się tu nawet spać. Herbaty?”", el("p", `Masz ${liczba(postac.zloto)} zł.`), rzeczy.length ? el("div", "", "kafle wrogowie", rzeczy) : null],
     [kup("3 mikstury życia", cena(14), () => { postac.mikstury += 3; }), kup("2 mikstury energii", cena(14), () => { postac.miksturyEnergii += 2; })]);
 }
@@ -441,7 +445,7 @@ function ruszOdkrycia(dt) {
   for (const q of o.czesci) if (!q.mam && !q.widziane && odleglosc(q, bohater) < ODKRYWANIE.blisko) q.widziane = true;
   const v = miejsce.panorama;
   if (v) { v.t += dt; widok.odleglosc = v.z + Math.sin(Math.min(1, v.t / 3.4) * Math.PI) * 17; if (v.t >= 3.4) { widok.odleglosc = v.z; miejsce.panorama = null; } }
-  pilnujBestii(); ruszProbe(dt);
+  pilnujBestii(); ruszProbe(dt); ruszNapad();
 }
 function odkrycieObok() {
   const o = miejsce.rodzaj === "kraina" && miejsce.odkrycia;

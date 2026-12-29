@@ -91,7 +91,7 @@ function rozmowaTropicielka() {
   if (!postac.zlecenie?.rodzaj) noweZlecenie();
   const z = postac.zlecenie, n = nagrodaZlecenia(), gotowe = z.ile >= z.cel.ile;
   pokazRozmowe("Tropicielka Sawa", [`„${RODZAJE_ZLECEN[z.rodzaj].opis}”`, el("p", `Strefa: ${LOCHY[z.cel.co].nazwa}, poziom ${poziomLochu(z.cel.co)}.`), el("ul", "", "cele", [el("li", `${nazwaCelu(z.cel)}: ${z.ile} / ${z.cel.ile}`, gotowe ? "gotowe" : "")]), el("p", `Nagroda: ${opisNagrody(n)}`, "nagroda")],
-    [gotowe ? ["Odbierz nagrodę", () => { postac.zloto += n.zloto; postac.licznik.zlecenia++; sezonowo("zlecenie"); dajDoswiadczenie(n.doswiadczenie); noweZlecenie(); zapiszGre(); odswiezZadania(); zagrajDzwiek("zwyciestwo"); rozmowaTropicielka(); }] : ["Inne zlecenie", () => { noweZlecenie(); odswiezZadania(); rozmowaTropicielka(); }]]);
+    [gotowe ? ["Odbierz nagrodę", () => { postac.zloto += n.zloto; postac.licznik.zlecenia++; sezonowo("zlecenie"); dajDoswiadczenie(n.doswiadczenie); noweZlecenie(); zapiszGre(); odswiezZadania(); zagrajDzwiek("zwyciestwo"); rozmowaTropicielka(); }] : ["Inne zlecenie", () => { noweZlecenie(); odswiezZadania(); rozmowaTropicielka(); }], ...(miejsce.odkrycia ? [[`🧭 Szlak dnia${szlakDzis()?.gotowy ? " ✔" : ""}`, rozmowaSzlaku]] : [])]);
 }
 
 function rozmowaMistrz() {

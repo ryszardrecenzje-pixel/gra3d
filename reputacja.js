@@ -215,7 +215,7 @@ function postawWydarzenie(x, z, poziom, strefa) {
   (miejsce.wydarzenia ||= []).push({ id, x, z, y, poziom, strefa, model, grupa });
 }
 function rozstawWydarzenia() {
-  for (const s of miejsce.strefy) for (let i = 0; i < 40; i++) {
+  for (const s of miejsce.strefy) for (let i = 0; i < 400; i++) {
     const a = Math.random() * 6.3, d = SWIAT.strefa * (0.3 + Math.random() * 0.6), x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d;
     if (wolneMiejsce(x, z, 2) && Math.hypot(x, z) > SWIAT.miasto + 6 && gniazda.every((g) => Math.hypot(g.x - x, g.z - z) > 11)) { postawWydarzenie(x, z, s.poziom + 1, s.id); break; }
   }

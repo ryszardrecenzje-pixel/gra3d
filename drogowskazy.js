@@ -71,26 +71,28 @@ function listaCelow() {
   for (const k of Object.keys(KRAINY)) {
     if (!krainaOtwarta(k) || !ZNAJDZKI[k]) continue;
     const jest = k === tu, z = ZNAJDZKI[k], n = ileZnajdziek(k), prog = (Math.floor(n / ODKRYWANIE.prog) + 1) * ODKRYWANIE.prog, ile = (litera, max) => { let s = 0; for (let i = 0; i < max; i++) if (maOdkrycie(k, litera + i)) s++; return s; };
-    const dodaj = (ikona, nazwa, mam, zIlu, nagroda, gdzie = null) => { if (mam < zIlu) lista.push({ ikona, nazwa, mam, z: zIlu, nagroda, gdzie: jest ? gdzie : null, kraina: k }); };
+    const dodaj = (ikona, nazwa, mam, zIlu, nagroda, gdzie = null, opis = false) => { if (mam < zIlu) lista.push({ ikona, nazwa, mam, z: zIlu, opis: opis && (mam >= zIlu - 1 ? "komplet, czas na finał" : `${mam} z ${zIlu - 1}`), nagroda, gdzie: jest ? gdzie : null, kraina: k }); };
     if (n < ODKRYWANIE.znajdzki) dodaj(z.ikona, z.wiele, n, prog, ["życie +0,5% na stałe", "obrażenia +0,5% na stałe", "zdobycz +2% na stałe i peleryna"][prog / ODKRYWANIE.prog - 1], jest && (blisko(o.znajdzki.filter((q) => !q.mam && odsloniete(q)), z.nazwa) || wieza()));
-    if (!maOdkrycie(k, "ruina")) dodaj("🗝️", "Ruiny na cztery klucze", ile("k", 4), 5, "legendarny przedmiot i punkt umiejętności", jest && (kluczeMam() >= 4 ? blisko(polany("ruinaKluczy")) : blisko(gniazda.filter((g) => g.klucznik !== undefined && !znalezione("k" + g.klucznik)).map((g) => ({ x: g.x, z: g.z })), "Klucznik")));
-    if (!maOdkrycie(k, "posag")) dodaj("🗿", POSAGI[k].nazwa, ile("c", ODKRYWANIE.czesci), ODKRYWANIE.czesci + 1, `wszystkie postacie: ${POSAGI[k].opis}`, jest && (o.czesci.every((q) => q.mam) ? blisko(polany("posag")) : blisko(o.czesci.filter((q) => !q.mam && odsloniete(q)), "Część posągu") || wieza()));
-    if (!bestiaDzis(k)) { const t = Number(postac.odkrycia?.[k + "/trop"] || 0); dodaj("🐾", "Trop legendarnej bestii", t, ODKRYWANIE.slady + 1, maOdkrycie(k, "bestia") ? "epicki przedmiot i esencje" : "legendarny przedmiot i obrażenia +1%", jest && (t >= ODKRYWANIE.slady ? blisko(polany("legowisko")) : blisko(o.slady.filter((q) => q.nr === t), "Ślad bestii"))); }
+    if (!maOdkrycie(k, "ruina")) dodaj("🗝️", "Ruiny na cztery klucze", ile("k", 4), 5, "legendarny przedmiot i punkt umiejętności", jest && (kluczeMam() >= 4 ? blisko(polany("ruinaKluczy")) : blisko(gniazda.filter((g) => g.klucznik !== undefined && !znalezione("k" + g.klucznik)).map((g) => ({ x: g.x, z: g.z })), "Klucznik")), true);
+    if (!maOdkrycie(k, "posag")) dodaj("🗿", POSAGI[k].nazwa, ile("c", ODKRYWANIE.czesci), ODKRYWANIE.czesci + 1, `wszystkie postacie: ${POSAGI[k].opis}`, jest && (o.czesci.every((q) => q.mam) ? blisko(polany("posag")) : blisko(o.czesci.filter((q) => !q.mam && odsloniete(q)), "Część posągu") || wieza()), true);
+    if (!bestiaDzis(k)) { const t = Number(postac.odkrycia?.[k + "/trop"] || 0); dodaj("🐾", "Trop legendarnej bestii", t, ODKRYWANIE.slady + 1, maOdkrycie(k, "bestia") ? "epicki przedmiot i esencje" : "legendarny przedmiot i obrażenia +1%", jest && (t >= ODKRYWANIE.slady ? blisko(polany("legowisko")) : blisko(o.slady.filter((q) => q.nr === t), "Ślad bestii")), true); }
     dodaj("⛺", "Odbite obozy", ile("o", 3), 3, "kupiec i szybka podróż", jest && blisko(polany("obozWroga").filter((p) => !znalezione("o" + p.nr) && odsloniete(p))) || (jest ? wieza() : null));
     dodaj("⛩️", "Kapliczki prób", Object.keys(PROBY).filter((id) => maOdkrycie(k, id)).length, 3, "punkt statystyk za każdą", jest && (blisko(polany().filter((p) => PROBY[p.co] && !znalezione(p.co) && odsloniete(p))) || wieza()));
     if (jest) { const x = procentOdkrycia(), d = [25, 50, 75, 100].find((q) => !znalezione("p" + q)); if (d) dodaj("🧭", "Odkrycie krainy (w procentach)", x, d, PROGI_ODKRYCIA[d], wieza()); }
   }
+  { const n = postac.napad, s = szlakDzis(); if (n) lista.push({ ikona: "🔥", nazwa: `Napad na obóz: ${NAZWY_OBOZOW[n.kraina][n.nr]}`, mam: 0.99, z: 1, nagroda: "epicki przedmiot i lepszy towar kupca", gdzie: napadTu() ? [napadTu().x, napadTu().z, NAZWY_OBOZOW[n.kraina][n.nr]] : null, kraina: n.kraina, pilne: true }); if (s && !s.gotowy) lista.push({ ikona: SZLAKI[s.rodzaj].ikona, nazwa: `Szlak dnia: ${SZLAKI[s.rodzaj].nazwa}`, mam: s.ile, z: s.punkty.length, nagroda: "rzadki przedmiot, a co piąty szlak legendarny", gdzie: s.rodzaj !== "szkic" && szlakTu() ? blisko(s.punkty.filter((x) => !x.byl).map((x) => ({ x: x.x, z: x.z })), SZLAKI[s.rodzaj].nazwa) : null, szkic: s.rodzaj === "szkic" && szlakTu() ? s.punkty[0] : null, kraina: s.kraina }); }
   const q = postac.zlecenie; if (q?.cel) lista.push({ ikona: "🏹", nazwa: `Zlecenie Sawy: ${nazwaCelu(q.cel)}`, mam: Math.min(q.ile, q.cel.ile), z: q.cel.ile, nagroda: "złoto i doświadczenie", gdzie: null, kraina: null });
   // Ta sama bliskość końca: najpierw kraina, w której gracz właśnie jest.
   const waga = (c1) => c1.mam / c1.z + (c1.kraina === tu ? 0.25 : 0) + (c1.mam ? 0.1 : 0);
   return lista.sort((a, b2) => waga(b2) - waga(a));
 }
+const pasekCelu = (u) => { const p = el("span"); p.style.width = Math.round(100 * u) + "%"; return p; };
 function rysujCele() {
   if (odlozonaPostac) return [el("p", "Cele wrócą razem z twoją postacią.")];
-  const kafel = (c1) => el("div", "", "kafel cel", [el("strong", `${c1.ikona} ${c1.nazwa}`), el("small", `${c1.kraina ? KRAINY[c1.kraina] + " · " : ""}${c1.mam} z ${c1.z}`, "ciche"), el("div", "", "postep-celu", [Object.assign(el("i"), { style: `width:${Math.round(100 * c1.mam / c1.z)}%` })]), el("small", `Nagroda: ${c1.nagroda}`, "nagroda"),
-    c1.gdzie ? guzik("📌 Prowadź", () => { postawZnacznik(...c1.gdzie); zamknijOkno(); }) : null].filter(Boolean));
+  const kafel = (c1) => el("div", "", "kafel cel", [el("strong", `${c1.ikona} ${c1.nazwa}`), el("small", `${c1.kraina ? KRAINY[c1.kraina] + " · " : ""}${c1.pilne ? "teraz" : c1.opis || `${c1.mam} z ${c1.z}`}`, "ciche"), el("div", "", "postep-celu", [pasekCelu(c1.mam / c1.z)]), el("small", `Nagroda: ${c1.nagroda}`, "nagroda"),
+    c1.szkic ? rysujSzkic(c1.szkic) : null, c1.gdzie ? guzik("📌 Prowadź", () => { postawZnacznik(...c1.gdzie); zamknijOkno(); }) : null].filter(Boolean));
   const wszystkie = listaCelow(), z = obecneZadanie();
-  return [el("p", "Najwyżej jest to, co najbliżej końca. „Prowadź” stawia znacznik, a strzałka pokazuje drogę."), z ? el("p", `★ Zadanie: ${z.nazwa}`) : null, el("h3", "Najbliżej nagrody"), el("div", "", "kafle", wszystkie.slice(0, 6).map(kafel)), wszystkie.length > 6 ? el("details", "", "", [el("summary", `Pozostałe cele: ${wszystkie.length - 6}`), el("div", "", "kafle", wszystkie.slice(6).map(kafel))]) : null].filter(Boolean);
+  return [el("p", "Najwyżej jest to, co najbliżej końca. „Prowadź” stawia znacznik, a strzałka pokazuje drogę."), z ? el("p", `★ Zadanie: ${z.nazwa}`) : null, el("h3", "Najbliżej nagrody"), el("div", "", "kafle", wszystkie.slice(0, 6).map(kafel)), wszystkie.length > 6 ? el("details", "", "", [el("summary", `Pozostałe cele: ${wszystkie.length - 6}`), el("div", "", "kafle", wszystkie.slice(6).map(kafel))]) : null, ...panelOpowiesci()].filter(Boolean);
 }
 
 // ---------- Czysty ekran ----------

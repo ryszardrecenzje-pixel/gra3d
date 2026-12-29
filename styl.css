@@ -321,4 +321,5 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 /* Czysty ekran, filtry mapy i okno „Cele” */
 .czysty #dziennik p:not(.wazne), .czysty #rada { display: none; }
 .filtry button[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
-.postep-celu { height: 6px; border-radius: 3px; background: #0006; margin: 5px 0; overflow: hidden; } .postep-celu i { display: block; height: 100%; background: var(--zloty); }
+.postep-celu { width: 100%; height: 6px; border-radius: 3px; background: #ffffff24; margin: 5px 0; overflow: hidden; } .postep-celu span { display: block; height: 100%; background: var(--zloty); }
+.szkic { display: block; width: 240px; max-width: 100%; margin: 8px auto; border-radius: 6px; box-shadow: 0 2px 8px #0008; transform: rotate(-1.5deg); }

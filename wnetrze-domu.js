@@ -151,7 +151,8 @@ function schowajSciany() {
 // Kształt mebla powstaje raz i zostaje do końca gry, więc nie zwalniamy go razem z miejscem.
 const ksztaltyMebli = {};
 function modelMebla(co) {
-  const k = (ksztaltyMebli[co] ||= (() => { const b2 = new Bryla(), s = new Bryla(); MEBLE[co].buduj(b2, s); return [[b2.siatka(), MATERIAL], [s.siatka(), MATERIAL_SWIATLA]].filter(([x]) => x); })()), g = new THREE.Group();
+  const wersja = MEBLE[co].zKolekcji ? co + kolekcjaDomu() : co; // gablota wygląda inaczej z każdym nowym trofeum
+  const k = (ksztaltyMebli[wersja] ||= (() => { const b2 = new Bryla(), s = new Bryla(); MEBLE[co].buduj(b2, s); return [[b2.siatka(), MATERIAL], [s.siatka(), MATERIAL_SWIATLA]].filter(([x]) => x); })()), g = new THREE.Group();
   for (const [siatka, mat] of k) { const m = new THREE.Mesh(siatka, mat); if (mat === MATERIAL) m.castShadow = m.receiveShadow = true; g.add(m); }
   return g;
 }
@@ -301,7 +302,7 @@ function wnetrzeObok() {
 }
 function rozmowaMebla(m) {
   const o = MEBLE[m.co];
-  pokazRozmowe(`${o.ikona} ${o.nazwa}`, [`Dodaje ${o.urok} do uroku domu.`, o.sen ? `Po odpoczynku przez ${czasWypoczynku() / 60} minut gry zdobywasz o ${DOM.nauka * 100}% więcej doświadczenia.` : null], [...(UZYCIE_MEBLA[m.co] ? [UZYCIE_MEBLA[m.co]] : []), ...(o.sen ? [["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]] : []), ["Przestaw", () => zacznijPrzymiarke(m.co, m)], ["Schowaj", () => { schowajMebel(m); zamknijOkno(); }]]);
+  pokazRozmowe(`${o.ikona} ${o.nazwa}`, [`Dodaje ${o.urok} do uroku domu.`, o.zKolekcji ? el("p", `Stoi tu: ${nazwyKolekcji(o.nr, kolekcjaDomu()[o.nr]).join(", ") || "na razie nic"}.`) : null, o.sen ? `Po odpoczynku przez ${czasWypoczynku() / 60} minut gry zdobywasz o ${DOM.nauka * 100}% więcej doświadczenia.` : null], [...(UZYCIE_MEBLA[m.co] ? [UZYCIE_MEBLA[m.co]] : []), ...(o.sen ? [["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]] : []), ["Przestaw", () => zacznijPrzymiarke(m.co, m)], ["Schowaj", () => { schowajMebel(m); zamknijOkno(); }]]);
 }
 
 // ---------- Okno urządzania ----------
@@ -310,7 +311,7 @@ function rozmowaMebli() {
   const { schowek, stopien, wystroj } = postac.dom, ile = mebleDomu().length, pelno = ile >= MEBLI_W_DOMU[stopien];
   const kafel = (co, ma) => { const o = MEBLE[co]; return el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}${ma ? ` ×${ma}` : ""}`), el("small", `Urok +${o.urok}${o.sciana ? ", na ścianę" : ""}`), guzik(o.od > stopien ? `Od: ${DOM.stopnie[o.od - 1].nazwa}` : ma ? "Ustaw" : `Kup · ${liczba(o.cena)} zł`, () => zacznijPrzymiarke(co), o.od > stopien || pelno || !ma && postac.zloto < o.cena)]); };
   const wybor = (lista, pole) => el("div", "", "wybor", Object.entries(lista).map(([id, [nazwa, kolor]]) => { const b2 = guzik(nazwa, () => zmienWystroj(pole, id), wystroj[pole] === id || postac.zloto < CENA_WYSTROJU); b2.style.borderLeft = `14px solid ${kolor}`; return b2; }));
-  const mam = Object.keys(schowek).filter((co) => MEBLE[co]), lista = Object.keys(MEBLE).filter((co) => !MEBLE[co].zBossa).sort((x, y) => MEBLE[x].od - MEBLE[y].od || MEBLE[x].cena - MEBLE[y].cena);
+  const mam = Object.keys(schowek).filter((co) => MEBLE[co]), lista = Object.keys(MEBLE).filter((co) => !MEBLE[co].zBossa && !MEBLE[co].zKolekcji).sort((x, y) => MEBLE[x].od - MEBLE[y].od || MEBLE[x].cena - MEBLE[y].cena);
   pokazRozmowe("Urządzanie domu", [`Urok domu: ${urokDomu()}. Meble: ${ile} z ${MEBLI_W_DOMU[stopien]}. Masz ${liczba(postac.zloto)} zł.`, el("p", "Mebel przeciągniesz palcem albo myszą, a gdy go nie dotykasz, niesiesz go przed sobą. Stojące meble też można przeciągać. Za mebel płacisz dopiero wtedy. Różne meble dają więcej uroku niż kilka takich samych, a im więcej uroku, tym dłużej działa wypoczynek.", "ciche"),
     mam.length ? el("h3", "W schowku") : null, mam.length ? el("div", "", "kafle", mam.map((co) => kafel(co, schowek[co]))) : null,
     el("h3", "Sklep z meblami"), el("div", "", "kafle", lista.map((co) => kafel(co, 0))),

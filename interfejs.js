@@ -245,7 +245,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
   if (miejsce.przygoda) rysujPrzygodeNaMapie(p, X, Z, opisy);
   for (const k of miejsce.pochodnia?.koksowniki || []) if (k.pali && odkryte(k)) podpis(p, "🔥", X(k.x), Z(k.z) + 5, "#ffffff", opisy ? 17 : 12);
-  if (miejsce.rodzaj === "kraina") rysujOdkryciaNaMapie(p, X, Z, opisy);
+  if (miejsce.rodzaj === "kraina") { rysujOdkryciaNaMapie(p, X, Z, opisy); if (naMapie("zadania")) rysujRubiezeNaMapie(p, X, Z, opisy); }
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
   if (!wyprawa && !miejsce.pokoje) {
     const o1 = dzialka(), b1 = znakBossaSwiata();
@@ -272,7 +272,7 @@ function odswiezZadania() {
     else z.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.postep.ile[i]} / ${c2.ile}`, postac.postep.ile[i] >= c2.ile ? "gotowe" : "")));
   }
   if (miejsce?.przygoda && !miejsce.przygoda.koniec) { const r = RODZAJE_PRZYGOD[miejsce.przygoda.rodzaj]; lista.unshift(el("strong", `${r.ikona} ${r.nazwa}`), el("span", `${r.co}: ${stanPrzygody()}`)); }
-  lista.unshift(...wierszeLochu(), ...wierszeOdkryc());
+  lista.unshift(...wierszeLochu(), ...wierszeOdkryc(), ...wierszeRubiezy());
   const q = postac.zlecenie;
   if (q && !odlozonaPostac) lista.push(el("strong", "Zlecenie Sawy"), el("span", q.ile >= q.cel.ile ? "Gotowe! Odbierz nagrodę" : `${nazwaCelu(q.cel)}: ${q.ile} / ${q.cel.ile}${q.zostalo ? ` · ${Math.ceil(q.zostalo)} s` : ""}`, q.ile >= q.cel.ile ? "gotowe" : ""));
   if (!odlozonaPostac) for (const id of Object.keys(postac.watki)) if (watekPrzyjety(id)) { const e = etapWatku(id); lista.push(el("strong", WATKI[id].nazwa)); if (watekGotowy(id)) lista.push(el("span", `Wróć: ${dajacyWatek(id).nazwa}`, "gotowe")); else e.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.watki[id].ile[i] || 0} / ${c2.ile}${krainaLochu(c2.co) !== postac.kraina ? ` (${MIASTA[krainaLochu(c2.co)]})` : ""}`))); }

@@ -33,7 +33,7 @@ function otworzKsiege() {
   const wpisy = [...k.wpisy].reverse().map((w) => el("li", "", "", [el("strong", w.imie + ": "), el("span", w.tekst)]));
   const trofea = u ? k.trofea : trofeaDomu(), rosliny = u ? k.rosliny : postac.dom.grzadki.filter(Boolean).map((g) => g.co);
   const tresc = [el("p", `❤️ ${serc}`, "nagroda"), el("p", trofea.length ? `Trofea: ${trofea.map((id) => PRZECIWNICY[id].nazwa).join(", ")}.` : "Ściana na trofea jeszcze czeka."),
-    el("p", rosliny.length ? `W ogrodzie: ${[...new Set(rosliny)].map((id) => ROSLINY[id].nazwa).join(", ")}.` : "Grządki odpoczywają."), el("h3", "Wpisy"), wpisy.length ? el("ul", "", "cele", wpisy) : el("p", u ? "Jeszcze nikt nic nie napisał." : "Zaproś znajomych: we wspólnej grze mogą odwiedzić twój dom i coś tu zostawić.", "ciche")];
+    el("p", rosliny.length ? `W ogrodzie: ${[...new Set(rosliny)].map((id) => ROSLINY[id].nazwa).join(", ")}.` : "Grządki odpoczywają."), ...opisKolekcji(u ? u.dom.kolekcja || [0, 0, 0] : mojaKolekcja()), el("h3", "Wpisy"), wpisy.length ? el("ul", "", "cele", wpisy) : el("p", u ? "Jeszcze nikt nic nie napisał." : "Zaproś znajomych: we wspólnej grze mogą odwiedzić twój dom i coś tu zostawić.", "ciche")];
   if (!u) return pokazRozmowe("Księga gości", tresc, []);
   const pole = el("input"); pole.type = "text"; pole.maxLength = KSIEGA.znakow; pole.placeholder = "Napisz coś miłego"; pole.setAttribute("aria-label", "Wpis do księgi gości");
   pole.onkeydown = (z) => z.stopPropagation();

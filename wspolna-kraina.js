@@ -93,10 +93,10 @@ function odOsoby(nr, d) {
 // ---------- Odwiedziny ----------
 
 let czekamNaDom = null; // numer osoby, której dom właśnie się wczytuje
-const opisDomu = () => { const { dom } = odlozonaPostac || postac; if (!dom.stopien) return null; const { sciany = "kremowa", podloga = "dab" } = dom.wystroj || {}; return { ...opisKsiegi(dom), s: dom.stopien, w: [sciany, podloga], m: (dom.meble || MEBLE_NA_START.map(([co, x, z, kat]) => ({ co, x, z, kat }))).map((m) => [m.co, m.x, m.z, m.kat]) }; };
+const opisDomu = () => { const { dom } = odlozonaPostac || postac; if (!dom.stopien) return null; const { sciany = "kremowa", podloga = "dab" } = dom.wystroj || {}; return { ...opisKsiegi(dom), o: mojaKolekcja(), s: dom.stopien, w: [sciany, podloga], m: (dom.meble || MEBLE_NA_START.map(([co, x, z, kat]) => ({ co, x, z, kat }))).map((m) => [m.co, m.x, m.z, m.kat]) }; };
 function sprawdzDom(d) {
   if (!d || !Number.isInteger(d.s) || d.s < 1 || d.s > DOM.stopnie.length || !Array.isArray(d.w) || !Array.isArray(d.m)) return null;
-  return { ksiega: sprawdzKsiege(d), stopien: d.s, wystroj: { sciany: Object.hasOwn(SCIANY, d.w[0]) ? d.w[0] : "kremowa", podloga: Object.hasOwn(PODLOGI, d.w[1]) ? d.w[1] : "dab" },
+  return { ksiega: sprawdzKsiege(d), kolekcja: sprawdzKolekcje(d.o), stopien: d.s, wystroj: { sciany: Object.hasOwn(SCIANY, d.w[0]) ? d.w[0] : "kremowa", podloga: Object.hasOwn(PODLOGI, d.w[1]) ? d.w[1] : "dab" },
     meble: d.m.slice(0, MEBLI_W_DOMU.at(-1)).filter((m) => Array.isArray(m) && typeof m[0] === "string" && Object.hasOwn(MEBLE, m[0]) && [m[1], m[2], m[3]].every((x) => Number.isFinite(x) && Math.abs(x) < 20)).map(([co, x, z, kat]) => ({ co, x, z, kat })) };
 }
 const mogeOdwiedzic = () => !wyprawa && !odlozonaPostac && !bohater.martwy && !(bohater.wWalce > 0) && !podopieczny;
