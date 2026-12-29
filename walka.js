@@ -634,11 +634,15 @@ function ruszLupy(dt) {
     l.t += dt;
     const d = odleglosc(l, bohater);
     if (l.t > 90) { usunLup(l); continue; }
-    if (l.t > 0.5 && !bohater.martwy && d < 4.5 && !(l.sprzet && plecakPelny())) { const v = Math.min(1, dt * 7); l.x += (bohater.x - l.x) * v; l.z += (bohater.z - l.z) * v; }
+    if (l.t > 0.5 && !bohater.martwy && d < 4.5 && !zostajeNaZiemi(l)) { const v = Math.min(1, dt * 7); l.x += (bohater.x - l.x) * v; l.z += (bohater.z - l.z) * v; }
     l.grupa.position.set(l.x, miejsce.wysokosc(l.x, l.z) + Math.max(0, 0.5 - Math.abs(l.t - 0.25) * 2) + Math.sin(l.t * 3) * 0.05, l.z);
     l.grupa.rotation.y += dt * 1.5;
+    const slaby = filtrLupu(l);
+    l.grupa.scale.setScalar(slaby === "pomin" ? 0.6 : 1);
+    if (slaby === "pomin") continue;
     if (l.t < 0.5 || d > 1.1 || bohater.martwy) continue;
     if (l.sprzet) {
+      if (slaby && rozbierzLup(l.sprzet)) { zagrajDzwiek("moneta"); usunLup(l); continue; }
       if (plecakPelny()) { if (!l.pelny) { l.pelny = true; napisNad(bohater, "Plecak pełny", "#ff9a8a", 15); } continue; }
       postac.plecak.push(l.sprzet); dziennik(`Znajdujesz: ${tytulPrzedmiotu(l.sprzet)}`, l.kolor); if (["legendarny", "mityczny"].includes(l.sprzet.jakosc)) zaproponujPochwale({ tytul: wzor(l.sprzet).nazwa, opis: `${JAKOSCI[l.sprzet.jakosc].nazwa} łup` });
     } else if (l.zloto) { postac.zloto += l.zloto; napisNad(bohater, `+${liczba(l.zloto)} złota`, "#ffd86a", 13); }

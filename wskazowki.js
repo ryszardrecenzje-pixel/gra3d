@@ -41,7 +41,7 @@ const RADY = [
   [() => postac.punkty > 0, () => `Rozdaj punkty statystyk (${postac.punkty})`, "postac"],
   [() => postac.punktyUmiejetnosci > 0 && postac.poziom < 40, () => `Wybierz umiejętność (punkty: ${postac.punktyUmiejetnosci})`, "umiejetnosci"],
   [() => lepszeRzeczy(), () => "Załóż lepszy sprzęt z plecaka", "ekwipunek"],
-  [() => postac.plecak.length >= miejscaWPlecaku() - 1, () => "Plecak jest prawie pełny: rozbierz albo sprzedaj rzeczy", "ekwipunek"],
+  [() => postac.plecak.length >= miejscaWPlecaku() - 1, () => "Plecak jest prawie pełny: rozbierz rzeczy, sprzedaj je albo włącz filtr łupów", "ekwipunek"],
   [() => maKropke("rozwoj"), () => "Wybierz specjalizację albo talent", "rozwoj"],
   [() => postac.mikstury < 2, () => `Mało mikstur (${postac.mikstury}): kupisz je w mieście`, null],
   [() => Boolean(zaTrudno()), () => { const x = zaTrudno(); return `Cel jest na poziom ${x}. Zbierz doświadczenie w niższych strefach albo lochach`; }, "mapa"],

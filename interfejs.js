@@ -69,7 +69,7 @@ function rysujWarstwe(dt) {
   for (const n of miejsce.mieszkancy || []) if (n.dymek && odleglosc(n, bohater) < 14) { const e = naEkran(n.x, n.y + 2.3 * n.skala, n.z); if (e) podpis(p, n.dymek.tekst, e[0], e[1], "#fff8e4", 13, 500); }
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 42) { const e = naEkran(b2.x, miejsce.wysokosc(b2.x, b2.z) + 6.6, b2.z); if (e) { podpis(p, LOCHY[b2.loch].nazwa, e[0], e[1], "#ffe08a", 16); podpis(p, `loch, poziom ${poziomLochu(b2.loch)}`, e[0], e[1] + 16, "#d8d4e4", 12, 400); } }
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 26 && widoczne(w)) { const e = naEkran(w.x, w.y + 2.5, w.z); if (e) podpis(p, "?", e[0], e[1] + Math.sin(czasGry * 4) * 3, "#8fe0ff", 28, 800); }
-  for (const l of lupy) if (l.sprzet && l.t > 0.4 && odleglosc(l, bohater) < 16 && widoczne(l)) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }
+  for (const l of lupy) if (l.sprzet && l.t > 0.4 && filtrLupu(l) !== "pomin" && odleglosc(l, bohater) < 16 && widoczne(l)) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }
   for (const w of wrogowie) {
     if (w.martwy || w.rodzaj === "boss" && !wyprawa?.potyczka || !w.model.grupa.visible && w.przeciwnik === undefined || (w !== cel && w.stan !== "goni" && odleglosc(w, bohater) > 17)) continue;
     const e = naEkran(w.x, w.y + (w.rodzaj === "odlamek" ? 3.7 : 2.05) * w.skala, w.z);
@@ -351,7 +351,7 @@ function pokazRozmowe(tytul, tresc, przyciski) {
 function zamknijOkno() {
   if (przejeta) return; // gra działa w innej karcie
   if (bohater?.martwy && !graWspolnie()) return;
-  okno = null; czekaNaKlawisz = null;
+  okno = null; czekaNaKlawisz = null; otwartyFiltr = false;
   element("zaslona").hidden = true; element("podpowiedz").hidden = true;
   zapiszGre();
 }
@@ -481,8 +481,9 @@ function rysujEkwipunek() {
     wybrana = el("div", "", "wybrana", [kartaRzeczy(p), porownanie(p), el("div", "", "rzad", zalozona ? [guzik("Zdejmij", zmiana(() => zdejmij(wzor(p).miejsce)), plecakPelny())] : [guzik("Załóż", zmiana(() => zaloz(p)), false, "glowny"), guzik(p.blokada ? "🔒 Odblokuj" : "🔓 Zablokuj", () => { p.blokada = !p.blokada; poZmianie(); }), guzik("Rozbierz", zmiana(() => rozbierz(p)), p.blokada)])]);
   }
   const materialy = Object.entries(postac.materialy).filter(([, ile]) => ile > 0);
+  if (otwartyFiltr) return rysujFiltr();
   if (rozbieramWiele) return [el("div", "", "rzad", [el("h3", `Rozbieranie: plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Wróć do ekwipunku", () => { rozbieramWiele = false; zaznaczone.clear(); odswiezOkno(); })]), ...rozbieranieWielu(odswiezOkno)];
-  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny"), guzik("🔨 Rozbierz wiele", () => { rozbieramWiele = true; pewnyRozbiorki = false; odswiezOkno(); }, !postac.plecak.length)]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"), ...rysujTorbe(),
+  return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny"), guzik("🔨 Rozbierz wiele", () => { rozbieramWiele = true; pewnyRozbiorki = false; odswiezOkno(); }, !postac.plecak.length), guzik(`🧺 Filtr łupów${postac.filtr?.tryb ? ": działa" : ""}`, () => { otwartyFiltr = true; odswiezOkno(); })]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"), ...rysujTorbe(),
     el("h3", "Materiały"), materialy.length ? el("div", "", "materialy", materialy.map(([id, ile]) => { const e = el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} ${ile}`)]); e.title = MATERIALY[id].skad; return e; })) : el("p", "Jeszcze nic. Wypadają z wrogów.", "ciche")];
 }
 

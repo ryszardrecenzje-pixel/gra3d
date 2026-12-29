@@ -62,7 +62,7 @@ function ruszPupila(dt) {
   if (odleglosc(s, bohater) > 22) { s.x = dom.x; s.z = dom.z; }
   if (umPupila("serce") >= 5 && s.leczyOd <= 0 && bohater.zycie < maksZycie() * 0.35) { s.leczyOd = 45; ulecz(maksZycie() * (0.1 + umPupila("serce") * 0.01)); napisNad(s, "♥", "#ff9ac0", 24); }
   let cel1 = null, tempo = 7, robi = "";
-  const wrog = bohater.wWalce > 0 && najblizszy(9, s), lup = !wrog && lupy.filter((l) => l.t > 0.7 && !(l.sprzet && plecakPelny()) && odleglosc(l, bohater) < zasiegNosa(umPupila("nos")) && (!miejsce.odcinki || widac(s, l))).sort((a, b2) => odleglosc(a, s) - odleglosc(b2, s))[0];
+  const wrog = bohater.wWalce > 0 && najblizszy(9, s), lup = !wrog && lupy.filter((l) => l.t > 0.7 && !zostajeNaZiemi(l) && odleglosc(l, bohater) < zasiegNosa(umPupila("nos")) && (!miejsce.odcinki || widac(s, l))).sort((a, b2) => odleglosc(a, s) - odleglosc(b2, s))[0];
   if (wrog && (wrog.stan === "goni" || wrog.rodzaj === "boss") && !wrog.zlodziej) { cel1 = wrog; robi = "wrog"; } else if (lup) { cel1 = lup; tempo = 10; robi = "lup"; } else if (odleglosc(s, dom) > 1.1) { cel1 = dom; tempo = Math.min(14, 3 + odleglosc(s, dom) * 1.6); }
   let idzie = 0;
   if (cel1 && odleglosc(s, cel1) > (robi === "wrog" ? cel1.r + 0.8 : robi === "lup" ? 0.7 : 0.4)) { idzDo(s, cel1, Math.min(tempo * dt, odleglosc(s, cel1))); idzie = 1; }

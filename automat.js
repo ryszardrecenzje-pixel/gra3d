@@ -117,7 +117,7 @@ function myslAutomat(dt) {
   if (miejsce.mgla && w?.schowany) { const blizej = najblizszy(28); if (blizej || w.stan !== "goni" || odleglosc(w, b2) > 14) cel = w = blizej; }
   if (wyprawa && !w && !miejsce.mgla && wrogowie.some((x) => !x.martwy)) { ruchAutomatu = [0, 0]; return; }
   if (wyprawa && !w) {
-    const s = skrzynie().filter((x) => !x.otwarta && odkryte(x)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0], k = miejsce.komnata, r = k?.runy && !k.koniec && (!miejsce.mgla || miejsce.portal) ? k.runy[k.kolejnosc[k.krok]] : null, d = s || r || lupy.find((l) => l.sprzet && !plecakPelny() && odkryte(l)) || miejsce.portal || miejsce.mgla && dokadZwiedzac();
+    const s = skrzynie().filter((x) => !x.otwarta && odkryte(x)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0], k = miejsce.komnata, r = k?.runy && !k.koniec && (!miejsce.mgla || miejsce.portal) ? k.runy[k.kolejnosc[k.krok]] : null, d = s || r || lupy.find((l) => l.sprzet && !zostajeNaZiemi(l) && odkryte(l)) || miejsce.portal || miejsce.mgla && dokadZwiedzac();
     if (s && odleglosc(b2, s) < 2.6) otworzSkrzynie();
     const zg = !s && zagadkaAutomatu(dt);
     if (zg) { if (zg.zrob && odleglosc(b2, zg) < zg.blisko) zg.zrob(); ruchAutomatu = kuCelowi(zg); return; }
