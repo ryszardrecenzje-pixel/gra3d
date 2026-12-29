@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 75;
+const WERSJA = 76;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -65,7 +65,7 @@ function wejdzDoKrainy(kraina, odLochu = null) {
   pogoda.swiatloki = null;
   oswietlSwiat();
   postawNpc();
-  rozstawGniazda();
+  rozstawGniazda(); rozstawGniazdaOdkryc();
   const b2 = odLochu && miejsce.bramy.find((x) => x.loch === odLochu);
   if (b2) { const d = Math.hypot(b2.x, b2.z); postawBohatera(b2.x - b2.x / d * 5, b2.z - b2.z / d * 5, katDo(b2, { x: 0, z: 0 })); } else postawBohatera(0, 6, 0);
   postac.kraina = kraina;
@@ -74,7 +74,7 @@ function wejdzDoKrainy(kraina, odLochu = null) {
   postawWspomnienia();
   podopieczny = null; miejsce.cele = [];
   odswiezCele();
-  postawZbiory(); postawSekrety(); urzadzDom();
+  postawZbiory(); postawSekrety(); postawOdkrycia(); urzadzDom();
   sprawdzStajnie();
   if (kraina !== "poludnie") zaplanujScene("kraina-" + kraina);
   odswiezZadania();
@@ -240,7 +240,7 @@ function krokGry(dt) {
   if (!miejsce) return;
   ruszNpc(dt);
   if (!bohater || okno) return;
-  ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt);
+  ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt); ruszOdkrycia(dt);
   if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujRywala(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujSezonu(); pilnujZnajomych(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
 }
 function petla(teraz) {

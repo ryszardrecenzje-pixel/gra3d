@@ -12,8 +12,8 @@ function postawSekrety() {
   miejsce.strefy.forEach((s, nr) => {
     // Skrzynia za plecami strefy, przy samej granicy świata.
     const kat = Math.atan2(s.x, s.z);
-    for (let i = 0; i < 80; i++) { const a = kat + (los() - 0.5) * 0.7, d = SWIAT.granica - 5 - los() * 14, x = Math.sin(a) * d, z = Math.cos(a) * d; if (wolneMiejsce(x, z, 1.4) && miejsce.bramy.every((b2) => Math.hypot(b2.x - x, b2.z - z) > 10)) { postawSekret("skrzynia", s, x, z); break; } }
-    const p = dzikieMiejsce(los);
+    for (let i = 0; i < 80; i++) { const a = kat + (los() - 0.5) * 0.7, d = (miejsce.wyspy ? SWIAT.srodek : SWIAT.granica) - 5 - los() * 14, x = Math.sin(a) * d, z = Math.cos(a) * d; if (wolneMiejsce(x, z, 1.4) && !(miejsce.wyspy && odMostu(x, z) < 3) && !naPolanie(x, z) && miejsce.bramy.every((b2) => Math.hypot(b2.x - x, b2.z - z) > 10)) { postawSekret("skrzynia", s, x, z); break; } }
+    const p = dzikieMiejsce(los, 6);
     if (p) postawSekret(nr % 2 ? "jaskinia" : "krag", s, ...p);
   });
 }

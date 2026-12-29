@@ -734,11 +734,12 @@ function rozstawGniazda() {
 }
 function ruszGniazda(dt) {
   for (const g of gniazda) {
+    if (g.leniwe && !leniweGniazdo(g)) continue;
     if (g.zywi > 0) continue;
     g.czas -= dt;
     // Nie pojawiają się tuż obok gracza.
     if (g.czas > 0 || Math.hypot(g.x - bohater.x, g.z - bohater.z) < 13) continue;
-    g.ids.forEach((id, i) => { const a = i * 2.2, d = g.ids.length > 1 ? 1.7 : 0; dodajWroga(id, g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, g.poziom, { rodzaj: g.rodzaj, strefa: g.strefa, gniazdo: g }).wGniezdzie = i; if (pora() === "noc" && g.poziom >= NOC.poduszka && !g.rodzaj && Math.random() < 0.3) uczynNocnym(wrogowie.at(-1)); });
+    g.ids.forEach((id, i) => { const a = i * 2.2, d = g.ids.length > 1 ? 1.7 : 0; dodajWroga(id, g.x + Math.cos(a) * d, g.z + Math.sin(a) * d, g.poziom, { rodzaj: g.rodzaj, strefa: g.strefa, gniazdo: g }).wGniezdzie = i; g.przystroj?.(wrogowie.at(-1)); if (pora() === "noc" && g.poziom >= NOC.poduszka && !g.rodzaj && Math.random() < 0.3) uczynNocnym(wrogowie.at(-1)); });
     g.zywi = g.ids.length;
   }
 }

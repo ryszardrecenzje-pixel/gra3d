@@ -1,6 +1,7 @@
 // Świat 3D: sześć krain z miastem w środku, strefy łowów wokół niego i komnaty lochów.
 
-const SWIAT = { granica: 215, miasto: 30, strefa: 34 };
+// srodek: dawna granica. Dalej leżą Rubieże, czyli pas bez dróg i lochów (odkrywanie.js).
+const SWIAT = { granica: 270, srodek: 215, miasto: 30, strefa: 34 };
 const smukle = (a, b2, x) => { const t = ogranicz((x - a) / (b2 - a), 0, 1); return t * t * (3 - 2 * t); };
 // Losowość z ziarna: ta sama kraina wygląda zawsze tak samo.
 function losowanie(ziarno) {
@@ -207,6 +208,7 @@ function zbudujKraine(kraina) {
     stawy.push({ x, z, r, poziom: pagorki(x, z) - 0.2 });
   }
   const osady = zaplanujOsady(kraina, strefy, stawy, (x, z) => pagorki(x, z) * smukle(26, 52, Math.hypot(x, z)));
+  osady.push(...zaplanujPolany(kraina, strefy, stawy, osady, (x, z) => pagorki(x, z) * smukle(26, 52, Math.hypot(x, z))));
   const wysokosc = (x, z) => {
     const d = Math.hypot(x, z);
     let h = pagorki(x, z) * smukle(26, 52, d);
@@ -220,7 +222,7 @@ function zbudujKraine(kraina) {
   ustawKlimat(k);
 
   // Teren z kolorami: trawa, drogi, plac w mieście i barwa każdej strefy.
-  const teren = new THREE.PlaneGeometry(520, 520, 278, 278).rotateX(-Math.PI / 2), p = teren.attributes.position, barwy = new Float32Array(p.count * 3), wagi = new Float32Array(p.count);
+  const oczka = ustawienia.oszczednie ? 280 : 336, teren = new THREE.PlaneGeometry(630, 630, oczka, oczka).rotateX(-Math.PI / 2), p = teren.attributes.position, barwy = new Float32Array(p.count * 3), wagi = new Float32Array(p.count);
   const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : kraina === "glebia" ? "#2f5a66" : kraina === "wyspy" ? "#94897a" : "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : kraina === "glebia" ? "#c8bc94" : "#8a86a0"), c1 = new THREE.Color();
   WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : kraina === "glebia" ? "#c0b48c" : "#8e7450");
   WSPOLNE.bruk.value.set(kraina === "gwiazdy" ? "#a8a6c8" : "#a89e90");
@@ -279,7 +281,7 @@ function zbudujKraine(kraina) {
   postawPomnik(strefy);
   // Dzicz między strefami. Drzewa rosną gęściej w zagajnikach, a pod nimi krzewy i paprocie.
   const zagajnik = (x, z) => Math.sin(x * 0.061 + 1.3) * Math.cos(z * 0.057 - 0.4) + 0.5 * Math.sin(x * 0.13 - z * 0.11);
-  for (const [rodzaj, gestosc] of k.drzewa) for (let i = 0; i < 700 * gestosc; i++) {
+  for (const [rodzaj, gestosc] of k.drzewa) for (let i = 0; i < 700 * gestosc * (SWIAT.granica / SWIAT.srodek) ** 2; i++) {
     const a = los() * Math.PI * 2, d = 33 + Math.sqrt(los()) * (SWIAT.granica + 16 - 33), x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (los() > 0.66 + zagajnik(x, z) * 0.6 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 3 || odlegloscOdDrogi(x, z, s) < (OZDOBY[rodzaj]?.r ? 5 : 3.6)) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2) || osady.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 0.5) || naSciezce(x, z) < 4) continue;
     ozdoby.dodaj(`${Math.floor(x / 48)},${Math.floor(z / 48)}`, rodzaj, x, z, 0.8 + los() * 0.75, los() * 6.3, barwa(OZDOBY[rodzaj]?.liscie ? "#ffffff" : k.barwa).multiplyScalar(0.82 + los() * 0.3).getStyle());

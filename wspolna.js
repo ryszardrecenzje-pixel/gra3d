@@ -4,7 +4,7 @@
 // Walka w krainach, odwiedziny i podarunki: wspolna-kraina.js. Lochy: wspolny-loch.js.
 // Dane przychodzą z cudzego komputera, więc każda wiadomość przechodzi przez sprawdzRuch lub odczytajBohatera.
 
-const WSPOLNA = { osob: 4, wersja: 11, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
+const WSPOLNA = { osob: 4, wersja: 12, coIle: 80, opoznienie: 140, cisza: 20000, czekaj: 60000, bezposrednio: 9000, godzin: 12, powrot: 90000, kolory: ["#ffd24a", "#5fd0ff", "#8fe08a", "#ff9ad0"] };
 const ZNAKI_GRACZA = { hej: "👋 Hej!", chodz: "🏃 Chodź za mną", pomoc: "🆘 Pomocy!", dobrze: "👍 Dobra", nie: "✋ Czekaj", smiech: "😂", brawo: "👏 Brawo!", loch: "🚪 Do lochu?" };
 const SERWERY_ADRESOW = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }];
 const KLUCZ_POKOJU = "rozwoj3d-pokoj";

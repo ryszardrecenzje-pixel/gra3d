@@ -27,7 +27,7 @@ OSADY.wioska = { nazwa: "Osada", r: 16, postaw: (o) => {
 function miejsceWioski(kraina, strefy, stawy, wysokosc) {
   const los = losowanie(kraina.length * 419 + 23), { r } = OSADY.wioska;
   for (let i = 0; i < 6000; i++) {
-    const a = los() * 6.3, d = 122 + los() * (SWIAT.granica - 154), x = Math.sin(a) * d, z = Math.cos(a) * d, droga = Math.min(...strefy.map((s) => odlegloscOdDrogi(x, z, s)));
+    const a = los() * 6.3, d = 122 + los() * (SWIAT.srodek - 154), x = Math.sin(a) * d, z = Math.cos(a) * d, droga = Math.min(...strefy.map((s) => odlegloscOdDrogi(x, z, s)));
     if (droga < r + 4 || droga > r + 40 + i / 100 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + r + 4) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 10)) continue;
     const s = najblizszaDroga(x, z, strefy), [px, pz] = punktDrogi(x, z, s);
     return { co: "wioska", x, z, r, poziom: wysokosc(x, z), kat: Math.atan2(px - x, pz - z), droga: [px, pz] };

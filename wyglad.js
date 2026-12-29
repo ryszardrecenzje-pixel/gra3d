@@ -17,7 +17,8 @@ const STROJE = {
 };
 const maStroj = (id) => Boolean(konto.stroje?.[id] || STROJE[id].osiagniecie && konto.osiagniecia[STROJE[id].osiagniecie]);
 const cenaStroju = (id) => Math.round(STROJE[id].cena * (4 + postac.poziom));
-function skadStroj({ nemezis, weekend, kompani, cena, osiagniecie, sezon, boss, powrot, ranking, tydzien, frakcja, gildia, rajd, swieto: s1, jednoZycie, oblezenie, wieza, potyczka: p1 }) {
+function skadStroj({ znajdzki, nemezis, weekend, kompani, cena, osiagniecie, sezon, boss, powrot, ranking, tydzien, frakcja, gildia, rajd, swieto: s1, jednoZycie, oblezenie, wieza, potyczka: p1 }) {
+  if (znajdzki) return `Zbierz wszystkie znajdźki: ${ZNAJDZKI[znajdzki].wiele}`;
   if (weekend) return `Boss weekendu: odsłona ${weekend}`;
   if (nemezis) return "Pokonaj na dobre wroga osobistego";
   if (kompani) return "Ukończ loch razem ze znajomym";

@@ -69,7 +69,7 @@ BUDOWY.ptak = (w) => {
 
 // Ląd to koła o falistym brzegu, a mosty to odcinki. Wszystko powstaje z ziarna, więc u znajomych wyspy leżą tak samo.
 // miejsce.wyspy: { kola, mosty, prady, lad, brzeg }. lad i brzeg to siatki odległości od krawędzi (dodatnie w środku): sam ląd oraz ląd z mostami.
-const WYSPY = { miasto: 52, strefa: 42, dzikie: 17, chmury: -14, szerDrogi: 2.7, szerMostu: 2.2, krok: 2, polowa: 122, lot: 30, luk: 9 };
+const WYSPY = { miasto: 52, strefa: 42, dzikie: 17, chmury: -14, szerDrogi: 2.7, szerMostu: 2.2, krok: 2, polowa: 146, lot: 30, luk: 9 };
 const promienWyspy = (k, a) => k.r * (1 + 0.06 * Math.sin(3 * a + k.f) + 0.04 * Math.sin(5 * a - k.f * 2));
 function zaplanujWyspy(strefy, stawy, osady) {
   const los = losowanie(4021), kola = [], mosty = [], prady = [], kolo = (x, z, r, co) => { const k = { x, z, r, f: los() * 6.3, co }; kola.push(k); return k; };
@@ -91,6 +91,12 @@ function zaplanujWyspy(strefy, stawy, osady) {
     const a = los() * 6.3, d = 60 + los() * 118, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 13 + los() * 11;
     if (kola.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 5)) continue;
     przylacz(kolo(x, z, r, "dzika"));
+  }
+  // Kilka wysp na Rubieżach, żeby między tamtejszymi budowlami dało się gdzieś zatrzymać.
+  for (let i = 0, n = 0; i < 600 && n < 9; i++) {
+    const a = los() * 6.3, d = 222 + los() * 28, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 12 + los() * 6;
+    if (kola.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + r + 5)) continue;
+    przylacz(kolo(x, z, r, "dzika")); n++;
   }
   // Prądy: na skrytkę za każdą strefą (nie ma tam mostu) i między sąsiednimi strefami.
   const prad = (a, b2, nazwa1, nazwa2) => {
@@ -137,7 +143,7 @@ function ozdobaNaWyspie(x, z, r) {
 // ---------- Droga przez mosty ----------
 
 // Prosto, jeśli po drodze jest ląd, a jeśli nie, to po mostach. Odległości od celu liczy się raz dla kratki celu i zapamiętuje.
-const KRATKA_WYSP = 3, BOK_WYSP = 151;
+const KRATKA_WYSP = 3, BOK_WYSP = 197; // kratka × bok musi objąć całą SWIAT.granica z obu stron
 const prostoWyspami = (a, b2) => { const d = odleglosc(a, b2), n = Math.ceil(d / 1.6); for (let i = 1; i < n; i++) if (brzegWysp(a.x + (b2.x - a.x) * i / n, a.z + (b2.z - a.z) * i / n) < 0.5) return false; return true; };
 function kratkaWysp(x, z) {
   const m = (BOK_WYSP - 1) / 2, i0 = Math.round(x / KRATKA_WYSP) + m, j0 = Math.round(z / KRATKA_WYSP) + m;
@@ -204,7 +210,7 @@ function zbudujMosty() {
 }
 function zbudujChmury() {
   const los = losowanie(515), grupa = new THREE.Group(), material = new THREE.MeshLambertMaterial({ color: "#a9b9cf", emissive: "#4a5c78", emissiveIntensity: 0.22 }), materialDna = new THREE.MeshLambertMaterial({ color: "#a9b9cf", emissive: "#4a5c78", emissiveIntensity: 0.22, vertexColors: true });
-  const dno = new THREE.PlaneGeometry(760, 760, 150, 150).rotateX(-Math.PI / 2), p = dno.attributes.position, barwy = [];
+  const dno = new THREE.PlaneGeometry(900, 900, 176, 176).rotateX(-Math.PI / 2), p = dno.attributes.position, barwy = [];
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, WYSPY.chmury - 1.5 + Math.sin(x * 0.07) * Math.cos(z * 0.083) * 1.6 + Math.sin(x * 0.19 + z * 0.13) * Math.cos(z * 0.23 - x * 0.07) * 1.7); const j = 0.86 + 0.16 * Math.sin(x * 0.11 + 2) * Math.cos(z * 0.14) + 0.12 * Math.sin(x * 0.31 - z * 0.27) + los() * 0.05; barwy.push(j * 0.96, j * 0.99, j * 1.04); }
   dno.setAttribute("color", new THREE.Float32BufferAttribute(barwy, 3));
   dno.computeVertexNormals();
@@ -213,7 +219,7 @@ function zbudujChmury() {
   // Każda chmura to kilka kul: duże w środku, małe na brzegach i u góry.
   for (let i = 0; i < ile; i += klebow) {
     let x = 0, z = 0;
-    for (let q = 0; q < 12; q++) { const a = los() * 6.3, d = Math.sqrt(los()) * (i % 4 ? 225 : 330); x = Math.cos(a) * d; z = Math.sin(a) * d; if (d > 235 || ladWysp(x, z) < -6) break; }
+    for (let q = 0; q < 12; q++) { const a = los() * 6.3, d = Math.sqrt(los()) * (i % 4 ? 285 : 390); x = Math.cos(a) * d; z = Math.sin(a) * d; if (d > 285 || ladWysp(x, z) < -6) break; }
     const R = 4.5 + los() * 6, ton = 0.86 + los() * 0.3;
     for (let q = 0; q < klebow; q++) {
       const a = q * 1.26 + los(), d = q ? R * (0.55 + los() * 0.55) : 0, r = q ? R * (0.42 + los() * 0.3) : R;
@@ -228,8 +234,8 @@ function zbudujChmury() {
 function zbudujSkalyWPowietrzu() {
   const los = losowanie(909), paczki = new Map();
   for (let i = 0, n = 0; i < 900 && n < (ustawienia.oszczednie ? 26 : 54); i++) {
-    const daleko = n % 3 === 0, a = los() * 6.3, d = daleko ? 222 + los() * 70 : 50 + los() * 155, x = Math.cos(a) * d, z = Math.sin(a) * d, r = daleko ? 4 + los() * 9 : 1 + los() * 2.2;
-    if (d < 235 && ladWysp(x, z) > -r - 3.5 || !daleko && odMostu(x, z) < r + 5) continue;
+    const daleko = n % 3 === 0, a = los() * 6.3, d = daleko ? 280 + los() * 70 : 50 + los() * 210, x = Math.cos(a) * d, z = Math.sin(a) * d, r = daleko ? 4 + los() * 9 : 1 + los() * 2.2;
+    if (d < 288 && ladWysp(x, z) > -r - 3.5 || !daleko && odMostu(x, z) < r + 5) continue;
     const klucz = Math.floor(a / 0.8), b2 = paczki.get(klucz) || new Bryla(), y = daleko ? los() * 16 - 8 : -8 + los() * 5, zielen = barwa("#6a9a4e").multiplyScalar(0.85 + los() * 0.3).getStyle(), s = barwa("#8f8478").multiplyScalar(0.85 + los() * 0.25).getStyle();
     paczki.set(klucz, b2); n++;
     b2.dodaj(glaz(r, i, 3), s, [x, y - r * 0.55, z], [0, los() * 6, 0], [1, 0.8, 0.9]).dodaj(glaz(r * 0.62, i + 3, 3), s, [x + r * 0.1, y - r * 1.3, z], [0, los() * 6, 0], [0.9, 1.3, 0.9]).dodaj(kula(r * 0.98, 2), zielen, [x, y - 0.1 * r, z], [], [1, 0.24, 0.9]);

@@ -245,6 +245,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
   if (miejsce.przygoda) rysujPrzygodeNaMapie(p, X, Z, opisy);
   for (const k of miejsce.pochodnia?.koksowniki || []) if (k.pali && odkryte(k)) podpis(p, "🔥", X(k.x), Z(k.z) + 5, "#ffffff", opisy ? 17 : 12);
+  if (miejsce.rodzaj === "kraina") rysujOdkryciaNaMapie(p, X, Z, opisy);
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
   if (!wyprawa && !miejsce.pokoje) {
     const o1 = dzialka(), b1 = znakBossaSwiata();
@@ -269,7 +270,7 @@ function odswiezZadania() {
     else z.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.postep.ile[i]} / ${c2.ile}`, postac.postep.ile[i] >= c2.ile ? "gotowe" : "")));
   }
   if (miejsce?.przygoda && !miejsce.przygoda.koniec) { const r = RODZAJE_PRZYGOD[miejsce.przygoda.rodzaj]; lista.unshift(el("strong", `${r.ikona} ${r.nazwa}`), el("span", `${r.co}: ${stanPrzygody()}`)); }
-  lista.unshift(...wierszeLochu());
+  lista.unshift(...wierszeLochu(), ...wierszeOdkryc());
   const q = postac.zlecenie;
   if (q && !odlozonaPostac) lista.push(el("strong", "Zlecenie Sawy"), el("span", q.ile >= q.cel.ile ? "Gotowe! Odbierz nagrodę" : `${nazwaCelu(q.cel)}: ${q.ile} / ${q.cel.ile}${q.zostalo ? ` · ${Math.ceil(q.zostalo)} s` : ""}`, q.ile >= q.cel.ile ? "gotowe" : ""));
   if (!odlozonaPostac) for (const id of Object.keys(postac.watki)) if (watekPrzyjety(id)) { const e = etapWatku(id); lista.push(el("strong", WATKI[id].nazwa)); if (watekGotowy(id)) lista.push(el("span", `Wróć: ${dajacyWatek(id).nazwa}`, "gotowe")); else e.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.watki[id].ile[i] || 0} / ${c2.ile}${krainaLochu(c2.co) !== postac.kraina ? ` (${MIASTA[krainaLochu(c2.co)]})` : ""}`))); }
@@ -513,8 +514,8 @@ function rysujOknoMapy() {
   const w = !bohater.wWalce;
   if (miejsce.pokoje) return [el("p", nazwaMiejsca()), ...mapa, el("div", "", "rzad", [guzik("Wyjdź na dwór", () => { zamknijOkno(); wyjdzZDomu(); }), guzik("Wróć do miasta", () => { zamknijOkno(); zacznijPowrot(); })])];
   return [el("p", nazwaMiejsca()), ...mapa, miejsce.rodzaj === "kraina" && opisWod(), el("div", "", "rzad", [guzik(wyprawa ? "Porzuć loch i wróć" : "Wróć do miasta", () => { zamknijOkno(); if (wyprawa) wrocDoKrainy(); else zacznijPowrot(); }, !w && !wyprawa), w ? null : el("small", wyprawa ? "" : "Dostępne poza walką", "ciche")]),
-    !wyprawa && el("h3", "Szybka podróż"), !wyprawa && el("div", "", "wybor", miejsce.strefy.map((s) => guzik(postac.odwiedzone[s.id] ? LOCHY[s.id].nazwa : "🔒 Nieodkryte", () => podrozuj(s), !postac.odwiedzone[s.id] || !w || Boolean(podopieczny))).concat(wioska() ? guzik(postac.wioski?.byl?.[miejsce.kraina] ? `🏘️ ${WIOSKI[miejsce.kraina]}` : "🔒 Nieodkryta osada", podrozujDoWioski, !postac.wioski?.byl?.[miejsce.kraina] || !w || Boolean(podopieczny)) : [])),
-    !wyprawa && !odlozonaPostac && mamDom() && el("div", "", "rzad", [guzik("🏡 Wróć do swojego domu", () => wrocDoDomu(), !w || Boolean(podopieczny))]), !wyprawa && el("h3", "Bossowie świata"), ...(wyprawa ? [] : kafleBossowSwiata()),
+    !wyprawa && el("h3", "Szybka podróż"), !wyprawa && el("div", "", "wybor", miejsce.strefy.map((s) => guzik(postac.odwiedzone[s.id] ? LOCHY[s.id].nazwa : "🔒 Nieodkryte", () => podrozuj(s), !postac.odwiedzone[s.id] || !w || Boolean(podopieczny))).concat(wioska() ? guzik(postac.wioski?.byl?.[miejsce.kraina] ? `🏘️ ${WIOSKI[miejsce.kraina]}` : "🔒 Nieodkryta osada", podrozujDoWioski, !postac.wioski?.byl?.[miejsce.kraina] || !w || Boolean(podopieczny)) : []).concat(guzikiObozow(w && !podopieczny))),
+    ...(wyprawa ? [] : panelOdkryc()), !wyprawa && !odlozonaPostac && mamDom() && el("div", "", "rzad", [guzik("🏡 Wróć do swojego domu", () => wrocDoDomu(), !w || Boolean(podopieczny))]), !wyprawa && el("h3", "Bossowie świata"), ...(wyprawa ? [] : kafleBossowSwiata()),
     !wyprawa && el("p", `Sekrety tej krainy: ${sekretyKrainy().filter((s) => s.znaleziony).length} z ${sekretyKrainy().length}. Szukaj w dziczy i na krańcach świata: skrzyń, kamiennych kręgów i jaskiń.`),
     el("h3", "Stajnia"), kafleStajni(), el("p", miejsce.mgla ? `🚩 wejście, 🚪 przejście w dół, żółte kropki to skrzynie, a błękitne to wydarzenia. ${wyprawa.mapa ? "Szary zarys pochodzi z kupionej mapy." : "Resztę planu odkryjesz, zwiedzając."} Znak „?” to miejsce, w którym coś się nie zgadza.` : "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
 }
