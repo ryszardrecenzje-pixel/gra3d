@@ -83,7 +83,7 @@ function rysujWarstwe(dt) {
   if (chroniony) { const e = naEkran(chroniony.x, chroniony.y + (chroniony.typ === "obrona" ? 4.3 : 2.9), chroniony.z); if (e) { podpis(p, chroniony.nazwa, e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 76, 6, chroniony.zycie / chroniony.maks, "#5fc8ff"); if (chroniony.dymek) podpis(p, chroniony.dymek.tekst, e[0], e[1] - 24, "#fff8e4", 14, 500); } }
   const krysztal = miejsce.komnata?.krysztal;
   if (krysztal?.zycie > 0) { const e = naEkran(krysztal.x, 3.6, krysztal.z); if (e) { podpis(p, "Kryształ", e[0], e[1] - 5, "#a8e4ff", 13); pasek(p, e[0], e[1], 70, 6, krysztal.zycie / krysztal.maks, "#5fc8ff"); } }
-  for (const x of [miejsce.portal, miejsce.portal2]) if (x?.dokad) { const e = naEkran(x.x, 3.8, x.z), o = RODZAJE_KOMNAT[x.dokad]; if (e) podpis(p, `${o.ikona} ${o.nazwa}`, e[0], e[1], "#ffe8b0", 14); }
+  for (const x of [miejsce.portal, miejsce.portal2]) if (x?.dokad) { const e = naEkran(x.x, 3.8, x.z), o = nazwaDrogi(x.dokad); if (e) podpis(p, o, e[0], e[1], "#ffe8b0", 14); }
   if (sluga) { const e = naEkran(sluga.x, sluga.y + 2.05 * STOPNIE_SLUGI[sluga.stopien].skala, sluga.z); if (e) pasek(p, e[0], e[1], 46, 4, sluga.zycie / sluga.maks, "#5fe08a"); }
   for (const n of napisy) {
     n.t += dt;
@@ -240,6 +240,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   // Drogowskazy: gdy cel jest poza minimapą, gwiazdka stoi na jej brzegu.
   if (!wyprawa && !miejsce.pokoje) for (const c1 of drogowskazy()) { const dx = (c1.x - srodek.x) * skala, dz = (c1.z - srodek.z) * skala, d = Math.hypot(dx, dz), m = opisy ? 1 : Math.min(1, (rozmiar / 2 - 9) / (d || 1)); podpis(p, "★", rozmiar / 2 + dx * m, rozmiar / 2 + dz * m + 5, "#ffd24a", opisy ? 20 : 15, 800); }
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
+  if (miejsce.przygoda) rysujPrzygodeNaMapie(p, X, Z, opisy);
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
   if (!wyprawa && !miejsce.pokoje) {
     const o1 = dzialka(), b1 = znakBossaSwiata();
@@ -263,6 +264,7 @@ function odswiezZadania() {
     else if (zadanieGotowe()) lista.push(el("span", "Gotowe! Wróć do sołtys Bogny", "gotowe"));
     else z.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.postep.ile[i]} / ${c2.ile}`, postac.postep.ile[i] >= c2.ile ? "gotowe" : "")));
   }
+  if (miejsce?.przygoda && !miejsce.przygoda.koniec) { const r = RODZAJE_PRZYGOD[miejsce.przygoda.rodzaj]; lista.unshift(el("strong", `${r.ikona} ${r.nazwa}`), el("span", `${r.co}: ${stanPrzygody()}`)); }
   const q = postac.zlecenie;
   if (q && !odlozonaPostac) lista.push(el("strong", "Zlecenie Sawy"), el("span", q.ile >= q.cel.ile ? "Gotowe! Odbierz nagrodę" : `${nazwaCelu(q.cel)}: ${q.ile} / ${q.cel.ile}${q.zostalo ? ` · ${Math.ceil(q.zostalo)} s` : ""}`, q.ile >= q.cel.ile ? "gotowe" : ""));
   if (!odlozonaPostac) for (const id of Object.keys(postac.watki)) if (watekPrzyjety(id)) { const e = etapWatku(id); lista.push(el("strong", WATKI[id].nazwa)); if (watekGotowy(id)) lista.push(el("span", `Wróć: ${dajacyWatek(id).nazwa}`, "gotowe")); else e.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.watki[id].ile[i] || 0} / ${c2.ile}${krainaLochu(c2.co) !== postac.kraina ? ` (${MIASTA[krainaLochu(c2.co)]})` : ""}`))); }
@@ -545,10 +547,10 @@ function rysujUstawienia() {
     el("div", "", "rzad", [guzik("Pełny ekran", pelnyEkran), guzik("Pokaż wszystkie podpowiedzi od nowa", () => { for (const k of Object.keys(postac.widziane)) if (/^(okno|raz)-/.test(k)) delete postac.widziane[k]; ustawienia.bezRad = false; zapiszKonto(); odswiezOkno(); }), guzik("Pokaż samouczek od nowa", () => { postac.samouczek = 0; stanSamouczka = null; zamknijOkno(); }), guzik("Zmień postać", () => { zapiszGre(); location.reload(); })]), el("h3", "Gra jako aplikacja"), panelAplikacji(), el("h3", "Konto i zapis w chmurze"), panelChmury(), el("h3", "Przenoszenie zapisu"), el("p", "Gra zapisuje się sama w tej przeglądarce. Kod albo plik to też najlepsza kopia zapasowa: są w nim wszystkie twoje postacie.", "ciche"), panelPrzenoszenia()];
 }
 
-function pokazPorazke(kto, strata) {
+function pokazPorazke(kto, strata, pogromca = "") {
   if (ostatecznaSmierc(kto)) return;
   setTimeout(() => {
-    pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, el("p", `Wskazówka: patrz na czerwone pola i używaj przewrotu (${nazwaKlawisza("ShiftLeft")}). Miksturę pijesz klawiszem ${nazwaKlawisza("KeyR")}.`, "ciche")], []);
+    pokazRozmowe("Padasz", [`${kto ? `Pokonuje cię: ${kto}.` : ""} Tracisz ${liczba(strata)} doświadczenia.`, pogromca ? el("p", `🗡️ ${pogromca}`, "ostrzezenie") : null, el("p", `Wskazówka: patrz na czerwone pola i używaj przewrotu (${nazwaKlawisza("ShiftLeft")}). Miksturę pijesz klawiszem ${nazwaKlawisza("KeyR")}.`, "ciche")], []);
     const w9 = wyprawa?.wieza, punkt = w9 ? guzik("Spróbuj jeszcze raz", () => { okno = null; element("zaslona").hidden = true; scena.remove(bohater.model.grupa); bohater = null; ruszNaWieze(w9.nr); }, false, "glowny") : postac.trwa && !wyprawa?.wyzwanie ? guzik(postac.trwa.krater ? "Spróbuj jeszcze raz" : `Wstań przy strażniku, komnata ${postac.trwa.komnata + 1} · ${liczba(postac.trwa.oplata)} zł`, wrocDoWyprawy, false, "glowny") : "";
     element("okno-akcje").replaceChildren(punkt, guzik("Wstań w mieście", () => { const k = miejsce.kraina; okno = null; element("zaslona").hidden = true; if (wyprawa?.wyzwanie) return zakonczWyzwanie(); bohater = (scena.remove(bohater.model.grupa), null); wyprawa = null; wejdzDoKrainy(k || postac.kraina); }, false, "glowny"));
   }, 1100);

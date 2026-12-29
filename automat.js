@@ -106,7 +106,8 @@ function myslAutomat(dt) {
   if (b2.zycie < maksZycie() * 0.45) wypijMiksture();
   if (b2.energia < maksEnergia() * 0.15) wypijEnergie();
   if (wampir() && b2.zycie < maksZycie() * 0.4) wypijFlakon();
-  const u = kierunekUcieczki();
+  // Pod walącym się stropem trzeba biec, a nie odskakiwać przed każdym kamieniem.
+  const u = !(celPrzygody() && miejsce.przygoda.rodzaj === "ucieczka" && b2.zycie > maksZycie() * 0.5) && kierunekUcieczki();
   if (u) { ruchAutomatu = [Math.sin(u.kat), Math.cos(u.kat)]; if (u.pilne) przewrot(...ruchAutomatu); return; }
   const rj = celRajdu();
   if (rj && odleglosc(b2, rj) > 1.2) { ruchAutomatu = kuCelowi(rj); return; }
@@ -117,11 +118,12 @@ function myslAutomat(dt) {
   if (miejsce.mgla && w?.schowany) { const blizej = najblizszy(28); if (blizej || w.stan !== "goni" || odleglosc(w, b2) > 14) cel = w = blizej; }
   if (wyprawa && !w && !miejsce.mgla && wrogowie.some((x) => !x.martwy)) { ruchAutomatu = [0, 0]; return; }
   if (wyprawa && !w) {
-    const s = skrzynie().filter((x) => !x.otwarta && odkryte(x)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0], k = miejsce.komnata, r = k?.runy && !k.koniec && (!miejsce.mgla || miejsce.portal) ? k.runy[k.kolejnosc[k.krok]] : null, d = s || r || lupy.find((l) => l.sprzet && !zostajeNaZiemi(l) && odkryte(l)) || miejsce.portal || miejsce.mgla && dokadZwiedzac();
+    let stoiPrzy = null;
+    const s = skrzynie().filter((x) => !x.otwarta && odkryte(x)).sort((x, y) => odleglosc(x, b2) - odleglosc(y, b2))[0], k = miejsce.komnata, r = k?.runy && !k.koniec && (!miejsce.mgla || miejsce.portal) ? k.runy[k.kolejnosc[k.krok]] : null, d = s || r || lupy.find((l) => l.sprzet && !zostajeNaZiemi(l) && odkryte(l)) || miejsce.portal || (stoiPrzy = celPrzygody()) || miejsce.mgla && (dokadZwiedzac() || miejsce.przygoda && miejsce.plan.koniec);
     if (s && odleglosc(b2, s) < 2.6) otworzSkrzynie();
     const zg = !s && zagadkaAutomatu(dt);
     if (zg) { if (zg.zrob && odleglosc(b2, zg) < zg.blisko) zg.zrob(); ruchAutomatu = kuCelowi(zg); return; }
-    ruchAutomatu = d && !(d === r && odleglosc(b2, r) < 0.4) ? kuCelowi(d) : [0, 0];
+    ruchAutomatu = d && !(d === r && odleglosc(b2, r) < 0.4) && !(d === stoiPrzy && odleglosc(b2, d) < 0.8) ? kuCelowi(d) : [0, 0];
     return;
   }
   // Najpierw ten, kto już atakuje i ma mało życia.

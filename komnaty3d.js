@@ -15,6 +15,7 @@ function rodzajKomnaty(t) {
   if (wyprawa.wieza) return PIETRA_WIEZY[wyprawa.wieza.nr - 1][5] || "walka";
   if (t.boss || t.elita || wyprawa.tajny || wyprawa.potyczka) return "walka";
   if (wyprawa.wspolny) return !wyprawa.komnata || t.skrzynia ? "walka" : ["walka", "pulapki", "fale"][Math.floor(losKomnaty(5)() * 3)]; // reszta rodzajów działa tylko dla jednej osoby
+  if ((!wyprawa.wybrana || wyprawa.wybrana === "walka") && przygodaPietra()) return "walka";
   if (wyprawa.wybrana) return wyprawa.wybrana;
   const l = losKomnaty(5)();
   if (!wyprawa.komnata || t.skrzynia || l < 0.4) return "walka";
@@ -131,7 +132,7 @@ function nagrodaKomnaty() {
 function rozwidlenie() {
   const { komnata, tytan, otchlan, wyzwanie, tajny } = wyprawa, nast = komnata + 1;
   if (wyprawa.wspolny || tytan || otchlan || wyzwanie || tajny || nast >= ileKomnat() - 1 || nast % 5 === 4 || nast % 5 === 2 || losKomnaty(3)() < 0.35) return null;
-  const los = losKomnaty(4), rzadka = los() < 0.45 ? zListy(["skarbiec", "kapliczka"], los) : "walka";
+  const los = losKomnaty(4), losowa = los() < 0.45 ? zListy(["skarbiec", "kapliczka"], los) : "walka", rzadka = przygodaPietra(nast) ? "walka" : losowa;
   return [zListy(["pulapki", "obrona", "fale", "runy"], los), rzadka];
 }
 const zListy = (lista, los) => lista[Math.floor(los() * lista.length)];

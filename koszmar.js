@@ -9,7 +9,7 @@ const CECHY = {
   krwiopijca: { ikona: "🦇", nazwa: "Krwiopijca", opis: "gdy cię zrani, odzyskuje część życia" },
   kamienny: { ikona: "🪨", nazwa: "Kamienny", opis: "dostaje o 35% mniej od ciosów, które nie trafiają w jego słabość" },
   msciwy: { ikona: "💣", nazwa: "Mściwy", opis: "po śmierci wybucha: uciekaj z czerwonego pola" },
-  zywotny: { ikona: "🌱", nazwa: "Żywotny", opis: "co sekundę odzyskuje 1% życia" },
+  zywotny: { ikona: "🌱", nazwa: "Żywotny", opis: "co sekundę odzyskuje 1% życia, a boss 0,3%" },
   kolczasty: { ikona: "🌵", nazwa: "Kolczasty", opis: "twoje trafienia lekko cię ranią" },
 };
 const maCeche = (w, id) => Boolean(w.cechy?.includes(id));

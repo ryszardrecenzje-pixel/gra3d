@@ -6,6 +6,7 @@ const WERSJA_ZAPISU = 1;
 const nowaPostac = (klasa, plec = "m") => ({
   klasa, plec, poziom: 1, doswiadczenie: 0, punkty: 0, punktyUmiejetnosci: 1, zloto: 60, mikstury: 5, miksturyEnergii: 3,
   statystyki: { ...KLASY[klasa].statystyki }, umiejetnosci: {}, talenty: {}, mistrzostwo: {}, pasek: ["klasowy"],
+  przygody: {}, nemezis: null, porachunki: [],
   ekwipunek: {}, plecak: [], filtr: null, materialy: {}, warsztat: { poziom: 1, wprawa: 0 },
   zadanie: 0, postep: {}, zlecenie: null, ukonczone: {}, rozmiary: {}, kraina: "poludnie",
   licznik: { zabici: 0, odlamki: 0, uniki: 0, hart: 0, ekstremalne: 0, tajni: 0, smierci: 0, zlecenia: 0 },

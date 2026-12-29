@@ -49,7 +49,7 @@ function przewrot(dx, dz) {
 function najblizszy(zasieg, od = bohater, pomin = []) {
   let najlepszy = null, wynik = Infinity;
   for (const w of wrogowie) {
-    if (w.martwy || w.ukryty > 0 || pomin.includes(w)) continue;
+    if (w.martwy || w.ukryty > 0 || w.spi && (automat || autoAtak) || pomin.includes(w)) continue;
     const d = odleglosc(od, w) - w.r;
     if (d > zasieg || miejsce.odcinki && !widac(od, w) && !miejsce.plan.most) continue;
     const o = d - (od === bohater && w === cel ? 0.3 : 0);
@@ -342,8 +342,9 @@ function zranBohatera(ile, w, opis = "") {
   const strata = Math.min(postac.doswiadczenie, wyprawa?.weekend ? 0 : Math.round(progPoziomu() * 0.04));
   postac.doswiadczenie -= strata;
   zagrajDzwiek("porazka");
+  const pogromca = zapamietajPogromce(w);
   wyprawaPoPorazce();
-  pokazPorazke(w ? w.nazwa : opis, strata);
+  pokazPorazke(w ? w.nazwa : opis, strata, pogromca);
 }
 
 // ---------- Wrogowie ----------
@@ -367,6 +368,7 @@ function usunWroga(w) { scena.remove(w.model.grupa); przerwijZamach(w); wrogowie
 
 function rozzlosc(w, na) {
   if (w.rodzaj === "odlamek" || w.stan === "goni" || w.obcy || w.atrapa) return;
+  if (w.spi) obudzPietro();
   w.stan = "goni";
   w.cel = sluga && Math.random() < ZASADY.slugaOslona + premia("slugaOslona") ? sluga : na;
   // Pomaga reszta grupy.
@@ -467,7 +469,7 @@ function ruszWroga(w, dt) {
   w.blysk -= dt; w.kruchosc -= dt; w.odporny -= dt;
   if (w.kamien && !(w.ogluszony > 0)) { w.kamien = false; rozprysnij(w.x, w.y + w.skala, w.z, "ziemia", 26, 5); }
   blysnij(w.model, w.blysk > 0, w.kamien);
-  if (w.stan === "goni") { if (maCeche(w, "wsciekly")) w.wsciekly = Math.min(2.2, w.wsciekly + 0.02 * dt); if (maCeche(w, "zywotny")) w.zycie = Math.min(w.maks, w.zycie + w.maks * 0.01 * dt); }
+  if (w.stan === "goni") { if (maCeche(w, "wsciekly")) w.wsciekly = Math.min(2.2, w.wsciekly + 0.02 * dt); if (maCeche(w, "zywotny")) w.zycie = Math.min(w.maks, w.zycie + w.maks * (w.rodzaj === "boss" ? 0.003 : 0.01) * dt); }
   if (w.trucizna > 0) { w.trucizna -= dt; w.jadOd = (w.jadOd || 0) + dt; if (w.jadOd > 0.75) { w.jadOd = 0; rozzlosc(w, bohater); zran(w, w.truciznaIle * 0.75, "#b8f07a"); if (w.martwy) return; } }
   w.x += w.pchX * dt; w.z += w.pchZ * dt; w.pchX *= 0.86; w.pchZ *= 0.86;
   let idzie = 0;
@@ -476,7 +478,8 @@ function ruszWroga(w, dt) {
   else if (w.szarza) {
     const v = (w.szarza.v || 24) * dt; w.x += Math.sin(w.szarza.kat) * v; w.z += Math.cos(w.szarza.kat) * v; w.szarza.zostalo -= v; idzie = 1;
     if (w.szarza.zostalo <= 0) w.szarza = null;
-  } else if (w.stan === "stoi") {
+  } else if (w.spi) { if (!bohater.martwy && doBohatera < w.r + 1.9 && widac(w, bohater)) rozzlosc(w, bohater); } // śpiące piętro
+  else if (w.stan === "stoi") {
     w.wedruje -= dt;
     if (w.wedruje < 0) { w.wedruje = 3 + Math.random() * 6; w.dokad = { x: w.domX + (Math.random() - 0.5) * 7, z: w.domZ + (Math.random() - 0.5) * 7 }; }
     if (w.dokad && odleglosc(w, w.dokad) > 0.5) { idzie = 0.45; idzDo(w, w.dokad, 1.8 * dt); }
@@ -498,7 +501,7 @@ function ruszWroga(w, dt) {
   g.position.set(w.x, w.y - (w.ukryty > 0 ? 6 : 0), w.z);
   g.rotation.y += roznicaKatow(w.kat, g.rotation.y) * Math.min(1, dt * 12);
   // Skamieniały wróg zastyga w tej pozie, w której go trafiono.
-  if (!w.kamien) ruszModel(w.model, { t: czasGry, idzie: w.idzie, atak: w.atak, rodzaj: w.zDystansu ? "czar" : "ciecie", ktory: w.ktory, zamach: w.zamachCzas > 0 ? Math.min(1, w.zamach) : 0, ogluszony: w.ogluszony > 0, trafiony: w.blysk > 0, walka: w.stan === "goni", pada: 0, przewrot: -1 });
+  if (!w.kamien) ruszModel(w.model, { t: czasGry, idzie: w.idzie, atak: w.atak, rodzaj: w.zDystansu ? "czar" : "ciecie", ktory: w.ktory, zamach: w.zamachCzas > 0 ? Math.min(1, w.zamach) : 0, ogluszony: w.ogluszony > 0 || w.spi, trafiony: w.blysk > 0, walka: w.stan === "goni", pada: 0, przewrot: -1 });
 }
 function idzDo(w, d, krok) {
   d = naDrodze(w, d);
@@ -513,6 +516,7 @@ function polujWrog(w, dt) {
   const druzynowo = prowadze();
   if (druzynowo) { if (!dobryCel(w.cel)) w.cel = najblizszyGracz(w) || bohater; }
   else if (goniZnajomego(w)) { if (znajomyUciekl(w.cel)) { w.cel = bohater; if (bohater.martwy || odleglosc(w, bohater) > 14) { przerwijZamach(w); w.stan = "wraca"; return 0; } } }
+  else if (w.banda) { w.cel = celBandy(w); if (!w.cel) { przerwijZamach(w); w.stan = "wraca"; return 0; } }
   else if (w.cel?.obiekt ? w.cel.zycie <= 0 : w.cel === sluga ? !sluga : w.cel !== bohater) w.cel = bohater;
   const c1 = w.cel, d = odleglosc(w, c1), zDomu = Math.hypot(w.x - w.domX, w.z - w.domZ), boss = w.rodzaj === "boss";
   // W labiryncie pościg kończy się, gdy ofiara zniknie za murami, więc nie ciągnie się za nią cały loch.
@@ -549,6 +553,7 @@ function polujWrog(w, dt) {
 }
 function uderzenieWroga(w) {
   const c1 = w.cel;
+  if (c1?.banda) return void ((w.zDystansu || odleglosc(w, c1) <= w.r + c1.r + 1.25) && ciosBandy(w, c1));
   if (w.zDystansu) { pociskWroga(w, katDo(w, c1), 11); zagrajDzwiek("unik"); return; }
   const siega = (p) => odleglosc(w, p) <= w.r + p.r + 1.25 && Math.abs(roznicaKatow(katDo(w, p), w.kat)) <= 1.2;
   if (!c1 || !siega(c1)) return void (c1 === bohater && otarcie(siega, w)); // gracz zdążył odejść

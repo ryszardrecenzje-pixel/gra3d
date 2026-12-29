@@ -79,7 +79,7 @@ const dalekoOdSkrytki = (u, x, z) => !u.ukryta || Math.hypot(x - u.ukryta.sciana
 // ---------- Mieszkańcy piętra ----------
 
 function zaludnijLabirynt(u, poziom, sila, poziomWrogow = poziom) {
-  const m = mieszkancy(wyprawa.loch), los = losKomnaty(23), slaby = m[0], sredni = m[1], silny = m[2] || m[1];
+  const m = skladPietra(), los = losKomnaty(23), slaby = m[0], sredni = m[1], silny = m[2] || m[1];
   for (const s of u.sale) {
     if (s === u.start || s === u.koniec) continue;
     const ile = 3 + (los() < 0.5 ? 1 : 0) + (wyprawa.rozmiar && los() < 0.5 ? 1 : 0) + dodatkowi(), zeSkarbem = s === u.naSkrzynie, rozstaw = ile > 5 ? 3 : 2.4;
@@ -119,7 +119,7 @@ function przygotujMgle(u) {
 const kratkaMgly = (x, z) => { const m = miejsce.mgla, i = Math.floor((x + m.rozmiar / 2) / m.krok), j = Math.floor((z + m.rozmiar / 2) / m.krok); return i < 0 || j < 0 || i >= m.n || j >= m.n ? 0 : m.stan[j * m.n + i]; };
 const odkryte = (o) => !miejsce.mgla || kratkaMgly(o.x, o.z) > 0, widoczne = (o) => !miejsce.mgla || kratkaMgly(o.x, o.z) === 2;
 function odkrywaj() {
-  const m = miejsce.mgla, r = LABIRYNT.wzrok * (zasadaTygodnia("ciemnosc") ? 0.5 : 1) * (1 + premia("zwiad")), pol = m.rozmiar / 2, od = (p) => Math.max(0, Math.floor((p - r + pol) / m.krok)), doIlu = (p) => Math.min(m.n - 1, Math.ceil((p + r + pol) / m.krok));
+  const m = miejsce.mgla, r = LABIRYNT.wzrok * (zasadaTygodnia("ciemnosc") ? 0.5 : 1) * (1 + premia("zwiad")) * wzrokPrzygody(), pol = m.rozmiar / 2, od = (p) => Math.max(0, Math.floor((p - r + pol) / m.krok)), doIlu = (p) => Math.min(m.n - 1, Math.ceil((p + r + pol) / m.krok));
   let nowe = false;
   for (let i = 0; i < m.stan.length; i++) if (m.stan[i] === 2) m.stan[i] = 1;
   // We wspólnym lochu mgłę rozgania cała drużyna.
