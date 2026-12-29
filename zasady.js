@@ -178,10 +178,7 @@ function blokadaUmiejetnosci(droga, numer) {
   if (u.poziom && postac.poziom < u.poziom) return `Wymaga ${u.poziom}. poziomu postaci`;
   const inna = rywalka(lista, u);
   if (inna) return `Wybrano już: ${inna.nazwa}`;
-  const przed = poprzednie(lista, numer);
-  if (przed.length && !przed.some((x) => mamUmiejetnosc(x) >= Math.min(u.wymaga || 1, x.maks))) return `Wymaga: ${przed.map((x) => x.nazwa).join(" albo ")}, poziom ${Math.min(u.wymaga || 1, przed[0].maks)}`;
-  const prog = progPunktow(lista, u) || 0;
-  if (punktyWDrodze(droga) < prog) return `Wymaga ${prog} punktów w tej drodze (masz ${punktyWDrodze(droga)})`;
+  if (!drogaOtwarta(u)) return `Wymaga: ${u.rodzice.map((r) => r.nazwa).join(" albo ")}, poziom ${poziomOtwarcia(u, u.rodzice[0])}`;
   return postac.punktyUmiejetnosci ? "" : "Brak punktów umiejętności";
 }
 function rozwinUmiejetnosc(droga, numer, razy = 1) {
@@ -209,7 +206,7 @@ function listaCiosow() {
   const podstawowy = { id: "klasowy", ...cios, efekt: cios.efekt || { wojownik: "uderzenie", zabojca: "podwojne", mag: "lod", nekromanta: "mrok" }[postac.klasa],
     mnoznik: cios.mnoznik + premia("mnoznikCiosu"), uderzenia: cios.uderzenia + premia("uderzenia"), odepchniecie: cios.odepchniecie + premia("odepchniecie") || 0,
     odnowienie: Math.max(1, cios.odnowienie + premia("odnowienie")) };
-  return [podstawowy, ...UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).filter((u) => u.cios && mamUmiejetnosc(u)).map((u) => ({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...u.cios })), ciosPokazowy()].filter(Boolean);
+  return [podstawowy, ...UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).filter((u) => u.cios && mamUmiejetnosc(u)).map((u) => ({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...ulepszonyCios(u) })), ciosPokazowy()].filter(Boolean);
 }
 const ciosPoId = (id) => listaCiosow().find((x) => x.id === id);
 

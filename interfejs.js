@@ -380,35 +380,6 @@ function rysujPostac() {
   return [odlozonaPostac ? null : el("label", "", "przelacznik", [el("span", "Imię postaci"), imie]), el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), el("p", `Podział automatyczny (${odmien(klasa().nazwa)}): ${Object.entries(ROZDANIE[p.klasa].udzial).map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} ${ile}%`).join(", ")}.`, "ciche"), staty, el("h3", "Z czego to wynika"), poch];
 }
 
-let otwartaDroga = 0;
-function rysujUmiejetnosci() {
-  const drogi = UMIEJETNOSCI[postac.klasa], g = drogi[otwartaDroga], dzialy = {};
-  const karty = el("div", "", "wybor", drogi.map((d, i) => { const b2 = guzik(`${d.galaz} ${punktyWDrodze(i)}`, () => { otwartaDroga = i; odswiezOkno(true); }); b2.setAttribute("aria-pressed", i === otwartaDroga); return b2; }));
-  g.lista.forEach((u, i) => {
-    const ma = mamUmiejetnosc(u), blokada = blokadaUmiejetnosci(otwartaDroga, i);
-    const k = el("button", "", "kafel umiejetnosc" + (ma ? " mam" : "") + (blokada ? " zamkniety" : ""), [ikonaUmiejetnosci(u, postac.klasa, otwartaDroga), el("strong", `${u.nazwa} ${ma}/${maksUmiejetnosci(u)}`), el("small", u.cios ? opisCiosu(u.cios) : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : "")), blokada && ma < maksUmiejetnosci(u) ? el("small", blokada, "brak") : null]);
-    k.type = "button"; k.setAttribute("aria-disabled", Boolean(blokada));
-    k.onclick = () => { if (!blokada && rozwinUmiejetnosc(otwartaDroga, i, ileNaraz(postac.punktyUmiejetnosci))) { zagrajDzwiek("moneta"); poZmianie(); } };
-    (dzialy[dzialUmiejetnosci(u)] ||= []).push(k);
-  });
-  const tresc = [el("p", `Punkty umiejętności: ${postac.punktyUmiejetnosci}. Każdy poziom daje ${ZASADY.punktyDrzewka + (przebudzony() ? 1 : 0)}.`, postac.punktyUmiejetnosci ? "nagroda" : "ciche"), rzadKrokow(), karty, el("p", g.opis, "ciche"), el("div", "", "dzialy", Object.entries(dzialy).map(([n, l]) => el("section", "", "", [el("h3", n), ...l])))];
-  if (otwartaDroga < 4) {
-    const ma = postac.mistrzostwo[otwartaDroga] || 0, pelna = drogaPelna(otwartaDroga), ile = ileNaraz(postac.punktyUmiejetnosci) || 1;
-    tresc.push(el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `♾️ Mistrzostwo drogi: ${ma}`), el("small", `Każdy poziom: ${opisRodzajow(premiaMistrzostwa(otwartaDroga))}. Bez końca.`), pelna ? guzik(`+${ile}`, () => { postac.mistrzostwo[otwartaDroga] = ma + ile; postac.punktyUmiejetnosci -= ile; poZmianie(); }, !postac.punktyUmiejetnosci) : el("small", "Najpierw rozwiń w pełni 8 pierwszych umiejętności tej drogi", "brak")]));
-  }
-  // Układanie ciosów pod cyframi.
-  const ciosy = listaCiosow(), uklad = el("div", "", "uklad");
-  for (let i = 0; i < 10; i++) {
-    const s = el("select");
-    s.append(new Option("(puste)", ""), ...ciosy.map((c1) => new Option(c1.nazwa, c1.id)));
-    s.value = postac.pasek[i] || ""; s.setAttribute("aria-label", `Cios pod klawiszem ${nazwaKlawisza("Digit" + (i + 1) % 10)}`);
-    s.onchange = () => { const inny = postac.pasek.indexOf(s.value); if (s.value && inny >= 0) postac.pasek[inny] = postac.pasek[i] || null; postac.pasek[i] = s.value || null; poZmianie(); };
-    const wybrany = ciosy.find((c1) => c1.id === postac.pasek[i]);
-    uklad.append(el("label", "", "", [el("kbd", String((i + 1) % 10)), wybrany ? ikonaUmiejetnosci(wybrany) : el("span", "", "ikona-um pusta"), s]));
-  }
-  return [...tresc, el("h3", "Ciosy pod cyframi"), uklad, ...rysujSploty()];
-}
-
 // ---------- Sprzęt ----------
 
 function kartaRzeczy(p) {

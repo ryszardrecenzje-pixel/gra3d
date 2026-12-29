@@ -277,13 +277,19 @@ function rysujMedalion(p, klucz, tlo, u) {
   const znaczek = ZNACZKI_PREMII[Object.keys(u.premie || {})[0]];
   if (znaczek) { const [m, k] = znaczek.split(":"); p.fillStyle = "#120c1a"; p.beginPath(); p.arc(32, 32, 18, 0, 7); p.fill(); p.lineWidth = 2; p.strokeStyle = TLA_IKON[tlo][2]; p.stroke(); rysujMotyw(p, m, 32, 32, 0.3, 0, k); }
 }
+// Gałązka ciosu: jego obrazek w kółku i znak ulepszenia.
+function rysujGalazke(p, klasaId, droga, u) {
+  p.save(); p.beginPath(); p.arc(0, 0, 46, 0, 7); p.clip(); p.drawImage(ikonaUmiejetnosci(u.ulepsza, klasaId, droga), -50, -50, 100, 100); p.fillStyle = "rgba(14,9,20,.42)"; p.fillRect(-50, -50, 100, 100); p.restore();
+  p.lineWidth = 5; p.strokeStyle = "#120c1a"; p.beginPath(); p.arc(0, 0, 46, 0, 7); p.stroke();
+  p.font = "52px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; p.textAlign = "center"; p.textBaseline = "middle"; p.fillStyle = "#fff"; p.shadowColor = "#000"; p.shadowBlur = 10; p.fillText(u.ikona, 0, 0);
+}
 const gotoweIkonyUm = new Map();
 // u: umiejętność z drzewka albo cios z paska. klasaId: czyja, droga: numer drogi (dla biernych).
 function ikonaUmiejetnosci(u, klasaId = postac.klasa, droga = 0) {
   const klucz = klasaId + "|" + u.id, zapis = IKONY_CIOSOW[klasaId]?.[u.id];
   if (!gotoweIkonyUm.has(klucz)) {
     const [o, p] = plotnoIkony();
-    if (zapis) rysujIkoneCiosu(p, zapis); else rysujMedalion(p, klucz, TLA_DROG[klasaId]?.[droga] || TLA_WSPOLNE[(droga - 4) % 4] || "stal", u);
+    if (zapis) rysujIkoneCiosu(p, zapis); else if (u.ulepsza) rysujGalazke(p, klasaId, droga, u); else rysujMedalion(p, klucz, TLA_DROG[klasaId]?.[droga] || TLA_WSPOLNE[(droga - 4) % 4] || "stal", u);
     gotoweIkonyUm.set(klucz, o);
   }
   const o = document.createElement("canvas"); o.width = o.height = BOK_IKONY; o.className = "znak ikona-um" + (zapis ? "" : " medalion"); o.setAttribute("aria-hidden", "true");
