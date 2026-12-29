@@ -95,9 +95,10 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 
 /* Sceny */
 #hud.przygaszony { opacity: 0; } #hud { transition: opacity 0.35s; }
-#scena { position: fixed; inset: 0; z-index: 5; cursor: pointer; display: grid; grid-template: 1fr auto / minmax(0, 1fr); align-items: end; padding: 0 max(14px, calc(50vw - 430px)) 40px; background: linear-gradient(#0a0810 0 8%, transparent 8.1% 45%, #0a0810e8 78%); }
-#scena-portret { position: absolute; left: max(14px, calc(50vw - 430px)); bottom: 60px; width: 190px; height: 190px; border-radius: 16px; border: 2px solid var(--zloty); box-shadow: 0 8px 30px #000; }
-#scena-pole { grid-row: 2; min-height: 150px; padding: 0 4px 46px 214px; text-shadow: 0 1px 4px #000; } #scena.opis #scena-pole { padding-left: 4px; text-align: center; } #scena.opis #scena-tekst { font-style: italic; color: #f4ecd8; }
+#scena { position: fixed; inset: 0; z-index: 5; cursor: pointer; display: grid; grid-template: 1fr auto / auto minmax(0, 1fr); column-gap: 22px; align-items: end; padding: 0 max(14px, calc(50vw - 430px)) 40px; background: linear-gradient(#0a0810 0 8%, transparent 8.1% 45%, #0a0810e8 78%); }
+/* Portret i tekst mają osobne kolumny, więc nie nachodzą na siebie przy żadnej wielkości interfejsu. */
+#scena-portret { grid-area: 2 / 1; margin-bottom: 20px; width: 190px; height: 190px; border-radius: 16px; border: 2px solid var(--zloty); box-shadow: 0 8px 30px #000; }
+#scena-pole { grid-area: 2 / 2; min-height: 150px; padding: 0 4px 46px; text-shadow: 0 1px 4px #000; } #scena.opis #scena-pole { grid-column: 1 / -1; text-align: center; } #scena.opis #scena-tekst { font-style: italic; color: #f4ecd8; }
 #scena-kto { color: var(--zloty); font: 700 21px Georgia, serif; } #scena-tekst { font: 20px/1.5 Georgia, serif; margin: 5px 0 12px; }
 #scena-wybor { display: grid; gap: 8px; max-width: 560px; margin: 0 auto; } #scena-wybor button { font-size: 17px; text-align: left; } #scena-wybor button:disabled { background: #2a2338; color: var(--cichy); border-color: var(--krawedz); }
 #scena-przyciski { position: absolute; right: max(14px, calc(50vw - 430px)); bottom: 26px; display: flex; gap: 8px; }
@@ -142,7 +143,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
   .miejsce { width: min(32px, calc((100vw - 42px) / 12)); height: 38px; } .miejsce .znak { font-size: 18px; } #pasek { gap: 2px; } #ciosy { gap: 4px; } #pasek .miejsce em { line-height: 38px; font-size: 15px; } .pochodne { grid-template-columns: auto 1fr; } #ogloszenie strong { font-size: 23px; }
 }
 @media (max-width: 760px) {
-  #scena { padding: 0 12px 22px; } #scena-portret { width: 92px; height: 92px; left: 12px; bottom: auto; top: calc(100dvh - 330px); } #scena-pole { padding: 0 0 52px; min-height: 190px; } #scena-tekst { font-size: 17px; } #scena-przyciski { right: 12px; bottom: 16px; }
+  #scena { padding: 0 12px 22px; } #scena-portret { grid-area: 1 / 1 / 2 / -1; margin-bottom: 8px; width: 92px; height: 92px; } #scena-pole { grid-column: 1 / -1; padding: 0 0 52px; min-height: 190px; } #scena-tekst { font-size: 17px; } #scena-przyciski { right: 12px; bottom: 16px; }
 }
 @media (hover: none) and (pointer: coarse) {
   #drazek { display: block; position: absolute; left: 20px; bottom: 96px; width: 124px; height: 124px; border-radius: 50%; background: #17131f70; border: 2px solid var(--krawedz); pointer-events: auto; touch-action: none; }
@@ -221,7 +222,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
   #okno:has(#okno-akcje:not(:empty)) { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(200px, 44%); }
   #okno:has(#okno-akcje:not(:empty)) :is(header, #okno-karty) { grid-column: 1 / -1; } #okno:has(#okno-akcje:not(:empty)) #okno-tresc { grid-column: 1; grid-row: 3; }
   #okno-akcje:not(:empty) { grid-column: 2; grid-row: 3; max-height: none; flex-flow: column nowrap; align-items: stretch; border-top: 0; border-left: 1px solid var(--krawedz); padding: 4px 12px 10px; gap: 6px; } #okno-akcje button { flex: none; text-align: left; }
-  #scena { padding: 0 14px 8px; } #scena-portret { width: 84px; height: 84px; left: 14px; top: auto; bottom: 56px; } #scena-pole { min-height: 0; padding: 0 4px 48px 112px; } #scena-przyciski { right: 14px; bottom: 8px; }
+  #scena { padding: 0 14px 8px; } #scena-portret { grid-area: 2 / 1; margin-bottom: 48px; width: 84px; height: 84px; } #scena-pole { grid-column: 2; min-height: 0; padding: 0 4px 48px; } #scena-przyciski { right: 14px; bottom: 8px; }
   #scena-tekst { font-size: 16px; margin: 3px 0 6px; } #scena.opis #scena-pole { padding: 0 4px 48px; } #scena-pole:has(#scena-wybor > *) { padding-bottom: 4px !important; }
   #scena-wybor { grid-template-columns: 1fr 1fr; max-width: none; } #scena-wybor button { font-size: 15px; padding: 8px 12px; }
 }
