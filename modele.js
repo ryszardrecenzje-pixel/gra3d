@@ -46,9 +46,13 @@ class Bryla {
     return g;
   }
 }
+// Oszczędna grafika buduje postacie z mniejszej liczby trójkątów (prosciej włącza tylko czesciModelu), bo w tłumie to one kosztują najwięcej.
+let prosciej = false;
+const boki = (n, najmniej = 5) => (prosciej ? Math.max(najmniej, Math.ceil(n * 0.5)) : n);
 // Kostka z zaokrąglonymi krawędziami. deska to zwykła, tania kostka do drobnych i licznych części.
 const deska = (s, w, g = s) => new THREE.BoxGeometry(s, w, g);
 function kostka(s, w, g = s) {
+  if (prosciej) return deska(s, w, g);
   const r = Math.min(s, w, g) * 0.22, k = new THREE.BoxGeometry(1, 1, 1, 3, 3, 3), p = k.attributes.position, n = k.attributes.normal, v = new THREE.Vector3(), srodek = new THREE.Vector3(), pol = [s / 2, w / 2, g / 2];
   const miejsceNaOsi = (x, h) => Math.sign(x) * (Math.abs(x) > 0.4 ? h : h - r);
   for (let i = 0; i < p.count; i++) {
@@ -60,10 +64,10 @@ function kostka(s, w, g = s) {
   }
   return k;
 }
-const kula = (r, d = 1) => new THREE.IcosahedronGeometry(r, d ? 2 : 1);
+const kula = (r, d = 1) => new THREE.IcosahedronGeometry(r, d && !prosciej ? 2 : 1);
 // Bryła toczona jak na kole garncarskim: gładka linia przez punkty [promień, wysokość]. faldy: głębokość fałd materiału u dołu.
 function toczony(punkty, n = 12, faldy = 0) {
-  const lista = [...punkty].sort((a, b2) => a[1] - b2[1]), linia = new THREE.SplineCurve(lista.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(lista.length + 3), g = new THREE.LatheGeometry(linia.map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), n);
+  const lista = [...punkty].sort((a, b2) => a[1] - b2[1]), linia = new THREE.SplineCurve(lista.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(lista.length + (prosciej ? 0 : 3)), g = new THREE.LatheGeometry(linia.map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), faldy ? n : boki(n, 7));
   if (faldy) {
     const p = g.attributes.position, dol = lista[0][1], h = lista.at(-1)[1] - dol;
     for (let i = 0; i < p.count; i++) { const f = 1 + Math.abs(faldy) * Math.sin(Math.atan2(p.getX(i), p.getZ(i)) * 8) * (faldy < 0 ? 1 : 1 - (p.getY(i) - dol) / h); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); }
@@ -73,16 +77,17 @@ function toczony(punkty, n = 12, faldy = 0) {
 }
 function walec(gora, dol, w, n = 10) {
   const r = Math.min(Math.max(gora, dol) * 0.3, w * 0.25), h = w / 2;
-  if (r < 0.012) return new THREE.CylinderGeometry(gora, dol, w, Math.max(n, 7));
+  if (r < 0.012) return new THREE.CylinderGeometry(gora, dol, w, boki(Math.max(n, 7), 5));
   const p = [[0, -h], [Math.max(0, dol - r), -h], [dol, -h + r], [gora, h - r], [Math.max(0, gora - r), h], [0, h]];
-  return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), Math.max(n, 10));
+  return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), boki(Math.max(n, 10)));
 }
-const stozek = (r, w, n = 10) => new THREE.ConeGeometry(r, w, Math.max(n, 8), 1);
-const polkula = (r) => new THREE.SphereGeometry(r, 18, 9, 0, Math.PI * 2, 0, Math.PI * 0.55);
-const kolko = (r, g, luk = Math.PI * 2, n = 10) => new THREE.TorusGeometry(r, g, 6, Math.round(n * 1.6), luk);
+const stozek = (r, w, n = 10) => new THREE.ConeGeometry(r, w, boki(Math.max(n, 8), 5), 1);
+const polkula = (r) => new THREE.SphereGeometry(r, boki(18), boki(9, 5), 0, Math.PI * 2, 0, Math.PI * 0.55);
+const kolko = (r, g, luk = Math.PI * 2, n = 10) => new THREE.TorusGeometry(r, g, prosciej ? 4 : 6, boki(Math.round(n * 1.6)), luk);
 // Obła rura o zmiennej grubości przez punkty [x, y, z, promień]: kończyny, szyje, ogony i rogi.
 function obly(punkty, n = 10, splaszcz = 1) {
-  const linia = new THREE.CatmullRomCurve3(punkty.map(([x, y, z]) => new THREE.Vector3(x, y, z))), ile = (punkty.length - 1) * 3, p = [], ind = [], t = new THREE.Vector3(), a = new THREE.Vector3(), b2 = new THREE.Vector3(), c1 = new THREE.Vector3();
+  n = boki(n);
+  const linia = new THREE.CatmullRomCurve3(punkty.map(([x, y, z]) => new THREE.Vector3(x, y, z))), ile = (punkty.length - 1) * (prosciej ? 2 : 3), p = [], ind = [], t = new THREE.Vector3(), a = new THREE.Vector3(), b2 = new THREE.Vector3(), c1 = new THREE.Vector3();
   const calosc = new THREE.Vector3(...punkty.at(-1)).sub(new THREE.Vector3(...punkty[0])).normalize(), wzgl = Math.abs(calosc.x) > 0.75 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
   for (let i = 0; i <= ile; i++) {
     const u = i / ile, q = u * (punkty.length - 1), j = Math.min(punkty.length - 2, Math.floor(q)), f = q - j, g = f * f * (3 - 2 * f), r = punkty[j][3] * (1 - g) + punkty[j + 1][3] * g;
@@ -106,6 +111,7 @@ function klinga(b2, kolor, od, dl, szer, grub = 0.022) {
 const wybrzusz = (x, y, z, sx, sy, sz, r) => Math.exp(-(((x - sx) ** 2 + (y - sy) ** 2 + (z - sz) ** 2) / (r * r)));
 // Rzeźbiona głowa: kula z wyciągniętym nosem, oczodołami, kośćmi policzkowymi i żuchwą. dodatek pozwala nałożyć włosy i zarost.
 function rzezbaGlowy(G, dodatek = null, n = 24) {
+  n = boki(n, 12);
   const g = new THREE.SphereGeometry(1, n, n), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     // Siatka jest gęstsza z przodu, gdzie są nos, oczy i usta.
@@ -536,14 +542,19 @@ function powierzchnieModelu(rodzaj, w) {
   return p;
 }
 function czesciModelu(klucz, [rodzaj, wyglad]) {
-  if (!gotoweSiatki.has(klucz)) gotoweSiatki.set(klucz, BUDOWY[rodzaj](wyglad).map(([nazwa, nad, miejsce, rysuj]) => {
+  // Bohater jest jeden i blisko kamery, więc zawsze ma pełny kształt.
+  const lekki = Boolean(ustawienia.oszczednie) && !klucz.startsWith("bohater|");
+  if (lekki) klucz += "~lekki";
+  if (gotoweSiatki.has(klucz)) return gotoweSiatki.get(klucz);
+  prosciej = lekki;
+  try { gotoweSiatki.set(klucz, BUDOWY[rodzaj](wyglad).map(([nazwa, nad, miejsce, rysuj]) => {
     const b2 = new Bryla(), s = new Bryla();
     b2.powierzchnie = powierzchnieModelu(rodzaj, wyglad);
     b2.nasycenie = 0.72;
     rysuj(b2, s);
     wyglad.dodatki?.[nazwa]?.(b2, s);
     return { nazwa, nad, miejsce, siatka: b2.siatka(), swiatlo: s.siatka() };
-  }));
+  })); } finally { prosciej = false; }
   return gotoweSiatki.get(klucz);
 }
 
@@ -565,7 +576,82 @@ function zbudujModel(klucz, wyglad, skala = 1) {
   if (czesci.druga && !DWIE_DLONIE.includes(wyglad[1].bron) && KSZTALT_DRUGIEJ[wyglad[1].druga]) czesci.druga.userData.tarcza = true;
   return { grupa, srodek, czesci, bryly, rodzaj: wyglad[0], wyglad: wyglad[1], faza: Math.random() * 6 };
 }
-const blysnij = (model, biale, kamien) => { for (const m of model.bryly) m.material = biale ? MATERIAL_TRAFIENIA : kamien ? MATERIAL_KAMIENIA : MATERIAL_POSTACI; };
+const blysnij = (model, biale, kamien) => { for (const m of model.bryly) { const x = biale ? MATERIAL_TRAFIENIA : kamien ? MATERIAL_KAMIENIA : MATERIAL_POSTACI; m.material = m.isSkinnedMesh ? MATERIALY_SKLEJONE.get(x) : x; } };
+
+// Wróg na oszczędnej grafice: wszystkie części w jednej siatce, a dawne części służą za kości. Zamiast dziewięciu poleceń rysowania na wroga jest jedno lub dwa.
+const gotoweSklejone = new Map(); // siatka pierwszej części -> [bryła, światło]
+// Scala rogi leżące w tej samej kratce, na tej samej części i o podobnym kolorze, a trójkąty, które się przez to zapadły, wyrzuca.
+// Wróg na oszczędnej grafice ma kilkadziesiąt pikseli, więc szczegółów mniejszych niż kratka i tak nie widać.
+function scalRogi(g, kratka) {
+  const { position: { array: p }, normal: { array: n }, color: { array: k }, cecha: { array: c1 }, skinIndex: { array: kosc } } = g.attributes, ile = p.length / 3, rozmiar = 2 ** Math.ceil(Math.log2(ile * 2)), tablica = new Int32Array(rozmiar).fill(-1), klucze = new Int32Array(ile * 8), numer = new Uint32Array(ile), pierwszy = [], razem = [];
+  let nowych = 0;
+  for (let i = 0; i < ile; i++) {
+    const o = nowych * 8;
+    for (let j = 0; j < 3; j++) { klucze[o + j] = Math.round(p[i * 3 + j] / kratka); klucze[o + 3 + j] = Math.round(k[i * 3 + j] * 5); }
+    klucze[o + 6] = kosc[i * 4]; klucze[o + 7] = Math.round(c1[i * 3 + 2]);
+    let h = 7;
+    for (let j = 0; j < 8; j++) h = Math.imul(h ^ klucze[o + j], 16777619) ^ (h >>> 13);
+    let m = h & (rozmiar - 1);
+    const inny = (nr) => { for (let j = 0; j < 8; j++) if (klucze[nr * 8 + j] !== klucze[o + j]) return true; return false; };
+    while (tablica[m] >= 0 && inny(tablica[m])) m = (m + 1) & (rozmiar - 1);
+    if (tablica[m] < 0) { tablica[m] = nowych++; pierwszy.push(i); razem.push(0); }
+    numer[i] = tablica[m]; razem[numer[i]]++;
+  }
+  const srednia = (a, normuj) => {
+    const w = new Float32Array(nowych * 3);
+    for (let i = 0; i < ile; i++) for (let j = 0; j < 3; j++) w[numer[i] * 3 + j] += a[i * 3 + j];
+    for (let i = 0; i < nowych; i++) {
+      let d = normuj ? Math.hypot(w[i * 3], w[i * 3 + 1], w[i * 3 + 2]) : razem[i];
+      if (d < 0.05) { for (let j = 0; j < 3; j++) w[i * 3 + j] = a[pierwszy[i] * 3 + j]; d = 1; } // cienka blaszka: strony znoszą się nawzajem
+      for (let j = 0; j < 3; j++) w[i * 3 + j] /= d;
+    }
+    return new THREE.BufferAttribute(w, 3);
+  };
+  const indeks = [], byly = new Set();
+  for (let i = 0; i < ile; i += 3) {
+    const [x, y, z] = [numer[i], numer[i + 1], numer[i + 2]];
+    if (x === y || y === z || x === z) continue;
+    const od = x < y && x < z ? [x, y, z] : y < z ? [y, z, x] : [z, x, y], klucz = (od[0] * nowych + od[1]) * nowych + od[2];
+    if (!byly.has(klucz)) { byly.add(klucz); indeks.push(...od); }
+  }
+  const wynik = new THREE.BufferGeometry(), kosci = new Uint16Array(nowych * 4), waga = new Float32Array(nowych * 4);
+  pierwszy.forEach((i, nr) => { kosci[nr * 4] = kosc[i * 4]; waga[nr * 4] = 1; });
+  for (const [nazwa, a] of [["position", srednia(p)], ["normal", srednia(n, true)], ["color", srednia(k)], ["cecha", srednia(c1)], ["skinIndex", new THREE.BufferAttribute(kosci, 4)], ["skinWeight", new THREE.BufferAttribute(waga, 4)]]) wynik.setAttribute(nazwa, a);
+  wynik.setIndex(indeks);
+  return wynik;
+}
+function sklejGeometrie(czesci, kratka) {
+  if (!czesci.some(([, g]) => g)) return null;
+  const wynik = new THREE.BufferGeometry(), ile = czesci.reduce((s, [, g]) => s + (g ? g.attributes.position.count : 0), 0), kosc = new Uint16Array(ile * 4), waga = new Float32Array(ile * 4);
+  for (const nazwa of ["position", "color", "cecha", "normal"]) {
+    const dane = new Float32Array(ile * 3); let od = 0;
+    for (const [, g] of czesci) if (g) { dane.set(g.attributes[nazwa].array, od); od += g.attributes[nazwa].array.length; }
+    wynik.setAttribute(nazwa, new THREE.BufferAttribute(dane, 3));
+  }
+  let i = 0;
+  for (const [nr, g] of czesci) if (g) for (let k = 0; k < g.attributes.position.count; k++, i++) { kosc[i * 4] = nr; waga[i * 4] = 1; }
+  wynik.setAttribute("skinIndex", new THREE.BufferAttribute(kosc, 4)); wynik.setAttribute("skinWeight", new THREE.BufferAttribute(waga, 4));
+  return scalRogi(wynik, kratka);
+}
+function sklejModel(model) {
+  if (!ustawienia.oszczednie) return model;
+  const kosci = Object.values(model.czesci), siatki = kosci.map((w) => [MATERIAL_POSTACI, MATERIAL_SWIATLA].map((x) => w.children.find((q) => q.isMesh && q.material === x))), klucz = siatki.flat().find(Boolean)?.geometry;
+  if (!klucz) return model;
+  if (!gotoweSklejone.has(klucz)) gotoweSklejone.set(klucz, [0, 1].map((k) => sklejGeometrie(siatki.map((s, nr) => [nr, s[k]?.geometry]), k ? 0.015 : 0.065)));
+  siatki.forEach((s, nr) => { for (const q of s) if (q) kosci[nr].remove(q); });
+  // Kula, w której mieści się cały wróg w każdej pozie: bez niej silnik liczyłby ją z każdego wierzchołka.
+  const zasieg = Math.max(...siatki.flatMap((s, nr) => s.filter(Boolean).map((q) => { let l = q.geometry.boundingSphere.center.length() + q.geometry.boundingSphere.radius; for (let w = kosci[nr]; w && w !== model.srodek; w = w.parent) l += w.position.length(); return l; })));
+  const szkielet = new THREE.Skeleton(kosci, kosci.map(() => new THREE.Matrix4())), nowe = gotoweSklejone.get(klucz).map((g, k) => {
+    if (!g) return null;
+    const m = new THREE.SkinnedMesh(g, MATERIALY_SKLEJONE.get(k ? MATERIAL_SWIATLA : MATERIAL_POSTACI));
+    m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), zasieg * 1.1);
+    m.bind(szkielet, new THREE.Matrix4()); model.grupa.add(m);
+    return m;
+  });
+  if (nowe[0]) { nowe[0].castShadow = nowe[0].receiveShadow = true; model.bryly = [nowe[0]]; } else model.bryly = [];
+  model.grupa.addEventListener("removed", () => szkielet.dispose());
+  return model;
+}
 
 // Wygląd bohatera wynika z założonego sprzętu.
 const kolorSprzetu = (p) => barwa(TKANINY[p.typ] || STAL, BARWY_JAKOSCI[p.jakosc] || STAL, BARWY_JAKOSCI[p.jakosc] ? 0.2 : 0).getStyle();

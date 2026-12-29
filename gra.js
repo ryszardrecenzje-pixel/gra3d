@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 65;
+const WERSJA = 66;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -12,7 +12,7 @@ function ustawJakosc() {
   rysownik.shadowMap.enabled = !ustawienia.prosto;
   slonce.castShadow = !ustawienia.prosto;
   WSPOLNE.zasiegTrawy.value = ustawienia.oszczednie ? 11 : ustawienia.prosto ? 20 : 34;
-  const materialy = new Set([MATERIAL, MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_DUCHA, MATERIAL_SWIATLA, MATERIAL_TERENU, MATERIAL_TRAWY, MATERIAL_WODY, MATERIAL_KRYSZTALU, ...Object.values(MATERIALY_LISCI)]);
+  const materialy = new Set([MATERIAL, MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_DUCHA, MATERIAL_SWIATLA, MATERIAL_TERENU, MATERIAL_TRAWY, MATERIAL_WODY, MATERIAL_KRYSZTALU, ...Object.values(MATERIALY_LISCI), ...MATERIALY_SKLEJONE.values()]);
   scena.traverse((o) => { if (o.material) for (const m of [o.material].flat()) materialy.add(m); });
   for (const m of materialy) m.needsUpdate = true;
 }

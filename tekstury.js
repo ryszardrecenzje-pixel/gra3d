@@ -137,6 +137,9 @@ MATERIAL_KAMIENIA.color.set("#6a6e68"); MATERIAL_KAMIENIA.emissive.set("#8a8e86"
 const MATERIAL_DUCHA = materialBryl(false);
 Object.assign(MATERIAL_DUCHA, { transparent: true, opacity: 0.42 }); MATERIAL_DUCHA.color.set("#9fd0ff"); MATERIAL_DUCHA.emissive.set("#4a90d8"); MATERIAL_DUCHA.emissiveIntensity = 0.5;
 const MATERIAL_SWIATLA = dopisz(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), "swiatla", () => {});
+// Kopie dla sklejonych wrogów (sklejModel w modele.js). Osobne, bo jeden materiał na zwykłej i sklejonej siatce przełączałby program przy każdym rysowaniu.
+const MATERIALY_SKLEJONE = new Map([MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA].map((m) => { const k = materialBryl(false); k.color.copy(m.color); k.emissive.copy(m.emissive); k.emissiveIntensity = m.emissiveIntensity; return [m, k]; }));
+MATERIALY_SKLEJONE.set(MATERIAL_SWIATLA, dopisz(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), "swiatla", () => {}));
 
 // Posadzki lochów. Numer na liście plus 2 to wartość „naga”, a pierwsza wolna liczba za listą to skały za murami.
 const RODZAJE_POSADZEK = ["bruk", "plyty", "skala", "deski", "lod", "mech", "piasek", "blachy"];
@@ -224,5 +227,5 @@ function ustawOdbicia(niebo, ziemia, slonce) {
     odbiciaNieba[klucz] = pmrem.fromScene(s, 0.03).texture;
     pmrem.dispose();
   }
-  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_DUCHA, MATERIAL_WODY]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
+  for (const m of [MATERIAL_POSTACI, MATERIAL_TRAFIENIA, MATERIAL_KAMIENIA, MATERIAL_DUCHA, MATERIAL_WODY, ...[...MATERIALY_SKLEJONE.values()].filter((x) => x.isMeshStandardMaterial)]) { if (!m.envMap) m.needsUpdate = true; m.envMap = odbiciaNieba[klucz]; m.envMapIntensity = m === MATERIAL_WODY ? 0.3 : 0.75; }
 }

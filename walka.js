@@ -352,7 +352,7 @@ function zranBohatera(ile, w, opis = "") {
 function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo = null, straznik = false } = {}) {
   if (goscLochu() && !zSieci) { if (!budujePietro) prosOWroga(id, x, z, rodzaj); return atrapaWroga(id, x, z, poziom); }
   const r0 = rodzaj || rodzajWroga(id), l = liczbyWroga(id, poziom, r0, sila), wz = PRZECIWNICY[id];
-  const skala = (wz.rozmiar || 1) * (r0 === "elita" ? 1.35 : r0 === "boss" ? 1.3 : 1) * 1.05, model = zbudujModel(id, WYGLADY[id], skala);
+  const skala = (wz.rozmiar || 1) * (r0 === "elita" ? 1.35 : r0 === "boss" ? 1.3 : 1) * 1.05, model = sklejModel(zbudujModel(id, WYGLADY[id], skala));
   const w = { id, x, z, y: miejsce.wysokosc(x, z), kat: Math.random() * 6, poziom, rodzaj: r0, nazwa: (r0 === "elita" ? "Herszt: " : "") + wz.nazwa, zycie: l.zycie, maks: l.zycie, sila: l.atak, doswiadczenie: l.doswiadczenie, r: 0.5 * skala * (["pajak", "smok", "golem", "skorpion"].includes(WYGLADY[id][0]) ? 1.35 : 1), skala, model, strefa, gniazdo, straznik,
     domX: x, domZ: z, stan: "stoi", przerwa: 0.5 + Math.random(), wedruje: Math.random() * 4, idzie: 0, zamach: 0, ogluszony: 0, blysk: 0, trucizna: 0, kruchosc: 0, odporny: 0, atak: -1, ktory: 0, zDystansu: wz.zDystansu, martwy: 0, pchX: 0, pchZ: 0, nastepnaSztuczka: 4, faza: 0, fale: 3, wsciekly: 1 };
   if (wyprawa) { w.zycie = w.maks = Math.round(w.maks * mnoznikWrogow("zycie") * mnoznikTygodnia("zycie") * mnoznikDruzyny(w) * wzmocnienieWspolne()); if (wyprawa.wspolny) w.doswiadczenie *= silaWspolna().nagroda; w.sila *= silaDruzyny() * wzmocnienieWspolne() * mnoznikWrogow("atak") * mnoznikTygodnia("atak"); }

@@ -27,7 +27,7 @@ function naEkran(x, y, z) {
 function napisNad(o, tekst, kolor, rozmiar, ile = 0) {
   const stary = ile && napisy.find((n) => n.cel === o && n.ile && n.kolor === kolor && n.t < 0.3);
   if (stary) { stary.ile += ile; stary.tekst = liczba(stary.ile) + (/!$/.test(tekst) ? "!" : ""); stary.rozmiar = Math.min(34, Math.max(stary.rozmiar, rozmiar) + 1); stary.t = Math.min(stary.t, 0.08); return; }
-  if (napisy.length > 40) napisy.shift();
+  if (napisy.length > (ustawienia.oszczednie ? 14 : 40)) napisy.shift();
   napisy.push({ x: o.x + (Math.random() - 0.5) * 0.7, y: o.y + 1.9 * (o.skala || 1), z: o.z, tekst, kolor, rozmiar, t: 0, cel: o, ile });
 }
 // Miejsca zajęte przez napisy w tej klatce. Kolejny napis odsuwa się w górę, zamiast wchodzić na poprzedni.
@@ -48,7 +48,7 @@ function pasek(p, x, y, s, w, u, kolor) {
   p.fillStyle = kolor; p.fillRect(x - s / 2, y, s * ogranicz(u, 0, 1), w);
 }
 function rysujWarstwe(dt) {
-  const plotno = element("warstwa"), g = Math.min(2, devicePixelRatio || 1);
+  const plotno = element("warstwa"), g = Math.min(ustawienia.oszczednie ? 1 : 2, devicePixelRatio || 1);
   if (plotno.width !== Math.round(innerWidth * g) || plotno.height !== Math.round(innerHeight * g)) { plotno.width = Math.round(innerWidth * g); plotno.height = Math.round(innerHeight * g); }
   const p = plotno.getContext("2d");
   p.setTransform(g, 0, 0, g, 0, 0);
@@ -70,12 +70,14 @@ function rysujWarstwe(dt) {
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 42) { const e = naEkran(b2.x, miejsce.wysokosc(b2.x, b2.z) + 6.6, b2.z); if (e) { podpis(p, LOCHY[b2.loch].nazwa, e[0], e[1], "#ffe08a", 16); podpis(p, `loch, poziom ${poziomLochu(b2.loch)}`, e[0], e[1] + 16, "#d8d4e4", 12, 400); } }
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 26 && widoczne(w)) { const e = naEkran(w.x, w.y + 2.5, w.z); if (e) podpis(p, "?", e[0], e[1] + Math.sin(czasGry * 4) * 3, "#8fe0ff", 28, 800); }
   for (const l of lupy) if (l.sprzet && l.t > 0.4 && filtrLupu(l) !== "pomin" && odleglosc(l, bohater) < 16 && widoczne(l)) { const e = naEkran(l.x, miejsce.wysokosc(l.x, l.z) + 0.9, l.z); if (e) podpis(p, l.napis, e[0], e[1], l.kolor, 12); }
+  // W tłumie na oszczędnej grafice nazwę ma tylko cel i herszt, bo pisanie kosztuje najwięcej z całej tej warstwy.
+  const tlok = ustawienia.oszczednie && wrogowie.length > 6;
   for (const w of wrogowie) {
     if (w.martwy || w.rodzaj === "boss" && !wyprawa?.potyczka || !w.model.grupa.visible && w.przeciwnik === undefined || (w !== cel && w.stan !== "goni" && odleglosc(w, bohater) > 17)) continue;
     const e = naEkran(w.x, w.y + (w.rodzaj === "odlamek" ? 3.7 : 2.05) * w.skala, w.z);
     if (!e) continue;
     const s = w.rodzaj === "elita" ? 74 : 50, r = w.poziom - postac.poziom;
-    if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom} ${w.rola ? ROLE[w.rola].ikona : ""}${ikonyCech(w)}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
+    if (w === cel || w.rodzaj !== "slaby" && w.stan === "goni" && !tlok || w.rodzaj === "elita" || w.rodzaj === "odlamek") podpis(p, `${w.nazwa} ${w.poziom} ${w.rola ? ROLE[w.rola].ikona : ""}${ikonyCech(w)}`, e[0], e[1] - 5, w === cel ? "#ffffff" : r > 4 ? "#ff7a6a" : r < -8 ? "#a8a4b8" : "#ffd8a0", 12);
     pasek(p, e[0], e[1], s, 5, w.zycie / w.maks, w.trucizna > 0 ? "#8fd84a" : w.rodzaj === "elita" ? "#ff9a3a" : "#e0483c");
   }
   for (const o of miejsce.scenki || []) if (o.dymek) { const e = naEkran(o.c1.x, o.c1.y + 2.9, o.c1.z); if (e) podpis(p, o.dymek.tekst, e[0], e[1] + (obronaObok()?.c1 === o.c1 ? 26 : 0), "#fff8e4", 14, 600); }
