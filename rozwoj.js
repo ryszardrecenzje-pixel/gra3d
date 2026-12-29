@@ -58,6 +58,12 @@ const SPECJALIZACJE = {
     { nazwa: "Mistrz glewii", premie: { krytyk: 0.05, obrazenia: 0.05 }, arcy: "Smoczy kieł", mistrz: { mnoznikKrytyka: 0.5, obrazenia: 0.08 } },
     { nazwa: "Smoczy książę", premie: { zastraszenie: 0.05, zdobycz: 0.15 }, arcy: "Król smoków", mistrz: { obrazenia: 0.12, zastraszenie: 0.05, energia: 15 } },
   ], polaczenia: { "0-1": "Wulkan", "0-2": "Płonące ostrze", "0-3": "Podniebna trwoga", "1-2": "Smocza gwardia", "1-3": "Strażnik skarbu", "2-3": "Pogromca królów" } },
+  wampir: { drogi: [
+    { nazwa: "Hemomanta", premie: { obrazenia: 0.1, krytyk: 0.03 }, arcy: "Szkarłatny władca", mistrz: { obrazenia: 0.14, mnoznikKrytyka: 0.3 } },
+    { nazwa: "Biesiadnik", premie: { wampiryzm: 0.03, zycieProc: 0.08 }, arcy: "Gospodarz wiecznej uczty", mistrz: { zycieProc: 0.16, wampiryzm: 0.03 } },
+    { nazwa: "Nocny lotnik", premie: { unik: 0.05, krytyk: 0.03 }, arcy: "Pan nocy", mistrz: { unik: 0.04, obrazenia: 0.1 } },
+    { nazwa: "Dworzanin", premie: { zastraszenie: 0.05, zdobycz: 0.1 }, arcy: "Książę krwi", mistrz: { obrazenia: 0.12, zastraszenie: 0.05, kolce: 0.2 } },
+  ], polaczenia: { "0-1": "Winiarz krwi", "0-2": "Krwawa mgła", "0-3": "Pan włości", "1-2": "Głodny cień", "1-3": "Gospodarz balu", "2-3": "Cichy dziedzic" } },
   odmieniec: { drogi: [
     { nazwa: "Truciciel studni", premie: { zatrucie: 0.12, oslabienie: 0.05 }, arcy: "Władca zarazy", mistrz: { zatrucie: 0.12, mocTrucizny: 0.4 } },
     { nazwa: "Kamienny strażnik", premie: { pancerz: 0.06, zycieProc: 0.08 }, arcy: "Serce bazaltu", mistrz: { zycieProc: 0.18, kolce: 0.3 } },

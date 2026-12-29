@@ -11,7 +11,7 @@ const MOCE = {
   wir: { ikona: "🌀", nazwa: "Taniec ostrzy", opis: "Co trzeci zwykły atak trafia wszystkich dookoła ciebie" },
   odruch: { ikona: "💫", nazwa: "Gniew opiekuna", opis: "Umiejętności bez obrażeń (tarcze, leczenie, wzmocnienia) rażą wrogów wokół: 150% ataku" },
   cien: { ikona: "👤", nazwa: "Płaszcz cienia", opis: "Przewrót zostawia cień, który po chwili wybucha: 120% ataku" },
-  krew: { ikona: "🩸", nazwa: "Krwawy pakt", opis: "Gdy brakuje energii, umiejętności kosztują 4% życia" },
+  krew: { ikona: "🩸", nazwa: "Krwawy pakt", opis: "Gdy brakuje energii, umiejętności kosztują 4% życia (wampir płaci o 40% mniej krwi)" },
 };
 const zMoca = (jakosc) => jakosc === "legendarny" || jakosc === "mityczny";
 const dajMoc = (p) => { if (zMoca(p.jakosc) && !MOCE[p.moc]) p.moc = losowy(Object.keys(MOCE)); return p; };
@@ -27,7 +27,8 @@ const zaKrew = (cios) => bohater.energia < cios.energia && bohater.zycie > maksZ
 // Wołane w chwili użycia. Zwraca cios, który naprawdę poleci.
 function zaplacZaCios(cios) {
   const b2 = bohater;
-  if (zaKrew(cios)) { b2.zycie -= maksZycie() * 0.04; rozprysnij(b2.x, b2.y + 1, b2.z, "krew", 10); } else b2.energia -= cios.energia;
+  if (wampir()) zaplacKrwia(cios);
+  else if (zaKrew(cios)) { b2.zycie -= maksZycie() * 0.04; rozprysnij(b2.x, b2.y + 1, b2.z, "krew", 10); } else b2.energia -= cios.energia;
   b2.odnowienia[cios.id] = cios.odnowienie * TURA;
   b2.ileCiosow = (b2.ileCiosow || 0) + 1;
   if (b2.ileCiosow % 6 === 0 && mamMoc("echo")) { b2.odnowienia[cios.id] = 0.3; napisNad(b2, "jeszcze raz!", "#ffd86a", 16); }

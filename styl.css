@@ -50,7 +50,7 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #zloto { color: var(--zloty); }
 .miernik { position: relative; height: 20px; margin-top: 6px; border-radius: 6px; background: #0f0c16; overflow: hidden; --u: 1; }
 .miernik i, .miernik b { position: absolute; inset: 0; transform: scaleX(var(--u)); transform-origin: left; }
-.miernik.zycie i { background: linear-gradient(#ff7a6a, #b8281f); } .miernik.energia i { background: linear-gradient(#7dc0ff, #2a6ac0); } .miernik.nauka i { background: linear-gradient(#c8a0ff, #7a48c8); }
+.miernik.zycie i { background: linear-gradient(#ff7a6a, #b8281f); } .miernik.energia i { background: linear-gradient(#7dc0ff, #2a6ac0); } .krwia .miernik.energia i { background: linear-gradient(#8a2a4a, #3a0c20); } .miernik.nauka i { background: linear-gradient(#c8a0ff, #7a48c8); }
 .miernik b { background: #a8d8ff; height: 5px; top: auto; }
 .miernik span { position: absolute; inset: 0; text-align: center; font: 600 13px/20px "Segoe UI", sans-serif; text-shadow: 0 1px 3px #000; }
 #wzmocnienia { min-height: 0; font-size: 13px; margin-top: 4px; color: var(--zloty); } #wzmocnienia:empty { display: none; }

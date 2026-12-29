@@ -10,7 +10,7 @@ const ZYWIOL_KLASY = { mag: "ogien", nekromanta: "mrok" };
 const ZYWIOL_EFEKTU = { swiatlo: "swiatlo", gwiazdy: "obuch", trucizna: "trucizna", wybuch: "ogien", lod: "lod", mrok: "mrok" };
 
 const zywiolBroni = () => ZYWIOL_BRONI[postac.ekwipunek.bron?.typ] || ZYWIOL_KLASY[postac.klasa] || "ostrze";
-Object.assign(ZYWIOL_KLASY, { paladyn: "swiatlo", szaman: "swiatlo", mnich: "obuch", smoczy: "ogien", odmieniec: "trucizna" });
+Object.assign(ZYWIOL_KLASY, { paladyn: "swiatlo", szaman: "swiatlo", mnich: "obuch", smoczy: "ogien", odmieniec: "trucizna", wampir: "mrok" });
 Object.assign(ZYWIOL_BRONI, { piesci: "obuch", kij: "obuch" });
 Object.assign(ZYWIOL_EFEKTU, { blyskawica: "swiatlo", ogien: "ogien", fala: "obuch", dusze: "mrok", ziemia: "obuch" });
 

@@ -106,6 +106,9 @@ const MOTYWY_IKON = {
   swiatynia: ["#ece6d8", ["@", "M0 -46L46 -18H-46Z"], ["@", "M-40 -16H40V-9H-40Z"], ["@", "M-34 -7H-22V30H-34ZM-8 -7H8V30H-8ZM34 -7H22V30H34Z"], ["-", "M-44 32H44V42H-44Z"]],
   globus: ["#3a8ad0", ["@", kolko2(0, 0, 42)], ["#5ab85a", "M-34 -18Q-14 -40 4 -32Q6 -16 -8 -12Q-10 2 -22 4Q-34 -4 -34 -18ZM8 -4Q28 -12 36 4Q30 28 14 32Q4 16 8 -4Z"], ["#ffb04a", "M-4 -44L6 -18L-8 2L8 20L-2 44", 6]],
   strzykawka: ["#d82a3a", ["@", "M0 -20Q20 4 20 18Q20 38 0 38Q-20 38 -20 18Q-20 4 0 -20Z"], ["#ffffff", "M-10 16H10M0 6V26", 6], ["#ffc0b0", "M-36 -8Q-34 -38 -4 -40M-12 -48L-2 -40L-10 -30M36 8Q36 -20 20 -32M30 -38L20 -32L24 -20", 5]],
+  nietoperz: ["#2a1830", ["@", "M-6 -10L-9 -24L0 -15L9 -24L6 -10Q24 -32 48 -20Q39 -9 43 9Q32 0 27 14Q17 4 11 20L0 34L-11 20Q-17 4 -27 14Q-32 0 -43 9Q-39 -9 -48 -20Q-24 -32 -6 -10Z"], ["#ff4a5a", kolko2(-4, -7, 2.4) + kolko2(4, -7, 2.4)]],
+  kielich: ["#f0bc48", ["#c81428", "M-24 -26H24Q22 -8 0 -2Q-22 -8 -24 -26Z"], ["@", "M-30 -40H-24Q-22 -10 0 -6Q22 -10 24 -40H30Q30 -2 6 4V28L24 38V44H-24V38L-6 28V4Q-30 -2 -30 -40Z"]],
+  kly: ["#f8f0e8", ["#8a1020", "M-44 -14Q-20 -34 0 -22Q20 -34 44 -14Q30 26 0 28Q-30 26 -44 -14Z"], ["#1c0408", "M-34 -10Q0 -20 34 -10Q24 16 0 18Q-24 16 -34 -10Z"], ["@", "M-26 -13L-10 -16L-16 16ZM26 -13L10 -16L16 16ZM-8 -16H8V-7H-8Z"]],
   masce: ["#f0e4d0", ["@", "M-40 -34Q0 -20 40 -34Q44 20 0 44Q-44 20 -40 -34Z"], ["#1a1020", "M-28 -12Q-16 -22 -6 -8Q-18 -2 -28 -12ZM28 -12Q16 -22 6 -8Q18 -2 28 -12ZM-20 10Q0 36 20 10Q0 20 -20 10Z"]],
   arena: ["#d8b888", ["@", kolko2(0, 6, 46, 30)], ["-", kolko2(0, 2, 34, 18)], ["#f4e0b0", kolko2(0, 4, 26, 12)], ["#4a2a18", "M-38 20V28M-24 28V35M-8 31V38M8 31V38M24 28V35M38 20V28", 6]],
   karta: ["#f4ecd8", ["@", "M-26 -44H26V44H-26Z"], ["#a81a2a", "M-19 -37H19V37H-19Z", 3], ["#1c1218", "M0 -24Q16 -24 16 -6Q16 4 9 7V18H-9V7Q-16 4 -16 -6Q-16 -24 0 -24Z"], ["#f4ecd8", kolko2(-6, -5, 4) + kolko2(6, -5, 4)]],
@@ -129,11 +132,17 @@ const ZNACZKI_PREMII = {
 };
 const TLA_DROG = { // barwa każdej drogi
   wojownik: ["krew", "stal", "swiatlo", "zmierzch"], zabojca: ["krew", "cien", "jad", "swiatlo"], mag: ["ogien", "lod", "mrok", "magia"], nekromanta: ["kosc", "duch", "jad", "krew"], lowca: ["stal", "ogien", "zycie", "wiatr"],
-  paladyn: ["swiatlo", "stal", "zycie", "burza"], mnich: ["zmierzch", "wiatr", "roz", "magia"], szaman: ["burza", "ziemia", "woda", "duch"], smoczy: ["ogien", "zycie", "stal", "mrok"], odmieniec: ["jad", "ziemia", "krew", "cien"],
+  paladyn: ["swiatlo", "stal", "zycie", "burza"], mnich: ["zmierzch", "wiatr", "roz", "magia"], szaman: ["burza", "ziemia", "woda", "duch"], smoczy: ["ogien", "zycie", "stal", "mrok"], wampir: ["krew", "zmierzch", "noc", "mrok"], odmieniec: ["jad", "ziemia", "krew", "cien"],
 };
 const TLA_WSPOLNE = ["ziemia", "krew", "zycie", "noc"]; // rzemiosło, przetrwanie, wędrówka, sztuka walki
 
 const IKONY_CIOSOW = {
+  wampir: {
+    klasowy: "krew krople kropla:-10,4,.9,-24,#ff4a5a kropla:22,-14,.5,-24,#ff8a96", "wampir-0-1": "krew smugi strzala:0,0,1,0,#e8283c kropla:26,26,.35", "wampir-0-3": "krew pekniecia serce:0,0,1,0,#c81428 pekniecie:0,4,.7", "wampir-0-5": "mrok promienie wlocznia:0,0,1.05,0,#ff3a4e kropla:-24,24,.4,0,#c81428", "wampir-0-7": "krew chmury chmura:0,-24,.95,0,#4a0a18 deszcz5/kropla:0,10,.32,0,#ff3a4e", "szczyt-0-3": "krew wir fala:0,8,1.05,0,#d81c34 kropla:0,-26,.5,0,#ff8a96",
+    "wampir-1-1": "zmierzch luki kly:0,0,1.05", "wampir-1-3": "swiatlo promienie kielich:0,0,1,0,#e8e0f0", "wampir-1-5": "zmierzch gwiazdki kielich:-18,2,.72,-14 kielich:18,2,.72,14", "wampir-1-7": "roz promienie serce:0,2,1,0,#a81028 kly:0,4,.62", "szczyt-1-3": "krew wir krag6/kielich:0,0,.36,0 serce:0,0,.5,0,#ff5a6a",
+    "wampir-2-1": "noc krople fala:0,20,.8,0,#a81028 dziura:0,-10,.7", "wampir-2-3": "cien smugi skrzydla:0,0,1.05,0,#3a2440", "wampir-2-5": "noc luki nietoperz:0,8,.8,0,#120a18 nietoperz:-24,-24,.4,-14,#120a18 nietoperz:26,-22,.36,12,#120a18", "wampir-2-7": "zmierzch gwiazdki masce:0,0,1,0,#e8e0f0", "szczyt-2-3": "noc promienie ksiezyc:0,-6,1.05,0,#ffe8d0 nietoperz:0,6,.85,0,#1a0c1c",
+    "wampir-3-1": "krew promienie oko:0,-6,.9,0,#ffd8d8 kropla:0,28,.45,0,#ff3a4e", "wampir-3-3": "mrok gwiazdki rog:-8,8,.8,0,#f0bc48 nietoperz:20,-20,.5,10,#1a0c1c", "wampir-3-5": "mrok promienie korona:0,-10,.95 pekniecie:0,34,.7", "wampir-3-7": "mrok krople karta:0,0,1 kropla:0,-4,.45,0,#d81c34", "szczyt-3-3": "krew promienie zacmienie:0,0,1.05,0,#ff3a4e",
+  },
   odmieniec: {
     klasowy: "jad smugi pazury:0,0,1.05,18", "odmieniec-0-1": "krew krople pazury:0,0,1,18,#a8f04a kropla:30,28,.35,0,#7ae03a", "odmieniec-0-3": "jad krople wybuch:6,-4,.8,0,#7ae03a kropla:-26,26,.4,40,#c8ff7a", "odmieniec-0-5": "jad chmury chmura:0,-20,.9,0,#8ac83a chmura:-8,16,.8,0,#5a8a2a czaszka:8,2,.5", "odmieniec-0-7": "mrok krople kropla:0,0,1,0,#1c2a16 krag6/kropla:0,0,.24,0,#8ae03a", "szczyt-0-3": "jad wir wir:0,0,1.05,0,#d8ff8a czaszka:0,0,.62",
     "odmieniec-1-1": "ziemia promienie oko:0,0,1,0,#d8d8c8", "odmieniec-1-3": "ziemia pekniecia tarcza:0,0,1,0,#8a908c", "odmieniec-1-5": "ziemia pekniecia sopel:-24,8,.7,-14,#a89880 sopel:0,-2,.95,0,#c0b098 sopel:24,8,.7,14,#a89880", "odmieniec-1-7": "krew pekniecia posag:0,0,1.02", "szczyt-1-3": "kosc promienie posag:-22,8,.62 posag:22,8,.62 oko:0,-26,.62,0,#e8ffc0",

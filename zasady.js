@@ -48,7 +48,7 @@ const LICZBOWE = ["energia", "uderzenia", "odepchniecie", "rzemioslo"];
 const opisRodzajow = (premie) => Object.entries(premie).map(([id, ile]) => {
   if (id === "drugaSzansa") return RODZAJE_PREMII[id];
   const a = Math.abs(ile), wartosc = id === "odnowienie" ? sekundy(a) : LICZBOWE.includes(id) ? a : (a * 100).toFixed(1).replace(".0", "").replace(".", ",") + "%";
-  return `${RODZAJE_PREMII[id]} ${ile > 0 ? "+" : "−"}${wartosc}`;
+  return `${id === "energia" && wampir() ? "zapas krwi" : RODZAJE_PREMII[id]} ${ile > 0 ? "+" : "−"}${wartosc}`;
 }).join(", ");
 const sekundy = (tury) => (tury * TURA).toFixed(1).replace(".0", "").replace(".", ",") + " s";
 
@@ -92,11 +92,11 @@ function mocKlasy() {
 }
 function silaAtaku() {
   const podstawa = Object.entries(klasa().obrazeniaZ).reduce((s, [id, czesc]) => s + statystyka(id) * czesc, 0);
-  return (podstawa + 1 + statystyka("inteligencja") * premia("zMagii") + statystyka("sila") * premia("zSily")) * mocKlasy() * Math.max(0.2, 1 + premia("obrazenia")) * wyrownanie("zycie");
+  return (podstawa + 1 + statystyka("inteligencja") * premia("zMagii") + statystyka("sila") * premia("zSily")) * mocKlasy() * mocWampira() * Math.max(0.2, 1 + premia("obrazenia")) * wyrownanie("zycie");
 }
 
 function opisPochodnych() {
-  return [["Atak", liczba(silaAtaku())], ["Życie", liczba(maksZycie())], ["Energia", `${Math.round(maksEnergia())} (+${przyrostEnergii().toFixed(1).replace(".", ",")} na sekundę)`],
+  return [["Atak", liczba(silaAtaku())], ["Życie", liczba(maksZycie())], wampir() ? ["Zapas krwi", `${Math.round(maksEnergia())} (umiejętności tańsze o ${procent(Math.max(0, 1 - taniejKrwi()))})`] : ["Energia", `${Math.round(maksEnergia())} (+${przyrostEnergii().toFixed(1).replace(".", ",")} na sekundę)`],
     ["Trafienie", procent(szansaTrafienia())], ["Krytyk", procent(szansaKrytyka())], ["Siła krytyka", procent(ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka"))], ["Unik", procent(szansaUniku())],
     ["Pancerz", procent(pancerz())], ["Zastraszenie", procent(zastraszenie())], ["Szczęście do łupów", procent(szczescie())], ["Leczenie z obrażeń", procent(premia("wampiryzm"))]];
 }
@@ -133,7 +133,7 @@ function wydajnoscCiosow() {
     moc += (c1.mnoznik ? c1.mnoznik * c1.uderzenia * (1 + (c1.rozprysk || 0)) : 1.5) / coIle;
   }
   const zdazy = Math.min(1, 1.2 / rzuty), potrzeba = zuzycie * zdazy + 2; // 2 na sekundę zabierają uniki
-  const pokrycie = Math.min(1, (przyrostEnergii() + maksEnergia() / 25) / potrzeba);
+  const pokrycie = wampir() ? 1 : Math.min(1, (przyrostEnergii() + maksEnergia() / 25) / potrzeba);
   // Czekanie na energię boli bardziej, niż wynika z samych obrażeń: przepadają też leczenie, tarcze i uniki.
   return (1 / klasa().tempo + moc * zdazy * pokrycie) * pokrycie ** 0.5;
 }
@@ -227,6 +227,8 @@ function opisCiosu(cios) {
   if (cios.ogluszenie) o.push(`ogłusza na ${sekundy(cios.ogluszenie)}`);
   if (cios.kamien) o.push("zamienia w kamień");
   if (cios.trucizna) o.push(`zatruwa na ${procent(cios.trucizna)} ataku`);
+  if (cios.wyssanie) o.push(`leczy z ran ${String(cios.wyssanie).replace(".", ",")} razy mocniej`);
+  if (cios.znak) o.push(`naznacza krwią: jeśli wróg zginie w ciągu ${WAMPIR.znak.czas} s, wybucha i leczy ${procent(WAMPIR.znak.leczenie)} życia`);
   if (cios.kruchosc) o.push(`cel przez ${sekundy(cios.kruchosc.tury)} dostaje +${procent(cios.kruchosc.ile)} obrażeń`);
   if (cios.odepchniecie) o.push("odpycha");
   if (cios.leczenie) o.push(`leczy ${procent(cios.leczenie)} życia`);
@@ -236,7 +238,7 @@ function opisCiosu(cios) {
   if (cios.wzmocnienie) o.push(`przez ${sekundy(cios.wzmocnienie.tury * 2)}: ${opisRodzajow(cios.wzmocnienie.premie)}`);
   if (cios.ofiara) o.push(`kosztuje ${procent(cios.ofiara)} twojego życia`);
   const tekst = o.join(", ");
-  return `${tekst[0].toUpperCase()}${tekst.slice(1)}. Odnowienie ${sekundy(cios.odnowienie)}, energia ${cios.energia}.`;
+  return `${tekst[0].toUpperCase()}${tekst.slice(1)}. Odnowienie ${sekundy(cios.odnowienie)}, ${wampir() && cios.energia ? `krew: ${procent(cenaKrwi(cios))} obecnego życia` : `energia ${cios.energia}`}.`;
 }
 
 // ---------- Talenty ----------

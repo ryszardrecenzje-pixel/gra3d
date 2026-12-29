@@ -237,6 +237,7 @@ function wypijMiksture() {
   return true;
 }
 function wypijEnergie() {
+  if (wampir()) return wypijFlakon();
   const b2 = bohater;
   if (b2.martwy || b2.energiaOd > 0 || !postac.miksturyEnergii || b2.energia >= maksEnergia()) return false;
   postac.miksturyEnergii--; b2.energiaOd = 12; b2.energia = Math.min(maksEnergia(), b2.energia + maksEnergia() * 0.6);
@@ -265,9 +266,11 @@ function zadaj(w, ile, cios) {
   if (maCeche(w, "kolczasty")) ranaOdCechy(0.006);
   if (w.rola === "tarczownik" && !(w.ogluszony > 0) && !(w.zamachCzas > 0) && Math.abs(roznicaKatow(katDo(w, bohater), w.kat)) < 1.1) { d *= 0.45; if (Math.random() < 0.25) napisNad(w, "tarcza!", "#a8d8ff", 14); }
   if (cios?.egzekucja && w.zycie < w.maks * ZASADY.progEgzekucji) d *= 2;
+  const bylo = w.zycie;
   zran(w, d, krytyk ? "#ffd24a" : sk > 1 ? "#ff9a5a" : sk < 1 ? "#a8a4b8" : "#ffffff", krytyk);
   const wampiryzm = premia("wampiryzm") * leczenieDarow();
-  if (wampiryzm > 0) bohater.zycie = Math.min(maksZycie(), bohater.zycie + Math.min(maksZycie() * 0.06, d * wampiryzm * 0.35));
+  if (wampir()) wyssij(w, Math.min(d, bylo), cios);
+  else if (wampiryzm > 0) bohater.zycie = Math.min(maksZycie(), bohater.zycie + Math.min(maksZycie() * 0.06, d * wampiryzm * 0.35));
   const jad = (cios?.trucizna || 0) + premia("zatrucie") * (odmieniec() ? Math.min(1, ile / silaAtaku()) : 1);
   // U odmieńca każde zadrapanie dokłada truciznę do tej, która już działa.
   if (jad > 0 && odmieniec()) { w.truciznaIle = Math.max(0, w.trucizna) / 4.5 * (w.truciznaIle || 0) + silaAtaku() * jad * (1 + premia("mocTrucizny")) / 4.5; w.trucizna = 4.5; }
@@ -275,6 +278,7 @@ function zadaj(w, ile, cios) {
   daryPoCiosie(w); mocTrafienia(w, cios, krytyk); splotCiosu(w, cios);
   if (w.martwy || !cios) return;
   if (cios.ogluszenie && w.rodzaj !== "odlamek" && (cios.kamien || !(w.odporny > 0))) { w.ogluszony = cios.ogluszenie * TURA * (w.rodzaj === "boss" ? 0.5 : 1); w.odporny = w.ogluszony + 5; w.kamien = Boolean(cios.kamien); przerwijZamach(w); }
+  if (cios.znak) naznaczKrwia(w);
   if (cios.kruchosc) { w.kruchosc = cios.kruchosc.tury * TURA; w.kruchoscIle = cios.kruchosc.ile; }
   if (cios.odepchniecie && !PRZECIWNICY[w.id].ciezki && w.rodzaj !== "boss") { const k = katDo(bohater, w); w.pchX = Math.sin(k) * 9; w.pchZ = Math.cos(k) * 9; }
 }
@@ -567,7 +571,7 @@ function zabij(w) {
   const slabszy = postac.poziom - w.poziom, nauka = w.doswiadczenie * (slabszy > 8 ? Math.max(0.05, 1 - (slabszy - 8) * 0.12) : 1) * naukaZObozu();
   if (slabszy < 15) naukaDruzyny({ boss: 10, elita: 4 }[w.rodzaj] || 1);
   postac.licznik.zabici++;
-  zapiszWBestiariuszu(w); daryPoZabojstwie(w); naukaPupila(w); naukaBestii(w); zarazPrzySmierci(w);
+  zapiszWBestiariuszu(w); daryPoZabojstwie(w); naukaPupila(w); naukaBestii(w); zarazPrzySmierci(w); wybuchKrwi(w);
   sezonowo("wrog"); if (["boss", "elita", "odlamek"].includes(w.rodzaj)) sezonowo(w.rodzaj);
   ulecz(maksZycie() * premia("leczenieProc"));
   dajDoswiadczenie(nauka);
@@ -737,6 +741,7 @@ function ruszBohatera(dt, sx, sz) {
   else {
     b2.energia = Math.min(maksEnergia(), b2.energia + przyrostEnergii() * dt * (b2.wWalce ? 1 : 2.5));
     b2.zycie = Math.min(maksZycie(), b2.zycie + maksZycie() * dt * (b2.wWalce ? 0.003 : wBezpiecznym() ? 0.15 : 0.035));
+    pilnujKrwi(dt);
     if (!b2.wWalce) b2.tarcza = Math.max(0, b2.tarcza - maksZycie() * 0.05 * dt);
     const dl = Math.hypot(sx, sz);
     if (b2.przewrot >= 0) {

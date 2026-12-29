@@ -105,6 +105,7 @@ function myslAutomat(dt) {
   if (b2.martwy || miejsce.pokoje) { ruchAutomatu = [0, 0]; return; }
   if (b2.zycie < maksZycie() * 0.45) wypijMiksture();
   if (b2.energia < maksEnergia() * 0.15) wypijEnergie();
+  if (wampir() && b2.zycie < maksZycie() * 0.4) wypijFlakon();
   const u = kierunekUcieczki();
   if (u) { ruchAutomatu = [Math.sin(u.kat), Math.cos(u.kat)]; if (u.pilne) przewrot(...ruchAutomatu); return; }
   const rj = celRajdu();

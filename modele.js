@@ -121,12 +121,26 @@ function rzezbaGlowy(G, dodatek = null, n = 24) {
 }
 const pasmo = (a, b2, x) => { const t = ogranicz((x - a) / (b2 - a), 0, 1); return t * t * (3 - 2 * t); };
 // Zwisający kawałek materiału, widoczny z obu stron.
-function tkanina(b2, gora, dol, dl, kolor) {
+function tkanina(b2, gora, dol, dl, kolor, spod = kolor) {
   for (const strona of [1, -1]) {
     const g = new THREE.PlaneGeometry(1, 1, 10, 8), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 2, t = 0.5 - p.getY(i), szer = gora + (dol - gora) * t ** 0.8; p.setXYZ(i, x * szer * strona, -dl * t - 0.05 * t * Math.cos(x * 5), -0.02 * strona + 0.1 * x * x * (1 - t * 0.4) + Math.sin(x * 8) * 0.035 * t - 0.1 * Math.sin(t * 2.4)); }
     g.computeVertexNormals();
-    b2.dodaj(g, kolor);
+    b2.dodaj(g, strona === 1 ? spod : kolor);
+  }
+}
+// Wysoki kołnierz stojący za głową, z podszewką innego koloru.
+function kolnierz(b2, S, kolor, spod) {
+  for (const wnetrze of [false, true]) {
+    const g = new THREE.CylinderGeometry(1, 1, 1, 22, 5, true, Math.PI * 0.3, Math.PI * 1.4), p = g.attributes.position, r9 = wnetrze ? -0.006 : 0.006;
+    for (let i = 0; i < p.count; i++) {
+      const kat = Math.atan2(p.getX(i), p.getZ(i)), t = p.getY(i) + 0.5, przod = Math.max(0, 1 - Math.abs(kat) / Math.PI), r = 0.105 + 0.1 * t ** 1.4 + r9; // przod: 0 z tyłu, większy ku przodowi
+      const wys = 0.23 - 0.05 * przod + 0.09 * Math.exp(-(((przod - 0.5) / 0.14) ** 2));
+      p.setXYZ(i, Math.sin(kat) * r * S * (1.05 + t * 0.12), t * wys, Math.cos(kat) * r * S * (0.88 + t * 0.12));
+    }
+    if (wnetrze) for (let k = 0, a = g.index.array; k < a.length; k += 3) [a[k], a[k + 1]] = [a[k + 1], a[k]];
+    g.computeVertexNormals();
+    b2.dodaj(g, wnetrze ? spod : kolor, [0, 0.485, -0.012]);
   }
 }
 const plyta = (punkty, grubosc = 0.03) => {
@@ -308,6 +322,7 @@ const BUDOWY = {
           // Włosy to druga skorupa głowy, uniesiona tam, gdzie rosną, i pokryta pasmami.
           b2.dodaj(rzezbaGlowy(G, (x, y, z) => { const linia = pasmo(-0.12, 0.16, y - (z > 0 ? z * 0.72 : z * (kobieta ? 0.95 : 0.62)) + Math.sin(x * 14) * 0.03 + (Math.abs(x) > 0.75 && z < 0.35 ? 0.2 : 0)), kosmyki = Math.sin(Math.atan2(x, z) * 17 + y * 6) * 0.022 + Math.sin(Math.atan2(x, z) * 31 - y * 9) * 0.012; return 0.86 + linia * (0.27 + kosmyki + 0.05 * pasmo(0.2, 1, y)); }, 30), w.wlosy);
           if (w.fryzura) (w.glowa ? pasemka : grzywka)(b2, G, w.wlosy); // grzywka przebijałaby kapelusz
+          else if (w.zaczesane) { for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.19; b2.dodaj(obly([[Math.sin(a) * G * 0.72, G * (0.86 - Math.abs(a) * 0.32), G * 0.62, G * 0.03], [Math.sin(a) * G * 0.86, G * (1.2 - Math.abs(a) * 0.42), 0, G * 0.12], [Math.sin(a) * G * 0.84, G * 0.45, -G * 1.02, G * 0.13], [Math.sin(a) * G * 0.62, -G * 0.5, -G * 1.02, G * 0.1], [Math.sin(a) * G * 0.5, -G * (1.05 + (i % 2) * 0.12), -G * 0.86, G * 0.01]], 7), w.wlosy); } }
           else for (let i = 0; i < 6; i++) { const a = -0.75 + i * 0.3; b2.dodaj(obly([[Math.sin(a) * G * 0.35, G * 1.06, G * 0.3, G * 0.12], [Math.sin(a) * G * 0.62, G * 0.88, G * 0.72, G * 0.1], [Math.sin(a) * G * 0.78, G * (0.52 + (i % 2) * 0.1), G * 0.86 - Math.abs(a) * G * 0.25, G * 0.015]], 6), w.wlosy); }
           if (kobieta) FRYZURY[w.fryzura || "rozpuszczone"](b2, G, w.wlosy);
         } else if (w.fryzura && w.wlosy && !w.lysy && w.glowa === "kaptur") pasemka(b2, G, w.wlosy);
@@ -322,6 +337,7 @@ const BUDOWY = {
         if (w.uszy) for (const k of [-1, 1]) b2.dodaj(obly([[k * G * 0.7, 0, 0, G * 0.2], [k * G * 1.2, G * 0.18, -G * 0.1, G * 0.19], [k * G * 1.9, G * 0.42, -G * 0.3, 0.002]], 8, 0.4), skora);
         if (w.nos) b2.dodaj(obly([[0, G * 0.1, G * 0.85, G * 0.1], [0, -G * 0.08, G * 1.15, G * 0.15], [0, -G * 0.28, G * 1.3, G * 0.05]], 8), skora);
         if (w.kly) for (const k of [-1, 1]) b2.dodaj(obly([[k * G * 0.24, -G * 0.52, G * 0.78, G * 0.07], [k * G * 0.28, -G * 0.38, G * 0.92, G * 0.055], [k * G * 0.27, -G * 0.16, G * 0.93, 0.001]], 6), KOSC);
+        if (w.kielki) for (const k of [-1, 1]) b2.dodaj(obly([[k * G * 0.12, -G * 0.46, G * 0.9, G * 0.034], [k * G * 0.12, -G * 0.56, G * 0.91, G * 0.022], [k * G * 0.115, -G * 0.66, G * 0.9, 0.0005]], 6), "#fffaf0");
         if (w.chusta) b2.dodaj(toczony([[G * 0.9, -0.05], [G * 1.02, -0.03], [G * 0.98, 0], [G * 0.86, 0.022], [G * 0.6, 0.03]], 20, 0.07), w.chusta, [0, -G * 1.02, -0.005], [0.12, 0, 0], [1, 1.2, 0.86]);
         if (w.glowa) KSZTALT_GLOWY[w.glowa]?.(b2, s, w.czapka || (lukowa ? STAL : metal), magia, G);
       }],
@@ -336,7 +352,8 @@ const BUDOWY = {
     const dwieSztuki = strzela ? null : DWIE_DLONIE.includes(w.bron) ? w.bron : KSZTALT_BRONI[w.druga] ? w.druga : null;
     if (dwieSztuki) czesci.push(["druga", "przedramieL", chwyt, (b2, s) => KSZTALT_BRONI[dwieSztuki](b2, s, w.metalDrugiej || w.metal || STAL, magia)]);
     else if (w.druga && !lukowa && !NA_PLECACH[w.druga] && KSZTALT_DRUGIEJ[w.druga]) czesci.push(["druga", "przedramieL", [0, -0.22, 0.03], (b2, s) => KSZTALT_DRUGIEJ[w.druga](b2, s, w.metalDrugiej || metal, magia)]);
-    if (w.plaszcz) czesci.push(["plaszcz", "korpus", [0, 0.5, -0.1 * S], (b2) => { b2.dodaj(obly([[-0.17 * S, -0.03, 0.03, 0.03], [-0.08, 0.035, 0, 0.034], [0.08, 0.035, 0, 0.034], [0.17 * S, -0.03, 0.03, 0.03]], 8), w.plaszcz); tkanina(b2, 0.2 * S, 0.36 * S, 1.26, w.plaszcz); }]);
+    if (w.plaszcz) czesci.push(["plaszcz", "korpus", [0, 0.5, -0.1 * S], (b2) => { b2.dodaj(obly([[-0.17 * S, -0.03, 0.03, 0.03], [-0.08, 0.035, 0, 0.034], [0.08, 0.035, 0, 0.034], [0.17 * S, -0.03, 0.03, 0.03]], 8), w.plaszcz); tkanina(b2, 0.2 * S, 0.36 * S, 1.26, w.plaszcz, w.podszewka); }]);
+    if (w.kolnierz) czesci.push(["kolnierz", "korpus", [0, 0, 0], (b2) => kolnierz(b2, S, w.plaszcz || "#17121a", w.podszewka || "#a81428")], ...[["zarL", 1], ["zarP", -1]].map(([nazwa, k]) => [nazwa, "glowa", [k * G * 0.28, G * 0.11, G * 0.85], (b2, s) => s.dodaj(kula(G * 0.1, 1), w.oczy, [], [], [1.25, 0.8, 0.5])]));
     if (w.skrzydla) czesci.push(...skrzydla(w.skrzydla, 0.9, [0, 0.42, -0.12]));
     return czesci;
   },
@@ -557,8 +574,9 @@ function wygladBohatera(p) {
   if (e.bron) Object.assign(w, { bron: e.bron.typ, metal: ["luk", "krotkiLuk"].includes(e.bron.typ) ? barwa("#7a4a28", BARWY_JAKOSCI[e.bron.jakosc] || "#7a4a28", 0.18).getStyle() : kolorSprzetu(e.bron) });
   if (e.druga) Object.assign(w, { druga: e.druga.typ, metalDrugiej: kolorSprzetu(e.druga) });
   if (e.druga?.typ === "plaszcz") w.plaszcz = kolorSprzetu({ typ: "kaptur", jakosc: e.druga.jakosc });
-  if (e.glowa) Object.assign(w, { glowa: e.glowa.typ, czapka: kolorSprzetu(e.glowa) });
-  if (e.zbroja) Object.assign(w, { zbroja: e.zbroja.typ, pancerz: kolorSprzetu(e.zbroja), zPlyt: !TKANINY[e.zbroja.typ] });
+  const kolor = (x) => (w.sukno && TKANINY[x.typ] ? barwa(w.sukno, BARWY_JAKOSCI[x.jakosc] || w.sukno, 0.18).getStyle() : kolorSprzetu(x)); // sukno: klasa ma własny kolor tkanin
+  if (e.glowa) Object.assign(w, { glowa: e.glowa.typ, czapka: kolor(e.glowa) });
+  if (e.zbroja) Object.assign(w, { zbroja: e.zbroja.typ, pancerz: kolor(e.zbroja), zPlyt: !TKANINY[e.zbroja.typ] });
   // Ciężkozbrojni noszą stalowe rękawice i buty, a reszta skórzane.
   w.zeStali = ["wojownik", "paladyn", "smoczy"].includes(p.klasa);
   const skorzane = (x, k) => (w.zeStali ? kolorSprzetu(x) : barwa(k, BARWY_JAKOSCI[x.jakosc] || k, 0.15).getStyle());

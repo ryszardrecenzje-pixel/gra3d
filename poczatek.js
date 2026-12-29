@@ -45,7 +45,7 @@ function wyjdzZPoczatku() {
 const KROKI_POCZATKU = [
   { tekst: () => `Ruszaj się: ${K("KeyW")} ${K("KeyA")} ${K("KeyS")} ${K("KeyD")}. Kamerę obracasz prawym przyciskiem myszy.`, dotyk: "Ruszaj się lewym drążkiem. Palec na ekranie obraca kamerę.", czy: (s) => s.droga > 5 },
   { tekst: () => `Atakuj: ${K("Space")} albo lewy przycisk myszy. Możesz przytrzymać.`, dotyk: "Atakuj czerwonym przyciskiem. Możesz go przytrzymać.", czy: () => postac.licznik.zabici > 0 },
-  { tekst: () => `Mocniejszy cios jest pod ${K("Digit1")}. Kosztuje energię, więc używaj go z głową.`, dotyk: "Mocniejszy cios to kafel nad przyciskiem ataku. Kosztuje energię.", czy: () => Object.entries(bohater.odnowienia).some(([k, x]) => x > 0 && k !== "bomba") || wyprawa.stan === "portal" },
+  { tekst: () => `Mocniejszy cios jest pod ${K("Digit1")}. ${wampir() ? "Kosztuje trochę krwi, ale rany wroga ją oddają." : "Kosztuje energię, więc używaj go z głową."}`, dotyk: "Mocniejszy cios to kafel nad przyciskiem ataku. Kosztuje energię.", czy: () => Object.entries(bohater.odnowienia).some(([k, x]) => x > 0 && k !== "bomba") || wyprawa.stan === "portal" },
   { tekst: () => `W głębi stoi skrzynia. Podejdź i naciśnij ${K("KeyE")}.`, dotyk: "W głębi stoi skrzynia. Podejdź i stuknij przycisk na dole.", czy: () => wyprawa.komnata > 0 || skrzynie().some((s) => s.otwarta) },
   { tekst: () => `Zbierz łup i załóż nową broń: ${K("KeyI")}, a potem „Załóż najlepsze”.`, dotyk: "Zbierz łup i załóż nową broń: przycisk 🎒, a potem „Załóż najlepsze”.", czy: () => Object.values(postac.ekwipunek).some((p) => p && p.jakosc !== "zwykly") },
   { tekst: () => "Wejdź w świetlisty portal. Coś dużego rusza się niżej.", czy: () => wyprawa.komnata > 0 },

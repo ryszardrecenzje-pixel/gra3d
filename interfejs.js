@@ -141,7 +141,7 @@ function odswiezHud() {
   const b2 = bohater, mz = maksZycie(), me = maksEnergia();
   ustaw(element("zycie"), "--u", (b2.zycie / mz).toFixed(3)); ustaw(element("zycie-tekst"), "tekst", `${liczba(Math.max(0, b2.zycie))} / ${liczba(mz)}`);
   ustaw(element("tarcza"), "--u", Math.min(1, b2.tarcza / mz).toFixed(3));
-  ustaw(element("energia"), "--u", (b2.energia / me).toFixed(3)); ustaw(element("energia-tekst"), "tekst", `${Math.floor(b2.energia)} / ${Math.round(me)}`);
+  ustaw(element("energia"), "--u", (wampir() ? 1 - b2.zycie / mz : b2.energia / me).toFixed(3)); ustaw(element("energia-tekst"), "tekst", wampir() ? opisGlodu() : `${Math.floor(b2.energia)} / ${Math.round(me)}`);
   ustaw(element("nauka"), "--u", (postac.doswiadczenie / progPoziomu()).toFixed(3)); ustaw(element("nauka-tekst"), "tekst", `Poziom ${postac.poziom} · ${Math.floor(postac.doswiadczenie / progPoziomu() * 100)}%`);
   ustaw(element("kim"), "tekst", `${odlozonaPostac ? "" : znakZycia(postac) + postac.imie + " · "}${nazwaSpecjalizacji()}, poziom ${postac.poziom}`); ustaw(element("zloto"), "tekst", `🪙 ${liczba(postac.zloto)}`);
   ustaw(element("m-zycie"), "tekst", b2.miksturaOd > 0 ? String(Math.ceil(b2.miksturaOd)) : `${postac.mikstury}`); ustaw(element("m-energia"), "tekst", b2.energiaOd > 0 ? String(Math.ceil(b2.energiaOd)) : `${postac.miksturyEnergii}`);
@@ -318,7 +318,7 @@ function podpowiedz(e, tresc, dwa = false) {
 
 let okno = null; // nazwa otwartego okna; wtedy gra stoi
 const OKNA = {
-  postac: ["Postać", "C", () => [...rysujPostac(), ...rysujOdmienca(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci], zestawy: ["Zestawy", "Z", rysujStyle],
+  postac: ["Postać", "C", () => [...rysujPostac(), ...rysujOdmienca(), ...rysujWampira(), ...rysujMojeDary(), ...rysujMoce()]], rozwoj: ["Rozwój", "L", rysujRozwoj], ekwipunek: ["Ekwipunek", "I", rysujEkwipunek], umiejetnosci: ["Umiejętności", "K", rysujUmiejetnosci], zestawy: ["Zestawy", "Z", rysujStyle],
   mapa: ["Mapa", "M", rysujOknoMapy], bestiariusz: ["Bestiariusz", "B", rysujBestiariusz], pupil: ["Pupil", "P", () => [...rysujBestie(), ...rysujPupila()]], skrzynia: ["Skrzynia", "", rysujSkrzynie], wyglad: ["Wygląd", "", rysujWyglad], sezon: ["Nagrody", "J", rysujSezon], ranking: ["Gracze", "", rysujRanking], osiagniecia: ["Osiągnięcia", "O", rysujOsiagniecia], niebo: ["Niebo", "N", rysujNiebo], ustawienia: ["Ustawienia i pomoc", "Esc", rysujUstawienia],
 };
 function otworzOkno(nazwa) {
@@ -369,7 +369,7 @@ function rysujPostac() {
   const { zalecane } = ROZDANIE[p.klasa]; // zalecane na górze listy
   for (const id of [...zalecane, ...Object.keys(OPISY_STATYSTYK).filter((x) => !zalecane.includes(x))]) {
     const o = OPISY_STATYSTYK[id], premie = statystyka(id) - p.statystyki[id];
-    staty.append(el("div", "", "statystyka", [el("strong", o.nazwa, "", zalecane.includes(id) ? [el("em", " (zalecane)")] : []), el("span", `${p.statystyki[id]}${premie ? ` + ${Math.round(premie)}` : ""}`), el("small", o.opis), guzik(`+${ileNaraz(p.punkty) || 1}`, () => { const n = ileNaraz(p.punkty); p.statystyki[id] += n; p.punkty -= n; poZmianie(); }, !p.punkty)]));
+    staty.append(el("div", "", "statystyka", [el("strong", o.nazwa, "", zalecane.includes(id) ? [el("em", " (zalecane)")] : []), el("span", `${p.statystyki[id]}${premie ? ` + ${Math.round(premie)}` : ""}`), el("small", id === "kondycja" && wampir() ? "umiejętności kosztują mniej krwi" : o.opis), guzik(`+${ileNaraz(p.punkty) || 1}`, () => { const n = ileNaraz(p.punkty); p.statystyki[id] += n; p.punkty -= n; poZmianie(); }, !p.punkty)]));
   }
   for (const [n, w] of opisPochodnych()) poch.append(el("dt", n), el("dd", w));
 

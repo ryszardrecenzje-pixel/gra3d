@@ -1,7 +1,7 @@
 // Gra ze znajomymi bez serwera: kod bohatera, z którym można stoczyć pojedynek, i wynik wyzwania do wysłania.
 
 const ZNAK_BOHATERA = "BOHATER1:", MIEJSCA_WYGLADU = ["bron", "druga", "glowa", "zbroja", "rekawice", "buty", "amulet"];
-const CIOSY_BOHATERA = { wojownik: ["zamach", "szarza", "kolo"], zabojca: ["skok", "szarza", "kolo"], mag: ["deszcz", "krag", "fala"], nekromanta: ["deszcz", "krag", "kolo"], lowca: ["krag", "deszcz", "szarza"], paladyn: ["zamach", "fala", "skok"], mnich: ["skok", "zamach", "szarza"], szaman: ["deszcz", "fala", "krag"], smoczy: ["fala", "zamach", "skok"], odmieniec: ["skok", "zamach", "krag"] };
+const CIOSY_BOHATERA = { wojownik: ["zamach", "szarza", "kolo"], zabojca: ["skok", "szarza", "kolo"], mag: ["deszcz", "krag", "fala"], nekromanta: ["deszcz", "krag", "kolo"], lowca: ["krag", "deszcz", "szarza"], paladyn: ["zamach", "fala", "skok"], mnich: ["skok", "zamach", "szarza"], wampir: ["krag", "skok", "deszcz"], szaman: ["deszcz", "fala", "krag"], smoczy: ["fala", "zamach", "skok"], odmieniec: ["skok", "zamach", "krag"] };
 PRZECIWNICY.rywal = { ...PRZECIWNICY.krolCiszy, nazwa: "Rywal", slabosc: [], odpornosc: [], sztuczka: null, faza: "szal", rozmiar: 0.76, tajny: false, lupy: {} };
 WYGLADY.rywal = WYGLADY.upadly;
 

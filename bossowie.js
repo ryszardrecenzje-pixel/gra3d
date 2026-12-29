@@ -24,6 +24,7 @@ function ruszPola(dt) {
     p.m.material.opacity = Math.min(0.32, p.zostalo * 0.3) * (0.85 + Math.sin(czasGry * 5 + p.x) * 0.15);
     if (Math.random() < dt * p.r * 2.4) { const a = Math.random() * 6.3, d = Math.sqrt(Math.random()) * p.r; czastka(p.x + Math.cos(a) * d, 0.2, p.z + Math.sin(a) * d, 0, p.styl === "ogien" ? 2.4 : 0.8, 0, o.kolor, 0.8, -0.3); }
     if (bohater.martwy || Math.hypot(bohater.x - p.x, bohater.z - p.z) > p.r) continue;
+    if (p.styl === "trucizna" && bohater.nietykalny <= 0) bohater.skazony = WAMPIR.naIle; // osłabia leczenie wampira
     if (o.stan && bohater.nietykalny <= 0) bohater[o.stan] = Math.max(bohater[o.stan] || 0, 0.7);
     if ((p.od -= dt) <= 0) { p.od = 0.5; if (bohater.nietykalny <= 0) zranBohatera(p.sila * o.rana, null, "Płonąca podłoga"); }
   }

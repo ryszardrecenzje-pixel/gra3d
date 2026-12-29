@@ -174,6 +174,40 @@ const NOWE_DRZEWKA = {
       ["📯", "Fanfary", { zastraszenie: 0.03, obrazenia: 0.03 }], ["💰", "Dziesięcina", { zdobycz: 0.15 }], ["👑", "Panowanie", { obrazenia: 0.025, zdobycz: 0.02 }],
       ["🐉", "Zstąpienie króla", { efekt: "wybuch", forma: "skok", mnoznik: 5.6, rozprysk: 1, ogluszenie: 1, odnowienie: 11, energia: 40 }], ["⛓️", "Zimny tyran", { zastraszenie: 0.12, zycieProc: -0.1 }]]],
   ],
+  wampir: [
+    ["Magia krwi", "Duże obrażenia za własną krew", [
+      ["🍷", "Stara krew", { obrazenia: 0.07 }, 3], ["📍", "Krwawy grot", { efekt: "krew", forma: "linia", mnoznik: 2.3, rozprysk: 1, odnowienie: 4, energia: 18 }],
+      ["🔴", "Szkarłatne spojrzenie", { krytyk: 0.045 }, 3], ["💔", "Krwotok", { efekt: "krew", forma: "obszar", mnoznik: 2, rozprysk: 1, kruchosc: { ile: 0.2, tury: 3 }, odnowienie: 6, energia: 22 }],
+      ["🧬", "Dziedzictwo krwi", { mnoznikKrytyka: 0.2, obrazenia: 0.02 }, 3], ["🔱", "Włócznia z krwi", { efekt: "krew", forma: "pocisk", mnoznik: 3.6, rozprysk: 0.4, odnowienie: 6, energia: 26 }],
+      ["🫗", "Bez jednej kropli straty", { energia: 12, obrazenia: 0.03 }, 3], ["🌧️", "Szkarłatny deszcz", { efekt: "krew", forma: "obszar", mnoznik: 1.25, uderzenia: 4, rozprysk: 1, odnowienie: 9, energia: 34 }],
+    ], [
+      ["🫀", "Drugie serce", { obrazenia: 0.06 }], ["🔻", "Kropla za kroplą", { krytyk: 0.03, mnoznikKrytyka: 0.08 }], ["🏺", "Krew trzystu lat", { obrazenia: 0.03, krytyk: 0.004 }],
+      ["🌊", "Morze krwi", { efekt: "krew", forma: "wokol", mnoznik: 5, rozprysk: 1, odnowienie: 10, energia: 36 }], ["🥀", "Upuścić wszystko", { obrazenia: 0.3, zycieProc: -0.12 }]]],
+    ["Uczta", "Leczenie i przetrwanie", [
+      ["🍽️", "Ostry apetyt", { wampiryzm: 0.02 }, 3], ["🦷", "Ukąszenie", { efekt: "krew", forma: "skok", mnoznik: 1.9, rozprysk: 0.3, wyssanie: 3, odnowienie: 5, energia: 16 }],
+      ["🍖", "Syte życie", { zycieProc: 0.05 }, 3], ["🏆", "Kielich do dna", { efekt: "krew", mnoznik: 0, leczenie: 0.25, tarcza: 0.12, odnowienie: 9, energia: 14 }],
+      ["🧊", "Zimne ciało", { pancerz: 0.025, zycieProc: 0.015 }, 3], ["🥂", "Bankiet", { efekt: "krew", forma: "wokol", mnoznik: 2.5, rozprysk: 1, wyssanie: 2, odnowienie: 7, energia: 26 }],
+      ["👅", "Nienasycenie", { wampiryzm: 0.01, leczenieProc: 0.02 }, 3], ["💋", "Pocałunek nocy", { efekt: "krew", forma: "pocisk", mnoznik: 1, uderzenia: 5, wyssanie: 3, ogluszenie: 1, odnowienie: 9, energia: 30 }],
+    ], [
+      ["🍇", "Dobry rocznik", { zycieProc: 0.06 }], ["🧛", "Ostre kły", { wampiryzm: 0.012, obrazenia: 0.02 }], ["⚰️", "Łoże z ziemi", { zycieProc: 0.025, pancerz: 0.004 }],
+      ["🎂", "Wieczna uczta", { efekt: "krew", forma: "wokol", mnoznik: 4.2, rozprysk: 1, leczenie: 0.15, wyssanie: 2, odnowienie: 11, energia: 38 }], ["🗿", "Nie do zabicia", { pancerz: 0.1, unik: -0.08 }]]],
+    ["Postać nocy", "Ruch, uniki i skrzydła", [
+      ["🪶", "Cichy lot", { unik: 0.03 }, 3], ["🌑", "Szkarłatna kałuża", { efekt: "krew", forma: "wokol", mnoznik: 1.4, rozprysk: 0.8, nietykalnosc: true, odnowienie: 6, energia: 20 }],
+      ["🌫️", "Mgła zamiast ciała", { unik: 0.02, energia: 6 }, 3], ["🪽", "Skrzydlaty cień", { efekt: "mrok", forma: "skok", mnoznik: 2.3, rozprysk: 0.6, odnowienie: 5, energia: 20 }],
+      ["🦉", "Nocny wzrok", { krytyk: 0.03, celnosc: 0.01 }, 3], ["🦇", "Rój nietoperzy", { efekt: "mrok", forma: "skok", mnoznik: 3, rozprysk: 1, nietykalnosc: true, wyssanie: 1.5, odnowienie: 8, energia: 26 }],
+      ["🌙", "Zew księżyca", { obrazenia: 0.04, unik: 0.01 }, 3], ["🎭", "Bal maskowy", { efekt: "mrok", forma: "wokol", mnoznik: 3.4, rozprysk: 1, nietykalnosc: true, ogluszenie: 0.8, odnowienie: 9, energia: 32 }],
+    ], [
+      ["💨", "Rozwiana sylwetka", { unik: 0.025 }], ["🎻", "Skrzydła w rytmie", { krytyk: 0.035 }], ["🌒", "Dziecko zmroku", { obrazenia: 0.03, unik: 0.002 }],
+      ["🌌", "Noc tysiąca skrzydeł", { efekt: "mrok", forma: "obszar", mnoznik: 1.5, uderzenia: 4, rozprysk: 1, wyssanie: 1.5, odnowienie: 11, energia: 38 }], ["🌘", "Zgasić światło", { unik: 0.12, pancerz: -0.06 }]]],
+    ["Dwór", "Klątwy, strach i skrzydlata służba", [
+      ["🎩", "Zimny ukłon", { zastraszenie: 0.03 }, 3], ["🔖", "Znak krwi", { efekt: "krew", forma: "pocisk", mnoznik: 1.5, znak: true, kruchosc: { ile: 0.15, tury: 4 }, odnowienie: 5, energia: 18 }],
+      ["🕸️", "Etykieta strachu", { zastraszenie: 0.015, obrazenia: 0.03 }, 3], ["🛎️", "Nocna służba", { efekt: "mrok", forma: "lancuch", mnoznik: 1.8, rozprysk: 0.8, odnowienie: 5, energia: 20 }],
+      ["💰", "Dziesięcina z krwi", { zdobycz: 0.08, wampiryzm: 0.005 }, 3], ["🧎", "Na kolana", { efekt: "mrok", forma: "stozek", mnoznik: 2, rozprysk: 1, ogluszenie: 1, odnowienie: 7, energia: 24 }],
+      ["🏷️", "Stare nazwisko", { obrazenia: 0.04, zastraszenie: 0.01 }, 3], ["📜", "Klątwa rodu", { efekt: "krew", forma: "obszar", mnoznik: 3, rozprysk: 1, znak: true, kruchosc: { ile: 0.25, tury: 4 }, odnowienie: 9, energia: 32 }],
+    ], [
+      ["🌳", "Drzewo rodowe", { zastraszenie: 0.025, obrazenia: 0.02 }], ["💍", "Pierścień z pieczęcią", { zdobycz: 0.12 }], ["🏰", "Rozległe włości", { obrazenia: 0.025, zdobycz: 0.02 }],
+      ["🌕", "Krwawy księżyc", { efekt: "krew", forma: "obszar", mnoznik: 5.2, rozprysk: 1, znak: true, ogluszenie: 1, odnowienie: 11, energia: 40 }], ["⛓️", "Dług honorowy", { kolce: 0.4, zycieProc: -0.06 }]]],
+  ],
   odmieniec: [
     ["Jad", "Trucizna z pazurów", [
       ["🧪", "Gęstszy jad", { zatrucie: 0.06 }, 3], ["🐾", "Zatrute szramy", { efekt: "trucizna", forma: "luk", mnoznik: 0.8, uderzenia: 3, rozprysk: 0.5, trucizna: 0.4, odnowienie: 4, energia: 18 }],
@@ -210,7 +244,7 @@ const NOWE_DRZEWKA = {
   ],
 };
 
-const NAZWY_WARSZTATU = { lowca: ["Łuczarstwo", "🏹"], paladyn: ["Zakonna kuźnia", "🔨"], mnich: ["Prace klasztorne", "🪵"], szaman: ["Rzeźbienie totemów", "🪓"], smoczy: ["Smocza kuźnia", "🔥"], odmieniec: ["Zakazane rzemiosło", "🪝"] };
+const NAZWY_WARSZTATU = { lowca: ["Łuczarstwo", "🏹"], paladyn: ["Zakonna kuźnia", "🔨"], mnich: ["Prace klasztorne", "🪵"], szaman: ["Rzeźbienie totemów", "🪓"], smoczy: ["Smocza kuźnia", "🔥"], wampir: ["Warsztat w krypcie", "🕯️"], odmieniec: ["Zakazane rzemiosło", "🪝"] };
 
 for (const [id, drogi] of Object.entries(NOWE_DRZEWKA)) {
   const pozycja = (prefiks) => ([ikona, nazwa, co, maks = 1], i) => ({ id: `${prefiks}-${i}`, ikona, nazwa, wymaga: 1, ...(co.efekt ? { maks: 1, cios: { uderzenia: 1, ...co } } : { maks, premie: co }) });
@@ -250,6 +284,11 @@ Object.assign(SPRZET, {
   smoczy: { ...bezMiejsc(SPRZET.wojownik, "bron", "druga"), ...sprzet(
     ["glewia", "bron", "Smocza glewia", "S2 W1"], ["wlocznia", "bron", "Włócznia jeźdźca", "S2 C1"], ["topor", "bron", "Topór z kła", "S3 O-1"],
     ["smoczaTarcza", "druga", "Tarcza z łuski", "O2 W1"], ["sztandar", "druga", "Sztandar smoka", "S1 H1"], ["pawez", "druga", "Ciężka pawęż", "O3 Z-1"]) },
+  wampir: { ...bezMiejsc(SPRZET.mag, "bron", "druga", "glowa", "zbroja"), ...sprzet(
+    ["rapier", "bron", "Rapier hrabiego", "M1 W1"], ["laskaMroku", "bron", "Berło z krypty", "M2"], ["pazury", "bron", "Szpony nocy", "M1 Z1"],
+    ["orb", "druga", "Kula zastygłej krwi", "M1 C1"], ["ksiega", "druga", "Kronika rodu", "M2"], ["fiolki", "druga", "Flakony z piwnicy", "W2"],
+    ["diadem", "glowa", "Diadem starego rodu", "M1 C1"], ["maska", "glowa", "Maska balowa", "Z1 M1"], ["kaptur", "glowa", "Aksamitny kaptur", "W1 M1"],
+    ["szata", "zbroja", "Wieczorowy surdut", "W1 M1"], ["calun", "zbroja", "Całun z krypty", "W2 K1"], ["runiczna", "zbroja", "Kirys przodków", "O2 S1"]) },
   // Odmieniec walczy gołymi łapami, więc „broń” to tylko to, co zrobiono z pazurami.
   odmieniec: { ...bezMiejsc(SPRZET.zabojca, "bron", "druga"), ...sprzet(
     ["pazury", "bron", "Ostrzone pazury", "S1 Z1"], ["pazuryJadu", "bron", "Pazury moczone w jadzie", "Z1 C1"], ["pazurySkaly", "bron", "Skamieniałe pazury", "S2 W1 Z-1"],
@@ -264,6 +303,7 @@ Object.assign(WYGLADY, {
   paladyn: ["czlowiek", { szer: 5.4, wlosy: "#e5c878", tunika: "#e8eef8", spodnie: "#5a6078", obszycie: "#f0c04a", zbroja: "uswiecona", metal: "#d8e4f4", naramienniki: "#f0c04a", plaszcz: "#2f5a9c", bron: "miecz", druga: "pawez" }],
   mnich: ["czlowiek", { szer: 5, lysy: true, tunika: "#d9782c", spodnie: "#8a3f1c", rekaw: "#e0a878", obszycie: "#f0c04a", bron: "piesci", druga: "koraliki" }],
   szaman: ["czlowiek", { szer: 4.8, szata: true, skora: "#b87a50", wlosy: "#2a2330", tunika: "#2f6f86", obszycie: "#ffe08a", glowa: "rogaty", magia: "#8fd0ff", bron: "kostur", druga: "beben" }],
+  wampir: ["czlowiek", { szer: 4.7, sukno: "#4a1626", skora: "#e2d6d8", wlosy: "#eeeaf0", zaczesane: true, kielki: true, oczy: "#ff2a3a", tunika: "#241a26", spodnie: "#1a141e", obszycie: "#b81c30", buty: "#1c1618", plaszcz: "#17121a", podszewka: "#a81428", kolnierz: true, magia: "#ff3a4e", bron: "rapier", druga: "orb" }],
   odmieniec: ["czlowiek", { szer: 5.3, skora: "#8f9c78", rekaw: "#8f9c78", wlosy: "#23261f", uszy: true, kly: true, oczy: "#c8ff5a", tunika: "#4b4538", spodnie: "#38342c", obszycie: "#6b7a45", buty: "#8f9c78", bron: "pazury" }],
   smoczy: ["czlowiek", { szer: 5.8, wlosy: "#1d1826", tunika: "#7a1f2c", spodnie: "#2c2638", zbroja: "pancerz", metal: "#a8323c", naramienniki: "#ffb03b", plaszcz: "#3a1420", glowa: "rogaty", bron: "glewia", druga: "smoczaTarcza" }],
 });

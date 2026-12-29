@@ -41,6 +41,13 @@ const KLASY = {
     obrazeniaZ: { sila: 0.5, inteligencja: 0.5 }, moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.015, poKresie: 0.026 }, cechy: { pancerz: 0.03 },
     cios: { nazwa: "Osąd", ikona: "⚜️", efekt: "swiatlo", forma: "luk", mnoznik: 1.8, uderzenia: 1, rozprysk: 0.6, leczenie: 0.06, odnowienie: 4, energia: 16 },
   },
+  // Płaci życiem zamiast energii i odzyskuje je z zadanych ran: wampir.js.
+  wampir: {
+    nazwa: "Wampir", opis: "Zamiast energii płaci własną krwią, a życie odzyskuje z zadanych ran. Im bardziej głodny, tym mocniej bije. Nocą silniejszy.",
+    statystyki: { sila: 1, zrecznosc: 4, celnosc: 4, obrona: 3, wytrzymalosc: 7, kondycja: 4, charyzma: 3, inteligencja: 4 },
+    obrazeniaZ: { inteligencja: 0.7, wytrzymalosc: 0.3 }, moc: { start: 0.8, naPoziom: 0, przelom: 12, poPrzelomie: 0.023, poKresie: 0.017 }, cechy: { wampiryzm: 0.1 },
+    cios: { nazwa: "Przelanie krwi", ikona: "🩸", efekt: "krew", forma: "pocisk", mnoznik: 1.8, uderzenia: 1, rozprysk: 0.4, wyssanie: 2, odnowienie: 3, energia: 15 },
+  },
   mnich: {
     nazwa: "Mnich", opis: "Premium. Walczy pięściami szybciej niż ktokolwiek i doskakuje do wrogów.", premium: "mistrzDrogi",
     statystyki: { sila: 5, zrecznosc: 7, celnosc: 5, obrona: 3, wytrzymalosc: 5, kondycja: 6, charyzma: 3, inteligencja: 1 },
@@ -73,7 +80,7 @@ const STYL_WALKI = {
   wojownik: { ikona: "⚔️", zasieg: 3, tempo: 0.62 }, zabojca: { ikona: "🗡️", zasieg: 2.6, tempo: 0.42 },
   mag: { ikona: "🔮", zasieg: 11, tempo: 0.75, pocisk: "#ff8b3b" }, nekromanta: { ikona: "💀", zasieg: 10.5, tempo: 0.8, pocisk: "#5dff8f" },
   lowca: { ikona: "🏹", zasieg: 13.5, tempo: 0.62, pocisk: "#ffe9b0", strzala: true }, paladyn: { ikona: "⚜️", zasieg: 3, tempo: 0.68 },
-  mnich: { ikona: "🥋", zasieg: 2.6, tempo: 0.36 }, szaman: { ikona: "⚡", zasieg: 10.5, tempo: 0.78, pocisk: "#8fd0ff" }, smoczy: { ikona: "🐲", zasieg: 3.6, tempo: 0.72 },
+  mnich: { ikona: "🥋", zasieg: 2.6, tempo: 0.36 }, wampir: { ikona: "🧛", zasieg: 8, tempo: 0.66, pocisk: "#e0304a" }, szaman: { ikona: "⚡", zasieg: 10.5, tempo: 0.78, pocisk: "#8fd0ff" }, smoczy: { ikona: "🐲", zasieg: 3.6, tempo: 0.72 },
   odmieniec: { ikona: "🧟", zasieg: 2.7, tempo: 0.46 },
 };
 for (const id in KLASY) Object.assign(KLASY[id], STYL_WALKI[id]);
@@ -89,6 +96,7 @@ const ROZDANIE = {
   lowca: { zalecane: ["zrecznosc", "celnosc", "kondycja"], udzial: { zrecznosc: 34, celnosc: 26, kondycja: 18, wytrzymalosc: 16, obrona: 6 } },
   paladyn: { zalecane: ["sila", "inteligencja", "obrona", "wytrzymalosc"], udzial: { sila: 24, inteligencja: 24, obrona: 15, wytrzymalosc: 17, kondycja: 12, celnosc: 8 } },
   mnich: { zalecane: ["sila", "zrecznosc", "kondycja"], udzial: { sila: 28, zrecznosc: 28, kondycja: 17, wytrzymalosc: 16, celnosc: 11 } },
+  wampir: { zalecane: ["inteligencja", "wytrzymalosc", "kondycja"], udzial: { inteligencja: 40, wytrzymalosc: 28, kondycja: 12, celnosc: 12, obrona: 8 } },
   szaman: { zalecane: ["inteligencja", "kondycja", "celnosc"], udzial: { inteligencja: 40, kondycja: 22, celnosc: 14, wytrzymalosc: 16, obrona: 8 } },
   smoczy: { zalecane: ["sila", "wytrzymalosc", "obrona"], udzial: { sila: 35, wytrzymalosc: 26, obrona: 15, kondycja: 14, celnosc: 10 } },
   odmieniec: { zalecane: ["sila", "zrecznosc", "wytrzymalosc"], udzial: { sila: 28, zrecznosc: 27, wytrzymalosc: 19, kondycja: 14, celnosc: 12 } },

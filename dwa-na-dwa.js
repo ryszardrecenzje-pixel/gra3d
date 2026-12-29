@@ -6,7 +6,7 @@
 
 const POTYCZKA = { poziom: 40, ranga: 14, odPoziomu: 10, start: 3.5, przerwa: 4, limit: 100, rundy: 2, coIle: 160, zycie: 26, samotny: 1.7, maksCios: 0.35, dziennie: 3, czekajNaGraczy: 45000 };
 // Ile siły ataku na sekundę zadaje średnio każda klasa. Dzięki temu wszystkie potrzebują podobnego czasu, żeby pokonać człowieka.
-const TEMPO_KLASY = { wojownik: 5.2, zabojca: 7.8, mag: 6, nekromanta: 5.5, lowca: 8.6, paladyn: 3.4, mnich: 5.8, szaman: 6.2, smoczy: 6.4, odmieniec: 6.6 };
+const TEMPO_KLASY = { wojownik: 5.2, zabojca: 7.8, mag: 6, nekromanta: 5.5, lowca: 8.6, paladyn: 3.4, mnich: 5.8, szaman: 6.2, wampir: 7, smoczy: 6.4, odmieniec: 6.6 };
 // [nazwa ligi, siła, pary: [imię, klasa, płeć]]
 const LIGI = [
   ["Podwórko", 0.55, [["Kuba", "wojownik", "m"], ["Hela", "lowca", "k"]]],
@@ -20,7 +20,7 @@ const LIGI = [
   ["Dwór Ciszy", 1.85, [["Czcibor", "nekromanta", "m"], ["Nadzieja", "paladyn", "k"]]],
   ["Mistrzowie", 2.1, [["Świętosława", "smoczy", "k"], ["Bezimienny", "wojownik", "m"]]],
 ];
-const SOJUSZNICY = { wojownik: ["Edda", "szaman", "k"], zabojca: ["Bolko", "paladyn", "m"], mag: ["Bolko", "paladyn", "m"], nekromanta: ["Bolko", "paladyn", "m"], lowca: ["Bolko", "paladyn", "m"], paladyn: ["Ruta", "lowca", "k"], mnich: ["Ruta", "lowca", "k"], szaman: ["Bolko", "paladyn", "m"], smoczy: ["Edda", "szaman", "k"] };
+const SOJUSZNICY = { wampir: ["Edda", "szaman", "k"], wojownik: ["Edda", "szaman", "k"], zabojca: ["Bolko", "paladyn", "m"], mag: ["Bolko", "paladyn", "m"], nekromanta: ["Bolko", "paladyn", "m"], lowca: ["Bolko", "paladyn", "m"], paladyn: ["Ruta", "lowca", "k"], mnich: ["Ruta", "lowca", "k"], szaman: ["Bolko", "paladyn", "m"], smoczy: ["Edda", "szaman", "k"] };
 Object.assign(STROJE, {
   potyczka3: { dzial: "barwa", nazwa: "Barwy areny", kolor: "#c8642a", potyczka: "wygraj 3 ligi potyczek" }, potyczka6: { dzial: "plaszcz", nazwa: "Płaszcz gladiatora", kolor: "#a83a2a", potyczka: "wygraj 6 lig potyczek" },
   potyczka10: { dzial: "bron", nazwa: "Blask mistrzów", kolor: "#ffd86a", potyczka: "wygraj wszystkie ligi potyczek" }, potyczkaLudzie: { dzial: "plaszcz", nazwa: "Szarfa rywali", kolor: "#3a6ab8", potyczka: "wygraj 5 potyczek ze znajomymi" },

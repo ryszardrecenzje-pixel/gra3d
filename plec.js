@@ -13,9 +13,11 @@ const WYGLADY_KOBIET = {
   mnich: { szer: 4.4, lysy: false, wlosy: "#2a1c18", fryzura: "koki" },
   szaman: { szer: 4.4, wlosy: "#2a2330", fryzura: "warkocze" },
   smoczy: { szer: 5.1, wlosy: "#8a1c26", fryzura: "kucyk" },
+  wampir: { szer: 4.2, wlosy: "#f0ecf2", fryzura: "rozpuszczone", szata: true, zaczesane: false },
   odmieniec: { szer: 4.6, wlosy: "#c9cdb6", fryzura: "rozpuszczone", kly: false },
 };
 const FORMY_KOBIET = {
+  "Wampir": "Wampirzyca", "Hemomanta": "Hemomantka", "Szkarłatny władca": "Szkarłatna władczyni", "Biesiadnik": "Biesiadniczka", "Gospodarz wiecznej uczty": "Gospodyni wiecznej uczty", "Nocny lotnik": "Nocna lotniczka", "Pan nocy": "Pani nocy", "Dworzanin": "Dworka", "Książę krwi": "Księżna krwi", "Winiarz krwi": "Winiarka krwi", "Pan włości": "Pani włości", "Gospodarz balu": "Gospodyni balu", "Cichy dziedzic": "Cicha dziedziczka",
   "Wojownik": "Wojowniczka", "Zabójca": "Zabójczyni", "Mag": "Magini", "Nekromanta": "Nekromantka", "Łowca": "Łowczyni", "Paladyn": "Paladynka", "Mnich": "Mniszka", "Szaman burzy": "Szamanka burzy", "Smoczy rycerz": "Smocza rycerka",
   "Rzeźnik": "Rzeźniczka", "Pan wojny": "Pani wojny", "Strażnik": "Strażniczka", "Krzyżowiec": "Rycerka krzyża", "Święty mściciel": "Święta mścicielka", "Czempion": "Czempionka", "Stalowy barbarzyńca": "Stalowa barbarzynka", "Inkwizytor": "Inkwizytorka", "Krwawy gladiator": "Krwawa gladiatorka", "Templariusz": "Templariuszka", "Dowódca gwardii": "Dowódczyni gwardii", "Święty czempion": "Święta czempionka",
   "Egzekutor": "Egzekutorka", "Nieuchwytny": "Nieuchwytna", "Alchemik jadów": "Alchemiczka jadów", "Władca trucizn": "Władczyni trucizn", "Szczęściarz": "Szczęściara", "Król złodziei": "Królowa złodziei", "Nocny łowca": "Nocna łowczyni", "Najemnik": "Najemniczka", "Mglisty wąż": "Mglista żmija", "Iluzjonista": "Iluzjonistka", "Truciciel z dworu": "Trucicielka z dworu",
