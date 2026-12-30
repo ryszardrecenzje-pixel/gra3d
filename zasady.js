@@ -78,7 +78,17 @@ const premia = (id) => (stalePremie()[id] || 0) + wzmocnieniaPostaci.reduce((s, 
 const statystyka = (id) => Math.max(0, postac.statystyki[id] + (stalePremie()[id] || 0));
 const malejaco = (id) => ZASADY.przeliczniki[id].maks * statystyka(id) / (statystyka(id) + ZASADY.przeliczniki[id].polowa);
 const szansaTrafienia = () => ogranicz(ZASADY.bazowaCelnosc + malejaco("celnosc") + premia("trafienie") + wzmocnieniaPostaci.reduce((s, w) => s + (w.premie.celnosc || 0), 0), 0.3, 1);
-const szansaKrytyka = () => Math.min(0.9, statystyka("celnosc") * ZASADY.krytykZaCelnosc / (1 + statystyka("celnosc") / 60) + premia("krytyk"));
+// Szansa na krytyk rośnie zwyczajnie do progu, a dalej coraz wolniej i nigdy nie przekracza granicy. Zabójca żyje z krytyków, więc ma próg i granicę wyżej niż reszta.
+// To, czego krzywa nie dolicza do szansy, przechodzi w siłę krytyków, dlatego żadna premia nie przepada.
+const KRYTYK = { zwykle: { prog: 0.5, granica: 0.75 }, zabojca: { prog: 0.7, granica: 0.95 } };
+const krzywaKrytyka = () => KRYTYK[postac.klasa] || KRYTYK.zwykle;
+const punktyKrytyka = () => Math.max(0, statystyka("celnosc") * ZASADY.krytykZaCelnosc / (1 + statystyka("celnosc") / 60) + premia("krytyk"));
+function szansaKrytyka(punkty = punktyKrytyka()) {
+  const { prog, granica } = krzywaKrytyka();
+  return punkty <= prog ? punkty : prog + (granica - prog) * (1 - Math.exp((prog - punkty) / (granica - prog)));
+}
+const nadwyzkaKrytyka = () => { const p = punktyKrytyka(); return p - szansaKrytyka(p); };
+const silaKrytyka = () => ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") + nadwyzkaKrytyka();
 const szansaUniku = () => ogranicz(malejaco("zrecznosc") + premia("unik"), 0, 0.6);
 const pancerz = () => ogranicz(malejaco("obrona") + premia("pancerz"), -0.5, 0.75);
 const zastraszenie = () => Math.min(0.4, malejaco("charyzma") + premia("zastraszenie"));
@@ -98,7 +108,7 @@ function silaAtaku() {
 
 function opisPochodnych() {
   return [["Atak", liczba(silaAtaku())], ["Życie", liczba(maksZycie())], wampir() ? ["Zapas krwi", `${Math.round(maksEnergia())} (umiejętności tańsze o ${procent(Math.max(0, 1 - taniejKrwi()))})`] : ["Energia", `${Math.round(maksEnergia())} (+${przyrostEnergii().toFixed(1).replace(".", ",")} na sekundę)`],
-    ["Trafienie", procent(szansaTrafienia())], ["Krytyk", procent(szansaKrytyka())], ["Siła krytyka", procent(ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka"))], ["Unik", procent(szansaUniku())],
+    ["Trafienie", procent(szansaTrafienia())], ["Krytyk", procent(szansaKrytyka())], ["Siła krytyka", `${procent(silaKrytyka())}${nadwyzkaKrytyka() >= 0.005 ? ` (z nadwyżki szansy ${procent(nadwyzkaKrytyka())})` : ""}`], ["Unik", procent(szansaUniku())],
     ["Pancerz", procent(pancerz())], ["Zastraszenie", procent(zastraszenie())], ["Szczęście do łupów", procent(szczescie())], ["Leczenie z obrażeń", procent(premia("wampiryzm"))]];
 }
 
@@ -139,7 +149,7 @@ function wydajnoscCiosow() {
   return (1 / klasa().tempo + moc * zdazy * pokrycie) * pokrycie ** 0.5;
 }
 const ocenaPostaci = () => {
-  const cios = 1 + szansaKrytyka() * (ZASADY.mnoznikKrytyka - 1 + premia("mnoznikKrytyka"));
+  const cios = 1 + szansaKrytyka() * (silaKrytyka() - 1);
   return silaAtaku() * szansaTrafienia() * cios * (1 + premia("wampiryzm") * 2 + premia("zatrucie") * (odmieniec() ? 1 + premia("mocTrucizny") : 0.6))
     * (maksZycie() / (1 - pancerz()) / (1 - szansaUniku() * 0.8)) ** 0.8 * wydajnoscCiosow() * maksEnergia() ** 0.1 * (1 + aktywneMoce().length * 0.07);
 };

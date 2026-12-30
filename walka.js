@@ -264,7 +264,7 @@ function zadaj(w, ile, cios) {
   let d = ile * odwet() * (0.92 + Math.random() * 0.16) * sk * (w.kruchosc > 0 ? 1 + w.kruchoscIle : 1);
   d *= premiaBieglosci(zywiolCiosu(cios)) * mnoznikDarow(w) * wiedzaOWrogu(w.id);
   cwicz(zywiolCiosu(cios));
-  if (krytyk) d *= ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka");
+  if (krytyk) d *= silaKrytyka();
   if (sk <= 1 && maCeche(w, "kamienny")) d *= 0.65;
   if (maCeche(w, "kolczasty")) ranaOdCechy(0.006);
   if (w.rola === "tarczownik" && !(w.ogluszony > 0) && !(w.zamachCzas > 0) && Math.abs(roznicaKatow(katDo(w, bohater), w.kat)) < 1.1) { d *= 0.45; if (Math.random() < 0.25) napisNad(w, "tarcza!", "#a8d8ff", 14); }
