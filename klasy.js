@@ -45,7 +45,7 @@ const KLASY = {
   wampir: {
     nazwa: "Wampir", opis: "Zamiast energii płaci własną krwią, a życie odzyskuje z zadanych ran. Im bardziej głodny, tym mocniej bije. Nocą silniejszy.",
     statystyki: { sila: 1, zrecznosc: 4, celnosc: 4, obrona: 3, wytrzymalosc: 7, kondycja: 4, charyzma: 3, inteligencja: 4 },
-    obrazeniaZ: { inteligencja: 0.7, wytrzymalosc: 0.3 }, moc: { start: 0.8, naPoziom: 0, przelom: 12, poPrzelomie: 0.023, poKresie: 0.017 }, cechy: { wampiryzm: 0.1 },
+    obrazeniaZ: { inteligencja: 0.7, wytrzymalosc: 0.3 }, moc: { start: 0.8, naPoziom: 0, przelom: 12, poPrzelomie: 0.023, poKresie: 0.0056 }, cechy: { wampiryzm: 0.1 },
     cios: { nazwa: "Przelanie krwi", ikona: "🩸", efekt: "krew", forma: "pocisk", mnoznik: 1.8, uderzenia: 1, rozprysk: 0.4, wyssanie: 2, odnowienie: 3, energia: 15 },
   },
   mnich: {

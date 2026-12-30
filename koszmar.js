@@ -19,6 +19,8 @@ const koszmarOtwarty = () => przeszedl("tron");
 const sugerowanyKoszmar = () => Math.max(1, Math.floor((postac.poziom - KOSZMAR.poziom) / KOSZMAR.coPoziom) + 1);
 const maksKoszmar = () => (koszmarOtwarty() ? Math.max(postac.koszmar + 1, sugerowanyKoszmar()) : 0);
 const poziomKoszmaru = (n) => KOSZMAR.poziom + (n - 1) * KOSZMAR.coPoziom;
+// Koszmar nigdy nie osłabia lochu: wrogowie mają co najmniej taki poziom, jak w zwykłej wersji.
+const poziomLochuWKoszmarze = (id, n) => (n ? Math.max(poziomKoszmaru(n), poziomLochu(id)) : poziomLochu(id));
 
 function losujCechy(id, boss) {
   if (PRZECIWNICY[id].cechy) return PRZECIWNICY[id].cechy;
@@ -44,7 +46,7 @@ function wyborKoszmaru(id) {
   const n = Math.min(postac.wybranyKoszmar, maksKoszmar()), maks = maksKoszmar(), zalecany = Math.min(maks, sugerowanyKoszmar());
   const b2 = (tekst, ile, wyl) => { const g = guzik(tekst, () => { postac.wybranyKoszmar = ogranicz(ile, 0, maks); zapiszGre(); rozmowaBrama(id); }, wyl); g.setAttribute("aria-pressed", ile === n); return g; };
   return el("div", "", "", [el("div", "", "wybor", [b2("Zwykła trudność", 0), b2("−", n - 1, !n), el("strong", n ? `😈 Koszmar ${n}` : "Koszmar wyłączony"), b2("+", n + 1, n >= maks), b2(`Dla ciebie: ${zalecany}`, zalecany), b2(`Najwyższy: ${maks}`, maks)]),
-    el("p", n ? `Wrogowie mają od ${poziomKoszmaru(n)}. poziomu i dodatkowe cechy. Rekord tego lochu: ${postac.koszmary[id] || "brak"}. Za ukończenie dostajesz trop tytana.` : "Koszmar nie ma końca, daje lepsze łupy i tropy tytanów. Każdy loch jest wtedy wyzwaniem, także pierwszy.", "ciche")]);
+    el("p", n ? `Wrogowie mają od ${poziomLochuWKoszmarze(id, n)}. poziomu i dodatkowe cechy. Rekord tego lochu: ${postac.koszmary[id] || "brak"}. Za ukończenie dostajesz trop tytana.` : "Koszmar nie ma końca, daje lepsze łupy i tropy tytanów. Każdy loch jest wtedy wyzwaniem, także pierwszy.", "ciche")]);
 }
 
 // ---------- Tytani ----------

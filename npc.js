@@ -112,7 +112,7 @@ function rozmowaBrama(id) {
   const l = LOCHY[id], lista = el("div", "", "warianty"), mamMape = postac.mapyLochow[id], cenaMapy = Math.round((25 + poziomLochu(id) * 9) * mnoznikCen());
   ROZMIARY.forEach((r, i) => {
     const otwarty = rozmiarOtwarty(id, i), b2 = guzik(`${r.ikona} ${r.nazwa}`, () => { zamknijOkno(); ruszNaWyprawe(id, i); }, !otwarty);
-    b2.append(el("small", `${r.opis}. Wrogowie: poziom ${(postac.wybranyKoszmar ? poziomKoszmaru(Math.min(postac.wybranyKoszmar, maksKoszmar())) : poziomLochu(id)) + r.poziom}`), el("small", otwarty ? (ukonczoneRozmiary(id) > i ? "✔ ukończony" : PUNKTY_ZA_ROZMIAR[i] ? `Za pierwsze ukończenie: +${PUNKTY_ZA_ROZMIAR[i]} pkt umiejętności` : "nieukończony") : `🔒 ukończ: ${ROZMIARY[i - 1].nazwa}`));
+    b2.append(el("small", `${r.opis}. Wrogowie: poziom ${poziomLochuWKoszmarze(id, Math.min(postac.wybranyKoszmar, maksKoszmar())) + r.poziom}`), el("small", otwarty ? (ukonczoneRozmiary(id) > i ? "✔ ukończony" : PUNKTY_ZA_ROZMIAR[i] ? `Za pierwsze ukończenie: +${PUNKTY_ZA_ROZMIAR[i]} pkt umiejętności` : "nieukończony") : `🔒 ukończ: ${ROZMIARY[i - 1].nazwa}`));
     lista.append(b2);
   });
   const druzynowo = !wspolna ? null : el("p", wspolna.gospodarz ? (wspolna.osoby.size ? "🤝 Znajomi dostaną zaproszenie i przejdą ten loch razem z tobą." : "🤝 Nikt jeszcze nie dołączył, więc wejdziesz bez drużyny.") : "🤝 Do wspólnego lochu prowadzi gospodarz. Tędy wejdziesz bez drużyny.", "nagroda");

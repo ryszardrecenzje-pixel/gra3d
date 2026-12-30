@@ -34,7 +34,7 @@ function poziomWyprawy() {
   if (wyprawa.rajd) return wyprawa.rajd.poziom + Math.floor(komnata / 3);
   if (wyprawa.pojedynek || wyprawa.weekend) return postac.poziom;
   if (tytan) return poziomKoszmaru(koszmar);
-  return (koszmar ? poziomKoszmaru(koszmar) : poziomLochu(loch)) + ROZMIARY[rozmiar].poziom;
+  return poziomLochuWKoszmarze(loch, koszmar) + ROZMIARY[rozmiar].poziom;
 }
 function trescKomnaty() {
   if (wyprawa.otchlan) return trescOtchlani();
