@@ -27,7 +27,7 @@ function postawNpc() {
     dodajPrzeszkode(x, z, 0.5);
     return { id, ...n, x, z, y: miejsce.wysokosc(x, z), model, obrot: kat + Math.PI };
   });
-  postawWioske();
+  postawWioske(); postawGospodarzy();
   postawMieszkancow();
 }
 function ruszNpc(dt) {
@@ -53,7 +53,7 @@ function rzeczObok() {
   if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni" && odleglosc(x, bohater) < 11)) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
-  const q = swieta1 || oblezenieObok() || rywalObok() || szlakObok() || pomnikObok() || pradObok() || zagadkaObok() || zdarzenieObok() || osobliwoscObok() || kartkaObok() || sekretObok() || odkrycieObok() || domObok() || plonObok();
+  const q = swieta1 || oblezenieObok() || rywalObok() || szlakObok() || pomnikObok() || pradObok() || zagadkaObok() || zdarzenieObok() || osobliwoscObok() || kartkaObok() || sekretObok() || odkrycieObok() || domObok() || plonObok() || ruinaObok();
   if (q) return q;
   const s = skrzyniaObok(), { ukryta } = miejsce.mgla?.plan || {};
   if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };

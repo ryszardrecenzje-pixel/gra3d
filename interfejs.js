@@ -246,7 +246,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
   if (miejsce.przygoda) rysujPrzygodeNaMapie(p, X, Z, opisy);
   for (const k of miejsce.pochodnia?.koksowniki || []) if (k.pali && odkryte(k)) podpis(p, "🔥", X(k.x), Z(k.z) + 5, "#ffffff", opisy ? 17 : 12);
-  if (miejsce.rodzaj === "kraina") { rysujOdkryciaNaMapie(p, X, Z, opisy); if (naMapie("zadania")) rysujRubiezeNaMapie(p, X, Z, opisy); }
+  if (miejsce.rodzaj === "kraina") { rysujOdkryciaNaMapie(p, X, Z, opisy); rysujRuinyNaMapie(p, X, Z, opisy); if (naMapie("zadania")) rysujRubiezeNaMapie(p, X, Z, opisy); }
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
   if (!wyprawa && !miejsce.pokoje) {
     const o1 = dzialka(), b1 = znakBossaSwiata();

@@ -486,7 +486,7 @@ function rysujOdkryciaNaMapie(p, X, Z, opisy) {
 function panelOdkryc() {
   if (miejsce.rodzaj !== "kraina" || !miejsce.odkrycia) return [];
   const n = procentOdkrycia(), dalej = [25, 50, 75, 100].find((p) => !znalezione("p" + p));
-  return [el("h3", `🧭 Odkrycie krainy: ${n}%`), el("p", dalej ? `Nagroda za ${dalej}%: ${PROGI_ODKRYCIA[dalej]}.` : "Ta kraina nie ma już przed tobą tajemnic.", "nagroda"), el("ul", "", "cele", spisOdkryc().map(([nazwa, mam, jest]) => el("li", `${mam >= jest ? "✔ " : ""}${nazwa}: ${mam} z ${jest}`))),
+  return [...rysujSpisRuin(), el("h3", `🧭 Odkrycie krainy: ${n}%`), el("p", dalej ? `Nagroda za ${dalej}%: ${PROGI_ODKRYCIA[dalej]}.` : "Ta kraina nie ma już przed tobą tajemnic.", "nagroda"), el("ul", "", "cele", spisOdkryc().map(([nazwa, mam, jest]) => el("li", `${mam >= jest ? "✔ " : ""}${nazwa}: ${mam} z ${jest}`))),
     el("p", "Wejdź na wieżę 🗼, a na mapie pojawią się znajdźki, sekrety i inne miejsca z okolicy.", "ciche")];
 }
 const guzikiObozow = (wolno) => (miejsce.odkrycia ? polany("obozWroga").filter((p) => znalezione("o" + p.nr)).map((p) => guzik(`⛺ ${NAZWY_OBOZOW[miejsce.kraina][p.nr]}`, () => podrozujDoObozu(p), !wolno)) : []);

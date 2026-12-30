@@ -102,6 +102,7 @@ function ognisko(o) {
   miejsce.blaski?.push([o.x, o.z, 5, "#ffb05a"]); (miejsce.ogniska ||= []).push(o);
 }
 function ruszOsady(dt) {
+  ruszKuznie(dt);
   if (miejsce?.smigla) for (const m of miejsce.smigla) m.rotation.z += dt * 0.7;
   if (miejsce?.ogniska && bohater) for (const o of miejsce.ogniska) if (Math.random() < dt * 9 && Math.hypot(o.x - bohater.x, o.z - bohater.z) < 40) czastka(o.x + (Math.random() - 0.5) * 0.3, o.poziom + 0.7, o.z + (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.4, 1.2 + Math.random(), 0, Math.random() < 0.5 ? "#ffb04a" : "#ff6a2a", 0.9, -0.4);
 }
