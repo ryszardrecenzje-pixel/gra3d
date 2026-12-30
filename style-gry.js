@@ -6,19 +6,19 @@ const kopiaProsta = (x) => JSON.parse(JSON.stringify(x));
 const suma = (o) => Object.values(o).reduce((x, y) => x + y, 0);
 
 function zapamietajStyl(i, nazwa) {
-  const { statystyki, talenty, umiejetnosci, mistrzostwo, specjalizacja, pasek, bomba } = postac, sprzet = {};
+  const { statystyki, talenty, umiejetnosci, mistrzostwo, wzmocnione, specjalizacja, pasek, bomba } = postac, sprzet = {};
   for (const [m, p] of Object.entries(postac.ekwipunek)) { if (!p) continue; p.nr ||= postac.nrRzeczy = (postac.nrRzeczy || 0) + 1; p.blokada = true; sprzet[m] = p.nr; }
-  postac.styleGry[i] = { nazwa, poziom: postac.poziom, sprzet, ...kopiaProsta({ statystyki, talenty, umiejetnosci, mistrzostwo, specjalizacja, pasek, bomba }) };
+  postac.styleGry[i] = { nazwa, poziom: postac.poziom, sprzet, ...kopiaProsta({ statystyki, talenty, umiejetnosci, mistrzostwo, wzmocnione: wzmocnione || {}, specjalizacja, pasek, bomba }) };
 }
 // Zwraca, czego nie udało się przywrócić. Punkty zdobyte po zapisaniu zestawu zostają do rozdania.
 function zalozStyl(i) {
   const s = kopiaProsta(postac.styleGry[i]), braki = [], bazowe = suma(klasa().statystyki);
   const wydane = suma(s.statystyki) - bazowe, dostepne = (postac.poziom - 1) * ZASADY.punktyZaPoziom;
   if (wydane >= 0 && wydane <= dostepne) { statystykiOdNowa(); Object.assign(postac, { statystyki: s.statystyki, talenty: s.talenty, punkty: dostepne - wydane }); } else braki.push("statystyki");
-  const dawne = kopiaProsta({ umiejetnosci: postac.umiejetnosci, mistrzostwo: postac.mistrzostwo, specjalizacja: postac.specjalizacja, pasek: postac.pasek, punktyUmiejetnosci: postac.punktyUmiejetnosci });
+  const dawne = kopiaProsta({ umiejetnosci: postac.umiejetnosci, mistrzostwo: postac.mistrzostwo, wzmocnione: postac.wzmocnione || {}, specjalizacja: postac.specjalizacja, pasek: postac.pasek, punktyUmiejetnosci: postac.punktyUmiejetnosci });
   umiejetnosciOdNowa();
-  const zostaje = postac.punktyUmiejetnosci - suma(s.umiejetnosci) - suma(s.mistrzostwo);
-  if (zostaje >= 0) Object.assign(postac, { umiejetnosci: s.umiejetnosci, mistrzostwo: s.mistrzostwo, specjalizacja: s.specjalizacja, pasek: s.pasek, punktyUmiejetnosci: zostaje });
+  const zostaje = postac.punktyUmiejetnosci - suma(s.umiejetnosci) - suma(s.mistrzostwo) - suma(s.wzmocnione || {});
+  if (zostaje >= 0) Object.assign(postac, { umiejetnosci: s.umiejetnosci, mistrzostwo: s.mistrzostwo, wzmocnione: s.wzmocnione || {}, specjalizacja: s.specjalizacja, pasek: s.pasek, punktyUmiejetnosci: zostaje });
   else { Object.assign(postac, dawne); braki.push("umiejętności"); }
   for (const [m, nr] of Object.entries(s.sprzet)) {
     if (postac.ekwipunek[m]?.nr === nr) continue;
@@ -32,7 +32,7 @@ function zalozStyl(i) {
   return braki;
 }
 // Czy postać wygląda teraz dokładnie tak jak zestaw.
-const stylZalozony = (s) => Object.entries(s.sprzet).every(([m, nr]) => postac.ekwipunek[m]?.nr === nr) && ["statystyki", "umiejetnosci", "mistrzostwo", "pasek"].every((x) => JSON.stringify(Object.entries(s[x]).sort()) === JSON.stringify(Object.entries(postac[x]).sort()));
+const stylZalozony = (s) => Object.entries(s.sprzet).every(([m, nr]) => postac.ekwipunek[m]?.nr === nr) && ["statystyki", "umiejetnosci", "mistrzostwo", "wzmocnione", "pasek"].every((x) => JSON.stringify(Object.entries(s[x] || {}).sort()) === JSON.stringify(Object.entries(postac[x] || {}).sort()));
 
 let pewnyStyl = "", wiescStylu = "";
 function rysujStyle() {

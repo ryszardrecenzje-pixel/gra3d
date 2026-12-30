@@ -50,7 +50,7 @@ function galazDrzewa(warstwy, od, dokad, grubosc, cechy) {
   }
 }
 
-const opisUmiejetnosci = (u) => (u.slowa ? u.slowa + (u.maks > 1 ? " za poziom" : "") : u.cios ? opisCiosu(ulepszonyCios(u)) : u.ulepsza ? `${u.opis}${u.maks > 1 ? " za poziom" : ""}.` : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : ""));
+const opisUmiejetnosci = (u) => (u.slowa ? u.slowa + (u.maks > 1 ? " za poziom" : "") : u.cios ? opisCiosu(wzmocnijCios(u.id, ulepszonyCios(u))) : u.ulepsza ? `${u.opis}${u.maks > 1 ? " za poziom" : ""}.` : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : ""));
 function kupUmiejetnosc(droga, u) {
   const numer = UMIEJETNOSCI[postac.klasa][droga].lista.indexOf(u);
   if (blokadaUmiejetnosci(droga, numer) || !rozwinUmiejetnosc(droga, numer, ileNaraz(postac.punktyUmiejetnosci))) return false;
@@ -63,8 +63,8 @@ function wypelnijOpis(pole, droga, u) {
   const { lista } = UMIEJETNOSCI[postac.klasa][droga], ma = mamUmiejetnosc(u), pelna = ma >= maksUmiejetnosci(u), blokada = blokadaUmiejetnosci(droga, lista.indexOf(u)), dalej = lista.filter((x) => x.rodzice.includes(u) && !mamUmiejetnosc(x) && !x.ulepsza), galazek = u.galazki && !ma ? u.galazki.length : 0;
   const otwiera = [dalej.length ? "Otwiera: " + dalej.map((x) => { const p = poziomOtwarcia(x, u); return x.nazwa + (ma < p && p > 1 ? ` (od poziomu ${p})` : ""); }).join(", ") : "", galazek ? `Wyrosną z niej ${galazek} gałązki, które ją ulepszają` : ""].filter(Boolean).join(". ");
   const ile = Math.max(1, Math.min(ileNaraz(postac.punktyUmiejetnosci), maksUmiejetnosci(u) - ma));
-  pole.replaceChildren(ikonaUmiejetnosci(u, postac.klasa, droga), el("div", "", "", [el("strong", `${u.nazwa} ${ma}/${maksUmiejetnosci(u)}`), u.ulepsza ? el("small", `Gałązka ciosu: ${u.ulepsza.nazwa}`) : null, el("span", opisUmiejetnosci(u)), otwiera ? el("small", otwiera, "stac") : null, blokada && !pelna ? el("small", blokada, "brak") : null, u.wybor && !ma && !blokada ? el("small", "Z tej pary możesz mieć tylko jedną", "ostrzezenie") : null]),
-    el("div", "", "kup", [el("small", `Punkty: ${postac.punktyUmiejetnosci}`), guzik(pelna ? "Pełna" : ma ? `Rozwiń +${ile}` : "Naucz się", () => kupUmiejetnosc(droga, u), Boolean(blokada), "glowny")]));
+  pole.replaceChildren(ikonaUmiejetnosci(u, postac.klasa, droga), el("div", "", "", [el("strong", `${u.nazwa} ${ma}/${maksUmiejetnosci(u)}`), u.cios && ma ? el("small", `Wzmocnienie ciosu: ${poziomCiosu(u.id)}/${maksWzmocnienia()}`, "stac") : null, u.ulepsza ? el("small", `Gałązka ciosu: ${u.ulepsza.nazwa}`) : null, el("span", opisUmiejetnosci(u)), otwiera ? el("small", otwiera, "stac") : null, blokada && !pelna ? el("small", blokada, "brak") : null, u.wybor && !ma && !blokada ? el("small", "Z tej pary możesz mieć tylko jedną", "ostrzezenie") : null]),
+    el("div", "", "kup", [el("small", `Punkty: ${postac.punktyUmiejetnosci}`), u.cios && pelna ? guzikWzmocnienia(u.id) : guzik(pelna ? "Pełna" : ma ? `Rozwiń +${ile}` : "Naucz się", () => kupUmiejetnosc(droga, u), Boolean(blokada), "glowny")]));
 }
 
 function rysujDrzewo(droga) {
@@ -128,8 +128,9 @@ function rysujUmiejetnosci() {
   const tresc = [el("p", `Punkty umiejętności: ${postac.punktyUmiejetnosci}. Każdy poziom daje ${ZASADY.punktyDrzewka + (przebudzony() ? 1 : 0)}.`, postac.punktyUmiejetnosci ? "nagroda" : "ciche"), rzadKrokow(), karty, el("p", `${g.opis}. Drzewo rośnie od korzeni: nauczona umiejętność otwiera następne gałęzie.`, "ciche"), rysujDrzewo(otwartaDroga)];
   if (otwartaDroga < 4) {
     const ma = postac.mistrzostwo[otwartaDroga] || 0, pelna = drogaPelna(otwartaDroga), ile = ileNaraz(postac.punktyUmiejetnosci) || 1;
-    tresc.push(el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `♾️ Mistrzostwo drogi: ${ma}`), el("small", `Każdy poziom: ${opisRodzajow(premiaMistrzostwa(otwartaDroga))}. Bez końca.`), pelna ? guzik(`+${ile}`, () => { postac.mistrzostwo[otwartaDroga] = ma + ile; postac.punktyUmiejetnosci -= ile; poZmianie(); }, !postac.punktyUmiejetnosci) : el("small", "Najpierw rozwiń w pełni pień i konary tej drogi (bez gałązek i korony)", "brak")]));
+    tresc.push(el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `♾️ Mistrzostwo drogi: ${ma}`), el("small", `Każdy poziom: ${opisRodzajow(premiaMistrzostwa(otwartaDroga))}. Bez końca.`), pelna ? guzik(`+${ile}`, () => { postac.mistrzostwo[otwartaDroga] = ma + ile; postac.punktyUmiejetnosci -= ile; poZmianie(); }, !postac.punktyUmiejetnosci) : el("small", `Do odblokowania rozwiń jeszcze: ${brakiDrogi(otwartaDroga).map((u) => u.nazwa).join(", ")}. Punktów: ${brakiDrogi(otwartaDroga).reduce((s, u) => s + u.maks - mamUmiejetnosc(u), 0)}.`, "brak")]));
   }
+  tresc.push(...rysujWzmacnianie());
   // Układanie ciosów pod cyframi.
   const ciosy = listaCiosow(), uklad = el("div", "", "uklad");
   for (let i = 0; i < 10; i++) {

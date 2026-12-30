@@ -5,7 +5,7 @@ let postac = null;
 const WERSJA_ZAPISU = 1;
 const nowaPostac = (klasa, plec = "m") => ({
   klasa, plec, poziom: 1, doswiadczenie: 0, punkty: 0, punktyUmiejetnosci: 1, zloto: 60, mikstury: 5, miksturyEnergii: 3,
-  statystyki: { ...KLASY[klasa].statystyki }, umiejetnosci: {}, talenty: {}, mistrzostwo: {}, pasek: ["klasowy"],
+  statystyki: { ...KLASY[klasa].statystyki }, umiejetnosci: {}, talenty: {}, mistrzostwo: {}, wzmocnione: {}, pasek: ["klasowy"],
   przygody: {}, nemezis: null, porachunki: [],
   ekwipunek: {}, plecak: [], filtr: null, materialy: {}, warsztat: { poziom: 1, wprawa: 0 },
   zadanie: 0, postep: {}, zlecenie: null, ukonczone: {}, rozmiary: {}, kraina: "poludnie",
@@ -171,6 +171,7 @@ function umiejetnosciOdNowa() {
 
   postac.umiejetnosci = {};
   postac.mistrzostwo = {};
+  postac.wzmocnione = {};
   postac.specjalizacja = [];
   postac.pasek = ["klasowy"];
   postac.punktyUmiejetnosci = 1 + (postac.poziom - 1) * ZASADY.punktyDrzewka + postac.dawnePunkty + punktyZLochow() + punktyBestiariusza() + punktyPrzebudzenia();
@@ -208,7 +209,8 @@ function rozwinUmiejetnosc(droga, numer, razy = 1) {
   return ile;
 }
 // Mistrzostwo nie ma końca: gdy 8 pierwszych umiejętności drogi jest pełnych, każdy punkt dodaje ćwierć pierwszej z nich.
-const drogaPelna = (i) => UMIEJETNOSCI[postac.klasa][i].lista.slice(0, 8).every((u) => mamUmiejetnosc(u) >= u.maks);
+const brakiDrogi = (i) => UMIEJETNOSCI[postac.klasa][i].lista.slice(0, 8).filter((u) => mamUmiejetnosc(u) < u.maks);
+const drogaPelna = (i) => !brakiDrogi(i).length;
 const premiaMistrzostwa = (i) => Object.fromEntries(Object.entries(UMIEJETNOSCI[postac.klasa][i].lista[0].premie).map(([id, x]) => [id, x / 4]));
 
 function listaCiosow() {
@@ -216,7 +218,7 @@ function listaCiosow() {
   const podstawowy = { id: "klasowy", ...cios, efekt: cios.efekt || { wojownik: "uderzenie", zabojca: "podwojne", mag: "lod", nekromanta: "mrok" }[postac.klasa],
     mnoznik: cios.mnoznik + premia("mnoznikCiosu"), uderzenia: cios.uderzenia + premia("uderzenia"), odepchniecie: cios.odepchniecie + premia("odepchniecie") || 0,
     odnowienie: Math.max(1, cios.odnowienie + premia("odnowienie")) };
-  return [podstawowy, ...UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).filter((u) => u.cios && mamUmiejetnosc(u)).map((u) => ({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...ulepszonyCios(u) })), ciosPokazowy()].filter(Boolean);
+  return [wzmocnijCios("klasowy", podstawowy), ...UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).filter((u) => u.cios && mamUmiejetnosc(u)).map((u) => ({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...wzmocnijCios(u.id, ulepszonyCios(u)) })), ciosPokazowy()].filter(Boolean);
 }
 const ciosPoId = (id) => listaCiosow().find((x) => x.id === id);
 
