@@ -26,7 +26,7 @@ function wprawaZbieracza(ile) {
   z.wprawa += ile;
   while (z.wprawa >= progZbieractwa()) { z.wprawa -= progZbieractwa(); z.poziom++; oglos("Wprawa zbieracza", `Poziom ${z.poziom}: większe zbiory i szybsze ryby.`); }
 }
-const wDziczy = (x, z) => !(miejsce.wyspy && odMostu(x, z) < 5) && !miejsce.wyspy?.kola.some((k) => k.co === "skrytka" && Math.hypot(x - k.x, z - k.z) < k.r + 3) && !naPolanie(x, z) && !wDomu(x, z, 3) && !wWiosce(x, z, 8) && Math.hypot(x, z) > SWIAT.miasto + 8 && Math.hypot(x, z) < SWIAT.granica - 10 && miejsce.strefy.every((s) => Math.hypot(x - s.x, z - s.z) > SWIAT.strefa + 4 && odlegloscOdDrogi(x, z, s) > 5) && miejsce.stawy.every((q) => Math.hypot(x - q.x, z - q.z) > q.r + 3) && wolneMiejsce(x, z, 1.4);
+const wDziczy = (x, z) => !wZajetym(miejsce.dodatek, x, z, 2) && !(miejsce.wyspy && odMostu(x, z) < 5) && !miejsce.wyspy?.kola.some((k) => k.co === "skrytka" && Math.hypot(x - k.x, z - k.z) < k.r + 3) && !naPolanie(x, z) && !wDomu(x, z, 3) && !wWiosce(x, z, 8) && Math.hypot(x, z) > SWIAT.miasto + 8 && Math.hypot(x, z) < SWIAT.granica - 10 && miejsce.strefy.every((s) => Math.hypot(x - s.x, z - s.z) > SWIAT.strefa + 4 && odlegloscOdDrogi(x, z, s) > 5) && miejsce.stawy.every((q) => Math.hypot(x - q.x, z - q.z) > q.r + 3) && wolneMiejsce(x, z, 1.4);
 // luz: ile wolnego lądu ma być dookoła (liczy się na wyspach).
 function dzikieMiejsce(los, luz = 0) {
   for (let i = 0; i < 200; i++) { const a = los() * 6.3, d = SWIAT.miasto + 10 + los() * (SWIAT.granica - SWIAT.miasto - 22), x = Math.cos(a) * d, z = Math.sin(a) * d; if (wDziczy(x, z) && !(luz && miejsce.wyspy && (ladWysp(x, z) < luz || odMostu(x, z) < luz + 2))) return [x, z]; }

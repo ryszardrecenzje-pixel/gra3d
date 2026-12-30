@@ -4,8 +4,8 @@ const KRAINY = { poludnie: "☀️ Południe", polnoc: "❄️ Północ", zaswia
 const KLUCZ_KRAINY = { polnoc: "twierdza", zaswiaty: "tron", gwiazdy: "pustka", glebia: "korona" }; // loch, którego ukończenie otwiera krainę
 const MIASTA = { poludnie: "Rozdroże", polnoc: "Ostatni Ogień", zaswiaty: "Przystań Dusz", gwiazdy: "Latarnia", glebia: "Podzwonie" };
 const krainaLochu = (id) => LOCHY[id].kraina || "poludnie";
-const krainaOtwarta = (kraina) => !KLUCZ_KRAINY[kraina] || przeszedl(KLUCZ_KRAINY[kraina]);
-const strefyKrainy = (kraina) => Object.keys(LOCHY).filter((id) => krainaLochu(id) === kraina);
+const krainaOtwarta = (kraina) => KRAINY_DODATKU.includes(kraina) ? dodatekOtwarty() : !KLUCZ_KRAINY[kraina] || przeszedl(KLUCZ_KRAINY[kraina]);
+const strefyKrainy = (kraina) => wszystkieLochy().filter((id) => krainaLochu(id) === kraina);
 // Zwykli mieszkańcy strefy, od najsłabszego.
 const mieszkancy = (id) => [...new Set(LOCHY[id].pokoje.slice(0, -1).flat().filter((x) => x !== "skarb"))].sort((x, y) => PRZECIWNICY[x].doswiadczenie - PRZECIWNICY[y].doswiadczenie);
 const bossLochu = (id) => LOCHY[id].pokoje.at(-1);

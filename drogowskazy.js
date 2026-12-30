@@ -68,7 +68,7 @@ const maOdkrycie = (k, klucz) => Boolean(postac.odkrycia?.[`${k}/${klucz}`]);
 function listaCelow() {
   const lista = [], tu = miejsce.rodzaj === "kraina" && miejsce.odkrycia ? miejsce.kraina : null, o = miejsce.odkrycia, blisko = (q, nazwa) => { const [n] = [...q].sort((a, b2) => odleglosc(a, bohater) - odleglosc(b2, bohater)); return n ? [n.x, n.z, nazwa || n.nazwa || OSADY[n.co]?.nazwa] : null; };
   const wieza = () => blisko(polany("widok").filter((p) => !znalezione("w" + p.nr)));
-  for (const k of Object.keys(KRAINY)) {
+  for (const k of zDodatkiem(KRAINY)) {
     if (!krainaOtwarta(k) || !ZNAJDZKI[k]) continue;
     const jest = k === tu, z = ZNAJDZKI[k], n = ileZnajdziek(k), prog = (Math.floor(n / ODKRYWANIE.prog) + 1) * ODKRYWANIE.prog, ile = (litera, max) => { let s = 0; for (let i = 0; i < max; i++) if (maOdkrycie(k, litera + i)) s++; return s; };
     const dodaj = (ikona, nazwa, mam, zIlu, nagroda, gdzie = null, opis = false) => { if (mam < zIlu) lista.push({ ikona, nazwa, mam, z: zIlu, opis: opis && (mam >= zIlu - 1 ? "komplet, czas na finał" : `${mam} z ${zIlu - 1}`), nagroda, gdzie: jest ? gdzie : null, kraina: k }); };

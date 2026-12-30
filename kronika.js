@@ -18,7 +18,7 @@ const stanRozdzialu = (id) => postac.rozdzialy?.[id];
 const rozdzialSkonczony = (id) => Boolean(stanRozdzialu(id)?.koniec);
 const rozdzialTrwa = (id) => Boolean(ROZDZIALY[id] && stanRozdzialu(id) && !stanRozdzialu(id).koniec);
 // Liczy się loch ukończony w tym obiegu, żeby w Nowej grze plus opowieść szła po kolei.
-const rozdzialOtwarty = (id) => { const r = ROZDZIALY[id]; return !stanRozdzialu(id) && !r.splata && !odtracony() && Boolean(postac.ukonczone[r.po]) && (!r.wczesniej || rozdzialSkonczony(r.wczesniej)); };
+const rozdzialOtwarty = (id) => { const r = ROZDZIALY[id]; return !stanRozdzialu(id) && !r.splata && !odtracony() && Boolean(postac.ukonczone[r.po]) && (!r.wczesniej || rozdzialSkonczony(r.wczesniej)) && (!r.warunek || r.warunek()); };
 const trwajaceRozdzialy = () => (odlozonaPostac ? [] : Object.keys(postac.rozdzialy || {}).filter(rozdzialTrwa));
 const celeRozdzialu = (id) => ROZDZIALY[id].etapy[stanRozdzialu(id).etap]?.cele || [];
 const celeRozdzialuGotowe = (id) => celeRozdzialu(id).every((c2, i) => (stanRozdzialu(id).ile[i] || 0) >= c2.ile);
@@ -69,12 +69,12 @@ const goscieKrainy = (kraina) => Object.entries(GOSCIE_KSIAG).filter(([, n]) => 
 const rozdzialGoscia = (kto) => Object.keys(ROZDZIALY).find((id) => ROZDZIALY[id].kto === kto && rozdzialOtwarty(id));
 const nastepnyRozdzial = (kto) => Object.keys(ROZDZIALY).find((id) => ROZDZIALY[id].kto === kto && !rozdzialSkonczony(id));
 function rozmowaKsiegi(kto) {
-  const n = GOSCIE_KSIAG[kto], otwarty = rozdzialGoscia(kto), id = nastepnyRozdzial(kto), hela = kto === "hela";
+  const n = GOSCIE_KSIAG[kto], otwarty = rozdzialGoscia(kto), id = nastepnyRozdzial(kto), hela = kto === "hela", { slowa } = n;
   if (otwarty) { zamknijOkno(); return zacznijRozdzial(otwarty); }
-  if (!id) return pokazRozmowe(n.nazwa, [hela ? "„Wszystkie listy doszły. Wiesz, jak to jest, kiedy torba jest pusta? Lekko. I trochę smutno. Ale głównie lekko.”" : "„Dziś trzy razy powiedziałem: to ja. Raz nawet wtedy, kiedy to był kot.”"], []);
+  if (!id) return pokazRozmowe(n.nazwa, [slowa ? slowa.koniec : hela ? "„Wszystkie listy doszły. Wiesz, jak to jest, kiedy torba jest pusta? Lekko. I trochę smutno. Ale głównie lekko.”" : "„Dziś trzy razy powiedziałem: to ja. Raz nawet wtedy, kiedy to był kot.”"], []);
   const r = ROZDZIALY[id];
-  if (rozdzialTrwa(id)) return pokazRozmowe(n.nazwa, [el("h3", r.nazwa), hela ? "„Idź, ja popilnuję torby. Jak coś się zmieni, zobaczysz to na miejscu, nie musisz tu wracać.”" : "„Jak skończysz, to się samo potoczy dalej. Tak mówi Iskra. Ja tu poczekam i będę się martwić.”", listaCelowRozdzialu(id)], []);
-  pokazRozmowe(n.nazwa, [hela ? "„Jeszcze nic nie przyszło. Listy przychodzą, kiedy morze jest spokojniejsze.”" : "„Na razie nic. To znaczy coś, ale jeszcze nie wiem co.”", el("p", `Następny rozdział otworzy się po ukończeniu lochu: ${LOCHY[r.po].nazwa}.`, "ciche")], []);
+  if (rozdzialTrwa(id)) return pokazRozmowe(n.nazwa, [el("h3", r.nazwa), slowa ? slowa.trwa : hela ? "„Idź, ja popilnuję torby. Jak coś się zmieni, zobaczysz to na miejscu, nie musisz tu wracać.”" : "„Jak skończysz, to się samo potoczy dalej. Tak mówi Iskra. Ja tu poczekam i będę się martwić.”", listaCelowRozdzialu(id)], []);
+  pokazRozmowe(n.nazwa, [slowa ? slowa.czeka : hela ? "„Jeszcze nic nie przyszło. Listy przychodzą, kiedy morze jest spokojniejsze.”" : "„Na razie nic. To znaczy coś, ale jeszcze nie wiem co.”", el("p", `Następny rozdział otworzy się po ukończeniu lochu: ${LOCHY[r.po].nazwa}.`, "ciche")], []);
 }
 const listaCelowRozdzialu = (id) => el("ul", "", "cele", celeRozdzialu(id).map((c2, i) => el("li", `${nazwaCelu(c2)}: ${stanRozdzialu(id).ile[i] || 0} / ${c2.ile}`, (stanRozdzialu(id).ile[i] || 0) >= c2.ile ? "gotowe" : "")));
 const znakGoscia = (id) => (GOSCIE_KSIAG[id] && rozdzialGoscia(id) ? "!" : "");
@@ -141,7 +141,7 @@ function rysujKronike() {
   const czyny = czynyPostaci();
   r.push(el("h3", `Twoje wybory: ${czyny.length}`), czyny.length ? el("div", "", "kafle", czyny.map((c1) => el("div", "", "kafel" + (c1.zly ? "" : " mam"), [el("strong", `${c1.ikona} ${c1.czyn}`), el("small", c1.skutek)]))) : el("p", "Jeszcze żaden wybór nie zostawił śladu.", "ciche"));
   r.push(el("h3", "Ludzie, którzy cię pamiętają"), el("div", "", "kafle", kafleWiezi()));
-  for (const nr of [3, 2]) { const ids = Object.keys(ROZDZIALY).filter((id) => ROZDZIALY[id].ksiega === +nr); if (ids.some((id) => stanRozdzialu(id) || postac.ukonczone[ROZDZIALY[id].po])) r.push(el("h3", `${KSIEGI[nr]}`), el("div", "", "kafle", ids.map(kafelRozdzialu))); }
+  for (const nr of [5, 4, 3, 2]) { const ids = Object.keys(ROZDZIALY).filter((id) => ROZDZIALY[id].ksiega === +nr); if (ids.some((id) => stanRozdzialu(id) || postac.ukonczone[ROZDZIALY[id].po])) r.push(el("h3", `${KSIEGI[nr]}`), el("div", "", "kafle", ids.map(kafelRozdzialu))); }
   const tomy = TOMY.filter(([loch]) => postac.ukonczone[loch]);
   if (tomy.length) r.push(el("h3", "Dotychczas w opowieści"), ...tomy.map(([, nazwa, tekst]) => el("details", "", "kafel", [el("summary", nazwa), el("p", tekst)])));
   return r;

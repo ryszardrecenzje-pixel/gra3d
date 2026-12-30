@@ -201,20 +201,22 @@ function zbudujKraine(kraina) {
   const strefy = strefyKrainy(kraina).map((id) => ({ id, ...polozenieStrefy(id), poziom: poziomLochu(id), kolor: new THREE.Color(LOCHY[id].podloga) }));
   const pagorki = (x, z) => (Math.sin(x * 0.045 + 1) * Math.cos(z * 0.05) + Math.sin(x * 0.021 - z * 0.03 + 2) * 1.3) * 1.5;
   // Stawy w dziczy, z dala od dróg i stref.
-  const stawy = [];
+  const stawy = [], plan = planDodatku(kraina);
   for (let i = 0; i < 600 && stawy.length < 7; i++) {
     const a = los() * 6.3, d = 48 + los() * 130, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 5 + los() * 4;
-    if (strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 16 || odlegloscOdDrogi(x, z, s) < 17) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < 40)) continue;
+    if (strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 16 || odlegloscOdDrogi(x, z, s) < 17) || wZajetym(plan, x, z, r + 14) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < 40)) continue;
     stawy.push({ x, z, r, poziom: pagorki(x, z) - 0.2 });
   }
-  const osady = zaplanujOsady(kraina, strefy, stawy, (x, z) => pagorki(x, z) * smukle(26, 52, Math.hypot(x, z)));
-  osady.push(...zaplanujPolany(kraina, strefy, stawy, osady, (x, z) => pagorki(x, z) * smukle(26, 52, Math.hypot(x, z))));
+  const osady = zaplanujOsady(kraina, strefy, plan ? [...stawy, ...plan.zajete] : stawy, (x, z) => pagorki(x, z) * smukle(26, 52, Math.hypot(x, z)));
+  osady.push(...zaplanujPolany(kraina, strefy, stawy, osady, (x, z) => pagorki(x, z) * smukle(26, 52, Math.hypot(x, z)), plan));
+  for (const q of plan?.tafle || []) q.poziom = pagorki(q.x, q.z);
   const wysokosc = (x, z) => {
     const d = Math.hypot(x, z);
     let h = pagorki(x, z) * smukle(26, 52, d);
     for (const o of osady) { const q = Math.hypot(x - o.x, z - o.z); if (q < o.r + 9) h += (o.poziom - h) * (1 - smukle(o.r, o.r + 9, q)); }
     for (const s of strefy) h *= 0.25 + 0.75 * smukle(SWIAT.strefa * 0.7, SWIAT.strefa * 1.3, Math.hypot(x - s.x, z - s.z));
     for (const q of stawy) { const o = Math.hypot(x - q.x, z - q.z); if (o < q.r + 11) h = h + (q.poziom + 0.25 - h) * (1 - smukle(q.r, q.r + 11, o)) - 0.95 * (1 - smukle(q.r * 0.5, q.r + 1, o)); }
+    if (plan) h = terenDodatku(plan, x, z, h);
     return kraina === "wyspy" ? h : h + smukle(SWIAT.granica + 1, SWIAT.granica + 26, d) * (15 + Math.sin(x * 0.13) * 5 + Math.cos(z * 0.17) * 5);
   };
   miejsce = { rodzaj: "kraina", kraina, grupa, strefy, stawy, osady, przeszkody: new Map(), wysokosc, granica: SWIAT.granica, doZwolnienia: [], bramy: [], npc: [], blaski: [] };
@@ -223,16 +225,16 @@ function zbudujKraine(kraina) {
 
   // Teren z kolorami: trawa, drogi, plac w mieście i barwa każdej strefy.
   const oczka = ustawienia.oszczednie ? 280 : 336, teren = new THREE.PlaneGeometry(630, 630, oczka, oczka).rotateX(-Math.PI / 2), p = teren.attributes.position, barwy = new Float32Array(p.count * 3), wagi = new Float32Array(p.count);
-  const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : kraina === "glebia" ? "#2f5a66" : kraina === "wyspy" ? "#94897a" : "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : kraina === "glebia" ? "#c8bc94" : "#8a86a0"), c1 = new THREE.Color();
-  WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : kraina === "glebia" ? "#c0b48c" : "#8e7450");
-  WSPOLNE.bruk.value.set(kraina === "gwiazdy" ? "#a8a6c8" : "#a89e90");
+  const [t1, t2] = k.trawa.map((x) => new THREE.Color(x)), skala = new THREE.Color(kraina === "gwiazdy" ? "#2a2c58" : kraina === "glebia" ? "#2f5a66" : kraina === "wyspy" ? "#94897a" : k.skala || "#7c7a76"), piach = new THREE.Color(kraina === "poludnie" ? "#a08a5c" : kraina === "glebia" ? "#c8bc94" : k.piach || "#8a86a0"), c1 = new THREE.Color();
+  WSPOLNE.droga.value.set(kraina === "gwiazdy" ? "#8a86b8" : kraina === "polnoc" ? "#a89c8c" : kraina === "glebia" ? "#c0b48c" : k.droga || "#8e7450");
+  WSPOLNE.bruk.value.set(kraina === "gwiazdy" ? "#a8a6c8" : k.bruk || "#a89e90");
   // Barwa trawy bez faktury oraz ile gdzie bruku, drogi i gołej ziemi.
   const nagaZiemia = { kuznia: 0.95, twierdza: 0.9, huta: 0.95, wydmy: 0.95, ksiezyc: 0.95, komety: 0.8, pustka: 0.85, lodowiec: 0.8, jaskinia: 0.4, krypta: 0.25, zegar: 0.45, korona: 0.5, tron: 0.55, rafa: 0.7, wraki: 0.75, row: 0.92, tafla: 0.6, gniazdaBurz: 0.45, mlyny: 0.3, porzucone: 0.35, okoCyklonu: 0.7 };
   const podloze = (x, z, kolor) => {
     kolor.copy(t1).lerp(t2, 0.5 + 0.3 * Math.sin(x * 0.11 + 1) * Math.cos(z * 0.09) + 0.2 * Math.sin(x * 0.31 - z * 0.27));
     let drogi = 0, naga = 0;
     for (const s of strefy) {
-      const w = 1 - smukle(SWIAT.strefa * 0.7, SWIAT.strefa * 1.2, Math.hypot(x - s.x, z - s.z)), q = nagaZiemia[s.id] ?? 0.12;
+      const w = 1 - smukle(SWIAT.strefa * 0.7, SWIAT.strefa * 1.2, Math.hypot(x - s.x, z - s.z)), q = nagaZiemia[s.id] ?? MOTYWY[s.id]?.naga ?? 0.12;
       if (w) kolor.lerp(s.kolor, w * (0.35 + q * 0.5));
       naga = Math.max(naga, w * q);
       drogi = Math.max(drogi, 1 - smukle(0.9, 3.7, odlegloscOdDrogi(x, z, s) + Math.sin(x * 0.35) * Math.cos(z * 0.41) * 0.7));
@@ -241,6 +243,7 @@ function zbudujKraine(kraina) {
     const wies = osady.find((o) => o.co === "wioska");
     if (wies) { const w = Math.max(1 - smukle(1.4, 3.4, naSciezce(x, z) + Math.sin(x * 0.4) * 0.4), 0.85 * (1 - smukle(5, 9.5, Math.hypot(x - wies.x, z - wies.z)))); if (w) { kolor.lerp(piach, w * 0.9); naga = Math.max(naga, w); } }
     const d = Math.hypot(x, z);
+    if (plan) naga = Math.max(naga, barwaDodatku(plan, x, z, kolor));
     return [1 - smukle(15.5, 21, d), drogi, naga, d];
   };
   for (let i = 0; i < p.count; i++) {
@@ -258,7 +261,7 @@ function zbudujKraine(kraina) {
     wagi[i] = Math.max(naga, gora);
   }
   // Ile trawy rośnie w danym miejscu; przy okazji ustawia jej barwę.
-  miejsce.porost = (x, z, kolor) => { if (miejsce.wyspy && ladWysp(x, z) < 0.5) return 0; const [bruk, drogi, naga, d] = podloze(x, z, kolor); return bruk > 0.12 || drogi > 0.3 ? 0 : (1 - naga) ** 1.5 * (0.75 + 0.35 * Math.sin(x * 0.17 + 2) * Math.cos(z * 0.21)) * (d < 27 ? 0.7 : 1) * (kraina === "polnoc" ? 0.4 : 1) + (naga < 0.5 ? 0.12 : 0); };
+  miejsce.porost = (x, z, kolor) => { if (plan && bezTrawy(plan, x, z)) return 0; if (miejsce.wyspy && ladWysp(x, z) < 0.5) return 0; const [bruk, drogi, naga, d] = podloze(x, z, kolor); return bruk > 0.12 || drogi > 0.3 ? 0 : (1 - naga) ** 1.5 * (0.75 + 0.35 * Math.sin(x * 0.17 + 2) * Math.cos(z * 0.21)) * (d < 27 ? 0.7 : 1) * (kraina === "polnoc" ? 0.4 : k.porost || 1) + (naga < 0.5 ? 0.12 : 0); };
   teren.setAttribute("color", new THREE.BufferAttribute(barwy, 3));
   teren.setAttribute("naga", new THREE.BufferAttribute(wagi, 1));
   WSPOLNE.konceDrog.value.forEach((v, i) => v.set(strefy[i]?.x || 0, strefy[i]?.z || 0));
@@ -280,7 +283,7 @@ function zbudujKraine(kraina) {
   const zagajnik = (x, z) => Math.sin(x * 0.061 + 1.3) * Math.cos(z * 0.057 - 0.4) + 0.5 * Math.sin(x * 0.13 - z * 0.11);
   for (const [rodzaj, gestosc] of k.drzewa) for (let i = 0; i < 700 * gestosc * (SWIAT.granica / SWIAT.srodek) ** 2; i++) {
     const a = los() * Math.PI * 2, d = 33 + Math.sqrt(los()) * (SWIAT.granica + 16 - 33), x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (los() > 0.66 + zagajnik(x, z) * 0.6 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 3 || odlegloscOdDrogi(x, z, s) < (OZDOBY[rodzaj]?.r ? 5 : 3.6)) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2) || osady.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 0.5) || naSciezce(x, z) < 4) continue;
+    if (los() > 0.66 + zagajnik(x, z) * 0.6 || strefy.some((s) => Math.hypot(x - s.x, z - s.z) < SWIAT.strefa + 3 || odlegloscOdDrogi(x, z, s) < (OZDOBY[rodzaj]?.r ? 5 : 3.6)) || stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2) || osady.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 0.5) || wZajetym(plan, x, z) || naSciezce(x, z) < 4) continue;
     ozdoby.dodaj(`${Math.floor(x / 48)},${Math.floor(z / 48)}`, rodzaj, x, z, 0.8 + los() * 0.75, los() * 6.3, barwa(OZDOBY[rodzaj]?.liscie ? "#ffffff" : k.barwa).multiplyScalar(0.82 + los() * 0.3).getStyle());
   }
   // Pobocza dróg i zieleń w strefach.
@@ -292,11 +295,12 @@ function zbudujKraine(kraina) {
       if (strefy.some((q) => odlegloscOdDrogi(x, z, q) < 3.6) || wDomu(x, z, 1) || naSciezce(x, z) < 3.5 || !wolneMiejsce(x, z, 1)) continue;
       ozdoby.dodaj("droga" + s.id, losuj(wysoki ? wysokie : niskie), x, z, 0.75 + los() * 0.6, los() * 6.3, barwa("#ffffff").multiplyScalar(0.85 + los() * 0.25).getStyle());
     }
-    const naga = nagaZiemia[s.id] ?? 0.12;
+    const naga = nagaZiemia[s.id] ?? MOTYWY[s.id]?.naga ?? 0.12;
     for (let i = 0; i < 90 * (1 - naga); i++) { const a = los() * 6.3, d = Math.sqrt(los()) * SWIAT.strefa * 1.1, x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d; if (odlegloscOdDrogi(x, z, s) > 4 && naSciezce(x, z) > 3.5 && Math.hypot(x - s.x - kx * SWIAT.strefa * 0.72, z - s.z - kz * SWIAT.strefa * 0.72) > 5 && wolneMiejsce(x, z, 0.8)) ozdoby.dodaj(s.id, losuj(d > SWIAT.strefa * 0.75 && los() < 0.4 ? wysokie : niskie), x, z, 0.6 + los() * 0.6, los() * 6.3, "#ffffff"); }
   }
   ozdoby.gotowe(grupa);
   if (miejsce.wyspy) zbudujNiebo1();
+  if (plan) zbudujDodatek(plan);
   if (k.gwiazdy) grupa.add(niebieskieGwiazdy(los));
   dodajPoswiate(los);
   scena.add(grupa);
@@ -436,7 +440,7 @@ function zbudujDom(x, z, obrot, sciany, dach, los, skala = 1) {
     for (let i = 0; i < 9; i++) { const m = obok((i - 4) * 0.11, -0.48 + los() * 0.1, 0.2); l.platek(...m, 0.26, [los() * 6, los() * 6, 0], i % 2 ? losowyZ(los, ["#ff8a9a", "#ffd86a", "#ffffff", "#d89aff"]) : "#5a8a3a", [m[0], m[1] - 0.4, m[2]], 1.05); }
   }
   // Bluszcz i krzewy pod ścianą.
-  const zielen = miejsce.kraina === "polnoc" ? ["#dfe9ee", "#6f8f7c"] : miejsce.kraina === "zaswiaty" ? ["#6a508c", "#8a6cb0"] : miejsce.kraina === "gwiazdy" ? ["#3f7a98", "#5a9ab4"] : miejsce.kraina === "glebia" ? ["#e0708a", "#4a9478"] : ["#4c7a30", "#5f8e3a"];
+  const zielen = miejsce.kraina === "polnoc" ? ["#dfe9ee", "#6f8f7c"] : miejsce.kraina === "zaswiaty" ? ["#6a508c", "#8a6cb0"] : miejsce.kraina === "gwiazdy" ? ["#3f7a98", "#5a9ab4"] : miejsce.kraina === "glebia" ? ["#e0708a", "#4a9478"] : KLIMATY[miejsce.kraina].zielen || ["#4c7a30", "#5f8e3a"];
   if (los() < 0.65) { const k = los() < 0.5 ? -1 : 1; for (let i = 0; i < 6; i++) l.klab(los, k * (2.3 + los() * 0.25), 0.3 + i * w * 0.17, 2.1 - los() * 0.5, 0.45 - i * 0.03, 9, 0.5, zielen[i % 2], [0, w * 0.4, 0]); }
   for (const q of [2.2, -2.3]) l.klab(los, q, 0.4, 2.5, 0.5, 14, 0.62, zielen[0], [q, -0.3, 2.3]);
   dodajBryle(b2, s, x, z, obrot, l).scale.setScalar(skala);
@@ -449,7 +453,7 @@ function urzadzPlac(k, ozdoby, los, przyDrodze) {
   const ustaw = (a, d, rysuj, r = 0) => { const b2 = new Bryla(), s = new Bryla(), l = new Listowie(); rysuj(b2, s, l); const x = Math.sin(a) * d, z = Math.cos(a) * d; dodajBryle(b2, s, x, z, a + Math.PI, l.p.length ? l : null); if (r) dodajPrzeszkode(x, z, r); };
   // Szuka przy obwodzie placu wolnego miejsca z dala od dróg.
   const zajete = [], wolnyKat = (a, ile) => { for (let i = 0; i < 80; i++, a += 0.08) if (!przyDrodze(a, 0.13 + ile) && !zajete.some(([q, w]) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q))) < w + ile)) { zajete.push([a, ile]); return a; } return null; };
-  const drzewo = { poludnie: "drzewo", polnoc: "swierkSnieg", zaswiaty: "drzewoDuchow", gwiazdy: "drzewoGwiezdne", glebia: "wodorost", wyspy: "wisnia" }[miejsce.kraina], krzak = { poludnie: "krzakKwitnacy", polnoc: "krzakSnieg", zaswiaty: "krzakDuchow", gwiazdy: "krzakGwiezdny", glebia: "trawaMorska", wyspy: "krzakWrzosu" }[miejsce.kraina];
+  const drzewo = { poludnie: "drzewo", polnoc: "swierkSnieg", zaswiaty: "drzewoDuchow", gwiazdy: "drzewoGwiezdne", glebia: "wodorost", wyspy: "wisnia" }[miejsce.kraina] || k.drzewo, krzak = { poludnie: "krzakKwitnacy", polnoc: "krzakSnieg", zaswiaty: "krzakDuchow", gwiazdy: "krzakGwiezdny", glebia: "trawaMorska", wyspy: "krzakWrzosu" }[miejsce.kraina] || k.krzak;
   miejsce.postoje = [];
   [["#b8443a", "#f0e4cc"], ["#3f7a5a", "#f0e4cc"], ["#c9973a", "#f4ead8"], ["#4a5f9a", "#e8e4f0"]].forEach(([c1, c2], nr) => {
     const a = wolnyKat(nr * 1.55 + 0.5, 0.15);

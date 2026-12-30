@@ -63,5 +63,5 @@ function rysujWyglad() {
   const [znak, inna] = PLCI[postac.plec === "k" ? "m" : "k"], plec = guzik(`${znak} Zmień płeć na: ${inna.toLowerCase()}`, () => { postac.plec = postac.plec === "k" ? "m" : "k"; po(); });
   obraz.src = portret("Ty", true); obraz.alt = "Twoja postać";
   return [el("div", "", "przebieralnia", [obraz, el("div", "", "", [el("p", "Wygląd nie zmienia siły postaci. Zdobyte rzeczy są wspólne dla wszystkich twoich postaci."), el("div", "", "wybor", [helm, plec])])]),
-    ...Object.entries(DZIALY_STROJU).flatMap(([dzial, nazwa]) => { const lista = Object.entries(STROJE).filter(([, x]) => x.dzial === dzial); return [el("h3", `${nazwa}: ${lista.filter(([id]) => maStroj(id)).length} z ${lista.length}`), el("div", "", "kafle", lista.map(kafel))]; })];
+    ...Object.entries(DZIALY_STROJU).flatMap(([dzial, nazwa]) => { const lista = Object.entries(STROJE).filter(([, x]) => x.dzial === dzial && (!x.dodatek || dodatekOtwarty())); return [el("h3", `${nazwa}: ${lista.filter(([id]) => maStroj(id)).length} z ${lista.length}`), el("div", "", "kafle", lista.map(kafel))]; })];
 }

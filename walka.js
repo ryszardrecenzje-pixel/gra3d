@@ -288,6 +288,7 @@ function zadaj(w, ile, cios) {
 function zran(w, d, kolor = "#ffffff", duze = false) {
   if (w.martwy) return;
   if (oslonietyRajdem(w) || oslonietyWieza(w)) return void (czasGry - (w.odbil ?? -9) > 0.5 && (w.odbil = czasGry, napisNad(w, "osłona", "#ffe08a", 16)));
+  if (w.hart) d = zahartowany(w, d);
   w.blysk = 0.09; w.odKiedy ??= czasGry;
   napisRany(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
@@ -364,6 +365,7 @@ function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo
   scena.add(model.grupa); if (odciazenie) cienWroga(w);
   if (r0 === "boss") w.sztuczki = ["kolo", "krag", "szarza", "deszcz", "fala", "skok", "zamach"].filter((_, i) => (id.length * 7 + id.charCodeAt(1) + i * 3) % 7 < 3);
   w.rola = r0 === "boss" || r0 === "odlamek" || poziom < 5 ? null : ROLA_WROGA[id];
+  if (wDodatku()) w.hart = HART[r0] || 0;
   wrogowie.push(w);
   return w;
 }

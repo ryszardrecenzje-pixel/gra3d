@@ -167,7 +167,7 @@ function postawWspomnienia() {
   miejsce.wspomnienia = [];
   if (odlozonaPostac) return;
   for (const s of miejsce.strefy) {
-    if (postac.wspomnienia.includes(s.id)) continue;
+    if (postac.wspomnienia.includes(s.id) || LOCHY[s.id].dodatek) continue;
     const los = losowanie(LOCHY[s.id].poziom * 97 + 41);
     for (let i = 0; i < 80; i++) {
       const a = los() * 6.3, d = SWIAT.strefa * (0.75 + los() * 0.35), x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d;

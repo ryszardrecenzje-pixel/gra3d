@@ -91,7 +91,7 @@ function pilnujOpowiesci() {
   if (ileZnajdziek(k) >= ODKRYWANIE.znajdzki && !znalezione("final")) { odkryj("final"); zapiszGre(); pokazScene(o.final); }
 }
 function panelOpowiesci() {
-  const mam = Object.keys(OPOWIESCI).filter((k) => ileCzesciOpowiesci(k));
+  const mam = zDodatkiem(OPOWIESCI).filter((k) => ileCzesciOpowiesci(k));
   if (!mam.length) return [el("h3", "📖 Opowieści krain"), el("p", `Co ${OPOWIESC_CO} znajdziek z jednej krainy odsłania się kawałek jej opowieści.`, "ciche")];
   return [el("h3", "📖 Opowieści krain"), ...mam.map((k) => { const n = ileCzesciOpowiesci(k), o = OPOWIESCI[k]; return el("details", "", "kafel", [el("summary", `${ZNAJDZKI[k].ikona} ${o.tytul} (${n} z 6)`), ...o.czesci.slice(0, n).map((t) => el("p", t)), n < 6 ? el("p", `Następna część po ${(n + 1) * OPOWIESC_CO} znajdźkach.`, "ciche") : guzik("Zobacz zakończenie", () => { zamknijOkno(); pokazScene(o.final); })]); })];
 }

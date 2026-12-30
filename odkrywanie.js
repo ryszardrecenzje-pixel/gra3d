@@ -66,10 +66,10 @@ function odkryj(klucz, ile = 1) { (postac.odkrycia ||= {})[`${miejsce.kraina}/${
 
 // [rodzaj, od, do]: odległość od miasta. nr liczy się osobno dla każdego rodzaju.
 const POLANY = [["posag", 70, 205], ["widok", 90, 200], ["widok", 90, 200], ["widok", 226, 252], ["widok", 226, 252], ["obozWroga", 110, 205], ["obozWroga", 226, 250], ["obozWroga", 226, 250], ["probaWalki", 100, 205], ["probaZrecznosci", 226, 250], ["probaRozumu", 226, 252], ["ruinaKluczy", 226, 250], ["legowisko", 226, 250]];
-function zaplanujPolany(kraina, strefy, stawy, osady, wysokosc) {
+function zaplanujPolany(kraina, strefy, stawy, osady, wysokosc, plan = null) {
   const los = losowanie(kraina.length * 641 + kraina.charCodeAt(1) * 7 + 5), wynik = [], licznik = {};
   for (const [co, od, doIlu] of POLANY) {
-    const { r } = OSADY[co], wolne = (x, z, luz) => strefy.every((s) => Math.hypot(x - s.x, z - s.z) > SWIAT.strefa + r + 5 && odlegloscOdDrogi(x, z, s) > r + 5) && stawy.every((q) => Math.hypot(x - q.x, z - q.z) > q.r + r + 9) && [...osady, ...wynik].every((o) => Math.hypot(x - o.x, z - o.z) > r + o.r + luz);
+    const { r } = OSADY[co], wolne = (x, z, luz) => !wZajetym(plan, x, z, r + 6) && strefy.every((s) => Math.hypot(x - s.x, z - s.z) > SWIAT.strefa + r + 5 && odlegloscOdDrogi(x, z, s) > r + 5) && stawy.every((q) => Math.hypot(x - q.x, z - q.z) > q.r + r + 9) && [...osady, ...wynik].every((o) => Math.hypot(x - o.x, z - o.z) > r + o.r + luz);
     for (let i = 0; i < 2400; i++) {
       // Gdy w środku nie ma już miejsca, budowla staje na Rubieżach.
       const naZewnatrz = i > 900, a = los() * 6.3, d = naZewnatrz ? 224 + los() * 28 : od + los() * (doIlu - od), x = Math.sin(a) * d, z = Math.cos(a) * d;
@@ -154,7 +154,7 @@ function swiatloPolany(o, x, z, y, r, kolor) {
 function punktOdkrycia(los, od, doIlu, inne, luz) {
   for (let i = 0; i < 900; i++) {
     const a = los() * 6.3, d = od + los() * (doIlu - od), x = Math.sin(a) * d, z = Math.cos(a) * d;
-    if (!wolneMiejsce(x, z, 1) || miejsce.wyspy && ladWysp(x, z) < 3.5 || wDomu(x, z, 4) || miejsce.osady.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 1.5) || miejsce.stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2.5) || [...miejsce.bramy, ...(miejsce.sekrety || [])].some((q) => Math.hypot(x - q.x, z - q.z) < 9) || inne.some((q) => Math.hypot(x - q.x, z - q.z) < (i < 500 ? luz : luz / 3))) continue;
+    if (!wolneMiejsce(x, z, 1) || wZajetym(miejsce.dodatek, x, z, 1) || miejsce.wyspy && ladWysp(x, z) < 3.5 || wDomu(x, z, 4) || miejsce.osady.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + 1.5) || miejsce.stawy.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2.5) || [...miejsce.bramy, ...(miejsce.sekrety || [])].some((q) => Math.hypot(x - q.x, z - q.z) < 9) || inne.some((q) => Math.hypot(x - q.x, z - q.z) < (i < 500 ? luz : luz / 3))) continue;
     return { x, z };
   }
   return null;

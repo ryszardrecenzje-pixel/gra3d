@@ -53,7 +53,7 @@ function rzeczObok() {
   if (c1) return c1;
   for (const b2 of miejsce.bramy) if (odleglosc(b2, bohater) < 5.5) return { opis: `Wejdź: ${LOCHY[b2.loch].nazwa}`, zrob: () => rozmowaBrama(b2.loch) };
   for (const w of miejsce.wydarzenia || []) if (odleglosc(w, bohater) < 3.2 && !wrogowie.some((x) => !x.martwy && x.stan === "goni" && odleglosc(x, bohater) < 11)) return { opis: `Podejdź: ${WYDARZENIA[w.id].nazwa}`, zrob: () => rozmowaWydarzenie(w) };
-  const q = swieta1 || oblezenieObok() || rywalObok() || szlakObok() || pomnikObok() || pradObok() || zagadkaObok() || zdarzenieObok() || osobliwoscObok() || kartkaObok() || sekretObok() || odkrycieObok() || domObok() || plonObok() || ruinaObok();
+  const q = swieta1 || oblezenieObok() || rywalObok() || szlakObok() || pomnikObok() || pradObok() || zagadkaObok() || zdarzenieObok() || osobliwoscObok() || kartkaObok() || sekretObok() || odkrycieObok() || domObok() || plonObok() || ruinaObok() || dodatekObok();
   if (q) return q;
   const s = skrzyniaObok(), { ukryta } = miejsce.mgla?.plan || {};
   if (s) return { opis: "Otwórz skrzynię", zrob: () => otworzSkrzynie(s) };
@@ -102,9 +102,9 @@ function rozmowaMistrz() {
 }
 
 function rozmowaPrzewoznik() {
-  pokazRozmowe("Przewoźnik Milan", ["„Znam wszystkie drogi. Do niektórych trzeba tylko najpierw znaleźć klucz.”"], Object.keys(KRAINY).map((k) => {
+  pokazRozmowe("Przewoźnik Milan", ["„Znam wszystkie drogi. Do niektórych trzeba tylko najpierw znaleźć klucz.”"], zDodatkiem(KRAINY).map((k) => {
     const otwarta = krainaOtwarta(k), poziom = Math.min(...strefyKrainy(k).map(poziomLochu));
-    return [otwarta ? `${KRAINY[k]}: ${MIASTA[k]} (od ${poziom}. poziomu)` : `🔒 ${KRAINY[k]}: ukończ loch „${LOCHY[KLUCZ_KRAINY[k]].nazwa}”`, () => { zamknijOkno(); wejdzDoKrainy(k); }, !otwarta || k === miejsce.kraina];
+    return [KRAINY_DODATKU.includes(k) ? `${KRAINY[k]}: trasa, której nie ma na mapie (wrogowie zawsze silniejsi od ciebie)` : otwarta ? `${KRAINY[k]}: ${MIASTA[k]} (od ${poziom}. poziomu)` : `🔒 ${KRAINY[k]}: ukończ loch „${LOCHY[KLUCZ_KRAINY[k]].nazwa}”`, () => { zamknijOkno(); wejdzDoKrainy(k); }, !otwarta || k === miejsce.kraina];
   }));
 }
 

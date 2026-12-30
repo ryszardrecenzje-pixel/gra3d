@@ -162,7 +162,7 @@ function odswiezHud() {
   const obok = okno ? null : rzeczObok();
   ustaw(element("obok"), "ukryte", !obok); odswiezPrzyciskiDomu();
   if (obok) ustaw(element("obok-tekst"), "tekst", obok.opis);
-  ustaw(element("wzmocnienia"), "tekst", [...wzmocnieniaPostaci.map((w) => `${w.ikona} ${Math.ceil(w.zostalo)} s`), ...mojeDary().map(([id, s]) => DARY[id].ikona + (s > 1 ? "×" + s : "")), ...postac.wypite.map((w) => `${POSILKI[w.id]?.ikona || "🧪"} ${Math.ceil(w.zostalo / 60)} min`)].join("   "));
+  ustaw(element("wzmocnienia"), "tekst", [...stanKrainy(), ...wzmocnieniaPostaci.map((w) => `${w.ikona} ${Math.ceil(w.zostalo)} s`), ...mojeDary().map(([id, s]) => DARY[id].ikona + (s > 1 ? "×" + s : "")), ...postac.wypite.map((w) => `${POSILKI[w.id]?.ikona || "🧪"} ${Math.ceil(w.zostalo / 60)} min`)].join("   "));
   ustaw(element("strefa"), "tekst", nazwaMiejsca() + (miejsce.rodzaj === "kraina" && !odlozonaPostac ? ` · ${opisPory()}` : ""));
   ustaw(element("jazda"), "ukryte", !postac.stajnia.length || miejsce.rodzaj !== "kraina"); if (siedziNa || postac.stajnia.length) ustaw(element("jazda-znak"), "tekst", WIERZCHOWCE[maWierzchowca(postac.wierzchowiec) ? postac.wierzchowiec : postac.stajnia[0]].ikona);
   element("przycisk-czat").hidden = !wspolna;
@@ -225,6 +225,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   else if (miejsce.odcinki) { p.strokeStyle = LOCHY[wyprawa.loch].podloga; p.lineCap = "round"; for (const [x1, z1, x2, z2, r] of miejsce.odcinki) { p.lineWidth = r * 2 * skala; p.beginPath(); p.moveTo(X(x1), Z(z1)); p.lineTo(X(x2) + 0.01, Z(z2)); p.stroke(); } }
   else if (miejsce.wyspy) rysujWyspyNaMapie(p, X, Z, skala);
   else kolo(0, 0, miejsce.granica * skala, BARWY_MAPY[miejsce.kraina]);
+  rysujDodatekNaMapie(p, X, Z, skala);
   p.strokeStyle = "#b89a6a"; p.lineWidth = Math.max(2, 4 * skala);
   for (const s of miejsce.strefy) { p.beginPath(); p.moveTo(X(0), Z(0)); p.lineTo(X(s.x), Z(s.z)); p.stroke(); }
   for (const s of miejsce.strefy) kolo(s.x, s.z, SWIAT.strefa * skala, LOCHY[s.id].podloga);
@@ -246,7 +247,7 @@ function rysujMape(plotno, rozmiar, skala, srodek, opisy) {
   { const z = miejsce.zdarzenie; if (z && z.widziane && !z.koniec) { const o = z.wrog || z; if (!z.wrog || !z.wrog.martwy) podpis(p, ZDARZENIA[z.rodzaj].ikona, X(o.x), Z(o.z) + 5, "#ffffff", opisy ? 17 : 13); } }
   if (miejsce.przygoda) rysujPrzygodeNaMapie(p, X, Z, opisy);
   for (const k of miejsce.pochodnia?.koksowniki || []) if (k.pali && odkryte(k)) podpis(p, "🔥", X(k.x), Z(k.z) + 5, "#ffffff", opisy ? 17 : 12);
-  if (miejsce.rodzaj === "kraina") { rysujOdkryciaNaMapie(p, X, Z, opisy); rysujRuinyNaMapie(p, X, Z, opisy); if (naMapie("zadania")) rysujRubiezeNaMapie(p, X, Z, opisy); }
+  if (miejsce.rodzaj === "kraina") { znakiDodatkuNaMapie(p, X, Z, opisy); rysujOdkryciaNaMapie(p, X, Z, opisy); rysujRuinyNaMapie(p, X, Z, opisy); if (naMapie("zadania")) rysujRubiezeNaMapie(p, X, Z, opisy); }
   if (!opisy && miejsce.wspomnienie && odleglosc(miejsce.wspomnienie, bohater) < 45) kolo(miejsce.wspomnienie.x, miejsce.wspomnienie.z, 3.5, "#fff6d0");
   if (!wyprawa && !miejsce.pokoje) {
     const o1 = dzialka(), b1 = znakBossaSwiata();

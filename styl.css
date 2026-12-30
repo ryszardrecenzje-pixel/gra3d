@@ -344,3 +344,17 @@ body.ujecie::before { top: 0; } body.ujecie::after { bottom: 0; }
 button.google { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; font-size: 17px; font-weight: 600; color: #1f1f1f; background: #fff; border-color: #dadce0; } button.google:hover:not(:disabled) { background: #eef3fd; } button.google img { width: 22px; height: 22px; }
 .nazwa-dzialu.waska { width: 88px; font-size: 11.5px; line-height: 1.15; white-space: normal; text-align: center; }
 .wymogi { margin: 10px 0; }
+
+/* Hasło do dodatku i ekran „Zapraszamy do piekła”. */
+#plec .haslo { width: 10.5em; padding: .45em .7em; border-radius: 10px; border: 1px solid #5a4a6a; background: #17131fcc; color: #f0e6d8; font: inherit; }
+#plec .haslo:focus { outline: none; border-color: #ff8a3a; box-shadow: 0 0 12px #ff6a1c80; }
+.pieklo { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6em; padding: 1.5em; text-align: center; color: #ffd8b0; background: radial-gradient(ellipse at 50% 120%, #a82a0a 0%, #3a0c08 38%, #050203 75%); animation: pieklo-wstaje 1.6s ease-out both; transition: opacity .7s; overflow: hidden; }
+.pieklo.gasnie { opacity: 0; }
+.pieklo strong { font-size: clamp(2rem, 8vw, 5rem); line-height: 1.1; color: #ffb03a; text-shadow: 0 0 18px #ff5a1c, 0 0 60px #c8200a; animation: pieklo-napis 2.2s .5s both; }
+.pieklo p { margin: 0; animation: pieklo-napis 1.2s 1.6s both; }
+.pieklo small { margin-top: 2em; opacity: .7; animation: pieklo-napis 1s 2.4s both; }
+.zar-pieklo { position: absolute; left: -10%; right: -10%; bottom: -12%; height: 45%; background: radial-gradient(ellipse at 50% 100%, #ff8a2ccc, transparent 70%); filter: blur(18px); animation: pieklo-zar 1.7s ease-in-out infinite alternate; }
+@keyframes pieklo-wstaje { from { opacity: 0; } }
+@keyframes pieklo-napis { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@keyframes pieklo-zar { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pieklo, .pieklo * { animation: none; } }

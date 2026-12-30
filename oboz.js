@@ -30,7 +30,8 @@ ZRODLA_PREMII.push((dodaj) => { for (const [id, x] of Object.entries(BUDYNKI_OBO
 
 // Co raz otwarte, zostaje otwarte po rozpoczęciu od nowa.
 const przeszedl = (id) => Boolean(postac.ukonczone[id] || postac.obieg);
-const poziomLochu = (id) => (postac?.obieg ? postac.progObiegu + Math.round(LOCHY[id].poziom * OBIEG.rozstaw) : LOCHY[id].poziom);
+// Lochy dodatku są zawsze o kilka poziomów nad graczem.
+const poziomLochu = (id) => (LOCHY[id].dodatek ? (postac?.poziom || 1) + LOCHY[id].dodatek : postac?.obieg ? postac.progObiegu + Math.round(LOCHY[id].poziom * OBIEG.rozstaw) : LOCHY[id].poziom);
 const wolneZnamiona = () => postac.obieg - postac.znamiona.length;
 
 function kosztBudynku(id) {

@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 90;
+const WERSJA = 91;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -76,7 +76,7 @@ function wejdzDoKrainy(kraina, odLochu = null) {
   postawWspomnienia();
   podopieczny = null; miejsce.cele = [];
   odswiezCele();
-  postawZbiory(); postawSekrety(); postawOdkrycia(); urzadzDom();
+  postawZbiory(); postawSekrety(); postawOdkrycia(); urzadzDodatek(); urzadzDom();
   sprawdzStajnie();
   if (kraina !== "poludnie") zaplanujScene("kraina-" + kraina);
   odswiezZadania();
@@ -243,8 +243,8 @@ function krokGry(dt) {
   if (!miejsce) return;
   ruszNpc(dt);
   if (!bohater || okno) return;
-  ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt); ruszOdkrycia(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujZnacznika(); pilnujRubiezy(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujRywala(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujCzynszu(); pilnujSezonu(); pilnujZnajomych(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
+  ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt); ruszOdkrycia(dt); ruszDodatek(dt);
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujZnacznika(); pilnujRubiezy(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujRywala(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujCzynszu(); pilnujSezonu(); pilnujZnajomych(); pilnujDodatku(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);

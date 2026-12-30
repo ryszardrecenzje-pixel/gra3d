@@ -16,7 +16,7 @@ const GOSPODARZE = {
   glebia: [["Gospodyni Fala", true, "#2f6a70", "#3a9a8a", "„Suszenie prania trwa tu wieki, ale widok z okna jest wart każdej koszuli.”"], ["Gospodarz Małżan", false, "#a86a4a", "#4a7a9a", "„Ryby pukają w okiennice. Mówię im, że tu się teraz płaci czynsz.”"]],
   wyspy: [["Gospodarz Obłoczek", false, "#e8e0d0", "#5a90b8", "„Najpierw sprawdź, gdzie jest próg, a gdzie krawędź wyspy. Reszta przyjdzie sama.”"]],
 };
-const spisRuin = () => Object.entries(GOSPODARZE).flatMap(([kraina, l]) => l.map((g, nr) => ({ kraina, nr, klucz: kraina + nr, g })));
+const spisRuin = () => zDodatkiem(GOSPODARZE).flatMap((kraina) => GOSPODARZE[kraina].map((g, nr) => ({ kraina, nr, klucz: kraina + nr, g })));
 const ruinyTu = () => (miejsce?.rodzaj === "kraina" ? (miejsce.osady || []).filter((o) => o.co === "ruina") : []);
 const kluczRuiny = (o) => miejsce.kraina + ruinyTu().indexOf(o);
 const stopienRuiny = (klucz) => (odlozonaPostac || postac)?.ruiny?.domy?.[klucz] || 0;
@@ -120,5 +120,5 @@ function rysujSpisRuin() {
   if (odlozonaPostac || miejsce.rodzaj !== "kraina") return [];
   const l = spisRuin(), domy = l.filter((r) => stopienRuiny(r.klucz)).length;
   return [el("h3", `🏠 Odbudowane domy: ${domy} z ${l.length}`), el("p", domy ? `Czynsz: ${liczba(czynszDzienny())} zł dziennie.` : "Podejdź do ruin domostwa 🏚️ i odbuduj je. Mieszkańcy będą płacić czynsz raz dziennie.", domy ? "nagroda" : "ciche"),
-    el("ul", "", "cele", Object.keys(GOSPODARZE).map((k) => { const tu = l.filter((r) => r.kraina === k), n = tu.filter((r) => stopienRuiny(r.klucz)).length; return n || k === miejsce.kraina ? el("li", `${n === tu.length ? "✔ " : ""}${KRAINY[k]}: ${n} z ${tu.length}`) : null; }))];
+    el("ul", "", "cele", zDodatkiem(GOSPODARZE).map((k) => { const tu = l.filter((r) => r.kraina === k), n = tu.filter((r) => stopienRuiny(r.klucz)).length; return n || k === miejsce.kraina ? el("li", `${n === tu.length ? "✔ " : ""}${KRAINY[k]}: ${n} z ${tu.length}`) : null; }))];
 }

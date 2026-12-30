@@ -76,7 +76,8 @@ function znakBossaSwiata() {
 }
 function kafleBossowSwiata() {
   if (postac.poziom < BOSS_SWIATA.odPoziomu) return [el("p", `Bossowie świata pojawiają się od ${BOSS_SWIATA.odPoziomu}. poziomu.`, "ciche")];
-  return [el("p", `Przychodzą co ${BOSS_SWIATA.coIle} minut i zostają ${BOSS_SWIATA.trwa} minut. Nagroda jest raz na każde pojawienie.`), el("div", "", "kafle", Object.entries(BOSSOWIE_SWIATA).map(([kraina, { id }]) => {
+  return [el("p", `Przychodzą co ${BOSS_SWIATA.coIle} minut i zostają ${BOSS_SWIATA.trwa} minut. Nagroda jest raz na każde pojawienie.`), el("div", "", "kafle", zDodatkiem(BOSSOWIE_SWIATA).map((kraina) => {
+    const { id } = BOSSOWIE_SWIATA[kraina];
     const p = poraBossa(kraina), zrobiony = postac.bossSwiata === p.klucz, otwarta = krainaOtwarta(kraina);
     return el("div", "", "kafel" + (p.trwa && otwarta && !zrobiony ? " dzis" : ""), [el("strong", otwarta ? `👹 ${PRZECIWNICY[id].nazwa}` : "🔒 Nieznany boss"), el("small", KRAINY[kraina]), el("small", zrobiony ? `Pokonany. Wróci o ${godzinaBossa(p.start + BOSS_SWIATA.coIle * 60000)}` : p.trwa ? `Jest teraz, do ${godzinaBossa(p.koniec)}` : `Przyjdzie o ${godzinaBossa(p.start)}`)]);
   }))];

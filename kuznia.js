@@ -84,7 +84,7 @@ function rysujSkrzynieKuzni() {
 const WYMIANA_SUROWCOW = 3;
 function kafelWymiany() {
   if (!zWarsztatu("wymiana")) return null;
-  const w = wyborKowala, cele = [...new Set(Object.keys(LOCHY).filter((id) => postac.ukonczone[id]).map((id) => SUROWCE_LOCHOW[id]))].filter(Boolean), mam = [...new Set(Object.values(SUROWCE_LOCHOW))].filter((id) => ileMaterialu(id) >= WYMIANA_SUROWCOW);
+  const w = wyborKowala, cele = [...new Set(wszystkieLochy().filter((id) => postac.ukonczone[id]).map((id) => SUROWCE_LOCHOW[id]))].filter(Boolean), mam = [...new Set(Object.values(SUROWCE_LOCHOW))].filter((id) => ileMaterialu(id) >= WYMIANA_SUROWCOW);
   if (!mam.includes(w.oddaje)) w.oddaje = mam[0];
   if (!cele.includes(w.bierze) || w.bierze === w.oddaje) w.bierze = cele.find((id) => id !== w.oddaje);
   const lista = (pole, ids, opis) => { const s = el("select"); s.append(...ids.map((id) => new Option(`${MATERIALY[id].ikona} ${MATERIALY[id].nazwa} (${ileMaterialu(id)})`, id))); s.value = w[pole] || ""; s.setAttribute("aria-label", opis); s.onchange = () => { w[pole] = s.value; rozmowaKowal(); }; return s; };
@@ -136,7 +136,7 @@ function opisMiejscaKucia() {
 }
 function wykuwanie(w, tresc, przyciski, rzad) {
   if (!jakoscTu(w.jakosc)) w.jakosc = "zwykly";
-  const lochy = Object.keys(LOCHY).filter((id) => postac.ukonczone[id] && ileMaterialu(SUROWCE_LOCHOW[id]) >= 3), dobra = KOLEJNOSC_JAKOSCI.indexOf(w.jakosc) >= 2, lista = SPRZET[postac.klasa], typy = Object.keys(lista).filter((t) => lista[t].miejsce === w.miejsce), wtopy = dobra ? doWtopienia() : [];
+  const lochy = wszystkieLochy().filter((id) => postac.ukonczone[id] && ileMaterialu(SUROWCE_LOCHOW[id]) >= 3), dobra = KOLEJNOSC_JAKOSCI.indexOf(w.jakosc) >= 2, lista = SPRZET[postac.klasa], typy = Object.keys(lista).filter((t) => lista[t].miejsce === w.miejsce), wtopy = dobra ? doWtopienia() : [];
   if (!lochy.includes(w.zestaw)) w.zestaw = "";
   if (!zWarsztatu("wyborWzoru") || !typy.includes(w.wzor)) w.wzor = "";
   if (!wtopy.some((x) => x.klucz === w.wtop)) w.wtop = "";

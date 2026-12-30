@@ -106,7 +106,7 @@ function rozmowaRyb() {
 // ---------- Spis i mapa ----------
 
 function spisRyb() {
-  const krainy = Object.keys(GATUNKI), razem = krainy.reduce((s, k) => s + poznaneRyby(k), 0);
+  const krainy = zDodatkiem(GATUNKI), razem = krainy.reduce((s, k) => s + poznaneRyby(k), 0);
   return [el("p", `Złowione gatunki: ${razem} z ${krainy.length * RODZAJE_RYB.length}. Każdy daje na stałe: ${opisRodzajow(WEDKARSTWO.premiaGatunku)}, a komplet krainy: ${opisRodzajow(WEDKARSTWO.premiaKrainy)}.`),
     ...krainy.map((k) => {
       const d = el("details", "", "", [el("summary", `${KRAINY[k]}: ${poznaneRyby(k)} z ${GATUNKI[k].length}`), el("div", "", "kafle", GATUNKI[k].map((nazwa, nr) => {
