@@ -114,6 +114,7 @@ function rysujStrzalke(p) {
 // Słowa Iskry: zawijany tekst w ramce.
 function dymek(p, tekst, x, y) {
   p.font = `500 14px "Segoe UI", system-ui, sans-serif`;
+  if (angielski) tekst = tlumacz(tekst); // przed podziałem na wiersze
   const wiersze = [""];
   for (const s of tekst.split(" ")) { const n = wiersze.at(-1) ? wiersze.at(-1) + " " + s : s; if (p.measureText(n).width > 230) wiersze.push(s); else wiersze[wiersze.length - 1] = n; }
   const szer = Math.max(...wiersze.map((w) => p.measureText(w).width)) + 22, wys = wiersze.length * 18 + 12, lewo = ogranicz(x - szer / 2, 6, innerWidth - szer - 6), gora = y - wys;
@@ -364,11 +365,12 @@ function numerujWybory(krok = 0) {
   if (zamyka) zamyka.dataset.nr = 0;
 }
 function wybierzCyfra(nr) { if (performance.now() >= cyfryOd) element("okno").querySelector(`button[data-nr="${nr}"]`)?.click(); }
+let tytulRozmowy = "";
 function pokazRozmowe(tytul, tresc, przyciski) {
-  const ta_sama = okno === "rozmowa" && element("okno-tytul").textContent === tytul, y = element("okno-tresc").scrollTop;
+  const ta_sama = okno === "rozmowa" && tytulRozmowy === tytul, y = element("okno-tresc").scrollTop;
   tresc = slowaDoOdmienca(tytul, tresc, ta_sama);
   if (!okno && performance.now() - nacisnietoE > 500) cyfryOd = performance.now() + 1000;
-  okno = "rozmowa";
+  okno = "rozmowa"; tytulRozmowy = tytul;
   element("okno-tytul").textContent = tytul;
   element("okno-karty").replaceChildren();
   element("okno-tresc").replaceChildren(...tresc.filter(Boolean).map((t) => (typeof t === "string" ? el("p", t) : t)));

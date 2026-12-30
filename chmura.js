@@ -154,7 +154,7 @@ const zapytaj = (tytul, tresc, wybory) => new Promise((gotowe) => {
   element("okno-akcje").lastChild.remove(); // tu trzeba wybrać, więc bez „Zamknij”
   element("okno-zamknij").hidden = true;
 }).finally(() => { okno = null; element("zaslona").hidden = true; element("okno-zamknij").hidden = false; });
-const opisZapisu = (tekst) => { const p = JSON.parse(tekst).postac; return `${p.imie || KLASY[p.klasa].nazwa}, poziom ${p.poziom}, złoto ${liczba(p.zloto)}, zapis: ${p.czasZapisu ? new Date(p.czasZapisu).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" }) : "brak daty"}`; };
+const opisZapisu = (tekst) => { const p = JSON.parse(tekst).postac; return `${p.imie || KLASY[p.klasa].nazwa}, poziom ${p.poziom}, złoto ${liczba(p.zloto)}, zapis: ${p.czasZapisu ? new Date(p.czasZapisu).toLocaleString(MOWA, { dateStyle: "short", timeStyle: "short" }) : "brak daty"}`; };
 async function rozstrzygnij(klucz, tu, tam) {
   const { klasa: id } = JSON.parse(tu).postac;
   const wolny = Array.from({ length: MIEJSCA_ZAPISU }, (_, m) => kluczZapisu(id, m)).find((k) => !localStorage.getItem(k) && (!chmura.spis[k] || chmura.spis[k].tekst === USUNIETY));
@@ -212,7 +212,7 @@ function wczytajLogowanie() {
   return chmura.wczytuje ||= (async () => {
     for (const x of BIBLIOTEKA_KONTA) await wczytajBiblioteke(...x);
     firebase.initializeApp(FIREBASE);
-    firebase.auth().languageCode = "pl";
+    firebase.auth().languageCode = MOWA.slice(0, 2);
     firebase.auth().onAuthStateChanged((gracz) => { chmura.gracz = gracz; chmura.gotowa = true; chmura.czeka = false; if (gracz) { pamiecChmury.wylogowany = false; zapiszPamiecChmury(); } rysujChmure(); synchronizuj(); });
   })().catch(() => { chmura.wczytuje = null; chmura.czeka = false; chmura.blad = "Nie udało się wczytać logowania. Sprawdź połączenie z internetem."; rysujChmure(); });
 }

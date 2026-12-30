@@ -46,6 +46,7 @@ function przygotujAplikacje() {
       await navigator.serviceWorker.register("sw.js");
       const { active } = await navigator.serviceWorker.ready, adresy = [...document.querySelectorAll("script[src], link[href]")].map((e) => e.src || e.href).filter((a) => a.startsWith(location.origin));
       navigator.serviceWorker.addEventListener("message", (z) => { if (z.data?.gotowe === String(WERSJA)) bezSieci = true; });
+      if (!angielski) adresy.push(new URL("slownik-en.js?v=" + WERSJA, location.href).href); // żeby język dało się zmienić także bez internetu
       active.postMessage({ wersja: String(WERSJA), adresy });
     } catch { /* tryb prywatny albo brak miejsca: gra działa dalej, tylko nie bez sieci */ }
   };

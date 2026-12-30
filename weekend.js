@@ -116,7 +116,7 @@ async function usunRany() {
 
 // ---------- Okno u wróżbity ----------
 
-const kiedyWeekend = (t) => new Date(t).toLocaleString("pl-PL", { weekday: "long", hour: "2-digit", minute: "2-digit" });
+const kiedyWeekend = (t) => new Date(t).toLocaleString(MOWA, { weekday: "long", hour: "2-digit", minute: "2-digit" });
 function kafleWeekendu() {
   const p = poraWeekendu(), k = mojWeekend(), nazwa = PRZECIWNICY[bossWeekendu()].nazwa, proby = probyWeekendu();
   const wstep = [el("p", `Od piątku do niedzieli wszyscy gracze walczą z jednym bossem i mają wspólny pasek jego życia. Walczysz sam na sam, ${WEEKEND.limit} sekund, a zadane rany dodają się do ran pozostałych. Nic nie tracisz, gdy padniesz.`)];

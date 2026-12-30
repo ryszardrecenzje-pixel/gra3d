@@ -26,6 +26,7 @@ small { color: var(--cichy); display: block; }
 .wpis { display: flex; flex-direction: column; gap: 4px; }
 .klasa { display: grid; grid-template-columns: 74px 1fr; text-align: left; gap: 0 10px; padding: 11px 13px; background: #221d2ee8; flex: 1; align-content: start; }
 .klasa .znak { grid-row: 1 / 4; font-size: 32px; } .portret-klasy { display: block; width: 72px; height: 72px; border-radius: 10px; border: 1px solid var(--krawedz); }
+#jezyk { float: right; margin: 0 0 8px 12px; padding: 8px 14px; font-size: 15px; }
 #plec { margin: 12px 0 0; font-size: 15px; } #plec span { align-self: center; } #plec button { padding: 8px 14px; }
 .klasa strong { font-size: 18px; } .klasa em { color: #8fe08a; font-style: normal; font-size: 13px; }
 .klasa.premium { border-color: #a07ae0; } .klasa.premium strong { color: #d0b0ff; } .klasa:disabled em { color: var(--zloty); }

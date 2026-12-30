@@ -46,7 +46,7 @@ async function pobierzSpis() {
 function trescSpisu({ lista, pelny }) {
   if (!lista.length) return [el("p", "Spis jest jeszcze pusty. Gracze pojawią się w nim, gdy zagrają zalogowani w tej wersji gry.")];
   const teraz = Date.now(), tydzien = teraz - 7 * 86400000, ile = (f) => lista.filter(f).length;
-  const dzien = (x) => new Date(x).toLocaleDateString("pl-PL"), godzina = (x) => new Date(x).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+  const dzien = (x) => new Date(x).toLocaleDateString(MOWA), godzina = (x) => new Date(x).toLocaleTimeString(MOWA, { hour: "2-digit", minute: "2-digit" });
   const kiedy = (x) => (tenSamDzien(x, teraz) ? `dziś, ${godzina(x)}` : tenSamDzien(x, teraz - 86400000) ? `wczoraj, ${godzina(x)}` : dzien(x));
   const kolejnosc = [...lista].sort((x, y) => y[porzadekSpisu] - x[porzadekSpisu] || y.ostatnio - x.ostatnio);
   return [
