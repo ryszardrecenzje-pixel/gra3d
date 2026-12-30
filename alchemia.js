@@ -146,7 +146,7 @@ function ulepszeniaPrzedmiotu(p) {
   if (nowa && jakoscTu(nowa)) {
     const koszt = kosztWyrobu(wzor(p).miejsce, nowa), poziom = JAKOSCI_WYROBU[nowa];
     lista.push(kafelPrzepisu(`Podnieś jakość: ${JAKOSCI[nowa].nazwa.toLowerCase()}`, "Zostają premie, runy i ulepszenie", koszt, poziom, [przyciskWytworu("Podnieś", koszt, poziom, 6, () => podniesJakosc(p), po)]));
-  }
+  } else if (nowa) lista.push(opisWymogowKucia());
   if (JAKOSCI[p.jakosc].dodatki) lista.push(kafelPrzepisu("Przekuj premie", "Losuje od nowa dodatkowe premie i efekty", kosztPrzekucia(p), 3, [przyciskWytworu("Przekuj", kosztPrzekucia(p), 3, 2, () => przekuj(p), po)]));
   if (gniazdaRzeczy(p) && (miejsceKucia !== "pole" || zWarsztatu("polowe") >= 3)) {
     const wybor = el("select"), moje = Object.keys(RUNY).filter((id) => postac.runy[id] > 0);

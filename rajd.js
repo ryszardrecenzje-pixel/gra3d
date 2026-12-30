@@ -25,7 +25,7 @@ function trescRajdu() {
 }
 function panelRajdu() {
   const wolno = wspolna.osoby.size && mogeDolaczyc();
-  return [el("h3", "🐉 Rajd dla 2–4 osób"), el("p", "Dziewięć pięter i trzech bossów, których trzeba pokonać współpracą. Pierwszy ukończony rajd w tygodniu daje dodatkowy legendarny przedmiot.", "ciche"),
+  return [el("h3", "🐉 Rajd dla 2–4 osób"), el("p", "Dziewięć pięter i trzech bossów, których trzeba pokonać współpracą. Pierwszy ukończony rajd w tygodniu daje legendarny przedmiot, a każdy następny epicki.", "ciche"),
     el("div", "", "wybor", Object.keys(KRAINY).filter(krainaOtwarta).map((k) => { const b2 = guzik(`${KRAINY[k]} · poziom ${poziomRajdu(k)}${rajdWTygodniu(k) ? " ✔" : ""}`, () => zacznijRajd(k), !wolno || !rajdOtwarty(k)); if (!rajdOtwarty(k)) b2.title = `Najpierw przejdź loch: ${LOCHY[strefyKrainy(k).at(-1)].nazwa}`; return b2; })),
     el("p", !wspolna.osoby.size ? "Rajd zacznie się, gdy dołączy choć jedna osoba." : wolno ? "Rajd krainy otwiera jej ostatni loch." : "Rajd zaczniesz poza lochem i poza walką.", "ciche")];
 }
@@ -154,14 +154,13 @@ function celRajdu() {
 const rajdWTygodniu = (k) => postac.rajdy[k] === tydzienDaty();
 function pokonanyBossRajdu(ostatnia) {
   const w = bohater, p = poziomNagrody(poziomWyprawy());
-  polozLup(w, { sprzet: losowyLup(p, null, ostatnia ? "legendarny" : "epicki") }); polozLup(w, { material: "esencja", ile: 4 + aktRajdu() * 2 });
+  polozLup(w, { sprzet: losowyLup(p, null, ostatnia && !rajdWTygodniu(wyprawa.rajd.kraina) ? "legendarny" : "epicki") }); polozLup(w, { material: "esencja", ile: 4 + aktRajdu() * 2 });
   if (!ostatnia) { ulecz(maksZycie() * 0.6); bohater.energia = maksEnergia(); postac.mikstury++; wyprawa.punkt = wyprawa.komnata + 1; return oglos(`Boss ${aktRajdu() + 1} z 3 pokonany!`, "Odzyskujecie siły. Po porażce wrócicie tutaj."); }
   const k = wyprawa.rajd.kraina, pierwszy = !rajdWTygodniu(k);
   podsumujLoch();
   dajDoswiadczenie(progPoziomu(Math.min(postac.poziom, poziomWyprawy() + 4)) * 1.2); postac.zloto += Math.round(p * 60);
   postac.licznik.rajdy = (postac.licznik.rajdy || 0) + 1; postac.rajdy[k] = tydzienDaty();
-  if (pierwszy) polozLup(w, { sprzet: losowyLup(p, null, "legendarny") });
   dajStroj("rajdowa"); sezonowo("loch");
-  oglos("🐉 Rajd ukończony!", pierwszy ? "Pierwszy w tym tygodniu: legendarny przedmiot dodatkowo." : "Świetna robota, drużyno."); zagrajDzwiek("zwyciestwo");
+  oglos("🐉 Rajd ukończony!", pierwszy ? "Pierwszy w tym tygodniu: legendarny przedmiot." : "Świetna robota, drużyno."); zagrajDzwiek("zwyciestwo");
   sprawdzOsiagniecia(); zapiszGre();
 }

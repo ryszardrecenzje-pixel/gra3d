@@ -7,8 +7,8 @@
 const NAPAD = { pierwszy: 12, przerwa: 25, blisko: 26, daleko: 62, fale: 3 }; // minuty i metry
 const napadTu = () => (miejsce?.rodzaj === "kraina" && miejsce.odkrycia && postac.napad?.kraina === miejsce.kraina ? polany("obozWroga").find((p) => p.nr === postac.napad.nr) || null : null);
 const obronyObozu = (p) => Number(postac.odkrycia?.[`${miejsce.kraina}/b${p.nr}`] || 0);
-const towaryObozu = (p) => [["rzadki", "epicki"], ["rzadki", "epicki", "epicki"], ["epicki", "epicki", "epicki"], ["epicki", "epicki", "legendarny"]][Math.min(3, obronyObozu(p))];
-const cenaTowaru = { rzadki: 90, epicki: 260, legendarny: 950, mityczny: 1600 };
+const towaryObozu = (p) => [["rzadki", "epicki"], ["rzadki", "epicki", "epicki"], ["epicki", "epicki", "epicki"], ["epicki", "epicki", "epicki", "epicki"]][Math.min(3, obronyObozu(p))];
+const cenaTowaru = { rzadki: 90, epicki: 260, legendarny: 950, mityczny: 1600 }; // dwie ostatnie dla towaru z dawnych zapisów
 function pilnujNapadow() {
   if (miejsce.rodzaj !== "kraina" || !miejsce.odkrycia || odlozonaPostac) return;
   const wolne = polany("obozWroga").filter((p) => znalezione("o" + p.nr));
@@ -44,7 +44,7 @@ function obronionyOboz(p) {
   const s = strefaNajblizsza(p), n = obronyObozu(p) + 1;
   miejsce.napad = null; postac.napad = null; postac.napadZa = Date.now() + NAPAD.przerwa * 60000; odkryj("b" + p.nr, n); p.towar = null;
   polozLup(p, { zloto: zlotoOdkrycia(30) }); polozLup(p, { sprzet: losowyLup(Math.max(s.poziom, Math.min(postac.poziom, s.poziom + 6)), s.id, "epicki") }); dajDoswiadczenie(progPoziomu() * 0.05);
-  oglos(`⛺ Obóz obroniony: ${NAZWY_OBOZOW[miejsce.kraina][p.nr]}`, n <= 3 ? `Kupiec ma lepszy towar (${["", "drugi epicki przedmiot", "trzy epickie przedmioty", "legendarny przedmiot"][n]}).` : "Kupiec ma świeży towar."); zagrajDzwiek("zwyciestwo"); poOdkryciu(p);
+  oglos(`⛺ Obóz obroniony: ${NAZWY_OBOZOW[miejsce.kraina][p.nr]}`, n <= 3 ? `Kupiec ma lepszy towar (${["", "drugi epicki przedmiot", "trzy epickie przedmioty", "cztery epickie przedmioty"][n]}).` : "Kupiec ma świeży towar."); zagrajDzwiek("zwyciestwo"); poOdkryciu(p);
 }
 
 // ---------- Opowieści krain ----------
@@ -103,7 +103,7 @@ const SZLAKI = {
   stado: { ikona: "🐺", nazwa: "Stada na Rubieżach", mowi: "„Podchodzą coraz bliżej. Dwa stada, dwa miejsca. Pokaż im, że tu ktoś mieszka.”", robi: () => "Rozgrom oba stada" },
   zwiad: { ikona: "🔭", nazwa: "Obchód", mowi: "„Trzy miejsca, jeden dzień. Wystarczy, że tam staniesz i popatrzysz. Ziemia lubi, gdy się na nią patrzy.”", robi: () => "Odwiedź trzy miejsca" },
 };
-const SZLAKOW_DO_LEGENDY = 5;
+const SZLAKOW_DO_LEGENDY = 20, SZLAKOW_DO_EPICKIEGO = 5;
 const szlakDzis = () => (postac.szlak?.dzien === dzisiaj() ? postac.szlak : null);
 const szlakTu = () => { const s = szlakDzis(); return s && !s.gotowy && miejsce?.rodzaj === "kraina" && miejsce.odkrycia && s.kraina === miejsce.kraina && !odlozonaPostac ? s : null; };
 // Ten sam dzień i ta sama kraina dają ten sam szlak.
@@ -119,8 +119,8 @@ function zaliczPunktSzlaku(q) {
   rozprysnij(bohater.x, bohater.y + 1, bohater.z, "swiatlo", 20); zagrajDzwiek("wspomnienie");
   if (s.ile < s.punkty.length) { dziennik(`${SZLAKI[s.rodzaj].ikona} ${SZLAKI[s.rodzaj].nazwa}: ${s.ile} z ${s.punkty.length}`, "#a8ffd8"); odswiezZadania(); return zapiszGre(); }
   s.gotowy = true; const n = postac.szlaki = (postac.szlaki || 0) + 1, legenda = n % SZLAKOW_DO_LEGENDY === 0, poziom = Math.max(strefaNajblizsza(bohater).poziom, postac.poziom);
-  polozLup(bohater, { zloto: zlotoOdkrycia(60) }); polozLup(bohater, { material: "esencja", ile: 2 }); polozLup(bohater, { sprzet: losowyLup(poziom, null, legenda ? "legendarny" : "rzadki") }); dajDoswiadczenie(progPoziomu() * 0.12); sezonowo("zlecenie");
-  oglos(`🧭 Szlak ukończony: ${SZLAKI[s.rodzaj].nazwa}`, legenda ? "Piąty szlak: legendarny przedmiot! Sawa gwiżdże z uznaniem." : `Do legendarnego przedmiotu jeszcze szlaków: ${SZLAKOW_DO_LEGENDY - n % SZLAKOW_DO_LEGENDY}.`); zagrajDzwiek("zwyciestwo"); odswiezZadania(); zapiszGre();
+  polozLup(bohater, { zloto: zlotoOdkrycia(60) }); polozLup(bohater, { material: "esencja", ile: 2 }); polozLup(bohater, { sprzet: losowyLup(poziom, null, legenda ? "legendarny" : n % SZLAKOW_DO_EPICKIEGO ? "rzadki" : "epicki") }); dajDoswiadczenie(progPoziomu() * 0.12); sezonowo("zlecenie");
+  oglos(`🧭 Szlak ukończony: ${SZLAKI[s.rodzaj].nazwa}`, legenda ? "Dwudziesty szlak: legendarny przedmiot! Sawa gwiżdże z uznaniem." : `Do legendarnego przedmiotu jeszcze szlaków: ${SZLAKOW_DO_LEGENDY - n % SZLAKOW_DO_LEGENDY}.`); zagrajDzwiek("zwyciestwo"); odswiezZadania(); zapiszGre();
 }
 function wybiteStado(nr) { const s = szlakTu(), q = s?.rodzaj === "stado" && s.punkty.find((x) => x.stado === nr && !x.byl); if (q) zaliczPunktSzlaku(q); }
 function pilnujSzlaku1() { const s = szlakTu(); if (!s || s.rodzaj === "stado") return; const q = s.punkty.find((x) => !x.byl && odleglosc(x, bohater) < x.r + 3); if (q) zaliczPunktSzlaku(q); }
@@ -141,7 +141,7 @@ function rozmowaSzlaku() {
   const s = szlakDzis() || ulozSzlak(), wziety = Boolean(szlakDzis()), r = SZLAKI[s.rodzaj], inna = s.kraina !== miejsce.kraina;
   if (s.gotowy) return pokazRozmowe("🧭 Szlak dnia", ["„Na dziś wystarczy. Nogi też muszą mieć o czym opowiadać.”", el("p", `Ukończone szlaki: ${postac.szlaki || 0}. Nowy będzie jutro.`)], [["Wróć", rozmowaTropicielka]]);
   if (inna) return pokazRozmowe("🧭 Szlak dnia", [`„Twój dzisiejszy szlak jest gdzie indziej: ${KRAINY[s.kraina]}.”`, el("p", `${r.ikona} ${r.nazwa}: ${s.ile} z ${s.punkty.length}`)], [["Wolę szlak stąd", () => { postac.szlak = ulozSzlak(); zapiszGre(); odswiezZadania(); rozmowaSzlaku(); }], ["Wróć", rozmowaTropicielka]]);
-  pokazRozmowe("🧭 Szlak dnia", [el("h3", `${r.ikona} ${r.nazwa}`), r.mowi, s.rodzaj === "szkic" ? rysujSzkic(s.punkty[0]) : null, el("p", s.rodzaj === "szkic" ? `To gdzieś na ${stronaSwiata(s.punkty[0])} od miasta. Przerywane koła to strefy lochów, a trójkąty to budowle.` : `${r.robi()}: ${s.ile} z ${s.punkty.length}. Miejsca są na mapie.`), el("p", `Nagroda: złoto, doświadczenie, 2 esencje i rzadki przedmiot. Co piąty szlak: legendarny przedmiot (masz ${postac.szlaki || 0}).`, "nagroda")],
+  pokazRozmowe("🧭 Szlak dnia", [el("h3", `${r.ikona} ${r.nazwa}`), r.mowi, s.rodzaj === "szkic" ? rysujSzkic(s.punkty[0]) : null, el("p", s.rodzaj === "szkic" ? `To gdzieś na ${stronaSwiata(s.punkty[0])} od miasta. Przerywane koła to strefy lochów, a trójkąty to budowle.` : `${r.robi()}: ${s.ile} z ${s.punkty.length}. Miejsca są na mapie.`), el("p", `Nagroda: złoto, doświadczenie, 2 esencje i rzadki przedmiot. Co piąty szlak: epicki, co dwudziesty: legendarny (masz ${postac.szlaki || 0}).`, "nagroda")],
     wziety ? [["Wróć", rozmowaTropicielka]] : [["Ruszam na szlak", () => { postac.szlak = s; zapiszGre(); odswiezZadania(); zamknijOkno(); oglos("🧭 Szlak dnia", r.robi() + "."); }], ["Wróć", rozmowaTropicielka]]);
 }
 

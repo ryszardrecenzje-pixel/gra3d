@@ -624,6 +624,7 @@ function wyrzucLupy(w) {
   const ile = boss ? 2 : elita ? 1 : kamien ? 2 : Math.random() < 0.09 * Math.sqrt(szczescie()) ? 1 : 0;
   for (let i = 0; i < ile; i++) polozLup(w, { sprzet: losowyLup(w.poziom, loch, boss ? "rzadki" : elita || kamien ? "solidny" : "zwykly", r?.ranga || 0) });
   if (boss && r) for (const j of r.lupy) polozLup(w, { sprzet: losowyLup(w.poziom, loch, j, r.ranga) });
+  if (boss && wyprawa?.tajny && !postac.wyczyny?.["tajny-" + w.id]) polozLup(w, { sprzet: losowyLup(w.poziom, loch, zaWyczyn("tajny-" + w.id), r.ranga) });
   // Boss pokonany bez pomocy automatu daje więcej.
   if (boss && !w.zAutomatem && !wyprawa?.wyzwanie) { polozLup(w, { sprzet: losowyLup(w.poziom, loch, r ? r.lupy.at(-1) : "rzadki", r?.ranga || 0) }); polozLup(w, { zloto: Math.round(zloto * 0.5) }); postac.licznik.wlasnoreczne = (postac.licznik.wlasnoreczne || 0) + 1; dziennik("Własnoręczne zwycięstwo: dodatkowy łup!", "#ffd86a"); }
 }
@@ -645,7 +646,7 @@ function ruszLupy(dt) {
   for (const l of [...lupy]) {
     l.t += dt;
     const d = odleglosc(l, bohater);
-    if (l.t > 90) { usunLup(l); continue; }
+    if (l.t > 90 && !jestWyjatkowy(l.sprzet?.jakosc)) { usunLup(l); continue; }
     if (l.t > 0.5 && !bohater.martwy && d < 4.5 && !zostajeNaZiemi(l)) { const v = Math.min(1, dt * 7); l.x += (bohater.x - l.x) * v; l.z += (bohater.z - l.z) * v; }
     l.grupa.position.set(l.x, miejsce.wysokosc(l.x, l.z) + Math.max(0, 0.5 - Math.abs(l.t - 0.25) * 2) + Math.sin(l.t * 3) * 0.05, l.z);
     l.grupa.rotation.y += dt * 1.5;
@@ -655,8 +656,8 @@ function ruszLupy(dt) {
     if (l.t < 0.5 || d > 1.1 || bohater.martwy) continue;
     if (l.sprzet) {
       if (slaby && rozbierzLup(l.sprzet)) { zagrajDzwiek("moneta"); usunLup(l); continue; }
-      if (plecakPelny()) { if (!l.pelny) { l.pelny = true; napisNad(bohater, "Plecak pełny", "#ff9a8a", 15); } continue; }
-      postac.plecak.push(l.sprzet); dziennik(`Znajdujesz: ${tytulPrzedmiotu(l.sprzet)}`, l.kolor); if (["legendarny", "mityczny"].includes(l.sprzet.jakosc)) zaproponujPochwale({ tytul: wzor(l.sprzet).nazwa, opis: `${JAKOSCI[l.sprzet.jakosc].nazwa} łup` });
+      if (plecakPelny() && !jestWyjatkowy(l.sprzet.jakosc)) { if (!l.pelny) { l.pelny = true; napisNad(bohater, "Plecak pełny", "#ff9a8a", 15); } continue; }
+      postac.plecak.push(l.sprzet); dziennik(`Znajdujesz: ${tytulPrzedmiotu(l.sprzet)}`, l.kolor); if (jestWyjatkowy(l.sprzet.jakosc)) zaproponujPochwale({ tytul: wzor(l.sprzet).nazwa, opis: `${JAKOSCI[l.sprzet.jakosc].nazwa} łup` });
     } else if (l.zloto) { postac.zloto += l.zloto; if (!bezNapisu("bezZlota")) napisNad(bohater, `+${liczba(l.zloto)} złota`, "#ffd86a", 13); }
     else if (l.mikstura) { postac.mikstury++; dziennik("Mikstura życia +1", "#ff9aa8"); }
     else { dodajMaterial(l.material, l.ile); dziennik(`${MATERIALY[l.material].ikona} ${MATERIALY[l.material].nazwa} +${l.ile}`); }

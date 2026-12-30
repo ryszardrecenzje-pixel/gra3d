@@ -57,7 +57,7 @@ function rozmowaZielarza() {
     [kup("Mikstura życia", cena, () => p.mikstury++), kup("5 mikstur życia", cena * 5, () => { p.mikstury += 5; }), kup("Mikstura energii", energia, () => p.miksturyEnergii++)]);
 }
 // Ten sam przedmiot przez cały dzień, ale inny dla każdej klasy i krainy.
-const przedmiotDnia = () => zZiarnem(`platnerka ${miejsce.kraina} ${dzisiaj()} ${postac.klasa}`, () => { const l = Object.keys(SPRZET[postac.klasa]), r = Math.random(); return stworzPrzedmiot(l[Math.floor(Math.random() * l.length)], rangaPoziomu(postac.poziom) + 1, r < 0.12 ? "legendarny" : r < 0.5 ? "epicki" : "rzadki"); });
+const przedmiotDnia = () => zZiarnem(`platnerka ${miejsce.kraina} ${dzisiaj()} ${postac.klasa}`, () => { const l = Object.keys(SPRZET[postac.klasa]), r = Math.random(); return stworzPrzedmiot(l[Math.floor(Math.random() * l.length)], rangaPoziomu(postac.poziom) + 1, r < 0.5 ? "epicki" : "rzadki"); });
 function rozmowaPlatnerki() {
   const w = daneWiosek(), nr = `${miejsce.kraina}-platnerka`, p = przedmiotDnia(), cena = Math.round(cenaRzeczy(p) * 6 * mnoznikCen()), wziete = w.kupione.includes(nr), zmiana = ocenaZamiany(p);
   pokazRozmowe("Płatnerka Gromka", ["„Robię jedną rzecz dziennie, ale za to porządnie.”", el("div", "", "kafel", [el("strong", tytulPrzedmiotu(p)), el("small", `${JAKOSCI[p.jakosc].nazwa}, ${MIEJSCA[wzor(p).miejsce]}`), el("small", zmiana > 0.004 ? `Lepsze od założonego o ${procent(zmiana)}` : "Nie lepsze od założonego", zmiana > 0.004 ? "stac" : "ciche")]), el("p", `Masz ${liczba(postac.zloto)} zł.`, "ciche")],

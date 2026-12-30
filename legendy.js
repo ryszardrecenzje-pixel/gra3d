@@ -13,7 +13,7 @@ const MOCE = {
   cien: { ikona: "👤", nazwa: "Płaszcz cienia", opis: "Przewrót zostawia cień, który po chwili wybucha: 120% ataku" },
   krew: { ikona: "🩸", nazwa: "Krwawy pakt", opis: "Gdy brakuje energii, umiejętności kosztują 4% życia (wampir płaci o 40% mniej krwi)" },
 };
-const zMoca = (jakosc) => jakosc === "legendarny" || jakosc === "mityczny";
+const zMoca = (jakosc) => jestWyjatkowy(jakosc);
 const dajMoc = (p) => { if (zMoca(p.jakosc) && !MOCE[p.moc]) p.moc = losowy(Object.keys(MOCE)); return p; };
 // Przedmioty zdobyte przed pojawieniem się mocy dostają je przy wczytaniu postaci.
 const dolozMoce = (p) => [...Object.values(p.ekwipunek), ...p.plecak].forEach(dajMoc);

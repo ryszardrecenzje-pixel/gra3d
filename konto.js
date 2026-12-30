@@ -46,6 +46,7 @@ const klasaOtwarta = (id) => !KLASY[id].premium || Boolean(konto.osiagniecia[KLA
 
 function sprawdzOsiagniecia() {
   if (odlozonaPostac) return; // bohater dnia nie zdobywa osiągnięć
+  dajMityczne();
   for (const [id, o] of Object.entries(OSIAGNIECIA)) {
     if (konto.osiagniecia[id] || !o.warunek(postac)) continue;
     konto.osiagniecia[id] = Date.now();

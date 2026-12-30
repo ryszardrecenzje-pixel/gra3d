@@ -532,7 +532,7 @@ function rysujOknoMapy() {
     el("h3", "Stajnia"), kafleStajni(), el("p", miejsce.mgla ? `🚩 wejście, 🚪 przejście w dół, żółte kropki to skrzynie, a błękitne to wydarzenia. ${wyprawa.mapa ? "Szary zarys pochodzi z kupionej mapy." : "Resztę planu odkryjesz, zwiedzając."} Znak „?” to miejsce, w którym coś się nie zgadza.` : "Żółte kropki to bramy lochów, zielone to mieszkańcy, błękitne to wydarzenia, a fioletowe na minimapie to Odłamki Głosu.", "ciche")];
 }
 function rysujOsiagniecia() {
-  return [...rysujPrzebiegi(), el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];
+  return [...rysujPrzebiegi(), ...spisWyjatkowych(), el("p", "Osiągnięcia są wspólne dla wszystkich postaci. Niektóre otwierają klasy premium."), el("div", "", "kafle", Object.entries(OSIAGNIECIA).map(([id, o]) => el("div", "", "kafel" + (konto.osiagniecia[id] ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}`), el("small", o.opis), o.klasa ? el("small", `Klasa premium: ${KLASY[o.klasa].nazwa}`, "nagroda") : null])))];
 }
 // Suwak ustawienia od 0 do 1.
 function suwak(pole, wartosc, po) {

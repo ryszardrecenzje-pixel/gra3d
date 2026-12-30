@@ -3,7 +3,7 @@
 const ROZMIARY = [
   { nazwa: "Łatwy", ikona: "🟢", komnaty: 5, sila: [0.9, 1], poziom: 0, ranga: 0, nagrody: 1, lupy: ["rzadki"], opis: "5 komnat" },
   { nazwa: "Trudny", ikona: "🟠", komnaty: 10, sila: [1.05, 1.35], poziom: 3, ranga: 1, nagrody: 1.4, lupy: ["rzadki", "epicki"], opis: "10 komnat, strażnik w połowie, epicki łup" },
-  { nazwa: "Ekstremalny", ikona: "🔴", komnaty: 20, sila: [1.2, 1.8], poziom: 7, ranga: 2, nagrody: 2, lupy: ["epicki", "epicki", "legendarny"], opis: "20 komnat, 3 strażników, ukryty boss i legendarny łup" },
+  { nazwa: "Ekstremalny", ikona: "🔴", komnaty: 20, sila: [1.2, 1.8], poziom: 7, ranga: 2, nagrody: 2, lupy: ["epicki", "epicki", "epicki"], opis: "20 komnat, 3 strażników, epickie łupy i ukryty boss, który za pierwszym razem oddaje legendarny przedmiot" },
 ];
 const ukonczoneRozmiary = (id) => postac.rozmiary[id] || 0; // ile wariantów po kolei już za nami
 const rozmiarOtwarty = (id, r) => r <= ukonczoneRozmiary(id);

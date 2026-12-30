@@ -26,7 +26,7 @@ function filtrLupu(l) {
   return l.coFiltr;
 }
 // Tego łupu nie podnosi ani bohater, ani pupil, ani automat.
-const zostajeNaZiemi = (l) => { if (!l.sprzet) return false; const co = filtrLupu(l); return co === "pomin" || !co && plecakPelny(); };
+const zostajeNaZiemi = (l) => { if (!l.sprzet) return false; const co = filtrLupu(l); return co === "pomin" || !co && plecakPelny() && !jestWyjatkowy(l.sprzet.jakosc); };
 // Rozbiórki nie da się cofnąć, więc tuż przed nią rzecz oceniana jest jeszcze raz.
 function rozbierzLup(p) {
   if (coZRzecza(p) !== "rozbierz") return false;

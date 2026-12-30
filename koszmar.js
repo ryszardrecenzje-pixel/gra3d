@@ -35,7 +35,7 @@ function ukonczKoszmar() {
   postac.koszmar = Math.max(postac.koszmar, latwo ? n + 1 : n);
   postac.tropy++;
   dziennik(`Znajdujesz trop tytana. Masz: ${postac.tropy}`, "#ffd86a");
-  if (n >= KOSZMAR.epickie) polozLup({ x: 0, z: -4 }, { sprzet: losowyLup(poziomWyprawy(), wyprawa.loch, "epicki", 2) });
+  if (n >= KOSZMAR.epickie) polozLup({ x: 0, z: -4 }, { sprzet: losowyLup(poziomWyprawy(), wyprawa.loch, n % 10 ? "epicki" : zaWyczyn("koszmar-" + n), 2) });
   if (maksKoszmar() > przed) dziennik(`Otwiera się Koszmar ${maksKoszmar()}!${latwo ? " Poszło tak dobrze, że przeskakujesz stopień." : ""}`, "#ff9ab0");
 }
 // Wybór trudności przy bramie lochu.

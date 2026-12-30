@@ -57,7 +57,7 @@ function pokonanyNemezis(w) {
     rozprysnij(w.x, 1, w.z, "dym", 50, 7); w.model.grupa.visible = false;
     oglos(`${n.imie} znika w dymie`, "To jeszcze nie koniec tej historii.");
   } else {
-    polozLup(w, { sprzet: losowyLup(w.poziom, wyprawa.loch, n.stopien > 2 ? "legendarny" : "epicki", ranga + 1) });
+    polozLup(w, { sprzet: losowyLup(w.poziom, wyprawa.loch, n.stopien > 2 ? zaWyczyn("nemezis-" + n.stopien) : "epicki", ranga + 1) });
     polozLup(w, { material: "esencja", ile: 2 + n.stopien });
     postac.licznik.nemezis = (postac.licznik.nemezis || 0) + 1;
     postac.porachunki = [...(postac.porachunki || []), { imie: n.imie, stopien: n.stopien, wygrane: n.wygrane }].slice(-12);

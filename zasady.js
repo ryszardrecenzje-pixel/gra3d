@@ -423,11 +423,11 @@ function hartuj(p) {
   przeliczPostac();
   return udane;
 }
-const JAKOSCI_WYROBU = { zwykly: 1, solidny: 2, rzadki: 4, epicki: 9, legendarny: 16, mityczny: 26 }; // potrzebny poziom rzemiosła
+const JAKOSCI_WYROBU = { zwykly: 1, solidny: 2, rzadki: 4, epicki: 9, legendarny: 25, mityczny: 40 }; // potrzebny poziom rzemiosła
 function kosztWyrobu(miejsce, jakosc) {
   const n = KOLEJNOSC_JAKOSCI.indexOf(jakosc), razy = (1 + n * 0.8) * (1 + postac.poziom / 40);
   return taniej({ zloto: Math.round((15 + postac.poziom * 6) * (1 + n)), ...Object.fromEntries(Object.entries(PRZEPISY[miejsce].koszt).map(([id, ile]) => [id, Math.ceil(ile * razy)])),
-    ...(n > 1 ? { esencja: (n - 1) * 3 } : {}), ...(n > 3 ? { serce: (n - 3) * 2 } : {}) });
+    ...(n > 1 ? { esencja: (n - 1) * 3 } : {}), ...(n > 3 ? { serce: n > 4 ? 12 : 5 } : {}) });
 }
 // wybor: { wzor, dodatek, moc, wtop }, czyli to, co kowal sam ustalił (kuznia.js).
 function wykuj(miejsce, jakosc, loch, wybor = {}) {
@@ -435,7 +435,7 @@ function wykuj(miejsce, jakosc, loch, wybor = {}) {
   if (plecakPelny() || !jakoscTu(jakosc) || poziomRzemiosla() < JAKOSCI_WYROBU[jakosc] || !maMaterialy(koszt)) return null;
   zaplac(koszt);
   const i = KOLEJNOSC_JAKOSCI.indexOf(jakosc), lepszy = Math.random() < szansaArcydziela(miejsce), typy = Object.keys(SPRZET[postac.klasa]).filter((t) => SPRZET[postac.klasa][t].miejsce === miejsce);
-  const p = wykonczWyrob(stworzPrzedmiot(zWarsztatu("wyborWzoru") && typy.includes(wybor.wzor) ? wybor.wzor : losowy(typy), rangaWyrobu(), KOLEJNOSC_JAKOSCI[Math.min(5, i + (lepszy ? 1 : 0))], loch, zWarsztatu("wyborDodatku") ? wybor.dodatek : null), miejsce, wybor);
+  const p = wykonczWyrob(stworzPrzedmiot(zWarsztatu("wyborWzoru") && typy.includes(wybor.wzor) ? wybor.wzor : losowy(typy), rangaWyrobu(), lepszy ? jakoscArcydziela(jakosc) : jakosc, loch, zWarsztatu("wyborDodatku") ? wybor.dodatek : null), miejsce, wybor);
   postac.plecak.push(p);
   zdobadzWprawe(3 + i * 2);
   return p;

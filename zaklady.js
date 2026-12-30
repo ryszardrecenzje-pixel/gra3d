@@ -8,7 +8,7 @@ const ZAKLADY = {
   tlum: { ikona: "🐂", nazwa: "Twarde karki", opis: "Wrogowie mają o 40% więcej życia", zycie: 1.4 },
   zegar: { ikona: "⏱️", nazwa: "Na czas", opis: "Zdążysz w wyznaczonym czasie" },
 };
-const ZAKLAD = { ile: 3, naPietro: 100, zysk: [1, 2.2, 4], jakosc: ["rzadki", "epicki", "legendarny"], nazwyJakosci: ["rzadka", "epicka", "legendarna"], nauka: 0.06 };
+const ZAKLAD = { ile: 3, naPietro: 100, zysk: [1, 2.2, 4], jakosc: ["rzadki", "epicki", "epicki"], nazwyJakosci: ["rzadka", "epicka", "epicka, a za pierwszą taką wygraną w każdym wariancie lochu legendarna"], nauka: 0.06 };
 OSIAGNIECIA.zaklady = { ikona: "🤝", nazwa: "Dom zawsze przegrywa", opis: "Wygraj zakład z trzema utrudnieniami naraz", warunek: (p) => p.licznik.zakladyTrzy > 0 };
 let wybranyZaklad = [];
 const stawkaZakladu = (r) => Math.round((40 + postac.poziom * 22) * [1, 2, 4][r]);
@@ -51,7 +51,7 @@ function wygrajZaklad() {
   z.wygrany = true;
   const n = z.ids.length, zysk = Math.round(z.stawka * ZAKLAD.zysk[n - 1]), [x, y] = miejsce.plan.wy;
   postac.zloto += z.stawka + zysk; dajDoswiadczenie(progPoziomu() * ZAKLAD.nauka * n);
-  polozLup({ x, z: y + 3 }, { sprzet: losowyLup(poziomNagrody(poziomWyprawy()), wyprawa.loch, ZAKLAD.jakosc[n - 1], ROZMIARY[wyprawa.rozmiar].ranga) });
+  polozLup({ x, z: y + 3 }, { sprzet: losowyLup(poziomNagrody(poziomWyprawy()), wyprawa.loch, n === ZAKLAD.ile ? zaWyczyn("zaklad-" + wyprawa.rozmiar) : ZAKLAD.jakosc[n - 1], ROZMIARY[wyprawa.rozmiar].ranga) });
   postac.licznik.zaklady = (postac.licznik.zaklady || 0) + 1; if (n === ZAKLAD.ile) postac.licznik.zakladyTrzy = (postac.licznik.zakladyTrzy || 0) + 1;
   dziennik(`🤝 Zakład wygrany! Stawka wraca, a do tego ${liczba(zysk)} zł i przedmiot.`, "#ffd86a"); zagrajDzwiek("zwyciestwo"); odswiezZadania();
 }

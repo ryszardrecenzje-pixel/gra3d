@@ -1,7 +1,7 @@
 // Trzy zwaśnione strony. Do jednej można dołączyć, a pozostałe zamykają się aż do Nowej gry plus.
 // postac.frakcja: null albo { id, punkty, pieczecie, nr, ile, sceny }. nr: które to zadanie z kolei, ile: postęp, sceny: które rozdziały już były.
 
-const FRAKCJA = { odPoziomu: 10, progi: [0, 60, 160, 320, 560, 900], zaZadanie: 25, zaPatrol: 8, patrol: [110, 190], cenaRzadki: 3, cenaLegendy: 9 }; // patrol: co ile sekund w dziczy
+const FRAKCJA = { odPoziomu: 10, progi: [0, 60, 160, 320, 560, 900], zaZadanie: 25, zaPatrol: 8, patrol: [110, 190], cenaRzadki: 3, cenaEpicki: 6, cenaLegendy: 15 }; // patrol: co ile sekund w dziczy
 const FRAKCJE = {
   swit: { ikona: "☀️", nazwa: "Straż Świtu", kto: "Kapitan Roch", kolor: "#e8b84a", stopnie: ["Ochotnik", "Strażnik", "Chorąży", "Rycerz Świtu", "Prawa ręka Rocha", "Obrońca Świtu"], premia: { zycieProc: 0.018, pancerz: 0.006 }, opis: "życie +1,8% i pancerz +0,6%", reputacja: 8,
     haslo: "Każdy Odłamek trzeba rozbić.", wrogowie: ["cichaStopa", "korzennik"], zadania: ["patrol", "odlamek", "boss", "zlecenie"] },
@@ -157,11 +157,11 @@ function rozmowaStrony() {
   // Rozdziały opowieści czekają na odpowiedni stopień.
   for (const n of [2, 4, 5]) if (st >= n && !f.sceny.includes(n)) { f.sceny.push(n); zamknijOkno(); return pokazScene(n === 5 ? finalStron() : ROZDZIALY_FRAKCJI[f.id][n](), () => { przeliczPostac(); zapiszGre(); rozmowaStrony(); }); }
   pasek.style.setProperty("--u", nast ? (f.punkty - FRAKCJA.progi[st]) / (nast - FRAKCJA.progi[st]) : 1);
-  const kup = (jakosc, cena, tekst, od) => [st < od ? `🔒 ${tekst}: ${odmien(x.stopnie[od])}` : `${tekst}: ${cena} 🔖`, () => { if (plecakPelny()) return dziennik("Najpierw zrób miejsce w plecaku.", "#ff9a8a"); f.pieczecie -= cena; const p = losowyLup(postac.poziom, null, jakosc); p.zestaw = f.id; postac.plecak.push(p); dziennik(`Otrzymujesz: ${tytulPrzedmiotu(p)}`, BARWY_JAKOSCI[p.jakosc]); zagrajDzwiek("moneta"); zapiszGre(); rozmowaStrony(); }, st < od || f.pieczecie < cena];
+  const kup = (jakosc, cena, tekst, od) => [st < od ? `🔒 ${tekst}: ${odmien(x.stopnie[od])}` : `${tekst}: ${cena} 🔖`, () => { if (plecakPelny()) return dziennik("Najpierw zrób miejsce w plecaku.", "#ff9a8a"); f.pieczecie -= cena; if (jakosc === "legendarny") zaWyczyn("strona-1"); const p = losowyLup(postac.poziom, null, jakosc); p.zestaw = f.id; postac.plecak.push(p); dziennik(`Otrzymujesz: ${tytulPrzedmiotu(p)}`, BARWY_JAKOSCI[p.jakosc]); zagrajDzwiek("moneta"); zapiszGre(); rozmowaStrony(); }, st < od || f.pieczecie < cena];
   pokazRozmowe(x.kto, [el("h3", `${x.ikona} ${x.nazwa}: ${odmien(x.stopnie[st])}`), `„${x.haslo}”`, pasek, el("p", nast ? `Zasługi: ${Math.floor(f.punkty)} z ${nast}. Następny stopień: ${odmien(x.stopnie[st + 1])}.` : "Najwyższy stopień. Dalej możesz zbierać pieczęcie."), el("p", `Teraz masz z tego: ${Object.entries(x.premia).map(([r, ile]) => `${RODZAJE_PREMII[r]} +${ile < 1 ? (ile * st * 100).toFixed(1).replace(".", ",") + "%" : ile * st}`).join(", ")}.`),
     el("h3", "Zadanie"), el("ul", "", "cele", [el("li", `${z.opis}: ${f.ile} / ${celFrakcji()}`, gotowe ? "gotowe" : "")]), el("p", `Nagroda: ${FRAKCJA.zaZadanie} zasług, 1 🔖 pieczęć i złoto. Patrole innych stron spotkasz w dziczy.`, "nagroda"),
     el("h3", `Zbrojownia: masz ${f.pieczecie} 🔖`), el("p", `Każda rzecz stąd należy do: ${ZESTAWY[f.id].nazwa}. ${Object.entries(ZESTAWY[f.id].progi).map(([n, p]) => `${n} części: ${p.opis}`).join(". ")}.`, "ciche")],
-    [...(gotowe ? [["Odbierz nagrodę", odbierzFrakcje]] : []), kup("rzadki", FRAKCJA.cenaRzadki, "Rzadki przedmiot", 1), kup("legendarny", FRAKCJA.cenaLegendy, "Legendarny przedmiot", 4)]);
+    [...(gotowe ? [["Odbierz nagrodę", odbierzFrakcje]] : []), kup("rzadki", FRAKCJA.cenaRzadki, "Rzadki przedmiot", 1), kup("epicki", FRAKCJA.cenaEpicki, "Epicki przedmiot", 3), postac.wyczyny?.["strona-1"] ? ["✔ Legendarny przedmiot już u ciebie", () => {}, true] : kup("legendarny", FRAKCJA.cenaLegendy, "Legendarny przedmiot", 5)]);
 }
 function pytanieStrony(id) {
   const x = FRAKCJE[id];

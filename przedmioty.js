@@ -49,8 +49,8 @@ const JAKOSCI = {
   solidny: { nazwa: "Solidny", mnoznik: 1.15, dodatki: 1, efekty: 0, gniazda: 0, esencja: 0, waga: 28 },
   rzadki: { nazwa: "Rzadki", mnoznik: 1.3, dodatki: 2, efekty: 0, gniazda: 1, esencja: 1, waga: 12 },
   epicki: { nazwa: "Epicki", mnoznik: 1.45, dodatki: 2, efekty: 1, gniazda: 1, esencja: 2, waga: 4 },
-  legendarny: { nazwa: "Legendarny", mnoznik: 1.6, dodatki: 3, efekty: 2, gniazda: 2, esencja: 5, waga: 1 },
-  mityczny: { nazwa: "Mityczny", mnoznik: 1.8, dodatki: 4, efekty: 3, gniazda: 3, esencja: 12, waga: 0 }, // tylko z rzemiosła
+  legendarny: { nazwa: "Legendarny", mnoznik: 1.6, dodatki: 3, efekty: 2, gniazda: 2, esencja: 5, waga: 0 }, // legendarny i mityczny nigdy nie wypada z losu: patrz wyjatkowe.js
+  mityczny: { nazwa: "Mityczny", mnoznik: 1.8, dodatki: 4, efekty: 3, gniazda: 3, esencja: 12, waga: 0 },
 };
 const KOLEJNOSC_JAKOSCI = Object.keys(JAKOSCI);
 

@@ -71,7 +71,7 @@ function uciekajWLabiryncie(w, dt) {
 function skarbGoblina(w) {
   const r = ROZMIARY[wyprawa.rozmiar];
   for (let i = 0; i < 6; i++) polozLup(w, { zloto: Math.round((3 + w.poziom * 1.3) * 7) });
-  polozLup(w, { sprzet: losowyLup(poziomNagrody(w.poziom), wyprawa.loch, Math.random() < 0.12 ? "legendarny" : "epicki", r.ranga) });
+  polozLup(w, { sprzet: losowyLup(poziomNagrody(w.poziom), wyprawa.loch, "epicki", r.ranga) });
   slup(w.x, w.z, "swiatlo", 1.4); oglos("Worek pękł!", "Goblin zostawia cały swój skarb.");
   if (miejsce.zdarzenie) miejsce.zdarzenie.koniec = true;
   zapamietajZdarzenie();
@@ -90,7 +90,7 @@ function budzKlatwe(z) {
 function otworzPrzekleta(z) {
   const naCzas = z.klatwa.czas > 0, { loch, rozmiar } = wyprawa, { ranga } = ROZMIARY[rozmiar], poziom = poziomNagrody(z.poziom);
   z.klatwa = null; z.koniec = true; z.wynik = naCzas ? 2 : 3; z.model.czesci.wieko.rotation.x = -1.6;
-  polozLup(z, { sprzet: losowyLup(poziom, loch, naCzas ? (Math.random() < 0.25 ? "legendarny" : "epicki") : "rzadki", ranga) });
+  polozLup(z, { sprzet: losowyLup(poziom, loch, naCzas ? "epicki" : "rzadki", ranga) });
   if (naCzas) polozLup(z, { sprzet: losowyLup(poziom, loch, "rzadki", ranga) });
   for (let i = 0; i < 4; i++) polozLup(z, { zloto: Math.round((3 + z.poziom * 1.3) * 5) });
   polozLup(z, { material: SUROWCE_LOCHOW[loch], ile: 3 });

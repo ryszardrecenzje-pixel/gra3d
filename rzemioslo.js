@@ -16,8 +16,8 @@ const GALEZIE_WARSZTATU = [
   [1, -1, "🏕️ Kuźnia polowa", [
     ["kowadlo", "⛺", "Składane kowadło", "Kujesz podczas przygody: półprodukty, rozbieranie i sprzęt do rzadkiego. Kowadło rozkładasz w Ekwipunku", { polowe: 1 }, 1],
     ["miech", "🪗", "Przenośny miech", "W polu także ulepszasz sprzęt i kujesz epicki", { polowe: 1 }, 1],
-    ["torba", "🎒", "Torba runiarza", "W polu także wykuwasz i wkładasz runy oraz kujesz legendarny sprzęt", { polowe: 1 }, 1],
-    ["plecy", "🐢", "Kuźnia na plecach", "W polu kujesz mityczny sprzęt i masz połowę premii swojej kuźni przy domu", { polowe: 1 }, 1]]],
+    ["torba", "🎒", "Torba runiarza", "W polu także wykuwasz i wkładasz runy oraz kujesz legendarny sprzęt, jeśli umiesz go wykuć w domu", { polowe: 1 }, 1],
+    ["plecy", "🐢", "Kuźnia na plecach", "W polu kujesz też mityczny sprzęt, jeśli umiesz go wykuć w domu, i masz połowę premii swojej kuźni przy domu", { polowe: 1 }, 1]]],
   [1, 1, "⚗️ Alchemia", [
     ["wywar", "⏲️", "Gęsty wywar", "Eliksiry działają o 15% dłużej", { czasEliksiru: 0.15 }, 3],
     ["kociolek", "🍲", "Podwójny kociołek", "Szansa na drugi eliksir albo bombę za darmo +10%", { drugiEliksir: 0.1 }, 3],

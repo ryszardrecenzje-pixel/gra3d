@@ -22,7 +22,9 @@ const grupaWyrobu = (gdzie) => ({ bron: "Broni", druga: "Broni", pierscien: "Biz
 const kunsztWyrobu = (gdzie) => premiaKuzni().kunszt + zWarsztatu("kunszt") + zWarsztatu("kunszt" + grupaWyrobu(gdzie));
 const nadrangaWyrobu = () => premiaKuzni().ranga + zWarsztatu("rangaWyrobu");
 const szansaArcydziela = (gdzie) => Math.min(0.85, 0.05 + premia("arcydzielo") + premiaKuzni().arcydzielo + zWarsztatu("arc" + grupaWyrobu(gdzie)));
-const jakoscTu = (jakosc) => miejsceKucia !== "pole" || KOLEJNOSC_JAKOSCI.indexOf(jakosc) <= KOLEJNOSC_JAKOSCI.indexOf(POLOWA_JAKOSC[Math.min(4, zWarsztatu("polowe"))]);
+// Wyjątkowy sprzęt powstaje tylko we własnej kuźni (wyjatkowe.js), a w polu wtedy, gdy ma ją przy domu.
+const jakoscTu = (jakosc) => !(jestWyjatkowy(jakosc) && (miejsceKucia === "kowal" || !umieWykuc(jakosc))) && jakoscWPolu(jakosc);
+const jakoscWPolu = (jakosc) => miejsceKucia !== "pole" || KOLEJNOSC_JAKOSCI.indexOf(jakosc) <= KOLEJNOSC_JAKOSCI.indexOf(POLOWA_JAKOSC[Math.min(4, zWarsztatu("polowe"))]);
 
 // Kunszt powiększa dodatnie premie. Na niskich rangach zaokrąglenie zjadłoby cały zysk, więc największa premia rośnie zawsze co najmniej o 1.
 function dodajKunszt(p, kunszt) {
@@ -130,7 +132,7 @@ function rozmowaKowal(gdzie = null) {
 }
 function opisMiejscaKucia() {
   if (miejsceKucia === "dom") { const s = KUZNIA.stopnie[stopienKuzni() - 1], k = premiaKuzni(); return el("p", s ? `${s.nazwa}: kunszt +${procent(k.kunszt)}, ranga +${k.ranga}, szansa na lepszą jakość +${procent(k.arcydzielo)}.` : "Przy samym stole kujesz tak jak u kowala. Lepszy sprzęt powstaje dopiero w kuźni, którą postawisz na działce.", s ? "nagroda" : "ciche"); }
-  return miejsceKucia === "pole" ? el("p", `Na polowym kowadle powstanie sprzęt najwyżej takiej jakości: ${JAKOSCI[POLOWA_JAKOSC[Math.min(4, zWarsztatu("polowe"))]].nazwa.toLowerCase()}.`, "ciche") : null;
+  return miejsceKucia === "pole" ? el("p", `Na polowym kowadle powstanie sprzęt najwyżej takiej jakości: ${JAKOSCI[KOLEJNOSC_JAKOSCI.filter(jakoscTu).at(-1)].nazwa.toLowerCase()}.`, "ciche") : null;
 }
 function wykuwanie(w, tresc, przyciski, rzad) {
   if (!jakoscTu(w.jakosc)) w.jakosc = "zwykly";
@@ -140,14 +142,14 @@ function wykuwanie(w, tresc, przyciski, rzad) {
   if (!wtopy.some((x) => x.klucz === w.wtop)) w.wtop = "";
   const koszt = { ...kosztWyrobu(w.miejsce, w.jakosc), ...(dobra && w.zestaw ? { [SUROWCE_LOCHOW[w.zestaw]]: 3 } : {}) }, brak = JAKOSCI_WYROBU[w.jakosc] > poziomRzemiosla();
   const lista1 = (pole, nazwa, opcje) => { const s = el("select"); s.append(...opcje.map(([id, t]) => new Option(t, id))); s.value = w[pole]; s.onchange = () => { w[pole] = s.value; rozmowaKowal(); }; return el("label", "", "przelacznik", [el("span", nazwa), s]); };
-  tresc.push(rzad(Object.entries(MIEJSCA), "miejsce"), rzad(KOLEJNOSC_JAKOSCI.filter(jakoscTu).map((j) => [j, JAKOSCI[j].nazwa]), "jakosc"));
+  tresc.push(rzad(Object.entries(MIEJSCA), "miejsce"), rzad(KOLEJNOSC_JAKOSCI.filter(jakoscTu).map((j) => [j, JAKOSCI[j].nazwa]), "jakosc"), opisWymogowKucia());
   if (dobra) tresc.push(el("p", "Za 3 surowce z ukończonego lochu przedmiot należy do jego zestawu.", "ciche"), rzad([["", "Bez zestawu"], ...lochy.map((id) => [id, ZESTAWY[id].nazwa])], "zestaw"));
   if (zWarsztatu("wyborWzoru")) tresc.push(lista1("wzor", "Przedmiot", [["", "Losowy"], ...typy.map((t) => [t, `${lista[t].nazwa}: ${opisPremii(lista[t].premie)}`])]));
   if (zWarsztatu("wyborDodatku") && JAKOSCI[w.jakosc].dodatki) tresc.push(lista1("dodatek", "Dodatkowa premia", [["", "Losowa"], ...Object.entries(OPISY_STATYSTYK).map(([id, o]) => [id, o.nazwa])]));
   if (zWarsztatu("wyborMocy") && KOLEJNOSC_JAKOSCI.indexOf(w.jakosc) >= 3) tresc.push(lista1("moc", "Moc legendarna", [["", "Losowa"], ...Object.entries(MOCE).map(([id, m]) => [id, `${m.ikona} ${m.nazwa}`])]));
   if (dobra && miejsceKucia === "dom") tresc.push(wtopy.length ? lista1("wtop", "Wtop przedmiot", [["", "Nic"], ...wtopy.map((x) => [x.klucz, `${x.nazwa}: ${EFEKTY[x.efekt].nazwa} +${procent(EFEKTY[x.efekt].wartosc)}`])]) : null, el("p", wtopy.length ? "Wtopiony przedmiot znika, a jego efekt przechodzi na nowy. Runy z niego wracają do ciebie." : "Gdy masz w plecaku albo w skrzyni sprzęt z efektem specjalnym, możesz go tu wtopić i przenieść efekt na nowy przedmiot.", "ciche"));
   const k = kunsztWyrobu(w.miejsce);
-  tresc.push(el("p", `Powstanie ${w.wzor ? "wybrany" : "losowy"} przedmiot, ranga ${rangaWyrobu()}. Wymaga poziomu rzemiosła ${JAKOSCI_WYROBU[w.jakosc]}.`, brak ? "ostrzezenie" : ""), el("p", `Szansa na jakość o stopień lepszą: ${procent(szansaArcydziela(w.miejsce))}.${k > 0 ? ` Kunszt: premie większe o ${procent(k)}.` : ""}`, k > 0 ? "nagroda" : "ciche"), el("p", "", "koszt", opisKosztu(koszt)));
+  tresc.push(el("p", `Powstanie ${w.wzor ? "wybrany" : "losowy"} przedmiot, ranga ${rangaWyrobu()}. Wymaga poziomu rzemiosła ${JAKOSCI_WYROBU[w.jakosc]}.`, brak ? "ostrzezenie" : ""), el("p", `${jakoscArcydziela(w.jakosc) === w.jakosc ? "Lepszej jakości nie da się tu osiągnąć." : `Szansa na jakość o stopień lepszą: ${procent(szansaArcydziela(w.miejsce))}.`}${k > 0 ? ` Kunszt: premie większe o ${procent(k)}.` : ""}`, k > 0 ? "nagroda" : "ciche"), el("p", "", "koszt", opisKosztu(koszt)));
   przyciski.push(["Wykuj", () => {
     if (plecakPelny()) return dziennik("Plecak jest pełny.", "#ff9a8a");
     if (!maMaterialy(koszt)) return;

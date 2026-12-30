@@ -225,14 +225,14 @@ function spisOdkryc() {
     ["🗝️ Ruiny na cztery klucze", znalezione("ruina") ? 1 : 0, polany("ruinaKluczy").length, w.ruina], ["🎁 Sekrety", s.filter((q) => q.znaleziony).length, s.length, w.sekrety]].filter(([, , jest]) => jest);
 }
 const procentOdkrycia = () => { const s = spisOdkryc(), suma = (nr) => s.reduce((r, x) => r + x[nr] * x[3], 0); return Math.floor(100 * suma(1) / suma(2) + 1e-9); };
-const PROGI_ODKRYCIA = { 25: "złoto i 3 mikstury życia", 50: "epicki przedmiot i punkt umiejętności", 75: "legendarny przedmiot i 2 punkty statystyk", 100: "legendarny przedmiot, 2 punkty umiejętności i 3 punkty statystyk" };
+const PROGI_ODKRYCIA = { 25: "złoto i 3 mikstury życia", 50: "epicki przedmiot i punkt umiejętności", 75: "epicki przedmiot i 2 punkty statystyk", 100: "legendarny przedmiot, 2 punkty umiejętności i 3 punkty statystyk" };
 function sprawdzProcent() {
   const n = procentOdkrycia(), poziom = Math.max(strefaNajblizsza(bohater).poziom, postac.poziom), lup = (jakosc) => polozLup(bohater, { sprzet: losowyLup(poziom, null, jakosc) });
   for (const p of [25, 50, 75, 100]) if (n >= p && !znalezione("p" + p)) {
     odkryj("p" + p);
     if (p === 25) { postac.zloto += 200 + poziom * 60; postac.mikstury += 3; }
     if (p === 50) { lup("epicki"); postac.punktyUmiejetnosci++; }
-    if (p === 75) { lup("legendarny"); postac.punkty += 2; }
+    if (p === 75) { lup("epicki"); postac.punkty += 2; }
     if (p === 100) { lup("legendarny"); postac.punktyUmiejetnosci += 2; postac.punkty += 3; }
     oglos(`🧭 Kraina odkryta w ${p}%`, `Nagroda: ${PROGI_ODKRYCIA[p]}.`); zagrajDzwiek("zwyciestwo");
   }

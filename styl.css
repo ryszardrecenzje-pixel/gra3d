@@ -343,3 +343,4 @@ body.ujecie::before { top: 0; } body.ujecie::after { bottom: 0; }
 .chmura .wymaga { font-size: 17px; font-weight: 700; color: #fff; margin: 0; } .chmura p { margin: 0; } #start .chmura details { margin: 0; padding: 4px 0 0; background: none; }
 button.google { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; font-size: 17px; font-weight: 600; color: #1f1f1f; background: #fff; border-color: #dadce0; } button.google:hover:not(:disabled) { background: #eef3fd; } button.google img { width: 22px; height: 22px; }
 .nazwa-dzialu.waska { width: 88px; font-size: 11.5px; line-height: 1.15; white-space: normal; text-align: center; }
+.wymogi { margin: 10px 0; }

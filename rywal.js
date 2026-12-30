@@ -75,7 +75,7 @@ function poSpotkaniu(wygral) {
   if (bylWrogiem) r.rewanz = tydzienDaty();
   if (wygral) {
     const nr = Math.min(r.spotkania.length, 7);
-    polozLup({ x: 0, z: 0 }, { zloto: 100 + postac.poziom * 40 }); polozLup({ x: 1, z: 1 }, { sprzet: losowyLup(postac.poziom, null, bylWrogiem ? "epicki" : nr > 5 ? "legendarny" : nr > 2 ? "epicki" : "rzadki", 1) });
+    polozLup({ x: 0, z: 0 }, { zloto: 100 + postac.poziom * 40 }); polozLup({ x: 1, z: 1 }, { sprzet: losowyLup(postac.poziom, null, bylWrogiem ? "epicki" : nr > 6 ? zaWyczyn("rywal-7") : nr > 2 ? "epicki" : "rzadki", 1) });
     dajDoswiadczenie(progPoziomu() * 0.2);
     oglos("Wygrane spotkanie!", `${r.imie} podnosi się powoli i kiwa głową.`); zagrajDzwiek("zwyciestwo");
   }
