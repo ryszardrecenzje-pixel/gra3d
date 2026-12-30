@@ -8,7 +8,7 @@ const NAZWY_REPUTACJI = [
 ];
 const stopienReputacji = () => NAZWY_REPUTACJI.find((s) => postac.reputacja >= s.od);
 const zeZnakiem = (ile) => (ile > 0 ? "+" : ile < 0 ? "−" : "") + Math.abs(ile);
-const mnoznikCen = () => (1 - postac.reputacja / REPUTACJA.maks * REPUTACJA.rabat) * drozyzna();
+const mnoznikCen = () => (1 - postac.reputacja / REPUTACJA.maks * REPUTACJA.rabat) * drozyzna() * drozejZaWybory();
 const mnoznikPasera = () => (stopienOdmienca()?.skup || 1) + Math.max(0, -postac.reputacja) / REPUTACJA.maks * REPUTACJA.paser * (odmieniec() ? 0 : 1);
 function zmienReputacje(ile) {
   const przed = stopienReputacji();

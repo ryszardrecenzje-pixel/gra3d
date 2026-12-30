@@ -288,7 +288,7 @@ function zadaj(w, ile, cios) {
 function zran(w, d, kolor = "#ffffff", duze = false) {
   if (w.martwy) return;
   if (oslonietyRajdem(w) || oslonietyWieza(w)) return void (czasGry - (w.odbil ?? -9) > 0.5 && (w.odbil = czasGry, napisNad(w, "osłona", "#ffe08a", 16)));
-  w.blysk = 0.09;
+  w.blysk = 0.09; w.odKiedy ??= czasGry;
   napisRany(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
   zagrajDzwiek(duze ? "krytyk" : "cios");
@@ -590,6 +590,7 @@ function zabij(w) {
   if (w.okaz) { odnotuj("elita", w.okaz, w.okaz); polozLup(w, { sprzet: losowyLup(w.poziom, w.strefa, "rzadki") }); }
   if (w.rodzaj === "boss" && iskra) iskraMowi(losowy(GADANIE_ISKRY.zwyciestwo));
   if (!w.bezLupow) { wyrzucLupy(w); if (zasadaTygodnia("susza")) wyrzucLupy(w); }
+  if (w.rodzaj === "boss" && wyprawa) wyprawa.czasBossa = czasGry - (w.odKiedy ?? czasGry);
   w.poSmierci?.();
   if (wyprawa) { wstajaKosci(w); lupyZMroku(w); }
   if (w.gniazdo) { w.gniazdo.zywi--; if (w.gniazdo.zywi <= 0) w.gniazdo.czas = w.gniazdo.odnowienie; }

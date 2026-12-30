@@ -15,7 +15,7 @@ const NPC = {
 
 function postawNpc() {
   const zajete = [];
-  miejsce.npc = Object.entries(NPC).map(([id, n]) => {
+  miejsce.npc = [...Object.entries(NPC), ...goscieKrainy(miejsce.kraina)].map(([id, n]) => {
     // Nie stoją na drodze: przesuwają się obok niej.
     let kat = n.kat;
     for (let i = 0; i < 60 && (miejsce.strefy.some((s) => Math.abs(roznicaKatow(kat, katStrefy(s))) < 0.22) || zajete.some((k) => Math.abs(roznicaKatow(kat, k)) < 0.3)); i++) kat += 0.06;

@@ -174,6 +174,7 @@ function trwajaceCele() {
   if (odlozonaPostac) return r;
   if (obecneZadanie() && zadaniePrzyjete()) r.push([obecneZadanie().cele, postac.postep.ile, obecneZadanie().nazwa, "sołtys Bogny"]);
   for (const id of Object.keys(postac.watki)) if (watekPrzyjety(id) && etapWatku(id).cele) r.push([etapWatku(id).cele, postac.watki[id].ile, WATKI[id].nazwa, dajacyWatek(id).nazwa]);
+  for (const id of trwajaceRozdzialy()) r.push([celeRozdzialu(id), stanRozdzialu(id).ile, ROZDZIALY[id].nazwa, ""]);
   return r;
 }
 // Wywoływane po zabiciu wroga, rozbiciu odłamka, ukończeniu lochu i spełnieniu celu w świecie.
@@ -182,7 +183,7 @@ function odnotuj(typ, co, strefa) {
   for (const [cele, ile, nazwa, kto] of trwajaceCele()) {
     const przed = cele.every((c2, i) => (ile[i] || 0) >= c2.ile);
     cele.forEach((c2, i) => { if (c2.typ === typ && c2.co === co && (ile[i] || 0) < c2.ile) { ile[i] = (ile[i] || 0) + 1; zmiana = true; } });
-    if (!przed && cele.every((c2, i) => (ile[i] || 0) >= c2.ile)) oglos("Zadanie wykonane", `${nazwa}. Wróć po nagrodę: ${kto}.`);
+    if (!przed && cele.every((c2, i) => (ile[i] || 0) >= c2.ile)) oglos("Zadanie wykonane", kto ? `${nazwa}. Wróć po nagrodę: ${kto}.` : nazwa);
   }
   const z = postac.zlecenie;
   if (z && !odlozonaPostac && z.ile < z.cel.ile && (z.cel.typ === "dowolny" ? typ === "wrog" && z.cel.co === strefa : z.cel.typ === typ && z.cel.co === co)) {

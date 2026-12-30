@@ -27,7 +27,7 @@ function postawCel(dane, x, z) {
   miejsce.grupa.add(grupa);
   miejsce.cele.push(c1);
 }
-const wygladPodopiecznego = (id) => (id === "woz" ? ["woz", {}] : id === "dziecko" ? OSOBY_SCEN["Ocalona dziewczynka"] : id === "duch" ? WYGLADY.duch : WYGLADY[id]);
+const wygladPodopiecznego = (id) => (id === "woz" ? ["woz", {}] : id === "dziecko" ? OSOBY_SCEN["Ocalona dziewczynka"] : id === "duch" ? WYGLADY.duch : id === "drugieTy" ? wygladBohatera(postac) : WYGLADY[id]);
 
 function odswiezCele() {
   if (miejsce?.rodzaj !== "kraina" || odlozonaPostac) return;
@@ -46,8 +46,8 @@ function odswiezCele() {
   for (const c1 of [...miejsce.cele]) if (!chciane.has(c1.klucz)) usunCel(c1);
 }
 function wypuscOkaz(c1) {
-  const w = dodajWroga(c1.c2.wrog, c1.x, c1.z, c1.strefa.poziom + 3, { rodzaj: "elita", sila: 1.35, strefa: c1.strefa.id });
-  w.nazwa = c1.c2.oszczedz ? "Biały Wilk" : "Rzadki okaz: " + PRZECIWNICY[w.id].nazwa; w.okaz = c1.strefa.id;
+  const w = dodajWroga(c1.c2.wrog, c1.x, c1.z, c1.c2.final ? poziomNikogo(c1.strefa.poziom) : c1.strefa.poziom + 3, { rodzaj: c1.c2.rodzaj || "elita", sila: c1.c2.final ? silaNikogo() : 1.35, strefa: c1.strefa.id });
+  w.nazwa = c1.c2.imie || (c1.c2.oszczedz ? "Biały Wilk" : "Rzadki okaz: " + PRZECIWNICY[w.id].nazwa); w.okaz = c1.strefa.id;
   w.model.grupa.scale.multiplyScalar(1.15); w.r *= 1.15;
   c1.wrog = w;
 }
@@ -67,7 +67,7 @@ function zrobCel(c1) {
   if (c2.typ === "slad") {
     const nr = c1.ile[c1.i] || 0, tekst = c2.teksty[Math.min(nr, c2.teksty.length - 1)];
     usunCel(c1); zagrajDzwiek("wspomnienie");
-    return pokazScene([["", tekst]], () => { odnotuj("slad", c2.co); const zostalo = c2.ile - nr - 1; if (zostalo) iskraMowi(zostalo === 1 ? "Został jeszcze jeden." : `Zostały jeszcze ${zostalo}.`); });
+    return pokazScene(typeof tekst === "function" ? tekst() : [["", tekst]], () => { odnotuj("slad", c2.co); const zostalo = c2.ile - nr - 1; if (zostalo) iskraMowi(zostalo === 1 ? "Został jeszcze jeden." : `Zostały jeszcze ${zostalo}.`); });
   }
   if (c2.typ === "eskorta") ruszEskorte(c1); else zacznijObrone(c1);
 }
@@ -151,7 +151,7 @@ function ruszCele(dt) {
     c1.grupa.visible = odleglosc(c1, bohater) < 95; c1.slupek.material.opacity = (0.16 + Math.sin(czasGry * 2.2) * 0.06) * slupZBliska(c1);
     if (c1.c2.typ === "elita") { if (c1.wrog && !c1.wrog.martwy) { c1.x = c1.wrog.x; c1.z = c1.wrog.z; c1.grupa.position.set(c1.x, miejsce.wysokosc(c1.x, c1.z), c1.z); } else if (!wrogowie.includes(c1.wrog)) wypuscOkaz(c1); }
   }
-  ruszZlecenie(dt);
+  ruszZlecenie(dt); ruszRozdzialy(dt);
 }
 // Wszystkie miejsca, do których prowadzą teraz zadania. Rysuje je mapa.
 function drogowskazy() {
@@ -174,6 +174,7 @@ function drogowskazy() {
 
 function znakNpc(id) {
   if (!id || odlozonaPostac) return "";
+  if (GOSCIE_KSIAG[id]) return znakGoscia(id);
   if (id === "soltys" && obecneZadanie() && krainaLochu(obecneZadanie().strefa) === miejsce.kraina) return zadanieGotowe() ? "?" : zadaniePrzyjete() ? "" : "!";
   if (id === "tropicielka" && postac.zlecenie?.ile >= postac.zlecenie?.cel.ile) return "?";
   if (id === "posel") return zadanieFrakcjiGotowe() ? "?" : !postac.frakcja && postac.poziom >= FRAKCJA.odPoziomu && !odtracony() && !postac.widziane.strony ? "!" : "";

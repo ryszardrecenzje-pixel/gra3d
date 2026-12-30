@@ -124,7 +124,7 @@ function epilogGlebi() {
   if (d.wojnaStron) r.push(epilogFrakcji(d.wojnaStron));
   if (nieboNaNowo()) r.push(d.arksi === "rozbita" ? ["Iskra", "Wracam do Astry. Muszę jej powiedzieć coś trudnego. Mrugnę, jak będzie po wszystkim."] : ["Iskra", "Spóźniłam się na kolację o jakieś trzysta kolacji. Zostanę jeszcze chwilę, dobrze? Astra i tak już wie."]);
   r.push(...(d.arksi === "rozbita" ? [["", "W bezwietrzne noce morze jest gładkie i czarne. Niebo nad nim świeci całe. A pod nim nie świeci nic."]] : [["", "W bezwietrzne noce nie widać, gdzie kończy się niebo, a zaczyna morze. Dzieci pytają, które gwiazdy są prawdziwe."], ["Ty", "Wszystkie."]]));
-  r.push(["", "Koniec księgi drugiej. Dziękuję, że to znowu była twoja opowieść."]);
+  r.push(["Hela z Rozdroża", "Zaczekaj! Przyszedł jeszcze jeden list. Do ciebie. Ktoś bardzo dziwny go napisał."]);
   return r;
 }
 ZRODLA_PREMII.push((dodaj) => dodaj({ imie: { zdobycz: 0.1 }, razem: { zycieProc: 0.08 }, rozbita: { obrazenia: 0.08 }, siostry: { obrazenia: 0.05, zycieProc: 0.05, energia: 10 } }[postac.decyzje.arksi] || {}));

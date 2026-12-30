@@ -435,7 +435,7 @@ function epilogWysp() {
   r.push(iskraZGory() ? ["Iskra", "Wracam na górę. Powiem Astrze, że to nie ona i że to nie ja. Długo na to czekałyśmy. I… poszukam okruchów tamtego lustra. Może jeszcze któryś odmacha."] : ["Iskra", { sila: "Zostanę z tobą. Ktoś musi ci mówić, kiedy masz odpocząć. Jemu nikt nie mówił.", oddech: "Pytanie, które miałam całe życie, zrobiło się nagle małe. Wyślizgnęła się. To wszystko. Można się po prostu wyślizgnąć i dalej być kochaną." }[d.wiatr] || "Wiesz, co mu powiedziałam na pożegnanie? „Szybciej!”. Najpierw zbladł. A potem zaczął się śmiać, aż pospadały jabłka."]);
   if (d.wojnaStron) r.push(epilogFrakcji(d.wojnaStron));
   r.push(["", d.wiatr === "sila" ? "Nocą budzi cię cisza. Podnosisz ręce, tak na wszelki wypadek. I trzymasz." : "Wieczorem coś porusza firanką, chociaż okno jest zamknięte. „Dobranoc” mówisz na wszelki wypadek. Firanka opada."]);
-  r.push(["", "Koniec księgi trzeciej. Dziękuję, że niesiesz to dalej."]);
+  r.push(["Tymek od latawca", "Nie idź jeszcze. Ktoś chodzi po Kotwicy i pyta, kto to wszystko zrobił. Zapytałem, kim jest. Powiedział, że nikim."]);
   return r;
 }
 ZRODLA_PREMII.push((dodaj) => dodaj({ ladowanie: { zycieProc: 0.09 }, mlyny: { pancerz: 0.05, zdobycz: 0.06 }, sila: { obrazenia: 0.09 }, oddech: { obrazenia: 0.05, zycieProc: 0.05, unik: 0.03 } }[postac.decyzje.wiatr] || {}));

@@ -11,7 +11,7 @@ const nowaPostac = (klasa, plec = "m") => ({
   zadanie: 0, postep: {}, zlecenie: null, ukonczone: {}, rozmiary: {}, kraina: "poludnie",
   licznik: { zabici: 0, odlamki: 0, uniki: 0, hart: 0, ekstremalne: 0, tajni: 0, smierci: 0, zlecenia: 0 },
   specjalizacja: [], bieglosci: {}, runy: {}, szkielet: {}, eliksiry: {}, bomby: {}, bomba: null, wypite: [],
-  druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: klasa === "odmieniec" ? ODMIENIEC.reputacja : 0, decyzje: {}, frakcja: null,
+  druzyna: [], towarzysze: {}, oboz: {}, znamiona: [], obieg: 0, progObiegu: 0, dawnePunkty: 0, reputacja: klasa === "odmieniec" ? ODMIENIEC.reputacja : 0, decyzje: {}, rozdzialy: {}, poscigi: {}, frakcja: null,
   koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tropy: 0, tytani: {}, relikwie: [], rekordOtchlani: 0,
   samouczek: 0, rywale: [], ostatniPojedynek: "", widziane: {}, kolejka: [], wspomnienia: [], watki: {},
   godzina: 9, zbieractwo: { poziom: 0, wprawa: 0 }, sekrety: {}, odwiedzone: {}, ryby: {}, rybyDzien: "", mapaSkarbu: null, mapyLochow: {}, bestiariusz: {}, pupil: null, bestie: [], bestia: -1, rozkaz: "towarzysz", sploty: {}, wieza: {}, potyczki: null, rywal: null, jednoZycie: false, oblezenie: "", paczki: [], wioski: {}, rajdy: {}, swieta: null, karczma: null, przebiegi: [], dom: { stopien: 0, grzadki: [], trofea: [], wypoczety: 0 }, wyglad: {}, bossSwiata: "", styleGry: [], odkryte: [], stajnia: [], wierzchowiec: null,

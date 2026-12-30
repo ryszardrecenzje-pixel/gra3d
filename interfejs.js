@@ -277,6 +277,7 @@ function odswiezZadania() {
   const q = postac.zlecenie;
   if (q && !odlozonaPostac) lista.push(el("strong", "Zlecenie Sawy"), el("span", q.ile >= q.cel.ile ? "Gotowe! Odbierz nagrodę" : `${nazwaCelu(q.cel)}: ${q.ile} / ${q.cel.ile}${q.zostalo ? ` · ${Math.ceil(q.zostalo)} s` : ""}`, q.ile >= q.cel.ile ? "gotowe" : ""));
   if (!odlozonaPostac) for (const id of Object.keys(postac.watki)) if (watekPrzyjety(id)) { const e = etapWatku(id); lista.push(el("strong", WATKI[id].nazwa)); if (watekGotowy(id)) lista.push(el("span", `Wróć: ${dajacyWatek(id).nazwa}`, "gotowe")); else e.cele.forEach((c2, i) => lista.push(el("span", `${nazwaCelu(c2)}: ${postac.watki[id].ile[i] || 0} / ${c2.ile}${krainaLochu(c2.co) !== postac.kraina ? ` (${MIASTA[krainaLochu(c2.co)]})` : ""}`))); }
+  lista.push(...wierszeRozdzialow());
   if (postac.frakcja && !odlozonaPostac && !wyprawa?.krater) { const f = mojaFrakcja(), gotowe = zadanieFrakcjiGotowe(); lista.push(el("strong", `${f.ikona} ${f.nazwa}`), el("span", gotowe ? `Gotowe! Wróć: ${f.kto}` : `${ZADANIA_FRAKCJI[rodzajZadaniaFrakcji()].opis}: ${postac.frakcja.ile} / ${celFrakcji()}`, gotowe ? "gotowe" : "")); }
   element("sledzone").replaceChildren(...lista);
 }

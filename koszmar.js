@@ -1,7 +1,7 @@
 // Koszmar: trudność bez końca dla każdego lochu, cechy wrogów oraz łowy na tytanów. Otwiera się po ukończeniu Tronu Ciszy.
 // postac.koszmar: najwyższy pokonany. wybranyKoszmar: wybrany przy bramie (0 to zwykła gra). koszmary: rekord każdego lochu.
 
-const KOSZMAR = { poziom: 50, coPoziom: 5, sila: 1.7, drugaCecha: 10, szansaCechy: 0.5, skok: 0.5, epickie: 8 }; // skok: kto kończy z taką częścią życia, przeskakuje dwa stopnie
+const KOSZMAR = { poziom: 50, coPoziom: 5, sila: 1.7, drugaCecha: 10, szansaCechy: 0.5, skok: 0.5, epickie: 8, szybko: [[12, 12], [20, 8], [35, 4]] }; // skok: kto kończy z taką częścią życia, awansuje o dwa stopnie; szybko: [sekundy walki z bossem, o tyle stopni awans], żeby silna postać od razu trafiła na swój Koszmar
 
 // Cechy wrogów działają w walka.js.
 const CECHY = {
@@ -28,17 +28,19 @@ function losujCechy(id, boss) {
   const lista = Object.keys(CECHY), pierwsza = losowy(lista);
   return boss && wyprawa.koszmar >= KOSZMAR.drugaCecha ? [pierwsza, losowy(lista.filter((x) => x !== pierwsza))] : [pierwsza];
 }
+// O ile stopni awansuje postać: liczy się, jak szybko padł boss i ile życia jej zostało. Kompani z sieci się nie liczą.
+function awansKoszmaru(czas, zycie) { return Math.max(1 + (zycie >= KOSZMAR.skok ? 1 : 0), wyprawa?.wspolny ? 0 : KOSZMAR.szybko.find(([s]) => czas <= s)?.[1] || 0); }
 // Rany od cech bolą, ale nigdy nie zabijają.
 function ranaOdCechy(czesc) { bohater.zycie = Math.max(1, bohater.zycie - maksZycie() * czesc); }
 
 function ukonczKoszmar() {
-  const n = wyprawa.koszmar, latwo = bohater.zycie >= maksZycie() * KOSZMAR.skok, przed = maksKoszmar();
+  const n = wyprawa.koszmar, awans = awansKoszmaru(wyprawa.czasBossa ?? 999, bohater.zycie / maksZycie()), przed = maksKoszmar();
   postac.koszmary[wyprawa.loch] = Math.max(postac.koszmary[wyprawa.loch] || 0, n);
-  postac.koszmar = Math.max(postac.koszmar, latwo ? n + 1 : n);
+  postac.koszmar = Math.max(postac.koszmar, n + awans - 1);
   postac.tropy++;
   dziennik(`Znajdujesz trop tytana. Masz: ${postac.tropy}`, "#ffd86a");
   if (n >= KOSZMAR.epickie) polozLup({ x: 0, z: -4 }, { sprzet: losowyLup(poziomWyprawy(), wyprawa.loch, n % 10 ? "epicki" : zaWyczyn("koszmar-" + n), 2) });
-  if (maksKoszmar() > przed) dziennik(`Otwiera się Koszmar ${maksKoszmar()}!${latwo ? " Poszło tak dobrze, że przeskakujesz stopień." : ""}`, "#ff9ab0");
+  if (maksKoszmar() > przed) dziennik(`Otwiera się Koszmar ${maksKoszmar()}!${awans > 1 ? ` Poszło tak dobrze, że awansujesz o ${awans} stopni naraz.` : ""}`, "#ff9ab0");
 }
 // Wybór trudności przy bramie lochu.
 function wyborKoszmaru(id) {
@@ -46,7 +48,7 @@ function wyborKoszmaru(id) {
   const n = Math.min(postac.wybranyKoszmar, maksKoszmar()), maks = maksKoszmar(), zalecany = Math.min(maks, sugerowanyKoszmar());
   const b2 = (tekst, ile, wyl) => { const g = guzik(tekst, () => { postac.wybranyKoszmar = ogranicz(ile, 0, maks); zapiszGre(); rozmowaBrama(id); }, wyl); g.setAttribute("aria-pressed", ile === n); return g; };
   return el("div", "", "", [el("div", "", "wybor", [b2("Zwykła trudność", 0), b2("−", n - 1, !n), el("strong", n ? `😈 Koszmar ${n}` : "Koszmar wyłączony"), b2("+", n + 1, n >= maks), b2(`Dla ciebie: ${zalecany}`, zalecany), b2(`Najwyższy: ${maks}`, maks)]),
-    el("p", n ? `Wrogowie mają od ${poziomLochuWKoszmarze(id, n)}. poziomu i dodatkowe cechy. Rekord tego lochu: ${postac.koszmary[id] || "brak"}. Za ukończenie dostajesz trop tytana.` : "Koszmar nie ma końca, daje lepsze łupy i tropy tytanów. Każdy loch jest wtedy wyzwaniem, także pierwszy.", "ciche")]);
+    el("p", n ? `Wrogowie mają od ${poziomLochuWKoszmarze(id, n)}. poziomu i dodatkowe cechy. Rekord tego lochu: ${postac.koszmary[id] || "brak"}. Za ukończenie dostajesz trop tytana.` : "Koszmar nie ma końca: im szybciej pokonasz bossa, tym więcej stopni otworzysz naraz. Daje lepsze łupy i tropy tytanów. Każdy loch jest wtedy wyzwaniem, także pierwszy.", "ciche")]);
 }
 
 // ---------- Tytani ----------
