@@ -2,8 +2,8 @@
 // Miejsca liczymy od ziemi w górę (y ujemne). Wąski ekran dostaje własne odległości, żeby kółka dało się trafić palcem.
 
 const WYMIARY_DRZEWA = {
-  szerokie: { w: 780, pien: 118, r: { pien: 29, konar: 31, korona: 29, galazka: 21, dzial: 27 }, konar: [150, -34], galazki: { moc: [96, -62], tempo: [96, 26], a: [180, -78], b: [190, 6] }, korona: [[78, -92], [0, -176], [118, -262]], dzial: [[95, -14], [185, -44], [270, -86], [335, -146]], rzad: 122, grubosc: 1 },
-  waskie: { w: 340, pien: 104, r: { pien: 24, konar: 23, korona: 23, galazka: 18, dzial: 21 }, konar: [66, -26], galazki: { moc: [42, -44], tempo: [48, 14], a: [84, -58], b: [84, -6] }, korona: [[48, -72], [0, -142], [66, -210]], dzial: [[48, -8], [98, -26], [142, -60], [128, -110]], rzad: 104, grubosc: 0.66 },
+  szerokie: { w: 780, pien: 118, r: { pien: 29, konar: 31, korona: 29, galazka: 21, dzial: 27 }, konar: [150, -34], galazki: { moc: [96, -62], tempo: [96, 26], a: [180, -78], b: [190, 6] }, korona: [[78, -92], [0, -176], [118, -262]], dzial: [[95, -14], [185, -44], [270, -86], [335, -146]], rzad: 122, grubosc: 1, warsztat: { rzad: 190, dzial: [[112, -20], [205, -52], [290, -98], [345, -160]], napis: [225, 8] } },
+  waskie: { w: 340, pien: 104, r: { pien: 24, konar: 23, korona: 23, galazka: 18, dzial: 21 }, konar: [66, -26], galazki: { moc: [42, -44], tempo: [48, 14], a: [84, -58], b: [84, -6] }, korona: [[48, -72], [0, -142], [66, -210]], dzial: [[48, -8], [98, -26], [142, -60], [128, -110]], rzad: 104, grubosc: 0.66, warsztat: { rzad: 158, dzial: [[58, -14], [106, -36], [146, -74], [128, -122]], napis: [60, 14] } },
 };
 const PREDKOSC_WZROSTU = 0.7;
 let otwartaDroga = 0, wybranaUm = null, dawneDrzewo = null; // dawneDrzewo: { klucz, stan }, czyli co było widać przy poprzednim rysowaniu
@@ -12,10 +12,11 @@ const waskieDrzewo = () => innerWidth / (parseFloat(getComputedStyle(document.do
 // Gałązki ciosu są zwinięte w pąk, dopóki nie nauczysz się ciosu.
 const widacUm = (u) => !u.ulepsza || mamUmiejetnosc(u.ulepsza) > 0 || mamUmiejetnosc(u) > 0;
 function miejsceNaDrzewie(u, m) {
-  const g = u.miejsce, { pien } = m, odPnia = (nr) => -52 - nr * pien;
+  const g = u.miejsce, { pien } = m, odPnia = (nr) => -52 - nr * (g.warsztat ? m.warsztat.rzad : pien);
   if (g.typ === "pien") return [0, odPnia(g.nr)];
   if (g.typ === "konar") return [g.bok * m.konar[0], odPnia(g.nr) + m.konar[1]];
   if (g.typ === "korona") { const [x, y] = m.korona[g.nr < 2 ? 0 : g.nr === 2 ? 1 : 2]; return [g.bok * x, odPnia(u.czubek) + y - (u.podKorona ? pien * 0.6 : 0)]; }
+  if (g.typ === "dzial" && g.warsztat) { const [x, y] = m.warsztat.dzial[g.i]; return [g.bok * x, odPnia(g.nr) + y]; }
   if (g.typ === "dzial") { const [x, y] = m.dzial[g.i]; return [g.bok * x, -66 - g.nr * m.rzad + y]; }
   const [x, y] = miejsceNaDrzewie(u.ulepsza, m), [dx, dy] = m.galazki[g.id];
   return [x + g.bok * dx, y + dy];
@@ -49,7 +50,7 @@ function galazDrzewa(warstwy, od, dokad, grubosc, cechy) {
   }
 }
 
-const opisUmiejetnosci = (u) => (u.cios ? opisCiosu(ulepszonyCios(u)) : u.ulepsza ? `${u.opis}${u.maks > 1 ? " za poziom" : ""}.` : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : ""));
+const opisUmiejetnosci = (u) => (u.slowa ? u.slowa + (u.maks > 1 ? " za poziom" : "") : u.cios ? opisCiosu(ulepszonyCios(u)) : u.ulepsza ? `${u.opis}${u.maks > 1 ? " za poziom" : ""}.` : opisRodzajow(u.premie) + (u.maks > 1 ? " za poziom" : ""));
 function kupUmiejetnosc(droga, u) {
   const numer = UMIEJETNOSCI[postac.klasa][droga].lista.indexOf(u);
   if (blokadaUmiejetnosci(droga, numer) || !rozwinUmiejetnosc(droga, numer, ileNaraz(postac.punktyUmiejetnosci))) return false;
@@ -114,6 +115,7 @@ function rysujDrzewo(droga) {
     if (u.galazki && !widacUm(u.galazki[0])) for (const kat of [-0.75, 0, 0.75]) { const a = kat + (u.miejsce.bok < 0 ? Math.PI : 0); warstwy.liscie.append(czescRysunku("circle", { cx: x + Math.cos(a) * (r + 7), cy: y + Math.sin(a) * (r + 7), r: waskie ? 3 : 4, fill: srodek }, "pak")); }
   }
   if (dzialy) for (const dzial of new Set(lista.map((u) => u.dzial))) { const u = lista.find((x) => x.dzial === dzial), [x, y] = mapuj([u.miejsce.bok * m.dzial[1][0], -66 - u.miejsce.nr * m.rzad + (waskie ? 34 : 38)]), t = el("em", dzial, "nazwa-dzialu"); t.style.left = x + "px"; t.style.top = y + "px"; pole.append(t); }
+  for (const u of lista) if (u.miejsce.warsztat && u.miejsce.i === 0) { const [dx, dy] = m.warsztat.napis, [x, y] = mapuj([u.miejsce.bok * dx, -52 - u.miejsce.nr * m.warsztat.rzad + dy]), t = el("em", u.dzial, waskie ? "nazwa-dzialu waska" : "nazwa-dzialu"); t.style.left = x + "px"; t.style.top = y + "px"; pole.append(t); }
   pokazUm(wybranaUm);
   // Po otwarciu okna albo zmianie drogi pokaż miejsce, w którym drzewo teraz rośnie.
   if (!dawny) requestAnimationFrame(() => { const cel = pole.querySelector(".wezel.wybrany"), okienko = element("okno-tresc"); if (cel && pole.isConnected) okienko.scrollTop += cel.getBoundingClientRect().top - okienko.getBoundingClientRect().top - okienko.clientHeight * 0.45; });

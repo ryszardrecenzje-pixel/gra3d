@@ -5,6 +5,7 @@ const SKRZYNIA = { miejsc: 24, cena: 25 }; // cena przekucia: razy poziom postac
 const daneSkrzyni = () => (konto.skrzynia ||= { rzeczy: [], materialy: {}, zmiana: 0 });
 const powodSkrzyni = () => (odlozonaPostac ? "Bohater dnia nie ma dostępu do skrzyni." : postac.jednoZycie ? "Postać z jednym życiem radzi sobie sama: skrzynia jest dla niej zamknięta." : wyprawa || !wBezpiecznym() ? "Skrzynia otwiera się w mieście, w osadzie i we własnym domu." : "");
 function poziomRangi(ranga) { let p = 1; while (p < 9999 && rangaPoziomu(p) + 1 < ranga) p++; return p; } // od jakiego poziomu można wyjąć rzecz tej rangi
+const poziomRzeczy = (p) => poziomRangi(p.stopien - (p.nadranga || 0)); // ranga dołożona przez kuźnię nie podnosi wymagań
 // Zapisuje obie strony naraz, żeby rzecz nie zginęła ani się nie podwoiła.
 function poSkrzyni() { daneSkrzyni().zmiana = Date.now(); zapiszKonto(); zagrajDzwiek("skrzynia"); poZmianie(); }
 function wlozDoSkrzyni(p) {
@@ -19,7 +20,7 @@ function wlozDoSkrzyni(p) {
 const kosztWyjecia = (r) => (r.klasa === postac.klasa ? 0 : SKRZYNIA.cena * postac.poziom);
 function wyjmijZeSkrzyni(r) {
   const s = daneSkrzyni(), koszt = kosztWyjecia(r);
-  if (powodSkrzyni() || plecakPelny() || !s.rzeczy.includes(r) || postac.zloto < koszt || postac.poziom < poziomRangi(r.p.stopien)) return false;
+  if (powodSkrzyni() || plecakPelny() || !s.rzeczy.includes(r) || postac.zloto < koszt || postac.poziom < poziomRzeczy(r.p)) return false;
   const p = koszt ? odkujDar([r.p.typ, SPRZET[r.klasa]?.[r.p.typ]?.miejsce, r.p.stopien, r.p.jakosc, r.p.zestaw, r.p.hart, r.p.moc]) : r.p;
   if (!p) return false;
   delete p.podarowany;
@@ -38,7 +39,7 @@ function przeniesMaterial(id, ile, doSkrzyni) {
 function rysujSkrzynie() {
   const powod = powodSkrzyni(), s = daneSkrzyni();
   if (powod) return [el("p", powod, "ostrzezenie"), el("p", `W skrzyni: ${s.rzeczy.length} z ${SKRZYNIA.miejsc} rzeczy.`, "ciche")];
-  const wKlasie = (r, zrob) => { const w = SPRZET[r.klasa]?.[r.p.typ]; if (!w) return null; const od = poziomRangi(r.p.stopien), koszt = kosztWyjecia(r), zaSilna = postac.poziom < od; return el("div", "", "kafel j-" + r.p.jakosc, [
+  const wKlasie = (r, zrob) => { const w = SPRZET[r.klasa]?.[r.p.typ]; if (!w) return null; const od = poziomRzeczy(r.p), koszt = kosztWyjecia(r), zaSilna = postac.poziom < od; return el("div", "", "kafel j-" + r.p.jakosc, [
     el("div", "", "rzad", [ikonaSprzetu(r.p.typ, w.miejsce, r.p.jakosc), el("strong", `${w.nazwa}${r.p.hart ? ` +${r.p.hart}` : ""}`)]), el("small", `${JAKOSCI[r.p.jakosc].nazwa}, ranga ${r.p.stopien}, ${KLASY[r.klasa].nazwa.toLowerCase()}, zostawia: ${r.od}`),
     guzik(zaSilna ? `Od ${od}. poziomu` : koszt ? `Przekuj dla siebie · ${liczba(koszt)} zł` : "Wyjmij", zrob, zaSilna || plecakPelny() || postac.zloto < koszt)]); };
   const moje = postac.plecak.filter((p) => !p.blokada), pelna = s.rzeczy.length >= SKRZYNIA.miejsc, ids = Object.keys(MATERIALY).filter((id) => postac.materialy[id] || s.materialy[id]);

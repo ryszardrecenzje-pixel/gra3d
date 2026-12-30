@@ -4,7 +4,7 @@ const NPC = {
   soltys: { nazwa: "Sołtys Bogna", rola: "Zadania", kat: 0.35, wyglad: ["czlowiek", { kobieta: true, szer: 5, szata: true, wlosy: "#a8a4b0", tunika: "#7a3a4a", obszycie: "#f0c04a", bron: "kij" }], otworz: () => rozmowaSoltys() },
   zielarka: { nazwa: "Zielarka Mira", rola: "Alchemia", kat: 0.92, wyglad: ["czlowiek", { kobieta: true, szer: 4.6, szata: true, wlosy: "#6a4a2a", tunika: "#5a8a4a", obszycie: "#e0b8f0", glowa: "kapelusz", czapka: "#4a6a3a", bron: "rozga", magia: "#a8f05a", druga: "fiolki" }], otworz: () => rozmowaZielarka() },
   kupiec: { nazwa: "Kupiec Jarema", rola: "Handel", kat: 1.5, wyglad: ["czlowiek", { szer: 6, wlosy: "#5a3722", broda: "#5a3722", tunika: "#3f7a5a", brzuch: "#e8d8b8", glowa: "turban", czapka: "#e0b040" }], otworz: () => rozmowaKupiec() },
-  kowal: { nazwa: "Kowal Dobromir", rola: "Kuźnia", kat: 2.45, wyglad: ["czlowiek", { szer: 6.8, reka: 2.6, lysy: true, broda: "#8a3f1c", tunika: "#5a4a40", rekaw: "#e0a878", brzuch: "#3a2a20", bron: "mlot" }], otworz: () => rozmowaKowal() },
+  kowal: { nazwa: "Kowal Dobromir", rola: "Kuźnia", kat: 2.45, wyglad: ["czlowiek", { szer: 6.8, reka: 2.6, lysy: true, broda: "#8a3f1c", tunika: "#5a4a40", rekaw: "#e0a878", brzuch: "#3a2a20", bron: "mlot" }], otworz: () => rozmowaKowal("kowal") },
   karczmarka: { nazwa: "Karczmarka Jagna", rola: "Karczma i towarzysze", kat: 2, wyglad: ["czlowiek", { kobieta: true, szer: 5.4, szata: true, wlosy: "#c05a2a", tunika: "#b0563a", obszycie: "#f4e8d0", brzuch: "#f4ead8" }], otworz: () => rozmowaKarczma() },
   budowniczy: { nazwa: "Budowniczy Gniewko", rola: "Obóz i Nowa gra plus", kat: 2.98, wyglad: ["czlowiek", { szer: 6, wlosy: "#3a2a20", broda: "#3a2a20", tunika: "#c9a040", brzuch: "#6a4a2a", bron: "topor" }], otworz: () => { pewnyObieg = false; rozmowaOboz(); } },
   wrozbita: { nazwa: "Wróżbita Ziemowit", rola: "Otchłań, tytani, wyzwanie dnia", kat: 3.96, wyglad: ["czlowiek", { szer: 4.8, szata: true, wlosy: "#d8d4e4", broda: "#d8d4e4", tunika: "#3a2a5a", obszycie: "#b070ff", glowa: "kaptur", czapka: "#2a1f44", magia: "#b070ff", bron: "laskaMroku", druga: "orb" }], otworz: () => rozmowaWrozbita() },
@@ -131,45 +131,4 @@ function rozmowaKupiec() {
       [`Sprzedaj zwykłe i solidne (${zwykle.length}) · ${liczba(suma)} zł`, () => { p.plecak = p.plecak.filter((x) => !zwykle.includes(x)); p.zloto += suma; zagrajDzwiek("moneta"); zapiszGre(); rozmowaKupiec(); }, !zwykle.length]]);
 }
 
-const wyborKowala = { dzial: "ulepsz", miejsce: "bron", jakosc: "zwykly", zestaw: "" };
-const opisKosztu = (koszt) => Object.entries(koszt).map(([id, ile]) => { const mam = id === "zloto" ? postac.zloto : postac.materialy[id] || 0; return el("span", id === "zloto" ? `🪙 ${liczba(mam)}/${liczba(ile)}` : `${MATERIALY[id].ikona} ${MATERIALY[id].nazwa} ${mam}/${ile}`, mam >= ile ? "stac" : "brak"); });
-function rozmowaKowal() {
-  const w = wyborKowala, tresc = [], rzad = (lista, pole) => el("div", "", "wybor", lista.map(([id, nazwa]) => { const b2 = guzik(nazwa, () => { w[pole] = id; rozmowaKowal(); }); b2.setAttribute("aria-pressed", w[pole] === id); return b2; }));
-  tresc.push(el("p", `Poziom rzemiosła ${poziomRzemiosla()} (wprawa ${postac.warsztat.wprawa}/${postac.warsztat.poziom * 6})`), rzad([["ulepsz", "⬆️ Ulepszanie"], ["wykuj", "🔨 Wykuwanie"], ["polprodukty", "🧱 Półprodukty"], ["runy", "◆ Runy"], ...(postac.klasa === "nekromanta" ? [["szkielet", "🦴 Szkielet"]] : []), ["rozbierz", "♻️ Rozbieranie"]], "dzial"));
-  const przyciski = [];
-  if (w.dzial === "ulepsz") {
-    const p = postac.ekwipunek[w.miejsce];
-    tresc.push(el("p", "Do +3 zawsze się udaje. Dalej szansa maleje, ale przedmiot nigdy nie ginie.", "ciche"), rzad(Object.entries(MIEJSCA), "miejsce"));
-    if (!p) tresc.push(el("p", "Nic tu nie masz na sobie.", "ciche"));
-    else {
-      tresc.push(kartaRzeczy(p));
-      if ((p.hart || 0) >= maksHart()) tresc.push(el("p", `To już szczyt możliwości: +${maksHart()}.`, "nagroda"));
-      else {
-        const koszt = kosztHartu(p);
-        tresc.push(el("p", "", "koszt", opisKosztu(koszt)));
-        przyciski.push([`Ulepsz do +${(p.hart || 0) + 1} · szansa ${procent(szansaHartu(p))}`, () => { const udane = hartuj(p); zagrajDzwiek(udane ? "awans" : "mocny"); dziennik(udane ? `Udało się: ${tytulPrzedmiotu(p)}` : "Tym razem się nie udało.", udane ? "#ffd86a" : "#ff9a8a"); odswiezModel(); sprawdzOsiagniecia(); zapiszGre(); rozmowaKowal(); }, !maMaterialy(koszt)]);
-      }
-      tresc.push(ulepszeniaPrzedmiotu(p));
-    }
-  } else if (w.dzial === "wykuj") {
-    const lochy = Object.keys(LOCHY).filter((id) => postac.ukonczone[id] && (postac.materialy[SUROWCE_LOCHOW[id]] || 0) >= 3), zZestawem = KOLEJNOSC_JAKOSCI.indexOf(w.jakosc) >= 2;
-    if (!lochy.includes(w.zestaw)) w.zestaw = "";
-    const koszt = { ...kosztWyrobu(w.miejsce, w.jakosc), ...(zZestawem && w.zestaw ? { [SUROWCE_LOCHOW[w.zestaw]]: 3 } : {}) }, brak = JAKOSCI_WYROBU[w.jakosc] > poziomRzemiosla();
-    tresc.push(rzad(Object.entries(MIEJSCA), "miejsce"), rzad(KOLEJNOSC_JAKOSCI.map((j) => [j, JAKOSCI[j].nazwa]), "jakosc"));
-    if (zZestawem) tresc.push(el("p", "Za 3 surowce z ukończonego lochu przedmiot należy do jego zestawu.", "ciche"), rzad([["", "Bez zestawu"], ...lochy.map((id) => [id, ZESTAWY[id].nazwa])], "zestaw"));
-    tresc.push(el("p", `Powstanie losowy przedmiot, ranga ${rangaWyrobu()}. Wymaga poziomu rzemiosła ${JAKOSCI_WYROBU[w.jakosc]}.`, brak ? "ostrzezenie" : ""), el("p", "", "koszt", opisKosztu(koszt)));
-    przyciski.push(["Wykuj", () => {
-      if (plecakPelny()) return dziennik("Plecak jest pełny.", "#ff9a8a");
-      const zestaw = zZestawem ? w.zestaw : "", p = wykuj(w.miejsce, w.jakosc, zestaw || null);
-      if (!p) return;
-      if (zestaw) postac.materialy[SUROWCE_LOCHOW[zestaw]] -= 3;
-      zagrajDzwiek("mocny"); dziennik(`Powstaje: ${tytulPrzedmiotu(p)}`, BARWY_JAKOSCI[p.jakosc]); zapiszGre(); rozmowaKowal();
-    }, brak || !maMaterialy(koszt)]);
-  } else if (w.dzial === "polprodukty") tresc.push(...kaflePolproduktow());
-  else if (w.dzial === "runy") tresc.push(...kafleRun());
-  else if (w.dzial === "szkielet") tresc.push(...kafleSzkieletu());
-  else {
-    tresc.push(...rozbieranieWielu(rozmowaKowal));
-  }
-  pokazRozmowe("Kowal Dobromir", tresc, przyciski);
-}
+const opisKosztu = (koszt) => Object.entries(koszt).map(([id, ile]) => { const mam = ileMaterialu(id); return el("span", id === "zloto" ? `🪙 ${liczba(mam)}/${liczba(ile)}` : `${MATERIALY[id].ikona} ${MATERIALY[id].nazwa} ${mam}/${ile}`, mam >= ile ? "stac" : "brak"); });

@@ -59,12 +59,12 @@ function posadzDroge(lista) {
   // Na końcu listy, bo gotowe postacie (wyzwanie dnia, potyczki) rozwijają drogę po kolei.
   lista.push(...nowe);
 }
-// Drogi bez ciosów: każdy dział to osobny konar prosto z pnia, a warsztat rośnie prosto w górę.
+// Drogi bez ciosów: każdy dział to osobny konar prosto z pnia. Drzewo rzemiosła sadzi posadzWarsztat (rzemioslo.js).
 function posadzDzialy(lista) {
   const dzialy = [...new Set(lista.map((u) => u.dzial))];
-  for (const u of lista) { const w = lista.filter((x) => x.dzial === u.dzial), i = w.indexOf(u), d = dzialy.indexOf(u.dzial); Object.assign(u, { rodzice: i ? [w[i - 1]] : [], miejsce: dzialy.length === 1 ? { typ: "pien", nr: i } : { typ: "dzial", nr: d, i, bok: d % 2 ? 1 : -1 } }); }
+  for (const u of lista) { const w = lista.filter((x) => x.dzial === u.dzial), i = w.indexOf(u), d = dzialy.indexOf(u.dzial); Object.assign(u, { rodzice: i ? [w[i - 1]] : [], miejsce: { typ: "dzial", nr: d, i, bok: d % 2 ? 1 : -1 } }); }
 }
-for (const drogi of Object.values(UMIEJETNOSCI)) { drogi.slice(0, 4).forEach((d) => posadzDroge(d.lista)); posadzDzialy(drogi[4].lista); }
+for (const drogi of Object.values(UMIEJETNOSCI)) { drogi.slice(0, 4).forEach((d) => posadzDroge(d.lista)); posadzWarsztat(drogi[4].lista); }
 for (const d of DROGI_WSPOLNE) posadzDzialy(d.lista);
 
 const poziomOtwarcia = (u, rodzic) => Math.min(u.wymaga || 1, rodzic.maks);

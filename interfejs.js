@@ -336,7 +336,7 @@ const OKNA = {
 };
 function otworzOkno(nazwa) {
   if (okno === nazwa) return zamknijOkno();
-  okno = nazwa;
+  okno = nazwa; miejsceKucia = "kowal";
   odswiezOkno();
   element("okno").focus();
 }
@@ -371,6 +371,7 @@ function pokazRozmowe(tytul, tresc, przyciski) {
   tresc = slowaDoOdmienca(tytul, tresc, ta_sama);
   if (!okno && performance.now() - nacisnietoE > 500) cyfryOd = performance.now() + 1000;
   okno = "rozmowa"; tytulRozmowy = tytul;
+  if (tytul !== TYTULY_KUCIA[miejsceKucia]) miejsceKucia = "kowal";
   element("okno-tytul").textContent = tytul;
   element("okno-karty").replaceChildren();
   element("okno-tresc").replaceChildren(...tresc.filter(Boolean).map((t) => (typeof t === "string" ? el("p", t) : t)));
@@ -383,7 +384,7 @@ function pokazRozmowe(tytul, tresc, przyciski) {
 function zamknijOkno() {
   if (przejeta) return; // gra działa w innej karcie
   if (bohater?.martwy && !graWspolnie()) return;
-  okno = null; czekaNaKlawisz = null; otwartyFiltr = false;
+  okno = null; miejsceKucia = "kowal"; czekaNaKlawisz = null; otwartyFiltr = false;
   element("zaslona").hidden = true; element("podpowiedz").hidden = true;
   zapiszGre();
 }
@@ -406,15 +407,15 @@ function rysujPostac() {
   }
   for (const [n, w] of opisPochodnych()) poch.append(el("dt", n), el("dd", w));
 
-  const imie = el("input"); imie.type = "text"; imie.maxLength = 18; imie.value = p.imie; imie.onchange = () => { p.imie = imie.value.trim() || losowy(IMIONA); imie.value = p.imie; zapiszGre(); };
-  return [odlozonaPostac ? null : el("label", "", "przelacznik", [el("span", "Imię postaci"), imie]), el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), el("p", `Podział automatyczny (${odmien(klasa().nazwa)}): ${Object.entries(ROZDANIE[p.klasa].udzial).map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} ${ile}%`).join(", ")}.`, "ciche"), staty, el("h3", "Z czego to wynika"), poch, el("p", `Szansa na krytyk powyżej ${procent(krzywaKrytyka().prog)} rośnie coraz wolniej i nie przekroczy ${procent(krzywaKrytyka().granica)}${p.klasa === "zabojca" ? " (najwięcej ze wszystkich klas)" : ""}. Nadwyżka nie przepada: wzmacnia same krytyki.`, "ciche")];
+  const imie = el("input"); imie.type = "text"; imie.maxLength = 18; imie.value = p.imie; imie.onchange = () => { p.imie = imie.value.trim() || losowy(IMIONA); imie.value = p.imie; zapiszGre(); odswiezOkno(); };
+  return [el("div", "", "postac-uklad", [rysujKarte(), el("div", "", "", [odlozonaPostac ? null : el("label", "", "przelacznik", [el("span", "Imię postaci"), imie]), el("p", `Punkty statystyk do rozdania: ${p.punkty}`, p.punkty ? "nagroda" : "ciche"), el("div", "", "rzad", [rzadKrokow(), guzik("Rozdaj automatycznie", () => { rozdajAutomatycznie(); poZmianie(); }, !p.punkty, "glowny")]), el("p", `Podział automatyczny (${odmien(klasa().nazwa)}): ${Object.entries(ROZDANIE[p.klasa].udzial).map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} ${ile}%`).join(", ")}.`, "ciche"), staty, el("h3", "Z czego to wynika"), poch, el("p", `Szansa na krytyk powyżej ${procent(krzywaKrytyka().prog)} rośnie coraz wolniej i nie przekroczy ${procent(krzywaKrytyka().granica)}${p.klasa === "zabojca" ? " (najwięcej ze wszystkich klas)" : ""}. Nadwyżka nie przepada: wzmacnia same krytyki.`, "ciche")])])];
 }
 
 // ---------- Sprzęt ----------
 
 function kartaRzeczy(p) {
   const w = el("div", "", "karta-rzeczy j-" + p.jakosc), zestaw = p.zestaw ? ZESTAWY[p.zestaw] : null, ile = zestaw ? czesciZestawu()[p.zestaw] || 0 : 0;
-  w.append(ikonaSprzetu(p.typ === "krotkiLuk" ? "luk" : p.typ, wzor(p).miejsce, p.jakosc), el("div", "", "", [el("strong", tytulPrzedmiotu(p)), el("small", `${JAKOSCI[p.jakosc].nazwa}, ${MIEJSCA[wzor(p).miejsce].toLowerCase()}, ranga ${p.stopien}`), el("span", opisPremii(premieRazem(p))), Object.keys(p.efekty).length ? el("span", opisEfektow(p), "efekt") : null, wierszMocy(p) || null, p.runy?.length ? el("span", "◆ " + p.runy.map((id) => opisRuny(id, p.stopien)).join(", "), "efekt") : null,
+  w.append(ikonaSprzetu(p.typ === "krotkiLuk" ? "luk" : p.typ, wzor(p).miejsce, p.jakosc), el("div", "", "", [el("strong", tytulPrzedmiotu(p)), el("small", `${JAKOSCI[p.jakosc].nazwa}, ${MIEJSCA[wzor(p).miejsce].toLowerCase()}, ranga ${p.stopien}`), el("span", opisPremii(premieRazem(p))), Object.keys(p.efekty).length ? el("span", opisEfektow(p), "efekt") : null, wierszMocy(p) || null, p.runy?.length ? el("span", "◆ " + p.runy.map((id) => opisRuny(id, p.stopien)).join(", "), "efekt") : null, opisKunsztu(p),
     zestaw ? el("small", `◈ ${zestaw.nazwa} (${ile} cz.): ` + Object.entries(zestaw.progi).map(([n, x]) => `${ile >= n ? "✔" : ""}${n} cz. ${x.opis}`).join("; ")) : null]));
   return w;
 }
@@ -437,7 +438,7 @@ let zaznaczone = new Set(), pewnyRozbiorki = false, rozbieramWiele = false;
 const cennaRzecz = (p) => KOLEJNOSC_JAKOSCI.indexOf(p.jakosc) >= KOLEJNOSC_JAKOSCI.indexOf("epicki") || p.hart > 0 || p.runy?.length > 0;
 function zyskZRozbiorki(lista) {
   const z = {};
-  for (const p of lista) { for (const [id, ile] of Object.entries(wzor(p).koszt)) z[id] = (z[id] || 0) + Math.ceil(ile / 2); if (JAKOSCI[p.jakosc].esencja) z.esencja = (z.esencja || 0) + JAKOSCI[p.jakosc].esencja; }
+  for (const p of lista) for (const [id, ile] of Object.entries(odzyskZ(p))) z[id] = (z[id] || 0) + ile;
   return Object.entries(z).filter(([id]) => MATERIALY[id]);
 }
 function rozbieranieWielu(odswiez) {
@@ -487,7 +488,7 @@ function rysujEkwipunek() {
   if (otwartyFiltr) return rysujFiltr();
   if (rozbieramWiele) return [el("div", "", "rzad", [el("h3", `Rozbieranie: plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Wróć do ekwipunku", () => { rozbieramWiele = false; zaznaczone.clear(); odswiezOkno(); })]), ...rozbieranieWielu(odswiezOkno)];
   return [el("h3", "Założone"), lalka, wybrana, el("div", "", "rzad", [el("h3", `Plecak ${postac.plecak.length} / ${miejscaWPlecaku()}`), guzik("Załóż najlepsze", () => { const n = zalozNajlepsze(); dziennik(n ? `Założono lepszy sprzęt: ${n}` : "Masz już najlepszy sprzęt."); wybranaRzecz = null; odswiezModel(); poZmianie(); }, false, "glowny"), guzik("🔨 Rozbierz wiele", () => { rozbieramWiele = true; pewnyRozbiorki = false; odswiezOkno(); }, !postac.plecak.length), guzik(`🧺 Filtr łupów${postac.filtr?.tryb ? ": działa" : ""}`, () => { otwartyFiltr = true; odswiezOkno(); })]), postac.plecak.length ? plecak : el("p", "Plecak jest pusty.", "ciche"), ...rysujTorbe(),
-    el("h3", "Materiały"), materialy.length ? el("div", "", "materialy", materialy.map(([id, ile]) => { const e = el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} ${ile}`)]); e.title = MATERIALY[id].skad; return e; })) : el("p", "Jeszcze nic. Wypadają z wrogów.", "ciche")];
+    wierszKowadla(), el("h3", "Materiały"), materialy.length ? el("div", "", "materialy", materialy.map(([id, ile]) => { const e = el("span", "", "", [ikonaMaterialu(id), el("b", `${MATERIALY[id].nazwa} ${ile}`)]); e.title = MATERIALY[id].skad; return e; })) : el("p", "Jeszcze nic. Wypadają z wrogów.", "ciche")];
 }
 
 // Duża mapa: kółko myszy, dwa palce albo przyciski przybliżają, a przeciąganie przesuwa.

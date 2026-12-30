@@ -1,5 +1,5 @@
 // Własny dom na Południu: działka przy trakcie, pięć stopni rozbudowy, trofea po bossach, odpoczynek i ogród. Wnętrze i meble: wnetrze-domu.js.
-// postac.dom: { stopien: 0 (brak) do 5, grzadki: [null albo { co, od }], trofea: [id], wypoczety: sekundy gry }.
+// postac.dom: { stopien: 0 (brak) do 5, kuznia: stopień kuźni (kuznia.js), grzadki: [null albo { co, od }], trofea: [id], wypoczety: sekundy gry }.
 
 const DOM = { r: 15, nauka: 0.1, stopnie: [
   { nazwa: "Chata", gotowe: "Chata gotowa", poziom: 5, koszt: { zloto: 500 }, grzadki: 2, trofea: 3, wypoczynek: 600 },
@@ -55,6 +55,7 @@ OSADY.dom = { nazwa: "Twoja działka", r: DOM.r, postaw: (o) => {
   // Ścieżka do drzwi, skrzynka na listy i drobiazgi.
   for (let i = 0; i < 12; i++) b2.dodaj(glaz(0.62, i, 2), "#a89e90", [-1.4 + Math.sin(i * 2.1) * 0.25 + i * 0.12, 0.02, -0.9 + i * 1.28], [0, i, 0], [1, 0.16, 0.85]);
   drobiazg(o, "beczka", 4.6, -1.6);
+  postawKuznie(o, p.dom.kuznia || 0);
   dodajBryle(b2, s, o.x, o.z, o.kat);
   const [lx, lz] = wOsadzie(o, 2.2, 12.8); pochodnia(o.ozdoby, "osada", lx, lz, "#ffcf7a");
 } };
@@ -119,6 +120,7 @@ function domObok() {
     if (!g) return { opis: "Zasadź roślinę", zrob: () => rozmowaSadzenia(i) };
     return wzrostRosliny(g) >= 1 ? { opis: `Zbierz: ${ROSLINY[g.co].nazwa}`, zrob: () => zbierzGrzadke(i) } : { opis: `${ROSLINY[g.co].nazwa}: dojrzeje za ${opisCzasu(g)}`, zrob: () => {} };
   }
+  if (blisko(KUZNIA.miejsce, 3.1)) return { opis: stopienKuzni() ? "Kuj we własnej kuźni" : "Postaw tu kuźnię", zrob: rozmowaKuzni };
   return blisko(PROG_DOMU, 3) ? { opis: "Wejdź do domu", zrob: () => wejdzDoDomu() } : null;
 }
 const opisCzasu = (g) => { const m = Math.ceil(ROSLINY[g.co].minut * (1 - wzrostRosliny(g))); return m > 60 ? `${Math.floor(m / 60)} godz. ${m % 60} min` : `${m} min`; };
@@ -172,10 +174,10 @@ function rozmowaDom() {
   const nast = DOM.stopnie[postac.dom.stopien], po = () => { zapiszGre(); urzadzDom(); rozmowaDom(); };
   if (przymiarka) odlozPrzymiarke();
   const rozbudowa = nast ? [el("h3", mamDom() ? "Rozbudowa" : "Działka na sprzedaż"), el("div", "", "kafle", [kafelPrzepisu(`🏡 ${nast.nazwa}`, [`Nowe pokoje: ${nowePokoje(postac.dom.stopien + 1)}`, `Meble: do ${MEBLI_W_DOMU[postac.dom.stopien + 1]}`, `Grządki: ${nast.grzadki}, trofea: ${nast.trofea}`, `Odpoczynek na ${nast.wypoczynek / 60} minut`, postac.poziom < nast.poziom ? `Od ${nast.poziom}. poziomu postaci` : ""].filter(Boolean), nast.koszt, 1, [guzik(mamDom() ? "Rozbuduj" : "Kup i zbuduj", przebuduj, postac.poziom < nast.poziom || !maMaterialy(nast.koszt))])])] : [];
-  if (!mamDom()) return pokazRozmowe("Twoja działka", ["Spokojne miejsce przy trakcie. Do domu można wejść i urządzić go meblami. Odpoczniesz w nim, założysz ogród i ustawisz trofea po pokonanych bossach, a z czasem rozbudujesz go do zamku.", ...rozbudowa], []);
+  if (!mamDom()) return pokazRozmowe("Twoja działka", ["Spokojne miejsce przy trakcie. Do domu można wejść i urządzić go meblami. Odpoczniesz w nim, założysz ogród, ustawisz trofea po pokonanych bossach i postawisz własną kuźnię, a z czasem rozbudujesz go do zamku.", ...rozbudowa], []);
   const lista = bossowieDomu(), stoja = trofeaDomu(), wybrane = postac.dom.trofea;
   pokazRozmowe("Twój dom", [`${stopienDomu().nazwa}. ${postac.dom.wypoczety > 0 ? `Wypoczynek działa jeszcze ${Math.ceil(postac.dom.wypoczety / 60)} min.` : "Ogień trzaska w kominku."} Urok: ${urokDomu()}, wypoczynek na ${czasWypoczynku() / 60} min.`, ...rozbudowa,
     el("h3", `Trofea: ${stoja.length} z ${stopienDomu().trofea}`), lista.length ? el("p", "Wybierz, co ma stać na cokołach. Wolne miejsca zapełniają się same.") : el("p", "Pokonaj pierwszego bossa, a jego figurka stanie przed domem."),
     el("div", "", "kafle", lista.map((id) => el("div", "", "kafel" + (stoja.includes(id) ? " mam" : ""), [el("strong", PRZECIWNICY[id].nazwa), guzik(wybrane.includes(id) ? "Zdejmij z listy" : "Wybierz", () => { postac.dom.trofea = wybrane.includes(id) ? wybrane.filter((x) => x !== id) : [...wybrane, id].slice(-stopienDomu().trofea); po(); })])))],
-    [["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]]);
+    [[stopienKuzni() ? "⚒️ Kuźnia" : "⚒️ Postaw kuźnię", rozmowaKuzni], ["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]]);
 }

@@ -327,3 +327,19 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 body.ujecie > :not(#swiat) { opacity: 0; transition: opacity 0.25s; }
 body.ujecie::before, body.ujecie::after { content: ""; position: fixed; left: 0; right: 0; height: 11vh; background: #000; z-index: 50; }
 body.ujecie::before { top: 0; } body.ujecie::after { bottom: 0; }
+
+/* Karta postaci obok statystyk */
+.postac-uklad { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; } .postac-uklad > .karta-bohatera { grid-column: 2; grid-row: 1; } .postac-uklad .statystyki { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); } .postac-uklad .pochodne { grid-template-columns: auto 1fr; }
+.karta-bohatera { position: sticky; top: 0; display: grid; justify-items: center; gap: 5px; padding: 0 0 12px; background: linear-gradient(#17131f, #221d2e); border: 2px solid var(--blask); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 26px #0008; text-align: center; }
+.karta-plotno { display: block; width: 100%; aspect-ratio: 270 / 330; cursor: grab; touch-action: pan-y; } .karta-plotno:active { cursor: grabbing; }
+.karta-poziom { position: absolute; top: 10px; right: 10px; min-width: 46px; height: 46px; padding: 0 8px; display: grid; place-items: center; font: 700 20px Georgia, serif; color: #2a2010; background: var(--zloty); border: 2px solid #fff3c0; border-radius: 23px; }
+.karta-imie { font: 700 25px/1.15 Georgia, serif; color: var(--zloty); overflow-wrap: anywhere; margin-top: 4px; } .karta-klasa { color: var(--tekst); }
+.karta-liczby { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 12px; margin: 5px 0; } .karta-liczby dt { font-size: 12px; color: var(--cichy); } .karta-liczby dd { margin: 0; font-weight: 700; } .karta-liczby > div { display: flex; flex-direction: column-reverse; }
+.karta-sprzet { display: grid; grid-template-columns: repeat(4, 44px); gap: 6px; margin-bottom: 6px; } .karta-sprzet .rzecz { width: 44px; height: 44px; padding: 3px; cursor: default; } .karta-sprzet .rzecz .ikona { width: 34px; height: 34px; }
+@media (max-width: 760px) { .postac-uklad { grid-template-columns: minmax(0, 1fr); } .postac-uklad > .karta-bohatera { grid-column: 1; position: relative; width: min(300px, 100%); margin: 0 auto; } }
+.kunszt { color: #ffc98a; } .polowe { margin: 10px 0; } .wymiana select { width: 100%; } .kafle + .wymiana { margin-top: 10px; max-width: 340px; }
+/* Logowanie na ekranie wyboru postaci */
+#konto-chmury { max-width: 632px; margin: 14px 0; padding: 14px 18px; background: #221d2ef2; border: 2px solid var(--zloty); border-radius: 14px; box-shadow: 0 0 24px #ffce5238; } #konto-chmury h2 { font-size: 22px; color: var(--zloty); margin-bottom: 6px; } #konto-chmury.zalogowany { border-color: #5a9a5a; box-shadow: none; padding: 10px 16px; } #konto-chmury.zalogowany h2 { font-size: 17px; color: #8fe08a; }
+.chmura .wymaga { font-size: 17px; font-weight: 700; color: #fff; margin: 0; } .chmura p { margin: 0; } #start .chmura details { margin: 0; padding: 4px 0 0; background: none; }
+button.google { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; font-size: 17px; font-weight: 600; color: #1f1f1f; background: #fff; border-color: #dadce0; } button.google:hover:not(:disabled) { background: #eef3fd; } button.google img { width: 22px; height: 22px; }
+.nazwa-dzialu.waska { width: 88px; font-size: 11.5px; line-height: 1.15; white-space: normal; text-align: center; }

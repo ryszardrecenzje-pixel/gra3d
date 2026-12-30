@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 84;
+const WERSJA = 85;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -271,6 +271,7 @@ function narysujKlatke(dt) {
   // Oszczędna grafika: to, co i tak ginie we mgle, w ogóle się nie rysuje.
   const daleko = ustawienia.oszczednie && miejsce.rodzaj === "kraina" ? Math.ceil(scena.fog.far / 5) * 5 + 5 : 420;
   if (kamera.far !== daleko) { kamera.far = daleko; kamera.updateProjectionMatrix(); }
+  ruszKarte(dt);
   rysownik.render(scena, kamera);
   rysujWarstwe(okno && !graWspolnie() ? 0 : dt);
   zegarHud -= dt; zegarZapisu += dt;

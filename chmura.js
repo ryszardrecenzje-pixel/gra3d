@@ -213,7 +213,7 @@ function wczytajLogowanie() {
     for (const x of BIBLIOTEKA_KONTA) await wczytajBiblioteke(...x);
     firebase.initializeApp(FIREBASE);
     firebase.auth().languageCode = MOWA.slice(0, 2);
-    firebase.auth().onAuthStateChanged((gracz) => { chmura.gracz = gracz; chmura.gotowa = true; chmura.czeka = false; if (gracz) { pamiecChmury.wylogowany = false; zapiszPamiecChmury(); } rysujChmure(); synchronizuj(); });
+    firebase.auth().onAuthStateChanged((gracz) => { chmura.gracz = gracz; chmura.gotowa = true; chmura.czeka = false; if (gracz) { pamiecChmury.wylogowany = false; zapiszPamiecChmury(); } rysujChmure(); synchronizuj(); if (zalogujPotem && !gracz && swiezyKlik()) zaloguj(); zalogujPotem = false; });
   })().catch(() => { chmura.wczytuje = null; chmura.czeka = false; chmura.blad = "Nie udało się wczytać logowania. Sprawdź połączenie z internetem."; rysujChmure(); });
 }
 const BLEDY_LOGOWANIA = {
@@ -224,6 +224,9 @@ const BLEDY_LOGOWANIA = {
 };
 const bladLogowania = (b2) => { chmura.blad = BLEDY_LOGOWANIA[b2?.code] || `Logowanie się nie udało (${b2?.code || "nieznany błąd"}).`; rysujChmure(); };
 // Okno Google musi się otworzyć od razu po kliknięciu, inaczej przeglądarka je zablokuje.
+let zalogujPotem = false; // gracz kliknął, zanim wczytało się logowanie
+const swiezyKlik = () => navigator.userActivation?.isActive !== false;
+function zalogujGoogle() { if (chmura.gotowa) return zaloguj(); zalogujPotem = true; wczytajLogowanie(); rysujChmure(); }
 function zaloguj() { chmura.blad = ""; firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(bladLogowania); }
 async function wyloguj() { zakonczWspolna(); if (wGrze) { zapiszGre(); chmura.ostatnio = 0; await wyslijGrana(true); } await firebase.auth().signOut(); pamiecChmury.wylogowany = true; zapiszPamiecChmury(); chmura.blad = ""; rysujChmure(); }
 async function usunKonto() {
@@ -247,13 +250,16 @@ async function usunKonto() {
 
 // ---------- Panel ----------
 
+const ZNAK_GOOGLE = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.8-6.8C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.900 47 24.600z"/><path fill="#FBBC05" d="M10.500 28.600c-.5-1.500-.8-3-.8-4.600s.3-3.100.8-4.600l-8-6.200C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-7.900 6.200C6.500 42.600 14.600 48 24 48z"/></svg>');
+const zachetaLogowania = () => [el("p", "🤝 Gra wieloosobowa wymaga zalogowania", "wymaga"), el("p", "Po zalogowaniu zagrasz ze znajomymi we wspólnych lochach i rajdach, dołączysz do gildii, rankingu i walki z bossem weekendu, a swoje postacie znajdziesz na każdym urządzeniu.")];
 function trescChmury() {
-  if (location.protocol === "file:") return [el("p", "Logowanie działa tylko w grze otwartej ze strony internetowej, a nie z pliku na dysku.", "ciche")];
+  if (location.protocol === "file:") return [...zachetaLogowania(), el("p", "Logowanie działa tylko w grze otwartej ze strony internetowej, a nie z pliku na dysku.", "ostrzezenie")];
   const uwaga = chmura.blad ? [el("p", chmura.blad, "ostrzezenie")] : [];
-  if (!chmura.gracz) return [
-    el("p", "Zaloguj się, a swoje postacie znajdziesz na każdym urządzeniu. Bez logowania gra zapisuje się tylko w tej przeglądarce."),
-    guzik(chmura.gotowa ? "Zaloguj przez Google" : chmura.wczytuje ? "Wczytuję logowanie…" : "Włącz logowanie", () => (chmura.gotowa ? zaloguj() : wczytajLogowanie()), Boolean(chmura.wczytuje) && !chmura.gotowa, "glowny"), ...uwaga,
-    el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą do logowania i zapisu gry. Autor gry widzi też spis zalogowanych graczy: imię, klasę i poziom ostatnio granej postaci, datę założenia konta, ostatnią grę i liczbę dni z grą, a w konsoli Firebase dane konta Google. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik, a do gildii to samo i liczba cegieł danych na siedzibę (ta liczba, bez imienia, zostaje w gildii także po odejściu z niej). Kto walczy z bossem weekendu, zostawia na serwerze samą liczbę zadanych ran, bez imienia; w czasie trwania weekendu nie da się jej skasować. Kto włączy listę znajomych, udostępnia osobom z jego kodem imię i klasę ostatniej postaci oraz to, czy teraz gra. Przy wspólnej grze na chwilę łączenia zapisujemy adresy sieciowe potrzebne do połączenia, a potem je kasujemy. Gdy sieć nie pozwala połączyć graczy bezpośrednio, ich ruchy przechodzą przez nasz serwer i znikają po zakończeniu gry. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")];
+  if (!chmura.gracz) {
+    const wczytuje = Boolean(chmura.wczytuje) && !chmura.gotowa, b2 = guzik("", zalogujGoogle, wczytuje, "google"), znak = el("img"), wiecej2 = el("details", "", "", [el("summary", "Co zapisujemy i kto to widzi"), el("p", "Co zapisujemy: twój adres e-mail, nazwę i zdjęcie z konta Google (przechowuje je usługa logowania Firebase od Google) oraz postacie, osiągnięcia i ustawienia gry. Służą do logowania i zapisu gry. Autor gry widzi też spis zalogowanych graczy: imię, klasę i poziom ostatnio granej postaci, datę założenia konta, ostatnią grę i liczbę dni z grą, a w konsoli Firebase dane konta Google. Do rankingu trafia, jeśli sam gracz dołączy, wymyślone imię, klasa i wynik, a do gildii to samo i liczba cegieł danych na siedzibę (ta liczba, bez imienia, zostaje w gildii także po odejściu z niej). Kto walczy z bossem weekendu, zostawia na serwerze samą liczbę zadanych ran, bez imienia; w czasie trwania weekendu nie da się jej skasować. Kto włączy listę znajomych, udostępnia osobom z jego kodem imię i klasę ostatniej postaci oraz to, czy teraz gra. Przy wspólnej grze na chwilę łączenia zapisujemy adresy sieciowe potrzebne do połączenia, a potem je kasujemy. Gdy sieć nie pozwala połączyć graczy bezpośrednio, ich ruchy przechodzą przez nasz serwer i znikają po zakończeniu gry. Wszystko możesz w każdej chwili usunąć przyciskiem „Usuń konto”.", "ciche")]);
+    znak.src = ZNAK_GOOGLE; znak.alt = ""; b2.append(znak, el("span", wczytuje ? "Wczytuję logowanie…" : "Zaloguj przez Google"));
+    return [...zachetaLogowania(), b2, ...uwaga, el("p", "Bez logowania zagrasz sam, a gra zapisze się tylko w tej przeglądarce.", "ciche"), wiecej2];
+  }
   let pewny = false;
   const usun = guzik("Usuń konto", () => { if (!pewny) { pewny = true; usun.textContent = "Na pewno? Zapisy z chmury znikną na zawsze"; return; } usunKonto(); }, chmura.trwa, "usun");
   const stan = wGrze && pamiecChmury.uid !== chmura.gracz.uid ? "Kliknij „Zmień postać”, żeby połączyć zapisy z chmurą." : chmura.trwa ? "Łączę zapisy z chmurą…" : chmura.blad ? "" : chmura.ostatnio ? "Zapisy w chmurze są aktualne." : "";
@@ -262,21 +268,20 @@ function trescChmury() {
 }
 const panelChmury = () => el("div", "", "chmura", trescChmury());
 // Dopóki zapisy się łączą, nie można wybrać postaci, żeby nie grać starszą wersją.
-const NAGLOWEK_CHMURY = "☁️ Zaloguj się i graj na każdym urządzeniu";
+const NAGLOWEK_CHMURY = "👥 Zaloguj się i graj ze znajomymi";
 function rysujChmure() {
   element("klasy").inert = chmura.trwa || chmura.czeka;
   for (const p of document.querySelectorAll(".chmura")) p.replaceChildren(...trescChmury());
-  const naglowek = document.querySelector("#konto-chmury summary");
-  if (naglowek) naglowek.textContent = chmura.gracz ? "☁️ Zalogowano: grasz na każdym urządzeniu" : NAGLOWEK_CHMURY;
+  const naglowek = document.querySelector("#konto-chmury h2");
+  if (naglowek) { naglowek.textContent = chmura.gracz ? "✅ Zalogowano: możesz grać ze znajomymi" : NAGLOWEK_CHMURY; element("konto-chmury").classList.toggle("zalogowany", Boolean(chmura.gracz)); }
 }
-// Z serwerami Google łączymy się dopiero po otwarciu panelu albo gdy ktoś był tu już zalogowany.
+// Z serwerami Google łączymy się dopiero po kliknięciu logowania albo gdy ktoś był tu już zalogowany.
 function przygotujChmure() {
-  const panel = el("details", "", "", [el("summary", NAGLOWEK_CHMURY), panelChmury()]);
+  const panel = el("section", "", "", [el("h2", NAGLOWEK_CHMURY), panelChmury()]);
   panel.id = "konto-chmury";
   const wczytaj = () => { if (location.protocol !== "file:") { wczytajLogowanie(); rysujChmure(); } };
-  panel.ontoggle = () => { if (panel.open) wczytaj(); };
-  element("klasy").before(panel);
-  if (pamiecChmury.uid && !pamiecChmury.wylogowany) { chmura.czeka = true; setTimeout(() => { if (chmura.czeka) { chmura.czeka = false; rysujChmure(); } }, 10000); panel.open = true; wczytaj(); }
+  element("plec").before(panel);
+  if (pamiecChmury.uid && !pamiecChmury.wylogowany) { chmura.czeka = true; setTimeout(() => { if (chmura.czeka) { chmura.czeka = false; rysujChmure(); } }, 10000); wczytaj(); }
   setInterval(wyslijGrana, 15000);
   setInterval(() => { if (wGrze) { wyslijRanking().catch(() => { /* spróbuje za chwilę albo po otwarciu okna */ }); wyslijGildie().catch(() => { /* tak samo */ }); wyslijSpis().catch(() => { /* tak samo */ }); } }, 20000);
   document.addEventListener("visibilitychange", () => { if (document.hidden) wyslijGrana(true); });

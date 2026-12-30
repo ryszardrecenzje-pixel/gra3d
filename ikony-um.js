@@ -129,6 +129,7 @@ const MOTYWY_IKON = {
 const ZNACZKI_PREMII = {
   obrazenia: "miecz", krytyk: "pistacel", mnoznikKrytyka: "wybuch", zycieProc: "serce", pancerz: "tarcza", energia: "blyskawica", leczenieProc: "plus", zastraszenie: "czaszka", wampiryzm: "kropla:#d82a3a", unik: "podmuch", zdobycz: "moneta", rzemioslo: "mlot", mnoznikCiosu: "piesc", arcydzielo: "gwiazda", kolce: "sopel:#9ab86a",
   silaBestii: "lapa", kontra: "ciecie", mocTrucizny: "fiolka", celnosc: "oko", zatrucie: "kropla:#7ae03a", zwiad: "ksiezyc", tansze: "moneta:#c8d0dc", oslabienie: "grzyb", rozbrajanie: "klucz", cichyKrok: "slady", zMagii: "iskra4", drugaSzansa: "skrzydla", slugaAtak: "kosc", zSily: "topor", slugaZycie: "kosc:#f08a8a", uderzenia: "sztylet", slugaPancerz: "tarcza:#d8cfae", slugaOslona: "tarcza:#d8cfae", odnowienie: "wir", odepchniecie: "fala",
+  polowe: "mlot", kunszt: "mlot", kunsztBroni: "miecz", kunsztZbroi: "tarcza", kunsztBizuterii: "diament", arcBroni: "gwiazda", arcZbroi: "gwiazda", arcBizuterii: "gwiazda", hartowanie: "plomien", mocRun: "runa", darmowaRuna: "runa", drugaRuna: "runa", runaWKuciu: "runa", mocEliksiru: "fiolka", czasEliksiru: "fiolka", drugiEliksir: "fiolka", trzeciEliksir: "fiolka", rangaWyrobu: "korona",
 };
 const TLA_DROG = { // barwa każdej drogi
   wojownik: ["krew", "stal", "swiatlo", "zmierzch"], zabojca: ["krew", "cien", "jad", "swiatlo"], mag: ["ogien", "lod", "mrok", "magia"], nekromanta: ["kosc", "duch", "jad", "krew"], lowca: ["stal", "ogien", "zycie", "wiatr"],

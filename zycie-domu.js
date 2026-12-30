@@ -25,7 +25,7 @@ function rozmowaKuchni() {
 }
 
 // ---------- Meble, których się używa, i zdobycze ----------
-const UZYCIE_MEBLA = { piec: ["🍳 Gotuj", () => rozmowaKuchni()], warsztat: ["🔨 Pracuj przy stole", () => rozmowaKowal()], alembik: ["⚗️ Warz mikstury", () => rozmowaZielarka()] };
+const UZYCIE_MEBLA = { piec: ["🍳 Gotuj", () => rozmowaKuchni()], warsztat: ["🔨 Pracuj przy stole", () => rozmowaKowal("dom")], alembik: ["⚗️ Warz mikstury", () => rozmowaZielarka()] };
 // zBossa: z którego lochu. Takiego mebla nie da się kupić.
 const zdobyczny = (ikona, nazwa, zBossa, urok, r, buduj, sciana) => ({ ikona, nazwa, zBossa, urok, r, buduj, cena: Infinity, od: 1, ...(sciana ? { sciana: true } : {}) });
 Object.assign(MEBLE, {

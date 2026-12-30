@@ -46,7 +46,7 @@ function postawZbiory() {
 }
 const widacZbior = (z) => z.od <= 0 && (!ZBIORY[z.rodzaj].noc || pora() === "noc");
 function zbierzPlon(z) {
-  const r = ZBIORY[z.rodzaj], ile = losuj(...r.ile) + Math.floor(postac.zbieractwo.poziom / 4);
+  const r = ZBIORY[z.rodzaj], ile = losuj(...r.ile) + Math.floor(postac.zbieractwo.poziom / 4) + zWarsztatu("zbiory");
   z.od = 170; z.grupa.visible = false;
   dodajMaterial(z.rodzaj, ile); wprawaZbieracza(1); sezonowo("zbior");
   zagrajDzwiek(r.dzwiek || "moneta"); rozprysnij(z.x, miejsce.wysokosc(z.x, z.z) + 0.5, z.z, z.rodzaj === "ruda" ? "piasek" : "swiatlo", 12);

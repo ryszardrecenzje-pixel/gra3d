@@ -304,9 +304,10 @@ function czesciZestawu() {
 }
 const aktywneProgi = () => Object.entries(czesciZestawu()).flatMap(([id, ile]) => Object.entries(ZESTAWY[id].progi).filter(([prog]) => ile >= prog).map(([, p]) => p));
 
-function dodajLosowe({ stopien, premie, efekty }, dodatki, ileEfektow) {
+// wybrana: statystyka pierwszej premii, gdy kowal sam ją wybrał.
+function dodajLosowe({ stopien, premie, efekty }, dodatki, ileEfektow, wybrana = null) {
   for (let i = 0; i < dodatki; i++) {
-    const id = losowy(Object.keys(OPISY_STATYSTYK));
+    const id = !i && OPISY_STATYSTYK[wybrana] ? wybrana : losowy(Object.keys(OPISY_STATYSTYK));
     premie[id] = (premie[id] || 0) + Math.max(1, Math.round((1 + (stopien - 1) * ZASADY.przyrostPremii) * ZASADY.silaDodatku));
   }
   for (let i = 0; i < ileEfektow; i++) {
@@ -315,11 +316,11 @@ function dodajLosowe({ stopien, premie, efekty }, dodatki, ileEfektow) {
   }
   for (const id of Object.keys(premie)) if (!premie[id]) delete premie[id];
 }
-function stworzPrzedmiot(typ, stopien, jakosc, zestaw) {
+function stworzPrzedmiot(typ, stopien, jakosc, zestaw, wybrana = null) {
   const { mnoznik, dodatki, efekty: ileEfektow } = JAKOSCI[jakosc], wzrost = 1 + (stopien - 1) * ZASADY.przyrostPremii, premie = {}, efekty = {};
   for (const [id, ile] of Object.entries(SPRZET[postac.klasa][typ].premie)) premie[id] = ile < 0 ? Math.round(ile * wzrost) : Math.max(1, Math.round(ile * wzrost * mnoznik));
   const p = { typ, stopien, jakosc, premie, efekty };
-  dodajLosowe(p, dodatki, ileEfektow);
+  dodajLosowe(p, dodatki, ileEfektow, wybrana);
   dajMoc(p);
   if (zestaw && !["zwykly", "solidny"].includes(jakosc)) p.zestaw = zestaw;
   return p;
@@ -369,13 +370,23 @@ function zalozNajlepsze() {
 }
 const cenaRzeczy = (p) => Math.round((6 + p.stopien * 5) * JAKOSCI[p.jakosc].mnoznik ** 3 * (1 + (p.hart || 0) * 0.3));
 const dodajMaterial = (id, ile) => { if (ile > 0) postac.materialy[id] = (postac.materialy[id] || 0) + ile; };
-const maMaterialy = (koszt) => Object.entries(koszt).every(([id, ile]) => (id === "zloto" ? postac.zloto : postac.materialy[id] || 0) >= ile);
-const zaplac = (koszt) => { for (const [id, ile] of Object.entries(koszt)) if (id === "zloto") postac.zloto -= ile; else postac.materialy[id] -= ile; };
+// Przy kuciu w domu liczy się też wspólna skrzynia, ale najpierw idą materiały postaci.
+const ileMaterialu = (id) => (id === "zloto" ? postac.zloto : (postac.materialy[id] || 0) + (kujeWDomu() ? daneSkrzyni().materialy[id] || 0 : 0));
+const maMaterialy = (koszt) => Object.entries(koszt).every(([id, ile]) => ileMaterialu(id) >= ile);
+function zaplac(koszt) {
+  let zeSkrzyni = false;
+  for (const [id, ile] of Object.entries(koszt)) {
+    if (id === "zloto") { postac.zloto -= ile; continue; }
+    const swoje = Math.min(ile, postac.materialy[id] || 0), brak = ile - swoje;
+    if (swoje) postac.materialy[id] -= swoje;
+    if (brak > 0) { const m = daneSkrzyni().materialy; m[id] -= brak; if (!m[id]) delete m[id]; zeSkrzyni = true; }
+  }
+  if (zeSkrzyni) poRuchuSkrzyni();
+}
 function rozbierz(p) {
   if (p.blokada) return;
   postac.plecak = postac.plecak.filter((x) => x !== p);
-  for (const [id, ile] of Object.entries(wzor(p).koszt)) dodajMaterial(id, Math.ceil(ile / 2));
-  dodajMaterial("esencja", JAKOSCI[p.jakosc].esencja);
+  for (const [id, ile] of Object.entries(odzyskZ(p))) dodajMaterial(id, ile);
   wyjmijRuny(p);
   zdobadzWprawe(1);
 }
@@ -384,28 +395,30 @@ function rozbierz(p) {
 
 const poziomRzemiosla = () => postac.warsztat.poziom + premia("rzemioslo");
 function zdobadzWprawe(ile) {
-  postac.warsztat.wprawa += ile;
+  const zNauka = ile * (1 + zWarsztatu("wprawa"));
+  postac.warsztat.wprawa += Math.floor(zNauka + Math.random()); // ułamek wprawy to szansa na cały punkt
   while (postac.warsztat.wprawa >= postac.warsztat.poziom * 6) {
     postac.warsztat.wprawa -= postac.warsztat.poziom * 6;
     postac.warsztat.poziom++;
   }
 }
 const taniej = (koszt) => Object.fromEntries(Object.entries(koszt).map(([id, ile]) => [id, Math.max(1, Math.round(ile * (1 - Math.min(0.6, premia("tansze"))) * (id === "zloto" ? drozyzna() : 1)))]));
-const maksHart = () => stopienOdmienca()?.hart || 9;
-const rangaWyrobu = () => rangaPoziomu(postac.poziom) + (stopienOdmienca()?.ranga || 0);
+const maksHart = () => (stopienOdmienca()?.hart || 9) + zWarsztatu("szczytHartu");
+const rangaWyrobu = () => rangaPoziomu(postac.poziom) + (stopienOdmienca()?.ranga || 0) + nadrangaWyrobu();
 const kosztHartu = (p) => {
   const n = (p.hart || 0) + 1;
   return taniej({ zloto: Math.round((20 + p.stopien * 9) * n), ruda: n * 2, krysztal: Math.ceil(n * 1.5), ...(n > 3 ? { esencja: n - 3 } : {}), ...(n > 6 ? { serce: n - 6 } : {}) });
 };
 // Do +3 udaje się zawsze. Dalej szansa maleje, ale przedmiot nigdy nie ginie: nieudana próba kosztuje tylko materiały.
-const szansaHartu = (p) => ogranicz(1 - Math.max(0, (p.hart || 0) - 2) * 0.12 + poziomRzemiosla() * 0.01, 0.2, 1);
+const szansaHartu = (p) => ogranicz(1 - Math.max(0, (p.hart || 0) - 2) * 0.12 + poziomRzemiosla() * 0.01 + zWarsztatu("hartowanie"), 0.2, 1);
 function hartuj(p) {
   const koszt = kosztHartu(p);
   if ((p.hart || 0) >= maksHart() || !maMaterialy(koszt)) return null;
   zaplac(koszt);
   zdobadzWprawe(2);
   const udane = Math.random() < szansaHartu(p);
-  if (udane) p.hart = (p.hart || 0) + 1;
+  if (udane) p.hart = Math.min(maksHart(), (p.hart || 0) + (szansaWarsztatu("podwojnyHart") ? 2 : 1));
+  else for (const [id, ile] of Object.entries(koszt)) if (id !== "zloto") dodajMaterial(id, Math.floor(ile * zWarsztatu("zwrotProby") + Math.random() * 0.99));
   postac.licznik.hart = Math.max(postac.licznik.hart, p.hart || 0);
   przeliczPostac();
   return udane;
@@ -416,12 +429,13 @@ function kosztWyrobu(miejsce, jakosc) {
   return taniej({ zloto: Math.round((15 + postac.poziom * 6) * (1 + n)), ...Object.fromEntries(Object.entries(PRZEPISY[miejsce].koszt).map(([id, ile]) => [id, Math.ceil(ile * razy)])),
     ...(n > 1 ? { esencja: (n - 1) * 3 } : {}), ...(n > 3 ? { serce: (n - 3) * 2 } : {}) });
 }
-function wykuj(miejsce, jakosc, loch) {
+// wybor: { wzor, dodatek, moc, wtop }, czyli to, co kowal sam ustalił (kuznia.js).
+function wykuj(miejsce, jakosc, loch, wybor = {}) {
   const koszt = kosztWyrobu(miejsce, jakosc);
-  if (plecakPelny() || poziomRzemiosla() < JAKOSCI_WYROBU[jakosc] || !maMaterialy(koszt)) return null;
+  if (plecakPelny() || !jakoscTu(jakosc) || poziomRzemiosla() < JAKOSCI_WYROBU[jakosc] || !maMaterialy(koszt)) return null;
   zaplac(koszt);
-  const i = KOLEJNOSC_JAKOSCI.indexOf(jakosc), lepszy = Math.random() < 0.05 + premia("arcydzielo");
-  const p = stworzPrzedmiot(losowy(Object.keys(SPRZET[postac.klasa]).filter((t) => SPRZET[postac.klasa][t].miejsce === miejsce)), rangaWyrobu(), KOLEJNOSC_JAKOSCI[Math.min(5, i + (lepszy ? 1 : 0))], loch);
+  const i = KOLEJNOSC_JAKOSCI.indexOf(jakosc), lepszy = Math.random() < szansaArcydziela(miejsce), typy = Object.keys(SPRZET[postac.klasa]).filter((t) => SPRZET[postac.klasa][t].miejsce === miejsce);
+  const p = wykonczWyrob(stworzPrzedmiot(zWarsztatu("wyborWzoru") && typy.includes(wybor.wzor) ? wybor.wzor : losowy(typy), rangaWyrobu(), KOLEJNOSC_JAKOSCI[Math.min(5, i + (lepszy ? 1 : 0))], loch, zWarsztatu("wyborDodatku") ? wybor.dodatek : null), miejsce, wybor);
   postac.plecak.push(p);
   zdobadzWprawe(3 + i * 2);
   return p;

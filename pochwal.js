@@ -23,16 +23,20 @@ function obrazPochwaly({ tytul, opis }) {
 function pochwalSie(co) {
   element("pochwal").hidden = true;
   if (okno) zamknijOkno();
-  const plotno = obrazPochwaly(co), obraz = el("img", "", "pochwala"), tekst = `${co.tytul} ${co.opis}. Zagraj ze mną:`, stan = el("p", "", "ciche");
-  obraz.src = plotno.toDataURL("image/jpeg", 0.88); obraz.alt = `${co.tytul} ${co.opis}`;
+  pokazObrazek("Pochwal się", obrazPochwaly(co), `${co.tytul} ${co.opis}.`, "rpg-rozwoj-3d.jpg");
+}
+// Okno z gotowym obrazkiem: wysłanie, zapisanie i link do gry.
+function pokazObrazek(tytul, plotno, opis, nazwaPliku) {
+  const obraz = el("img", "", "pochwala"), tekst = `${opis} Zagraj ze mną:`, stan = el("p", "", "ciche");
+  obraz.src = plotno.toDataURL("image/jpeg", 0.88); obraz.alt = opis;
   let plik = null;
-  plotno.toBlob((b2) => { if (b2) plik = new File([b2], "rpg-rozwoj-3d.jpg", { type: "image/jpeg" }); }, "image/jpeg", 0.88);
+  plotno.toBlob((b2) => { if (b2) plik = new File([b2], nazwaPliku, { type: "image/jpeg" }); }, "image/jpeg", 0.88);
   const wyslij = guzik("📤 Wyślij znajomym", async () => {
     const d = { text: tekst, url: POCHWALA.adres };
     try { await navigator.share(plik && navigator.canShare?.({ files: [plik] }) ? { files: [plik], text: `${tekst} ${POCHWALA.adres}` } : d); } catch (e) { if (e.name !== "AbortError") stan.textContent = "Nie udało się wysłać. Zapisz obrazek i wyślij go samodzielnie."; }
   }, !navigator.share, "glowny");
-  const zapisz = guzik("💾 Zapisz obrazek", () => { const a = el("a"); a.href = obraz.src; a.download = "rpg-rozwoj-3d.jpg"; a.click(); }), link = guzik("🔗 Skopiuj link", () => (navigator.clipboard ? navigator.clipboard.writeText(POCHWALA.adres) : Promise.reject()).then(() => { stan.textContent = "Skopiowano link do gry."; }, () => { stan.textContent = POCHWALA.adres; }));
-  pokazRozmowe("Pochwal się", [obraz, el("div", "", "rzad", [navigator.share ? wyslij : null, zapisz, link].filter(Boolean)), stan], []);
+  const zapisz = guzik("💾 Zapisz obrazek", () => { const a = el("a"); a.href = obraz.src; a.download = nazwaPliku; a.click(); }), link = guzik("🔗 Skopiuj link", () => (navigator.clipboard ? navigator.clipboard.writeText(POCHWALA.adres) : Promise.reject()).then(() => { stan.textContent = "Skopiowano link do gry."; }, () => { stan.textContent = POCHWALA.adres; }));
+  pokazRozmowe(tytul, [obraz, el("div", "", "rzad", [navigator.share ? wyslij : null, zapisz, link].filter(Boolean)), stan], []);
 }
 // Mały przycisk po rzadkim łupie albo bossie świata. Sam znika.
 function zaproponujPochwale(co) {
