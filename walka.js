@@ -78,6 +78,7 @@ function atakuj() {
   if (w) b2.kat = katDo(b2, w);
   b2.atak = 0; b2.atakCzas = k.tempo; b2.ktory++;
   b2.rodzaj = daleko ? (k.strzala ? "strzal" : "czar") : "ciecie";
+  zacznijDoskok(w, k.zasieg);
   poCzasie(k.tempo * RUCH.krokiAtaku, () => {
     if (b2 !== bohater || b2.martwy || b2.przewrot >= 0) return;
     const ile = zasadaWiezy("stepione") ? 0 : silaAtaku() * k.tempo;
@@ -280,7 +281,9 @@ function zadaj(w, ile, cios) {
   if (jad > 0 && odmieniec()) { w.truciznaIle = Math.max(0, w.trucizna) / 4.5 * (w.truciznaIle || 0) + silaAtaku() * jad * (1 + premia("mocTrucizny")) / 4.5; w.trucizna = 4.5; }
   else if (jad > 0) { w.trucizna = 4.5; w.truciznaIle = Math.max(w.truciznaIle || 0, silaAtaku() * jad * (1 + premia("mocTrucizny")) / 4.5); }
   daryPoCiosie(w); mocTrafienia(w, cios, krytyk); splotCiosu(w, cios);
-  if (w.martwy || !cios) return;
+  if (krytyk || w.martwy) zatrzymajNaChwile(w.martwy ? WYCZUCIE.dobicie : WYCZUCIE.krytyk);
+  if (w.martwy) return;
+  if (!cios) return cofnijTrafionego(w);
   if (cios.ogluszenie && w.rodzaj !== "odlamek" && (cios.kamien || !(w.odporny > 0))) { w.ogluszony = cios.ogluszenie * TURA * (w.rodzaj === "boss" ? 0.5 : 1); w.odporny = w.ogluszony + 5; w.kamien = Boolean(cios.kamien); przerwijZamach(w); }
   if (cios.znak) naznaczKrwia(w);
   if (cios.kruchosc) { w.kruchosc = cios.kruchosc.tury * TURA; w.kruchoscIle = cios.kruchosc.ile; }
@@ -479,7 +482,7 @@ function ruszWroga(w, dt) {
   blysnij(w.model, w.blysk > 0, w.kamien);
   if (w.stan === "goni") { if (maCeche(w, "wsciekly")) w.wsciekly = Math.min(2.2, w.wsciekly + 0.02 * dt); if (maCeche(w, "zywotny")) w.zycie = Math.min(w.maks, w.zycie + w.maks * (w.rodzaj === "boss" ? 0.003 : 0.01) * dt); }
   if (w.trucizna > 0) { w.trucizna -= dt; w.jadOd = (w.jadOd || 0) + dt; if (w.jadOd > 0.75) { w.jadOd = 0; rozzlosc(w, bohater); zran(w, w.truciznaIle * 0.75, "#b8f07a"); if (w.martwy) return; } }
-  w.x += w.pchX * dt; w.z += w.pchZ * dt; w.pchX *= 0.86; w.pchZ *= 0.86;
+  w.x += w.pchX * dt; w.z += w.pchZ * dt; { const s = 0.86 ** (dt * 60); w.pchX *= s; w.pchZ *= s; }
   let idzie = 0;
   if (w.rodzaj === "odlamek" || w.czescKolosa) { /* stoi w miejscu */ }
   else if (w.ogluszony > 0) { w.ogluszony -= dt * (1 + 1.5 * (w.zaprawa || 0)); if (Math.random() < dt * 8) czastka(w.x, w.y + 2 * w.skala, w.z, Math.random() - 0.5, 0.6, Math.random() - 0.5, "#ffe08a", 0.5, 0); }
@@ -767,17 +770,18 @@ function ruszBohatera(dt, sx, sz) {
     b2.zycie = Math.min(maksZycie(), b2.zycie + maksZycie() * dt * (b2.wWalce ? 0.003 : wBezpiecznym() ? 0.15 : 0.035));
     pilnujKrwi(dt);
     if (!b2.wWalce) b2.tarcza = Math.max(0, b2.tarcza - maksZycie() * 0.05 * dt);
-    const dl = Math.hypot(sx, sz);
+    const dl = Math.hypot(sx, sz), tempo = tempoZamachu(dt);
     if (b2.przewrot >= 0) {
       b2.przewrot += dt / RUCH.przewrot;
       const v = RUCH.predkoscPrzewrotu * lekkiPrzewrot() * dt * (1.25 - b2.przewrot * 0.5);
       b2.x += Math.sin(b2.kat) * v; b2.z += Math.cos(b2.kat) * v;
       if (b2.przewrot >= 1) b2.przewrot = -1;
     } else if (dl > 0.05) {
-      const v = RUCH.predkosc * Math.min(1, dl) * (b2.atak >= 0 ? 0.55 : 1) * (b2.spowolniony ? 0.55 : 1) * (b2.wWalce ? 1 : tempoJazdy());
+      const v = RUCH.predkosc * Math.min(1, dl) * tempo * (b2.spowolniony ? 0.55 : 1) * (b2.wWalce ? 1 : tempoJazdy());
       b2.x += sx / dl * v * dt; b2.z += sz / dl * v * dt; idzie = b2.wWalce ? 1 : 1.15;
       if (b2.atak < 0) b2.kat = Math.atan2(sx, sz);
     }
+    ruszDoskok(dt);
     wypchnij(b2, b2.r);
     for (const w of wrogowie) if (!w.martwy && b2.przewrot < 0) { const d = odleglosc(b2, w), min = w.r * 0.75 + b2.r; if (d < min && d > 0.01) { b2.x += (b2.x - w.x) / d * (min - d); b2.z += (b2.z - w.z) / d * (min - d); } }
     if (b2.pokaz && ((b2.pokaz.u += dt / b2.pokaz.czas) >= 1 || b2.przewrot >= 0)) b2.pokaz = null;

@@ -8392,6 +8392,7 @@ const SLOWNIK_EN = {
 "W mieście jest już Wróżbita Ziemowit. Ma trudniejsze wyzwania, na przykład loch tygodnia. Nie musisz się z nimi spieszyć": "Ziemowit the Fortune Teller is now in town. He has tougher challenges, such as the weekly dungeon. There is no need to rush into them",
 "W mieście jest już Przewoźnik Milan. Zabierze cię do innych krain, gdy je otworzysz": "Milan the Ferryman is now in town. He will take you to other lands once you unlock them",
 "W mieście jest już Herold Wit. Opowie ci o trzech stronach, do których można dołączyć": "Herald Wit is now in town. He will tell you about the three factions you can join",
+"Bez zwalniania i zatrzymywania czasu w walce": "No slow motion or hit pauses in combat",
 "Przywołuje szkielet, który walczy i przyjmuje na siebie ciosy wrogów": "Summons a skeleton that fights and takes enemy blows",
 "Walczy pięściami szybciej niż ktokolwiek i doskakuje do wrogów": "Fights with fists faster than anyone and leaps at enemies",
 "Błyskawice przeskakują z wroga na wroga": "Lightning jumps from enemy to enemy",

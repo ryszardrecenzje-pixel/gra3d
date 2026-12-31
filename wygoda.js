@@ -80,9 +80,9 @@ function wcisnietyPad(i, teraz) {
     return;
   }
   const spust = teraz.has(7) ? 0 : teraz.has(6) ? 4 : -1;
-  if (i < 4 && spust >= 0) { const c1 = pasekCiosow[spust + i]; if (c1) uzyjCiosu(c1); return; }
+  if (i < 4 && spust >= 0) { const c1 = pasekCiosow[spust + i]; nacisnijCios(c1); return; }
   const k = PRZYCISKI_PADA[i];
-  if (k === "Space") klawisze.add(k); else if (k) AKCJE[k]?.();
+  if (k === "Space") { klawisze.add(k); nacisnijAtak(); } else if (k) AKCJE[k]?.();
 }
 
 // ---------- Telefon ----------

@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 96;
+const WERSJA = 97;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -123,7 +123,7 @@ function nastepnyCel() {
 }
 let nacisnietoE = -1e9; // kiedy gracz sam zaczął rozmowę
 const AKCJE = {
-  ShiftLeft: () => przewrot(...kierunekRuchu()), ShiftRight: () => przewrot(...kierunekRuchu()), KeyE: () => { nacisnietoE = performance.now(); rzeczObok()?.zrob(); }, KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: () => przelaczAutomat(), KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
+  ShiftLeft: nacisnijPrzewrot, ShiftRight: nacisnijPrzewrot, KeyE: () => { nacisnietoE = performance.now(); rzeczObok()?.zrob(); }, KeyR: () => wypijMiksture(), KeyT: () => wypijEnergie(), KeyG: () => przelaczAutomat(), KeyF: () => rzucBombe(), KeyV: () => wsiadz(), KeyH: () => zacznijPowrot(), KeyL: () => otworzOkno("rozwoj"), Tab: nastepnyCel,
   Enter: () => otworzCzat(), KeyU: () => wydajRozkaz(),
   KeyC: () => otworzOkno("postac"), KeyI: () => otworzOkno("ekwipunek"), KeyK: () => otworzOkno("umiejetnosci"), KeyM: () => otworzOkno("mapa"), KeyB: () => otworzOkno("bestiariusz"), KeyP: () => otworzOkno("pupil"), KeyJ: () => otworzOkno("sezon"), KeyZ: () => otworzOkno("zestawy"), KeyO: () => otworzOkno("osiagniecia"), KeyN: () => otworzOkno("niebo"), Escape: () => (okno ? zamknijOkno() : otworzOkno("ustawienia")),
 };
@@ -140,7 +140,8 @@ function wcisnijKlawisz(fizyczny, powtorka = false) {
   const znany = Boolean(AKCJE[kod] || KIERUNKI[kod] || kod === "Space" || numer);
   if (powtorka || !kod) return znany;
   klawisze.add(kod);
-  if (numer) { const c1 = pasekCiosow[(Number(numer[2]) + 9) % 10]; if (c1) uzyjCiosu(c1); } else AKCJE[kod]?.();
+  if (kod === "Space") nacisnijAtak();
+  if (numer) { const c1 = pasekCiosow[(Number(numer[2]) + 9) % 10]; nacisnijCios(c1); } else AKCJE[kod]?.();
   return znany;
 }
 function przygotujSterowanie() {
@@ -169,7 +170,7 @@ function przygotujSterowanie() {
     if (z.button !== 0) return;
     if (chwycMebel(z)) return;
     myszAtakuje = true;
-    wskazCel(z);
+    wskazCel(z); nacisnijAtak();
   });
   pole.addEventListener("pointermove", (z) => { if (obracam !== null) { widok.kat -= (z.clientX - obracam) * 0.006; obracam = z.clientX; } });
   addEventListener("pointermove", ciagnijMebel); addEventListener("pointerup", puscMebel); addEventListener("pointercancel", puscMebel);
@@ -183,14 +184,14 @@ function przygotujSterowanie() {
   d.addEventListener("pointermove", (z) => { if (drazek) przesun(z); });
   for (const n of ["pointerup", "pointercancel"]) d.addEventListener(n, () => { drazek = null; galka.style.transform = ""; });
   const a = element("dotyk-atak");
-  a.addEventListener("pointerdown", (z) => { z.stopPropagation(); a.setPointerCapture(z.pointerId); klawisze.add("Space"); });
+  a.addEventListener("pointerdown", (z) => { z.stopPropagation(); a.setPointerCapture(z.pointerId); klawisze.add("Space"); nacisnijAtak(); });
   for (const n of ["pointerup", "pointercancel"]) a.addEventListener(n, () => klawisze.delete("Space"));
   // Przeglądarka wysyła „click” tylko za pierwszy palec, a ten trzyma drążek. Dlatego przyciski walki działają już od dotknięcia.
   const hud = element("hud"), przyciskWalki = (z) => z.pointerType === "touch" && z.target.closest?.("#dol button:not(#obok), #dotyk-unik, #mapka"); // #obok ma własną obsługę niżej: inaczej działałby dwa razy, przy dotknięciu i przy puszczeniu
   hud.addEventListener("pointerdown", (z) => { const b2 = przyciskWalki(z); if (b2 && !b2.disabled) { b2.releasePointerCapture?.(z.pointerId); b2.click(); } });
   hud.addEventListener("click", (z) => { if (z.isTrusted && przyciskWalki(z)) z.stopImmediatePropagation(); }, true); // spóźniony „click” po tym samym dotknięciu
   hud.addEventListener("contextmenu", (z) => z.preventDefault());
-  element("dotyk-unik").onclick = () => przewrot(...kierunekRuchu());
+  element("dotyk-unik").onclick = nacisnijPrzewrot;
   element("mapka").onclick = () => otworzOkno("mapa");
   element("obok").onclick = () => rzeczObok()?.zrob();
   // Skrzynie i rozmowy mają działać także wtedy, gdy drugi palec trzyma drążek. Dopiero przy puszczeniu, żeby to samo dotknięcie nie wybrało odpowiedzi w nowym oknie.
@@ -227,7 +228,7 @@ function wskazCel(z) {
 let zegarMiejsc = 0;
 function krokGry(dt) {
   // Okno zatrzymuje grę, ale nie wtedy, gdy obok walczy ktoś jeszcze.
-  if (okno) { if (graWspolnie()) krokWalki(dt, 0, 0); return; }
+  if (okno) { wcisniete = null; if (graWspolnie()) krokWalki(dt, 0, 0); return; }
   let [sx, sz] = kierunekRuchu();
   if (klawisze.has("KeyQ")) widok.kat -= dt * 1.8;
   if (klawisze.has("KeyX")) widok.kat += dt * 1.8;
@@ -235,7 +236,7 @@ function krokGry(dt) {
   if (automat && !reka && !lowienie && !powrot) { myslAutomat(dt); [sx, sz] = ruchAutomatu = uwazajNaPily(ruchAutomatu); }
   else if (autoAtak && !reka && !lowienie && !powrot) myslAtak(dt);
   if (lowienie) { ruszLowienie(dt, klawisze.has("Space") || myszAtakuje, sx || sz); sx = sz = 0; }
-  else if (klawisze.has("Space") || myszAtakuje) atakuj();
+  else { wykonajWcisniete(dt); if ((klawisze.has("Space") || myszAtakuje) && atakuj() && wcisniete?.co === "atak") wcisniete = null; }
   krokWalki(dt, sx, sz);
   if (bohater && miejsce) { ruszWnetrze(dt); ruszObejscie(dt); ruszPochwale(dt); wyslijDuchy(); }
   if (bohater) ruszPowrot(dt, sx || sz);
@@ -253,7 +254,7 @@ function petla(teraz) {
   pilnujPlynnosci((teraz - ostatniCzas) / 1000 || 0);
   ostatniCzas = teraz;
   ruszPada(dt);
-  krokGry(dt * tempoCzasu(dt));
+  krokGry(dt * Math.min(tempoCzasu(dt), tempoTrafienia(dt)));
   ruszWspolna(dt);
   if (bohater) ruszSamouczek(okno ? 0 : dt);
   narysujKlatke(dt);

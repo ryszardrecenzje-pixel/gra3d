@@ -77,7 +77,8 @@ const premia = (id) => (stalePremie()[id] || 0) + wzmocnieniaPostaci.reduce((s, 
 
 const statystyka = (id) => Math.max(0, postac.statystyki[id] + (stalePremie()[id] || 0));
 const malejaco = (id) => ZASADY.przeliczniki[id].maks * statystyka(id) / (statystyka(id) + ZASADY.przeliczniki[id].polowa);
-const szansaTrafienia = () => ogranicz(ZASADY.bazowaCelnosc + malejaco("celnosc") + premia("trafienie") + wzmocnieniaPostaci.reduce((s, w) => s + (w.premie.celnosc || 0), 0), 0.3, 1);
+const zwyklaCelnosc = () => ogranicz(ZASADY.bazowaCelnosc + malejaco("celnosc") + premia("trafienie") + wzmocnieniaPostaci.reduce((s, w) => s + (w.premie.celnosc || 0), 0), 0.3, 1);
+const szansaTrafienia = () => pewnaReka(zwyklaCelnosc());
 // Szansa na krytyk rośnie zwyczajnie do progu, a dalej coraz wolniej i nigdy nie przekracza granicy. Zabójca żyje z krytyków, więc ma próg i granicę wyżej niż reszta.
 // To, czego krzywa nie dolicza do szansy, przechodzi w siłę krytyków, dlatego żadna premia nie przepada.
 const KRYTYK = { zwykle: { prog: 0.5, granica: 0.75 }, zabojca: { prog: 0.7, granica: 0.95 } };
@@ -158,7 +159,7 @@ const ocenaPostaci = () => {
 function rozdajAutomatycznie() {
   const s = postac.statystyki, { udzial } = ROZDANIE[postac.klasa], suma = Object.values(udzial).reduce((x, y) => x + y, 0), razem = postac.punkty + Object.keys(udzial).reduce((x, id) => x + s[id], 0);
   // Ciężka broń zabiera celność, a nietrafione ciosy nic nie dają.
-  while (postac.punkty > 0 && szansaTrafienia() < 0.85) { s.celnosc++; postac.punkty--; }
+  while (postac.punkty > 0 && zwyklaCelnosc() < 0.85) { s.celnosc++; postac.punkty--; }
   for (; postac.punkty > 0; postac.punkty--) s[Object.keys(udzial).reduce((x, y) => (udzial[y] / suma * razem - s[y] > udzial[x] / suma * razem - s[x] ? y : x))]++;
 }
 function statystykiOdNowa() {
