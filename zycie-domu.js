@@ -20,8 +20,8 @@ function zjedz(id, czas = CZAS_ELIKSIRU) {
 }
 function rozmowaKuchni() {
   const teraz = postac.wypite.find((w) => jestPosilkiem(w.id));
-  pokazRozmowe("🍳 Kuchnia", [teraz ? `Działa: ${POSILKI[teraz.id].nazwa.toLowerCase()}, jeszcze ${Math.ceil(teraz.zostalo / 60)} min.` : "Coś by się zjadło. Domowy posiłek działa 20 minut, a nowy zastępuje poprzedni.",
-    el("div", "", "kafle", Object.entries(POSILKI).filter(([, x]) => x.koszt).map(([id, x]) => kafelPrzepisu(`${x.ikona} ${x.nazwa}`, x.opis, x.koszt, 0, [guzik("Ugotuj i zjedz", () => { if (!maMaterialy(x.koszt)) return; zaplac(x.koszt); zjedz(id, CZAS_POSILKU); rozmowaKuchni(); }, !maMaterialy(x.koszt), "glowny")], teraz?.id === id)))], []);
+  pokazRozmowe("🍳 Kuchnia", [teraz ? `Działa: ${POSILKI[teraz.id].nazwa.toLowerCase()}, jeszcze ${Math.ceil(teraz.zostalo / 60)} min.` : `Coś by się zjadło. Domowy posiłek działa ${czasPosilku() / 60} minut, a nowy zastępuje poprzedni.`,
+    el("div", "", "kafle", Object.entries(POSILKI).filter(([, x]) => x.koszt).map(([id, x]) => kafelPrzepisu(`${x.ikona} ${x.nazwa}`, x.opis, x.koszt, 0, [guzik("Ugotuj i zjedz", () => { if (!maMaterialy(x.koszt)) return; zaplac(x.koszt); zjedz(id, czasPosilku()); rozmowaKuchni(); }, !maMaterialy(x.koszt), "glowny")], teraz?.id === id)))], []);
 }
 
 // ---------- Meble, których się używa, i zdobycze ----------
@@ -74,7 +74,7 @@ function zaprosGoscia() {
   const d = postac.dom, dzis = dzisiaj();
   if (d.gosc && (!d.gosc.gotowe || d.gosc.dzien === dzis) || urokDomu() < UROK_DLA_GOSCI) return;
   const mozliwe = PROSBY.map((x, i) => i).filter((i) => PROSBY[i].od <= postac.poziom);
-  d.gosc = { id: losowy(Object.keys(GOSCIE).filter((id) => id !== d.gosc?.id)), prosba: losowy(mozliwe), ile: 0, dzien: dzis, gotowe: false };
+  d.gosc = { id: losowy(Object.keys(GOSCIE).filter((id) => id !== d.gosc?.id && !mieszka(id))), prosba: losowy(mozliwe), ile: 0, dzien: dzis, gotowe: false };
 }
 const prosbaGosciaDomu = () => { const g = postac.dom.gosc; return g && !g.gotowe && GOSCIE[g.id] && PROSBY[g.prosba] ? PROSBY[g.prosba] : null; };
 // Woła to sezonowo, tak jak przy zadaniach frakcji i gildii.
@@ -92,9 +92,9 @@ function posadzGoscia() {
   miejsce.npc.push({ id: "gosc", nazwa: g.nazwa, rola: "Gość", x, z, y: 0, model, obrot, otworz: rozmowaGoscia });
 }
 function ruszGoscia(dt) {
-  for (const n of miejsce.npc) { const g = n.model.grupa; g.rotation.y += roznicaKatow(odleglosc(n, bohater) < 5 ? katDo(n, bohater) : n.obrot, g.rotation.y) * Math.min(1, dt * 5); ruszModel(n.model, { t: czasGry, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 }); }
+  for (const n of miejsce.npc) { if (n.lokator) continue; const g = n.model.grupa; g.rotation.y += roznicaKatow(odleglosc(n, bohater) < 5 ? katDo(n, bohater) : n.obrot, g.rotation.y) * Math.min(1, dt * 5); ruszModel(n.model, { t: czasGry, idzie: 0, atak: -1, zamach: 0, pada: 0, przewrot: -1 }); }
 }
-const nagrodaGoscia = () => ({ zloto: 150 + postac.poziom * 28, doswiadczenie: Math.round(progPoziomu(postac.poziom) * 0.22) });
+const nagrodaGoscia = () => { const k = maCharakter("Salon") ? 1.3 : 1; return { zloto: Math.round((150 + postac.poziom * 28) * k), doswiadczenie: Math.round(progPoziomu(postac.poziom) * 0.22 * k) }; };
 function rozmowaGoscia() {
   const x = prosbaGosciaDomu(), g = GOSCIE[postac.dom.gosc.id], n = nagrodaGoscia();
   if (!x) return zamknijOkno();
@@ -102,9 +102,9 @@ function rozmowaGoscia() {
   pokazRozmowe(g.nazwa, [g.wita, `„${x.tekst}”`, el("ul", "", "cele", [el("li", `${x.material ? `Przynieś: ${MATERIALY[x.material].nazwa}` : x.nazwa}: ${mam} / ${x.ile}`, gotowe ? "gotowe" : "")]), el("p", `Nagroda: ${opisNagrody(n)}${zMeblem ? " i wyjątkowy mebel" : ""}`, "nagroda"), el("p", "Nowy gość zagląda najwyżej raz dziennie, a co czwarty przynosi mebel.", "ciche")],
     [gotowe ? [x.material ? "Oddaj i pożegnaj" : "Pożegnaj gościa", () => {
       if (x.material) postac.materialy[x.material] -= x.ile;
-      Object.assign(postac.dom.gosc, { gotowe: true, dzien: dzisiaj() }); postac.dom.goscie = (postac.dom.goscie || 0) + 1;
+      Object.assign(postac.dom.gosc, { gotowe: true, dzien: dzisiaj() }); postac.dom.goscie = (postac.dom.goscie || 0) + 1; { const z = (postac.dom.znajomi ||= {}), kto = postac.dom.gosc.id; z[kto] = (z[kto] || 0) + 1; if (DOMOWNICY[kto] && chceZostac(kto)) dziennik(`🏘️ ${g.nazwa}: chce tu zostać na stałe. Zajrzyj do okna „Życie domu”.`, "#ffd86a"); }
       postac.zloto += n.zloto; dajDoswiadczenie(n.doswiadczenie); if (zMeblem) dajMebel(losowy(braki));
-      for (const q of miejsce.npc) miejsce.grupa.remove(q.model.grupa);
-      miejsce.npc = []; zamknijOkno(); zagrajDzwiek("zwyciestwo"); dziennik(`${g.nazwa}: ${g.dzieki}`, "#ffd86a"); zapiszGre();
+      for (const q of miejsce.npc) if (!q.lokator) miejsce.grupa.remove(q.model.grupa);
+      miejsce.npc = miejsce.npc.filter((q) => q.lokator); zamknijOkno(); zagrajDzwiek("zwyciestwo"); dziennik(`${g.nazwa}: ${g.dzieki}`, "#ffd86a"); zapiszGre();
     }] : null, ["Wrócę do tego", zamknijOkno]].filter(Boolean));
 }

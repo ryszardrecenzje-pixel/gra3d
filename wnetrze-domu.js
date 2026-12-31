@@ -74,7 +74,7 @@ function urokDomu() {
   return Math.round(Object.entries(ile).reduce((s, [co, n]) => s + MEBLE[co].urok * (1 + 0.25 * (Math.min(n, 5) - 1)), 0));
 }
 // Im przytulniej, tym dłużej działa wypoczynek: najwyżej dwa razy dłużej.
-const czasWypoczynku = () => Math.round(stopienDomu().wypoczynek * (1 + Math.min(1, urokDomu() / 120)) / 60) * 60;
+const czasWypoczynku = () => Math.round(stopienDomu().wypoczynek * (1 + Math.min(1, urokDomu() / 120) + (maCharakter("Sypialnia") ? 0.25 : 0)) / 60) * 60;
 
 // ---------- Ściany i ruch ----------
 
@@ -136,7 +136,7 @@ function zbudujWnetrze(cudzy = null) {
   miejsce.sciany = strony.map((x) => ({ nx: x.nx, nz: x.nz, g: dodajBryle(x.b2, x.s, 0, 0) }));
   scena.add(grupa);
   rysujMeble();
-  if (!cudzy) posadzGoscia();
+  if (!cudzy) { posadzGoscia(); odswiezLokatorow(); }
 }
 
 // Ściana między kamerą a pokojem znika razem z tym, co na niej wisi. Zostaje po niej niska listwa.
@@ -296,13 +296,13 @@ function wnetrzeObok() {
   if (miejsce.cudzy) return null;
   const m = mebleDomu().filter((x) => MEBLE[x.co] && odleglosc(x, bohater) < zajmuje(x.co) + (MEBLE[x.co].r ? 0.95 : -0.2)).sort((x, y) => (warstwa(y.co) > 0) - (warstwa(x.co) > 0) || odleglosc(x, bohater) - odleglosc(y, bohater))[0];
   // Gość ustępuje meblowi, przy którym gracz stoi bliżej.
-  const n = miejsce.npc[0];
+  const n = miejsce.npc.slice().sort((x, y) => odleglosc(x, bohater) - odleglosc(y, bohater))[0];
   if (n && odleglosc(n, bohater) < 2.4 && (!m || odleglosc(n, bohater) <= odleglosc(m, bohater))) return { opis: `Porozmawiaj: ${n.nazwa}`, zrob: () => { zagrajDzwiek("moneta"); n.otworz(); } };
   return m ? { opis: MEBLE[m.co].sen ? "Łóżko: odpocznij albo przestaw" : MEBLE[m.co].nazwa, zrob: () => rozmowaMebla(m) } : null;
 }
 function rozmowaMebla(m) {
   const o = MEBLE[m.co];
-  pokazRozmowe(`${o.ikona} ${o.nazwa}`, [`Dodaje ${o.urok} do uroku domu.`, o.zKolekcji ? el("p", `Stoi tu: ${nazwyKolekcji(o.nr, kolekcjaDomu()[o.nr]).join(", ") || "na razie nic"}.`) : null, o.sen ? `Po odpoczynku przez ${czasWypoczynku() / 60} minut gry zdobywasz o ${DOM.nauka * 100}% więcej doświadczenia.` : null], [...(UZYCIE_MEBLA[m.co] ? [UZYCIE_MEBLA[m.co]] : []), ...(o.sen ? [["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]] : []), ["Przestaw", () => zacznijPrzymiarke(m.co, m)], ["Schowaj", () => { schowajMebel(m); zamknijOkno(); }]]);
+  pokazRozmowe(`${o.ikona} ${o.nazwa}`, [`Dodaje ${o.urok} do uroku domu.`, o.zKolekcji ? el("p", `Stoi tu: ${nazwyKolekcji(o.nr, kolekcjaDomu()[o.nr]).join(", ") || "na razie nic"}.`) : null, o.sen ? `Po odpoczynku przez ${czasWypoczynku() / 60} minut gry zdobywasz o ${Math.round(naukaDomu() * 100)}% więcej doświadczenia.` : null], [...(UZYCIE_MEBLA[m.co] ? [UZYCIE_MEBLA[m.co]] : []), ...(o.sen ? [["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]] : []), ["Przestaw", () => zacznijPrzymiarke(m.co, m)], ["Schowaj", () => { schowajMebel(m); zamknijOkno(); }]]);
 }
 
 // ---------- Okno urządzania ----------
@@ -311,7 +311,7 @@ function rozmowaMebli() {
   const { schowek, stopien, wystroj } = postac.dom, ile = mebleDomu().length, pelno = ile >= MEBLI_W_DOMU[stopien];
   const kafel = (co, ma) => { const o = MEBLE[co]; return el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `${o.ikona} ${o.nazwa}${ma ? ` ×${ma}` : ""}`), el("small", `Urok +${o.urok}${o.sciana ? ", na ścianę" : ""}`), guzik(o.od > stopien ? `Od: ${DOM.stopnie[o.od - 1].nazwa}` : ma ? "Ustaw" : `Kup · ${liczba(o.cena)} zł`, () => zacznijPrzymiarke(co), o.od > stopien || pelno || !ma && postac.zloto < o.cena)]); };
   const wybor = (lista, pole) => el("div", "", "wybor", Object.entries(lista).map(([id, [nazwa, kolor]]) => { const b2 = guzik(nazwa, () => zmienWystroj(pole, id), wystroj[pole] === id || postac.zloto < CENA_WYSTROJU); b2.style.borderLeft = `14px solid ${kolor}`; return b2; }));
-  const mam = Object.keys(schowek).filter((co) => MEBLE[co]), lista = Object.keys(MEBLE).filter((co) => !MEBLE[co].zBossa && !MEBLE[co].zKolekcji).sort((x, y) => MEBLE[x].od - MEBLE[y].od || MEBLE[x].cena - MEBLE[y].cena);
+  const mam = Object.keys(schowek).filter((co) => MEBLE[co]), lista = Object.keys(MEBLE).filter((co) => !MEBLE[co].zBossa && !MEBLE[co].zKolekcji && !MEBLE[co].zDomu).sort((x, y) => MEBLE[x].od - MEBLE[y].od || MEBLE[x].cena - MEBLE[y].cena);
   pokazRozmowe("Urządzanie domu", [`Urok domu: ${urokDomu()}. Meble: ${ile} z ${MEBLI_W_DOMU[stopien]}. Masz ${liczba(postac.zloto)} zł.`, el("p", "Mebel przeciągniesz palcem albo myszą, a gdy go nie dotykasz, niesiesz go przed sobą. Stojące meble też można przeciągać. Za mebel płacisz dopiero wtedy. Różne meble dają więcej uroku niż kilka takich samych, a im więcej uroku, tym dłużej działa wypoczynek.", "ciche"),
     mam.length ? el("h3", "W schowku") : null, mam.length ? el("div", "", "kafle", mam.map((co) => kafel(co, schowek[co]))) : null,
     el("h3", "Sklep z meblami"), el("div", "", "kafle", lista.map((co) => kafel(co, 0))),
@@ -329,7 +329,7 @@ function zmienWystroj(pole, id) {
 
 function ruszWnetrze(krok) {
   if (!wWnetrzu()) { if (przymiarka) odlozPrzymiarke(); return; }
-  ruszPrzymiarke(); ruszGoscia(krok);
+  ruszPrzymiarke(); ruszGoscia(krok); ruszLokatorow(krok);
 }
 function odswiezPrzyciskiDomu() {
   const w = wWnetrzu() && !okno, p = Boolean(przymiarka), u = Boolean(miejsce.cudzy);

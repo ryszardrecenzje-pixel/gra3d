@@ -30,7 +30,7 @@ function odswiezModel() {
   bohater.model = modelBohatera(postac);
   scena.add(bohater.model.grupa);
 }
-const wBezpiecznym = () => wWnetrzu() || miejsce.rodzaj === "kraina" && (Math.hypot(bohater.x, bohater.z) < SWIAT.miasto || wWiosce(bohater.x, bohater.z) || mamDom() && wDomu(bohater.x, bohater.z));
+const wBezpiecznym = () => wWnetrzu() || miejsce.rodzaj === "kraina" && (Math.hypot(bohater.x, bohater.z) < SWIAT.miasto || wWiosce(bohater.x, bohater.z) || mamDom() && wDomu(bohater.x, bohater.z) && !podopieczny);
 
 function przewrot(dx, dz) {
   const b2 = bohater;

@@ -121,6 +121,8 @@ function domObok() {
     return wzrostRosliny(g) >= 1 ? { opis: `Zbierz: ${ROSLINY[g.co].nazwa}`, zrob: () => zbierzGrzadke(i) } : { opis: `${ROSLINY[g.co].nazwa}: dojrzeje za ${opisCzasu(g)}`, zrob: () => {} };
   }
   if (blisko(KUZNIA.miejsce, 3.1)) return { opis: stopienKuzni() ? "Kuj we własnej kuźni" : "Postaw tu kuźnię", zrob: rozmowaKuzni };
+  const p = podworkoObok(blisko);
+  if (p) return p;
   return blisko(PROG_DOMU, 3) ? { opis: "Wejdź do domu", zrob: () => wejdzDoDomu() } : null;
 }
 const opisCzasu = (g) => { const m = Math.ceil(ROSLINY[g.co].minut * (1 - wzrostRosliny(g))); return m > 60 ? `${Math.floor(m / 60)} godz. ${m % 60} min` : `${m} min`; };
@@ -152,7 +154,7 @@ function odpocznij(godzina) {
   Object.assign(postac, { godzina }); postac.dom.wypoczety = czasWypoczynku();
   bohater.zycie = maksZycie(); bohater.energia = maksEnergia();
   zamknijOkno(); zapiszGre(); zagrajDzwiek("awans");
-  oglos("Wypoczęty", `Przez ${czasWypoczynku() / 60} minut gry zdobywasz o ${DOM.nauka * 100}% więcej doświadczenia.`);
+  oglos("Wypoczęty", `Przez ${czasWypoczynku() / 60} minut gry zdobywasz o ${Math.round(naukaDomu() * 100)}% więcej doświadczenia.`);
 }
 function przebuduj() {
   const s = DOM.stopnie[postac.dom.stopien];
@@ -179,5 +181,5 @@ function rozmowaDom() {
   pokazRozmowe("Twój dom", [`${stopienDomu().nazwa}. ${postac.dom.wypoczety > 0 ? `Wypoczynek działa jeszcze ${Math.ceil(postac.dom.wypoczety / 60)} min.` : "Ogień trzaska w kominku."} Urok: ${urokDomu()}, wypoczynek na ${czasWypoczynku() / 60} min.`, ...rozbudowa,
     el("h3", `Trofea: ${stoja.length} z ${stopienDomu().trofea}`), lista.length ? el("p", "Wybierz, co ma stać na cokołach. Wolne miejsca zapełniają się same.") : el("p", "Pokonaj pierwszego bossa, a jego figurka stanie przed domem."),
     el("div", "", "kafle", lista.map((id) => el("div", "", "kafel" + (stoja.includes(id) ? " mam" : ""), [el("strong", PRZECIWNICY[id].nazwa), guzik(wybrane.includes(id) ? "Zdejmij z listy" : "Wybierz", () => { postac.dom.trofea = wybrane.includes(id) ? wybrane.filter((x) => x !== id) : [...wybrane, id].slice(-stopienDomu().trofea); po(); })])))],
-    [[stopienKuzni() ? "⚒️ Kuźnia" : "⚒️ Postaw kuźnię", rozmowaKuzni], ["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]]);
+    [["🏘️ Życie domu", rozmowaZyciaDomu], [stopienKuzni() ? "⚒️ Kuźnia" : "⚒️ Postaw kuźnię", rozmowaKuzni], ["Odpocznij do rana", () => odpocznij(7)], ["Odpocznij do nocy", () => odpocznij(22)]]);
 }

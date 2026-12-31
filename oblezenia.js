@@ -94,9 +94,9 @@ function falaOblezenia(p) {
 let straznicy = [];
 function wezwijStraz(p) {
   rozejdzStraz();
-  const ile = OBLEZENIE.straz + (postac.decyzje.odmieniec === "dom" ? 2 : 0);
+  const ile = p.straz ? p.straz.length : OBLEZENIE.straz + (postac.decyzje.odmieniec === "dom" ? 2 : 0);
   for (let i = 0; i < ile; i++) {
-    const a = p.zewnatrz + Math.PI + (i - (ile - 1) / 2) * 0.5, x = p.x + Math.sin(a) * 4, z = p.z + Math.cos(a) * 4, s = { x, z, y: miejsce.wysokosc(x, z), domX: x, domZ: z, r: 0.45, kat: p.zewnatrz, atak: -1, ktory: i, idzie: 0, przerwa: i * 0.3, miejsce, model: zbudujModel("obronca", ["czlowiek", { ...STRAZNIK[1], bron: "wlocznia", glowa: "helm", czapka: "#8a8f9c" }], 1.06) };
+    const a = p.zewnatrz + Math.PI + (i - (ile - 1) / 2) * 0.5, x = p.x + Math.sin(a) * 4, z = p.z + Math.cos(a) * 4, s = { x, z, y: miejsce.wysokosc(x, z), domX: x, domZ: z, r: 0.45, kat: p.zewnatrz, atak: -1, ktory: i, idzie: 0, przerwa: i * 0.3, miejsce, model: p.straz ? zbudujModel("warta-" + i + p.straz[i][1].tunika, p.straz[i], p.straz[i] === DOMOWIK.wyglad ? 0.55 : 1.1) : zbudujModel("obronca", ["czlowiek", { ...STRAZNIK[1], bron: "wlocznia", glowa: "helm", czapka: "#8a8f9c" }], 1.06) };
     scena.add(s.model.grupa); straznicy.push(s);
   }
 }
