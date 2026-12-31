@@ -5,8 +5,7 @@ SCENY.poczatek = () => [
   ["", "Tej nocy z nieba nad Rozdrożem spadła gwiazda. Wszyscy we wsi pomyśleli życzenie i poszli spać. Tylko ty wychodzisz sprawdzić, czy nic jej się nie stało."],
   ["", "Ziemia na brzegu krateru pęka. Lądujesz w starej piwnicy. W ciemności widać czyjeś oczy. Kilka par."],
 ];
-// Tylko dla kogoś, kto widzi grę pierwszy raz. Kolejne postacie zaczynają od razu na placu.
-const pierwszaGra = () => !Object.keys(konto.osiagniecia).length && !Object.keys(KLASY).some((id) => zapisyKlasy(id).length);
+// Zaczyna tak każda nowa postać. Kto zna grę, wychodzi przyciskiem „Pomiń samouczek”.
 function zacznijPoczatek() {
   zacznijWyprawe({ loch: "krypta", rozmiar: 0, krater: true });
   postac.widziane.poczatek = 1;
@@ -56,9 +55,9 @@ const KROKI_POCZATKU = [
 
 // ---------- Spokojny początek ----------
 
-// Kto dopiero poznaje grę, dostaje miasto, drzewko i rady po kawałku (postac.widziane.powoli). Kto ma już postać na OBEZNANY poziomie, widzi od razu wszystko.
-const OBEZNANY = 10;
-const nowyGracz = () => { const inne = Object.keys(KLASY).flatMap((id) => zapisyKlasy(id)); return inne.length ? inne.every((z) => (z.poziom || 1) < OBEZNANY) : pierwszaGra(); };
+// Każda nowa postać dostaje miasto, drzewko i rady po kawałku (postac.widziane.powoli), także na koncie, które ma już silne postacie.
+// Postać z dawnego zapisu dołącza, jeśli jest na początku i nie ma spraw u kogoś, kto zniknąłby z miasta.
+const naPoczatku = (p) => p.poziom < PRZYBYCIE.posel && !p.obieg && !p.frakcja && !p.zlecenie;
 const powoli = () => Boolean(postac.widziane.powoli) && !postac.obieg && !odlozonaPostac;
 const doradzaj = () => powoli() && postac.poziom <= 20;
 const PRZYBYCIE = { kowal: 3, tropicielka: 4, karczmarka: 5, budowniczy: 6, mistrz: 7, wrozbita: 8, przewoznik: 9, posel: 10 }; // od którego poziomu stoją w mieście

@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 97;
+const WERSJA = 98;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -317,10 +317,9 @@ function zacznij(id, zapis, zgoda = false) {
   // Ekran wyboru mógł czekać długo, a postać grała w innej karcie.
   const swiezy = zapis && odczytajZapis(id, zapis.miejsceZapisu);
   if ((swiezy?.czasZapisu || 0) > (zapis?.czasZapisu || 0)) zapis = swiezy;
-  const pierwsza = !zapis && pierwszaGra(), nowy = !zapis && nowyGracz();
   postac = zapis || { ...nowaPostac(id, wybranaPlec()), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)), jednoZycie: wybraneJedno };
   if (zapis) zrobKopie(zapis);
-  if (!zapis && nowy) postac.widziane.powoli = 1;
+  if (!zapis || naPoczatku(postac)) postac.widziane.powoli = 1;
   const { trwa } = postac;
   dolozMoce(postac);
   odbierzPaczki();
@@ -333,8 +332,8 @@ function zacznij(id, zapis, zgoda = false) {
   odswiezPasek();
   obudzDzwiek();
   odkryjOkna(true);
-  if (pierwsza) return zacznijPoczatek();
-  if (!zapis || postac.widziane.poczatek && !postac.widziane.prolog) zaplanujScene("prolog"); else postac.widziane.prolog ||= 1;
+  if (!zapis) return zacznijPoczatek();
+  if (postac.widziane.poczatek && !postac.widziane.prolog) zaplanujScene("prolog"); else postac.widziane.prolog ||= 1;
   if (postac.poziom > 3 || postac.obieg) postac.samouczek = 99;
   if (trwa) { postac.trwa = trwa; if (trwa.krater) { postac.kolejka = postac.kolejka.filter((x) => x !== "prolog"); wrocDoWyprawy(); } else zapytajOWyprawe(); }
 }
