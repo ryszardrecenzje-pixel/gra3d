@@ -232,7 +232,7 @@ function wypijMiksture() {
   if (b2.martwy || b2.miksturaOd > 0 || !postac.mikstury || b2.zycie >= maksZycie()) return false;
   if (zakladJest("sucho")) { b2.miksturaOd = 3; napisNad(b2, "Zakład: bez mikstur", "#ffb08a", 15); return false; }
   if (zasadaTygodnia("susza")) { b2.miksturaOd = 3; napisNad(b2, "Susza! Mikstury nie działają", "#ffb08a", 15); return false; }
-  postac.mikstury--; b2.miksturaOd = 9;
+  postac.mikstury--; b2.miksturaOd = 4;
   ulecz(maksZycie() * 0.4);
   zagrajDzwiek("leczenie");
   return true;
