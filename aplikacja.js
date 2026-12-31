@@ -1,12 +1,13 @@
 // Gra jako aplikacja: ikona na ekranie telefonu lub komputera i granie bez internetu. Pliki zapamiętuje sw.js.
 // Działa tylko na stronie internetowej. Gra otwarta z dysku (file://) i tak nie potrzebuje sieci.
 
-const naStronie = location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+const naStronie = !naItch && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname));
 let zaproszenie = null, bezSieci = false; // zaproszenie: zdarzenie przeglądarki, które pozwala pokazać okno instalacji
 const jakoAplikacja = () => matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true;
 const naIphonie = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 
 function panelAplikacji() {
+  if (naItch) return el("p", "Grasz w przeglądarce na itch.io. Bez logowania zapis zostaje tylko w tej przeglądarce.", "ciche");
   if (!naStronie) return el("p", "Tę kopię gry masz na dysku, więc działa bez internetu.", "ciche");
   const stan = el("p", bezSieci ? "Gra jest zapamiętana i uruchomi się także bez internetu. Bez sieci nie działa tylko logowanie, chmura i ranking." : "Gra zapamiętuje się w tle. Za chwilę zadziała także bez internetu.", "ciche");
   if (jakoAplikacja()) return stan;

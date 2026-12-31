@@ -60,7 +60,7 @@ async function skopiuj(tekst, pole) {
 function rozmowaZnajomi() {
   const pole = el("textarea"), wynik = el("p", "", "ostrzezenie");
   pole.rows = 3; pole.placeholder = "Tu wklej kod bohatera od znajomego"; pole.setAttribute("aria-label", "Kod bohatera");
-  const dzis = wynikDnia(dzisiaj()).punkty, adres = location.protocol === "https:" ? ` ${location.origin}${location.pathname}` : "";
+  const dzis = wynikDnia(dzisiaj()).punkty, adres = naItch ? ` ${ADRES_GRY}` : location.protocol === "https:" ? ` ${location.origin}${location.pathname}` : "";
   pokazRozmowe("Pojedynki ze znajomymi", ["„Twój znajomy ma dużą gębę? Niech przyśle bohatera, a stół do siłowania sam się znajdzie.”",
     el("p", "Wyślij znajomemu kod swojego bohatera. Gdy znajomy wklei go u siebie, zmierzy się z twoją postacią: jej wyglądem, bronią i stylem walki. Kod nie zawiera twojego zapisu."),
     el("div", "", "wybor", [guzik("Skopiuj kod mojego bohatera", () => skopiuj(kodBohatera(), pole), false, "glowny"), dzis ? guzik("Skopiuj wynik wyzwania dnia", () => skopiuj(`RPG Rozwój 3D, dzisiejsze wyzwanie: ${dzis} punktów. Pobijesz mnie?${adres}`, pole)) : null].filter(Boolean)),

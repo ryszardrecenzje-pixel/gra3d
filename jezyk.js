@@ -2,7 +2,10 @@
 // Zapisy, konto i wspólna gra zostają takie same, więc gracze w obu językach mogą grać razem. Po polsku ten plik nic nie robi.
 
 const KLUCZ_JEZYKA = "rozwoj3d-jezyk"; // osobno od zapisów gry ("rpg3d-"), bo język należy do urządzenia
-const angielski = (() => { try { return localStorage.getItem(KLUCZ_JEZYKA) === "en"; } catch { return false; } })();
+// Paczka na itch.io ma w index.html znacznik data-itch. Tam gra zaczyna po angielsku (chyba że przeglądarka jest polska), a zaproszenia prowadzą na stronę gry. Logowanie działa, bo adres itch.io jest dopisany w Firebase (Authentication, Authorized domains).
+const naItch = "itch" in document.documentElement.dataset;
+const ADRES_GRY = "https://ryszardrecenzje-pixel.github.io/gra3d/";
+const angielski = (() => { let wybrany = null; try { wybrany = localStorage.getItem(KLUCZ_JEZYKA); } catch { /* zapis zablokowany: zostaje język domyślny */ } return wybrany ? wybrany === "en" : naItch && !/^pl\b/i.test(navigator.language); })();
 const MOWA = angielski ? "en-GB" : "pl-PL"; // zapis dat i liczb
 if (angielski) document.write(`<script src="slownik-en.js?v=${document.body.dataset.wersja}"><\/script><script>podmieniajNapisy()<\/script>`);
 

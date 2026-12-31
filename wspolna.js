@@ -394,7 +394,7 @@ function podpiszOsoby(p) {
 // ---------- Okno ----------
 
 const odswiezWspolna = () => { if (okno === "ranking" && widokRankingu.dzial === "wspolna") odswiezOkno(); };
-const adresZaproszenia = (kod) => `${location.origin}${location.pathname}#gra=${kod}`;
+const adresZaproszenia = (kod) => `${naItch ? ADRES_GRY : location.origin + location.pathname}#gra=${kod}`;
 function rysujWspolna() {
   if (tylkoSolo()) return [el("p", TYLKO_SOLO, "ostrzezenie"), el("p", "Każdą inną klasą można grać razem.", "ciche")];
   const uwaga = el("p", bladWspolnej, "ostrzezenie"), w = wspolna;

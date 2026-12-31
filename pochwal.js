@@ -1,6 +1,6 @@
 // „Pochwal się”: obrazek z bohaterem, wynikiem i adresem gry. Zdjęcie robi się z tego, co właśnie widać, bez paneli gry.
 
-const POCHWALA = { adres: "https://ryszardrecenzje-pixel.github.io/gra3d/", bok: 1080, widac: 20 };
+const POCHWALA = { adres: ADRES_GRY, bok: 1080, widac: 20 };
 let zegarPochwaly = 0;
 
 function obrazPochwaly({ tytul, opis }) {

@@ -8393,6 +8393,7 @@ const SLOWNIK_EN = {
 "W mieście jest już Przewoźnik Milan. Zabierze cię do innych krain, gdy je otworzysz": "Milan the Ferryman is now in town. He will take you to other lands once you unlock them",
 "W mieście jest już Herold Wit. Opowie ci o trzech stronach, do których można dołączyć": "Herald Wit is now in town. He will tell you about the three factions you can join",
 "Bez zwalniania i zatrzymywania czasu w walce": "No slow motion or hit pauses in combat",
+"Grasz w przeglądarce na itch.io. Bez logowania zapis zostaje tylko w tej przeglądarce": "You are playing in your browser on itch.io. Without signing in, your save stays only in this browser",
 "Przywołuje szkielet, który walczy i przyjmuje na siebie ciosy wrogów": "Summons a skeleton that fights and takes enemy blows",
 "Walczy pięściami szybciej niż ktokolwiek i doskakuje do wrogów": "Fights with fists faster than anyone and leaps at enemies",
 "Błyskawice przeskakują z wroga na wroga": "Lightning jumps from enemy to enemy",
