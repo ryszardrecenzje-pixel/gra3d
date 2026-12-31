@@ -1,6 +1,6 @@
 // Pętla gry, kamera, sterowanie i ekran wyboru postaci.
 
-const WERSJA = 95;
+const WERSJA = 96;
 let rysownik = null, kamera = null, wGrze = false, ostatniCzas = 0, zegarHud = 0, zegarZapisu = 0;
 const widok = { kat: 0, odleglosc: 14.5, x: 0, y: 0, z: 0 };
 const klawisze = new Set();
@@ -244,7 +244,7 @@ function krokGry(dt) {
   ruszNpc(dt);
   if (!bohater || okno) return;
   ruszWspomnienia(); ruszWynikLochu(dt); ruszCele(dt); ruszOpowiesc(dt); ruszPogode(dt); ruszZbiory(dt); ruszSekrety(dt); ruszOdkrycia(dt); ruszDodatek(dt);
-  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujZnacznika(); pilnujRubiezy(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujRywala(); pilnujJednegoZycia(); pilnujBudowy(); pilnujSpotkan(); pilnujDomu(); pilnujZyciaDomu(); pilnujCzynszu(); pilnujSezonu(); pilnujZnajomych(); pilnujDodatku(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
+  if ((zegarMiejsc += dt) > 1) { zegarMiejsc = 0; odwiedzStrefe(); sprawdzPupile(); pilnujBossaSwiata(); pilnujZnacznika(); pilnujRubiezy(); pilnujPatroli(); pilnujSzlaku(); pilnujOblezenia(); pilnujRywala(); pilnujJednegoZycia(); pilnujBudowy(); pilnujPrzybycia(); pilnujSpotkan(); pilnujDomu(); pilnujZyciaDomu(); pilnujCzynszu(); pilnujSezonu(); pilnujZnajomych(); pilnujDodatku(); odkryjOkna(); if (kodZaproszenia && !pokazZaproszenie.bylo) pokazZaproszenie(); }
 }
 function petla(teraz) {
   requestAnimationFrame(petla);
@@ -316,9 +316,10 @@ function zacznij(id, zapis, zgoda = false) {
   // Ekran wyboru mógł czekać długo, a postać grała w innej karcie.
   const swiezy = zapis && odczytajZapis(id, zapis.miejsceZapisu);
   if ((swiezy?.czasZapisu || 0) > (zapis?.czasZapisu || 0)) zapis = swiezy;
-  const pierwsza = !zapis && pierwszaGra();
+  const pierwsza = !zapis && pierwszaGra(), nowy = !zapis && nowyGracz();
   postac = zapis || { ...nowaPostac(id, wybranaPlec()), miejsceZapisu: Math.max(0, wolneMiejsceZapisu(id)), jednoZycie: wybraneJedno };
   if (zapis) zrobKopie(zapis);
+  if (!zapis && nowy) postac.widziane.powoli = 1;
   const { trwa } = postac;
   dolozMoce(postac);
   odbierzPaczki();

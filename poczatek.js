@@ -54,6 +54,76 @@ const KROKI_POCZATKU = [
   { tekst: () => "Udało się! Zabierz łup i wyjdź przez portal na powierzchnię.", czy: () => false },
 ];
 
+// ---------- Spokojny początek ----------
+
+// Kto dopiero poznaje grę, dostaje miasto, drzewko i rady po kawałku (postac.widziane.powoli). Kto ma już postać na OBEZNANY poziomie, widzi od razu wszystko.
+const OBEZNANY = 10;
+const nowyGracz = () => { const inne = Object.keys(KLASY).flatMap((id) => zapisyKlasy(id)); return inne.length ? inne.every((z) => (z.poziom || 1) < OBEZNANY) : pierwszaGra(); };
+const powoli = () => Boolean(postac.widziane.powoli) && !postac.obieg && !odlozonaPostac;
+const doradzaj = () => powoli() && postac.poziom <= 20;
+const PRZYBYCIE = { kowal: 3, tropicielka: 4, karczmarka: 5, budowniczy: 6, mistrz: 7, wrozbita: 8, przewoznik: 9, posel: 10 }; // od którego poziomu stoją w mieście
+const wMiescie = (id) => !powoli() || postac.poziom >= (PRZYBYCIE[id] || 0) || miejsce.kraina !== "poludnie" || id === "przewoznik" && (krainaOtwarta("polnoc") || dodatekOtwarty());
+// Kto doszedł w trakcie gry, staje na swoim miejscu, gdy nikt na nim nie stoi.
+function pilnujPrzybycia() {
+  if (!miejsce.czekajacy?.length) return;
+  miejsce.czekajacy = miejsce.czekajacy.filter((n) => { if (!wMiescie(n.id) || odleglosc(n, bohater) < 2.5) return true; n.postaw(); return false; });
+}
+const PRZEDSTAWIENIA = {
+  kupiec: "Kupiec Jarema sprzedaje mikstury i sprzęt, a skupuje to, czego nie potrzebujesz.",
+  zielarka: "Zielarka Mira warzy mikstury i eliksiry z ziół, które zbierzesz po drodze.",
+  kowal: "W mieście jest już Kowal Dobromir. Ulepszy twój sprzęt, a do +3 zawsze się to udaje.",
+  tropicielka: "W mieście jest już Tropicielka Sawa. Płaci za proste zlecenia: jedno naraz, w okolicy.",
+  karczmarka: "W mieście jest już Karczmarka Jagna. Znajdziesz u niej towarzysza, który będzie walczyć obok ciebie.",
+  budowniczy: "W mieście jest już Budowniczy Gniewko. Za drewno i złoto rozbuduje obóz, który wzmacnia cię na stałe.",
+  mistrz: "W mieście jest już Mistrz Ciszko. Cofnie źle wydane punkty, więc możesz śmiało próbować.",
+  wrozbita: "W mieście jest już Wróżbita Ziemowit. Ma trudniejsze wyzwania, na przykład loch tygodnia. Nie musisz się z nimi spieszyć.",
+  przewoznik: "W mieście jest już Przewoźnik Milan. Zabierze cię do innych krain, gdy je otworzysz.",
+  posel: "W mieście jest już Herold Wit. Opowie ci o trzech stronach, do których można dołączyć.",
+};
+
+// Części okna umiejętności, które nowy gracz widzi od podanego poziomu.
+const CZESCI_DRZEWKA = { klawisze: 5, drogi: 6, polaczenia: 8, wzmacnianie: 10 };
+const widacCzesc = (co) => !powoli() || postac.poziom >= CZESCI_DRZEWKA[co];
+const NAZWY_CZESCI = { klawisze: "układanie ciosów pod klawiszami", drogi: "dwie dodatkowe drogi", polaczenia: "połączenia ciosów", wzmacnianie: "wzmacnianie ciosów i mistrzostwo" };
+function zapowiedzCzesci() {
+  const co = Object.keys(CZESCI_DRZEWKA).find((x) => !widacCzesc(x));
+  return co ? el("p", `Od ${CZESCI_DRZEWKA[co]}. poziomu dojdzie tu: ${NAZWY_CZESCI[co]}.`, "ciche") : null;
+}
+// Jedna umiejętność, od której warto zacząć: { u, droga, powod }. Idzie drogą, w której jest najwięcej punktów: najpierw ciosy, potem to, co do nich prowadzi.
+function polecanaUmiejetnosc() {
+  if (!doradzaj() || !postac.punktyUmiejetnosci) return null;
+  const kolejnosc = [0, 1, 2, 3].sort((x, y) => punktyWDrodze(y) - punktyWDrodze(x) || x - y);
+  for (const droga of kolejnosc) {
+    const { lista } = UMIEJETNOSCI[postac.klasa][droga], wolne = lista.filter((u, i) => !blokadaUmiejetnosci(droga, i)), nowyCios = (u) => u.cios && !mamUmiejetnosc(u);
+    const cios = wolne.find(nowyCios);
+    if (cios) return { u: cios, droga, powod: "nowy cios, od razu gotowy do użycia" };
+    for (const u of wolne) {
+      const dalej = lista.find((x) => nowyCios(x) && !drogaOtwarta(x) && x.rodzice.includes(u) && (!x.poziom || x.poziom <= postac.poziom) && !rywalka(lista, x));
+      if (dalej) return { u, droga, powod: `prowadzi do ciosu „${dalej.nazwa}”` };
+    }
+    if (wolne.length) return { u: wolne[0], droga, powod: "wzmacnia cię na stałe" };
+  }
+  return null;
+}
+function kafelPolecanej() {
+  const p = polecanaUmiejetnosc();
+  if (!p) return null;
+  return el("div", "", "pierwszy-raz polecane", [ikonaUmiejetnosci(p.u, postac.klasa, p.droga), el("div", "", "", [el("strong", `⭐ Polecana: ${p.u.nazwa}`), el("small", `Dlaczego: ${p.powod}`), el("small", opisUmiejetnosci(p.u))]),
+    guzik("Naucz się", () => { if (otwartaDroga !== p.droga) { otwartaDroga = p.droga; dawneDrzewo = null; } wybranaUm = p.u; kupUmiejetnosc(p.droga, p.u); }, false, "glowny")]);
+}
+// Statystyka, której najbardziej brakuje do podziału klasy.
+function polecanaStatystyka() {
+  if (!doradzaj() || !postac.punkty) return null;
+  const s = postac.statystyki, { udzial } = ROZDANIE[postac.klasa], suma = Object.values(udzial).reduce((x, y) => x + y, 0), razem = postac.punkty + Object.keys(udzial).reduce((x, id) => x + s[id], 0), brak = (id) => udzial[id] / suma * razem - s[id];
+  return Object.keys(udzial).reduce((x, y) => (brak(y) > brak(x) ? y : x));
+}
+// Co ulepszyć u kowala: najpierw broń, potem reszta, do +3, bo tyle zawsze się udaje.
+function poleconeUlepszenie() {
+  if (!doradzaj()) return null;
+  const m = ["bron", ...Object.keys(MIEJSCA)].find((x) => postac.ekwipunek[x] && (postac.ekwipunek[x].hart || 0) < 3);
+  return m ? el("div", "", "pierwszy-raz polecane", [el("div", "", "", [el("strong", `⭐ Polecane: ${MIEJSCA[m]} do +3`), el("small", m === "bron" ? "Dlaczego: mocniejsza broń wzmacnia każdy twój cios" : "Dlaczego: do +3 zawsze się udaje i kosztuje najmniej")]), wyborKowala.miejsce === m ? null : guzik("Pokaż", () => { wyborKowala.miejsce = m; rozmowaKowal(); }, false, "glowny")]) : null;
+}
+
 // ---------- Menu odkrywane po kolei ----------
 
 // Okno pojawia się w menu dopiero wtedy, gdy jest po co tam zajrzeć. Klawisze działają od początku.

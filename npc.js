@@ -15,20 +15,28 @@ const NPC = {
 
 function postawNpc() {
   const zajete = [];
+  miejsce.czekajacy = [];
   miejsce.npc = [...Object.entries(NPC), ...goscieKrainy(miejsce.kraina)].map(([id, n]) => {
     // Nie stoją na drodze: przesuwają się obok niej.
     let kat = n.kat;
     for (let i = 0; i < 60 && (miejsce.strefy.some((s) => Math.abs(roznicaKatow(kat, katStrefy(s))) < 0.22) || zajete.some((k) => Math.abs(roznicaKatow(kat, k)) < 0.3)); i++) kat += 0.06;
     zajete.push(kat);
-    const x = Math.sin(kat) * 11, z = Math.cos(kat) * 11, model = sklejModel(zbudujModel(n.klucz || "npc-" + id, n.wyglad, 1.1), true);
-    model.grupa.position.set(x, miejsce.wysokosc(x, z), z);
-    model.grupa.rotation.y = kat + Math.PI;
-    miejsce.grupa.add(model.grupa);
-    dodajPrzeszkode(x, z, 0.5);
-    return { id, ...n, x, z, y: miejsce.wysokosc(x, z), model, obrot: kat + Math.PI };
-  });
+    const x = Math.sin(kat) * 11, z = Math.cos(kat) * 11, osoba = () => postawOsobe(id, n, kat, x, z);
+    // Nowy gracz poznaje mieszkańców po kolei: miejsce jest zajęte od początku, ale osoba przychodzi później.
+    if (wMiescie(id)) return osoba();
+    miejsce.czekajacy.push({ id, x, z, postaw: () => miejsce.npc.push(osoba()) });
+    return null;
+  }).filter(Boolean);
   postawWioske(); postawGospodarzy();
   postawMieszkancow();
+}
+function postawOsobe(id, n, kat, x, z) {
+  const model = sklejModel(zbudujModel(n.klucz || "npc-" + id, n.wyglad, 1.1), true);
+  model.grupa.position.set(x, miejsce.wysokosc(x, z), z);
+  model.grupa.rotation.y = kat + Math.PI;
+  miejsce.grupa.add(model.grupa);
+  dodajPrzeszkode(x, z, 0.5);
+  return { id, ...n, x, z, y: miejsce.wysokosc(x, z), model, obrot: kat + Math.PI };
 }
 function ruszNpc(dt) {
   if (miejsce.rodzaj !== "kraina" || Math.hypot(bohater.x, bohater.z) > 60 && !wWiosce(bohater.x, bohater.z, 45)) return;

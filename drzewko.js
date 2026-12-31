@@ -69,7 +69,7 @@ function wypelnijOpis(pole, droga, u) {
 
 function rysujDrzewo(droga) {
   const { lista } = UMIEJETNOSCI[postac.klasa][droga], waskie = waskieDrzewo(), m = WYMIARY_DRZEWA[waskie ? "waskie" : "szerokie"], los = losowanie(droga * 31 + 7), tlo = TLA_DROG[postac.klasa]?.[droga] || TLA_WSPOLNE[(droga - 4) % 4] || "zycie", [srodek, , blask] = TLA_IKON[tlo];
-  const czubek = Math.max(0, ...lista.filter((u) => u.miejsce.typ === "pien").map((u) => u.miejsce.nr)), widoczne = lista.filter(widacUm), gdzie = new Map(), klucz = postac.klasa + droga;
+  const czubek = Math.max(0, ...lista.filter((u) => u.miejsce.typ === "pien").map((u) => u.miejsce.nr)), widoczne = lista.filter(widacUm), polecana = polecanaUmiejetnosc()?.u, gdzie = new Map(), klucz = postac.klasa + droga;
   for (const u of lista) { if (u.miejsce.typ === "korona") Object.assign(u, { czubek, podKorona: lista.some((x) => x.miejsce.typ === "konar" && x.miejsce.nr === czubek) }); } // konar na czubku pnia potrzebuje miejsca pod koroną
   for (const u of lista) gdzie.set(u, miejsceNaDrzewie(u, m));
   const gora = Math.min(...[...gdzie.values()].map((x) => x[1])) - 56, h = Math.round(56 - gora), mapuj = ([x, y]) => [Math.round(m.w / 2 + x), Math.round(y - gora)], ziemia = mapuj([0, 0]);
@@ -105,7 +105,7 @@ function rysujDrzewo(droga) {
   for (const u of widoczne) {
     const [x, y] = mapuj(gdzie.get(u)), r = m.r[u.miejsce.typ], n = mamUmiejetnosc(u), pelna = n >= maksUmiejetnosci(u), wolna = otwarta(u);
     if (n) for (let i = 0; i < 3; i++) warstwy.korona.append(czescRysunku("circle", { cx: x + (los() - 0.5) * r * 2, cy: y + (los() - 0.5) * r * 1.6, r: r * (1.3 + los() * 0.7), fill: i ? "#3f8a48" : srodek }, "listowie"));
-    const k = el("button", "", `wezel ${u.miejsce.typ}${n ? " mam" : ""}${pelna ? " pelna" : ""}${wolna ? " wolna" : ""}${!n && !wolna ? " zamkniety" : ""}${u === wybranaUm ? " wybrany" : ""}${rosnie(u) ? " rosnie" : ""}`, [ikonaUmiejetnosci(u, postac.klasa, droga), el("b", `${n}/${maksUmiejetnosci(u)}`), waskie || u.ulepsza ? null : el("span", u.nazwa)]);
+    const k = el("button", "", `wezel ${u.miejsce.typ}${n ? " mam" : ""}${pelna ? " pelna" : ""}${wolna ? " wolna" : ""}${!n && !wolna ? " zamkniety" : ""}${u === wybranaUm ? " wybrany" : ""}${u === polecana ? " polecana" : ""}${rosnie(u) ? " rosnie" : ""}`, [ikonaUmiejetnosci(u, postac.klasa, droga), el("b", `${n}/${maksUmiejetnosci(u)}`), waskie || u.ulepsza ? null : el("span", u.nazwa)]);
     k.type = "button"; k.dataset.um = u.id; k.setAttribute("aria-label", `${u.nazwa}, poziom ${n} z ${maksUmiejetnosci(u)}`); k.style.cssText = `left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px`;
     k.onmouseenter = () => pokazUm(u); k.onmouseleave = () => pokazUm(wybranaUm); k.onfocus = () => zaznacz(u, k);
     // Myszą opis widać po najechaniu, więc klik od razu uczy. Palec najpierw wybiera, a uczy przycisk w opisie.
@@ -124,13 +124,16 @@ function rysujDrzewo(droga) {
 
 function rysujUmiejetnosci() {
   const drogi = UMIEJETNOSCI[postac.klasa], g = drogi[otwartaDroga];
-  const karty = el("div", "", "wybor", drogi.map((d, i) => { const b2 = guzik(`${d.galaz} ${punktyWDrodze(i)}`, () => { otwartaDroga = i; wybranaUm = null; dawneDrzewo = null; odswiezOkno(true); }); b2.setAttribute("aria-pressed", i === otwartaDroga); return b2; }));
-  const tresc = [el("p", `Punkty umiejętności: ${postac.punktyUmiejetnosci}. Każdy poziom daje ${ZASADY.punktyDrzewka + (przebudzony() ? 1 : 0)}.`, postac.punktyUmiejetnosci ? "nagroda" : "ciche"), rzadKrokow(), karty, el("p", `${g.opis}. Drzewo rośnie od korzeni: nauczona umiejętność otwiera następne gałęzie.`, "ciche"), rysujDrzewo(otwartaDroga)];
-  if (otwartaDroga < 4) {
+  const polecana = polecanaUmiejetnosc();
+  if (!wybranaUm && polecana?.droga === otwartaDroga) wybranaUm = polecana.u;
+  const karty = el("div", "", "wybor", (widacCzesc("drogi") ? drogi : drogi.slice(0, 4)).map((d, i) => { const b2 = guzik(`${d.galaz} ${punktyWDrodze(i)}`, () => { otwartaDroga = i; wybranaUm = null; dawneDrzewo = null; odswiezOkno(true); }); b2.setAttribute("aria-pressed", i === otwartaDroga); return b2; }));
+  const tresc = [el("p", `Punkty umiejętności: ${postac.punktyUmiejetnosci}. Każdy poziom daje ${ZASADY.punktyDrzewka + (przebudzony() ? 1 : 0)}.`, postac.punktyUmiejetnosci ? "nagroda" : "ciche"), kafelPolecanej(), widacCzesc("wzmacnianie") ? rzadKrokow() : null, karty, el("p", `${g.opis}. Drzewo rośnie od korzeni: nauczona umiejętność otwiera następne gałęzie.`, "ciche"), rysujDrzewo(otwartaDroga), zapowiedzCzesci()].filter(Boolean);
+  if (otwartaDroga < 4 && widacCzesc("wzmacnianie")) {
     const ma = postac.mistrzostwo[otwartaDroga] || 0, pelna = drogaPelna(otwartaDroga), ile = ileNaraz(postac.punktyUmiejetnosci) || 1;
     tresc.push(el("div", "", "kafel" + (ma ? " mam" : ""), [el("strong", `♾️ Mistrzostwo drogi: ${ma}`), el("small", `Każdy poziom: ${opisRodzajow(premiaMistrzostwa(otwartaDroga))}. Bez końca.`), pelna ? guzik(`+${ile}`, () => { postac.mistrzostwo[otwartaDroga] = ma + ile; postac.punktyUmiejetnosci -= ile; poZmianie(); }, !postac.punktyUmiejetnosci) : el("small", `Do odblokowania rozwiń jeszcze: ${brakiDrogi(otwartaDroga).map((u) => u.nazwa).join(", ")}. Punktów: ${brakiDrogi(otwartaDroga).reduce((s, u) => s + u.maks - mamUmiejetnosc(u), 0)}.`, "brak")]));
   }
-  tresc.push(...rysujWzmacnianie());
+  if (widacCzesc("wzmacnianie")) tresc.push(...rysujWzmacnianie());
+  if (!widacCzesc("klawisze")) return tresc;
   // Układanie ciosów pod cyframi.
   const ciosy = listaCiosow(), uklad = el("div", "", "uklad");
   for (let i = 0; i < 10; i++) {
@@ -141,5 +144,5 @@ function rysujUmiejetnosci() {
     const wybrany = ciosy.find((c1) => c1.id === postac.pasek[i]);
     uklad.append(el("label", "", "", [el("kbd", String((i + 1) % 10)), wybrany ? ikonaUmiejetnosci(wybrany) : el("span", "", "ikona-um pusta"), s]));
   }
-  return [...tresc, el("h3", "Ciosy pod cyframi"), uklad, ...rysujSploty()];
+  return [...tresc, el("h3", "Ciosy pod cyframi"), uklad, ...(widacCzesc("polaczenia") ? rysujSploty() : [])];
 }

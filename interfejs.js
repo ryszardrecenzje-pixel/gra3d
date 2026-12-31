@@ -402,10 +402,10 @@ function rzadKrokow() {
 
 function rysujPostac() {
   const p = postac, staty = el("div", "", "statystyki"), poch = el("dl", "", "pochodne");
-  const { zalecane } = ROZDANIE[p.klasa]; // zalecane na górze listy
+  const { zalecane } = ROZDANIE[p.klasa], polecana = polecanaStatystyka(); // zalecane na górze listy
   for (const id of [...zalecane, ...Object.keys(OPISY_STATYSTYK).filter((x) => !zalecane.includes(x))]) {
     const o = OPISY_STATYSTYK[id], premie = statystyka(id) - p.statystyki[id];
-    staty.append(el("div", "", "statystyka", [el("strong", o.nazwa, "", zalecane.includes(id) ? [el("em", " (zalecane)")] : []), el("span", `${p.statystyki[id]}${premie ? ` + ${Math.round(premie)}` : ""}`), el("small", id === "kondycja" && wampir() ? "umiejętności kosztują mniej krwi" : o.opis), guzik(`+${ileNaraz(p.punkty) || 1}`, () => { const n = ileNaraz(p.punkty); p.statystyki[id] += n; p.punkty -= n; poZmianie(); }, !p.punkty)]));
+    staty.append(el("div", "", "statystyka" + (id === polecana ? " polecana" : ""), [el("strong", o.nazwa, "", id === polecana ? [el("em", " ⭐ polecana teraz")] : zalecane.includes(id) ? [el("em", " (zalecane)")] : []), el("span", `${p.statystyki[id]}${premie ? ` + ${Math.round(premie)}` : ""}`), el("small", id === "kondycja" && wampir() ? "umiejętności kosztują mniej krwi" : o.opis), guzik(`+${ileNaraz(p.punkty) || 1}`, () => { const n = ileNaraz(p.punkty); p.statystyki[id] += n; p.punkty -= n; poZmianie(); }, !p.punkty)]));
   }
   for (const [n, w] of opisPochodnych()) poch.append(el("dt", n), el("dd", w));
 

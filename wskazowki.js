@@ -39,7 +39,7 @@ function odswiezMenu() { document.querySelectorAll("#menu [data-grupa]").forEach
 const RADY = [
   [() => zaWolno >= 4 && !ustawienia.oszczednie, () => "Gra zwalnia: włącz oszczędną grafikę", "ustawienia"],
   [() => postac.punkty > 0, () => `Rozdaj punkty statystyk (${postac.punkty})`, "postac"],
-  [() => postac.punktyUmiejetnosci > 0 && postac.poziom < 40, () => `Wybierz umiejętność (punkty: ${postac.punktyUmiejetnosci})`, "umiejetnosci"],
+  [() => postac.punktyUmiejetnosci > 0 && postac.poziom < 40, () => { const p = polecanaUmiejetnosc(); return p ? `Naucz się: ${p.u.nazwa} (polecana)` : `Wybierz umiejętność (punkty: ${postac.punktyUmiejetnosci})`; }, "umiejetnosci"],
   [() => lepszeRzeczy(), () => "Załóż lepszy sprzęt z plecaka", "ekwipunek"],
   [() => postac.plecak.length >= miejscaWPlecaku() - 1, () => "Plecak jest prawie pełny: rozbierz rzeczy, sprzedaj je albo włącz filtr łupów", "ekwipunek"],
   [() => maKropke("rozwoj"), () => "Wybierz specjalizację albo talent", "rozwoj"],
@@ -52,8 +52,8 @@ const RADY = [
   // Dalej: gdy nie ma nic pilnego, zawsze jeden następny cel i to, co się za niego dostaje.
   [() => obecneZadanie() && zadanieGotowe(), () => "Zadanie gotowe: wróć po nagrodę (złoto, doświadczenie i sprzęt)", "mapa"],
   [() => obecneZadanie() && postac.poziom < 6, () => "Idź za gwiazdką na mapie (nagroda: doświadczenie i kolejne lochy)", "mapa"],
-  [() => postac.poziom >= WEEKEND.odPoziomu && chmura.gracz && poraWeekendu().trwa && probyWeekendu() > 0, () => "Boss weekendu u wróżbity (nagroda: wspólny wygląd za każdą odsłonę)", null],
-  [() => postac.poziom >= TYDZIEN.odPoziomu && !wynikTygodnia().ukonczony, () => "Loch tygodnia u wróżbity (nagroda: legendarny przedmiot i peleryna)", null],
+  [() => postac.poziom >= WEEKEND.odPoziomu && wMiescie("wrozbita") && chmura.gracz && poraWeekendu().trwa && probyWeekendu() > 0, () => "Boss weekendu u wróżbity (nagroda: wspólny wygląd za każdą odsłonę)", null],
+  [() => postac.poziom >= TYDZIEN.odPoziomu && wMiescie("wrozbita") && !wynikTygodnia().ukonczony, () => "Loch tygodnia u wróżbity (nagroda: legendarny przedmiot i peleryna)", null],
   [() => Boolean(trudniejszyLoch()), () => { const id = trudniejszyLoch(), r = ukonczoneRozmiary(id); return `${LOCHY[id].nazwa}, ${ROZMIARY[r].nazwa.toLowerCase()} (nagroda: punkty umiejętności, ${PUNKTY_ZA_ROZMIAR[r]})`; }, "mapa"],
   [() => obecneZadanie(), () => "Idź za gwiazdką na mapie (nagroda: doświadczenie i dalsza opowieść)", "mapa"],
   [() => true, () => "Spróbuj Koszmaru albo Wieży Mistrzów (nagroda: lepszy sprzęt i wygląd)", "mapa"],
@@ -120,6 +120,7 @@ const SPOTKANIA = {
   osada: [() => wWiosce(bohater.x, bohater.z), "Osada jest bezpieczna jak miasto. Starosta zleca karawany, a handlarka codziennie ma inne towary."],
   portal: [() => miejsce.rodzaj === "loch" && !wyprawa.krater && Boolean(miejsce.portal), "Piętro czyste. Zanim wejdziesz w portal, zajrzyj do skrzyń."],
 };
+for (const [id, tekst] of Object.entries(PRZEDSTAWIENIA)) SPOTKANIA["npc-" + id] = [() => powoli() && miejsce.kraina === "poludnie" && miejsce.npc.some((n) => n.id === id && odleglosc(n, bohater) < (PRZYBYCIE[id] ? 24 : 7)), tekst]; // nowy gracz: kto jest kim w mieście
 let spotkanie = null; // { id, t }
 // Raz na sekundę. Opisy idą po jednym i czekają na koniec samouczka.
 function pilnujSpotkan() {

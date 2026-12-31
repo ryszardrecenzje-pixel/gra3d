@@ -109,7 +109,7 @@ function rozmowaKowal(gdzie = null) {
   tresc.push(el("p", `Poziom rzemiosła ${poziomRzemiosla()} (wprawa ${postac.warsztat.wprawa}/${postac.warsztat.poziom * 6})`), opisMiejscaKucia(), rzad(dzialy, "dzial"));
   if (w.dzial === "ulepsz") {
     const p = postac.ekwipunek[w.miejsce];
-    tresc.push(el("p", "Do +3 zawsze się udaje. Dalej szansa maleje, ale przedmiot nigdy nie ginie.", "ciche"), rzad(Object.entries(MIEJSCA), "miejsce"));
+    tresc.push(el("p", "Do +3 zawsze się udaje. Dalej szansa maleje, ale przedmiot nigdy nie ginie.", "ciche"), poleconeUlepszenie(), rzad(Object.entries(MIEJSCA), "miejsce"));
     if (!p) tresc.push(el("p", "Nic tu nie masz na sobie.", "ciche"));
     else {
       tresc.push(kartaRzeczy(p));

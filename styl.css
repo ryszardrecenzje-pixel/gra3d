@@ -262,6 +262,8 @@ input[type="text"] { font: inherit; background: #17131f; color: var(--tekst); bo
 #rada[hidden] { display: none; }
 .pierwszy-raz { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: #3a2c5a; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
 .pierwszy-raz button { flex: none; }
+.polecane { border: 1px solid var(--zloty); background: #2f2a1c; justify-content: flex-start; } .polecane > div { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; } .polecane .ikona-um { width: 44px; height: 44px; flex: none; }
+.statystyka.polecana { outline: 1px solid var(--zloty); } .wezel.polecana::after { content: "⭐"; position: absolute; left: -9px; top: -9px; font-size: 17px; line-height: 1; }
 .grupy { border-bottom: 1px solid #ffffff20; padding-bottom: 8px; }
 .z-kropka::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--zloty); }
 @media (max-width: 760px) { #rada { font-size: 11px; padding: 6px 8px; } }
