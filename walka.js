@@ -367,7 +367,7 @@ function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo
   scena.add(model.grupa); if (odciazenie) cienWroga(w);
   if (r0 === "boss") w.sztuczki = ["kolo", "krag", "szarza", "deszcz", "fala", "skok", "zamach"].filter((_, i) => (id.length * 7 + id.charCodeAt(1) + i * 3) % 7 < 3);
   w.rola = r0 === "boss" || r0 === "odlamek" || poziom < 5 ? null : ROLA_WROGA[id];
-  w.hart = hartWroga(r0, poziom); w.sila *= atakDodatku(poziom); w.zaprawa = zaprawaWroga(w, poziom);
+  w.hart = hartWroga(r0, poziom); w.sila *= atakZHartem(poziom, r0); w.zaprawa = zaprawaWroga(w, poziom);
   wrogowie.push(w);
   return w;
 }

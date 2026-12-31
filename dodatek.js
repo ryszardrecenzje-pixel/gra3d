@@ -12,20 +12,21 @@ const zDodatkiem = (o) => [...Object.keys(o), ...(dodatekOtwarty() ? KRAINY_DODA
 // Hart: wrogowie dodatku tracą pełne życie tylko do pewnego tempa, a z nadwyżki przechodzi mała część. Dzięki temu są trudni i na 30., i na 200. poziomie, bez względu na sprzęt.
 const HART = { slaby: 3, sredni: 4.5, silny: 7, elita: 18, boss: 50, nadwyzka: 0.015, zapas: 0.07 }; // ile sekund najmniej trwa walka w pełnym tempie; zapas: ile życia można zabrać jednym ciosem
 const wDodatku = () => Boolean(LOCHY[wyprawa?.loch]?.dodatek || !wyprawa && KRAINY_DODATKU.includes(miejsce?.kraina));
-// W podstawie gry hart rośnie od 30. do 80. poziomu wroga, bo mniej więcej wtedy sprzęt i premie postaci przerastają tabele z zasady.js. Tryby z własną skalą trudności go nie mają.
-const HART_PODSTAWY = { slaby: 2.2, sredni: 3.3, silny: 5.5, elita: 13, boss: 34, od: 30, pelny: 80 };
+// W podstawie gry hart rośnie od 12. do 60. poziomu wroga, żeby grupy nie padały od jednego czaru. Tryby z własną skalą trudności go nie mają.
+const HART_PODSTAWY = { slaby: 2, sredni: 3, silny: 5, elita: 13, boss: 34, od: 12, pelny: 60, atak: 0.3, atakGrupy: 0.05 };
 const stopienHartu = (poziom) => ogranicz((poziom - HART_PODSTAWY.od) / (HART_PODSTAWY.pelny - HART_PODSTAWY.od), 0, 1);
+const stopienDodatku = (poziom) => ogranicz((poziom - 30) / 50, 0, 1);
+const bezHartu = (w = wyprawa) => Boolean(w && (w.wieza || w.rajd || w.weekend || w.wyzwanie || w.otchlan || w.potyczka || w.pojedynek || w.krater));
 function hartWroga(rodzaj, poziom) {
-  if (wDodatku()) return (HART[rodzaj] || 0) * (0.5 + 0.5 * stopienHartu(poziom)); // młoda postać i tak bije wolno
-  const w = wyprawa;
-  if (w && (w.wieza || w.rajd || w.weekend || w.wyzwanie || w.otchlan || w.potyczka || w.pojedynek || w.krater)) return 0;
+  if (wDodatku()) return (HART[rodzaj] || 0) * (0.5 + 0.5 * stopienDodatku(poziom)); // młoda postać i tak bije wolno
+  if (bezHartu()) return 0;
   return (HART_PODSTAWY[rodzaj] || 0) * stopienHartu(poziom);
 }
 // Zaprawa 0–1: zahartowany wróg krócej stoi ogłuszony, szybciej ponawia ciosy i częściej omija szkielet. Bossów nie dotyczy.
-const zaprawaWroga = (w, poziom) => (w.hart && w.rodzaj !== "boss" ? stopienHartu(poziom) : 0);
+const zaprawaWroga = (w, poziom) => (w.hart && w.rodzaj !== "boss" ? (wDodatku() ? stopienDodatku(poziom) : 0.8 * stopienHartu(poziom)) : 0);
 const naSluge = (w) => Math.random() < (ZASADY.slugaOslona + premia("slugaOslona")) * (1 - 0.45 * (w.zaprawa || 0));
-// W dodatku od 30. poziomu wrogowie też mocniej biją, na 80. o połowę.
-const atakDodatku = (poziom) => (wDodatku() ? 1 + 0.5 * stopienHartu(poziom) : 1);
+// Wrogowie też mocniej biją: w podstawie od 25. poziomu, na 60. o HART_PODSTAWY.atak (grupy mniej, bo biją wszyscy naraz), w dodatku od 30., na 80. o połowę.
+const atakZHartem = (poziom, rodzaj) => (wDodatku() ? 1 + 0.5 * stopienDodatku(poziom) : bezHartu() ? 1 : 1 + (rodzaj === "boss" ? HART_PODSTAWY.atak : HART_PODSTAWY.atakGrupy) * ogranicz((poziom - 25) / 35, 0, 1));
 function zahartowany(w, d) {
   w.surowe = (w.surowe || 0) + d;
   const najwiecej = w.maks * Math.max(HART.zapas, 1 / w.hart / 2);
