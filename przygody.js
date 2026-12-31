@@ -115,7 +115,7 @@ function zrobPunkt(p, q) {
     if (!wszystkie) { const m = skladPietra(); for (let i = 0; i < 2; i++) { const a = i * 3 + q.x, w = dodajWroga(m[i ? 0 : 1], q.x + Math.cos(a) * 3.5, q.z + Math.sin(a) * 3.5, p.poziom, { sila: p.sila * 0.9 }); w.tlo = true; w.doswiadczenie *= LABIRYNT.naukaTla; wypchnij(w, 0.7); w.domX = w.x; w.domZ = w.z; rozprysnij(w.x, 0.8, w.z, "mrok", 16); rozzlosc(w, bohater); } }
   } else if (p.rodzaj === "swiatla") {
     PLOMIEN(q.model); rozprysnij(q.x, 1.6, q.z, "ogien", 40, 7); pierscien(q.x, q.z, 9, "ogien", 0.7); zagrajDzwiek("ogien");
-    for (const w of wrogowWokol(q.x, q.z, 9)) if (widac(w, q)) { w.ogluszony = Math.max(w.ogluszony, 1.6); rozzlosc(w, bohater); zran(w, w.maks * (w.rodzaj === "elita" ? 0.12 : 0.3), "#ffb35a"); }
+    for (const w of wrogowWokol(q.x, q.z, 9)) if (widac(w, q)) { w.ogluszony = Math.max(w.ogluszony, 1.6); rozzlosc(w, bohater); zran(w, w.maks * (w.rodzaj === "elita" ? 0.12 : 0.3), "#ffb35a", false, true); }
     ulecz(maksZycie() * 0.08);
   } else { q.model.children[1].visible = false; rozprysnij(q.x, 1.2, q.z, "swiatlo", 30); zagrajDzwiek("moneta"); if (p.cien) p.cien.czeka = Math.max(p.cien.czeka, 2.5); }
   if (wszystkie) zakonczPrzygode({ pieczecie: "Ostatnia pieczęć pękła.", swiatla: "Piętro znów ma światło.", cien: "Okruchy rozbłysły, a ten, który szedł, stanął." }[p.rodzaj]);

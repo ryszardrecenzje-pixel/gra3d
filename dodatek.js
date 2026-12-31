@@ -10,12 +10,28 @@ const wszystkieLochy = () => [...Object.keys(LOCHY), ...LOCHY_DODATKU];
 const zDodatkiem = (o) => [...Object.keys(o), ...(dodatekOtwarty() ? KRAINY_DODATKU.filter((k) => o[k]) : [])];
 
 // Hart: wrogowie dodatku tracą pełne życie tylko do pewnego tempa, a z nadwyżki przechodzi mała część. Dzięki temu są trudni i na 30., i na 200. poziomie, bez względu na sprzęt.
-const HART = { slaby: 1.6, sredni: 2.6, silny: 4.5, elita: 14, boss: 45, nadwyzka: 0.04, zapas: 0.07 }; // ile sekund najmniej trwa walka w pełnym tempie; zapas: ile życia można zabrać jednym ciosem
+const HART = { slaby: 3, sredni: 4.5, silny: 7, elita: 18, boss: 50, nadwyzka: 0.015, zapas: 0.07 }; // ile sekund najmniej trwa walka w pełnym tempie; zapas: ile życia można zabrać jednym ciosem
 const wDodatku = () => Boolean(LOCHY[wyprawa?.loch]?.dodatek || !wyprawa && KRAINY_DODATKU.includes(miejsce?.kraina));
+// W podstawie gry hart rośnie od 30. do 80. poziomu wroga, bo mniej więcej wtedy sprzęt i premie postaci przerastają tabele z zasady.js. Tryby z własną skalą trudności go nie mają.
+const HART_PODSTAWY = { slaby: 2.2, sredni: 3.3, silny: 5.5, elita: 13, boss: 34, od: 30, pelny: 80 };
+const stopienHartu = (poziom) => ogranicz((poziom - HART_PODSTAWY.od) / (HART_PODSTAWY.pelny - HART_PODSTAWY.od), 0, 1);
+function hartWroga(rodzaj, poziom) {
+  if (wDodatku()) return (HART[rodzaj] || 0) * (0.5 + 0.5 * stopienHartu(poziom)); // młoda postać i tak bije wolno
+  const w = wyprawa;
+  if (w && (w.wieza || w.rajd || w.weekend || w.wyzwanie || w.otchlan || w.potyczka || w.pojedynek || w.krater)) return 0;
+  return (HART_PODSTAWY[rodzaj] || 0) * stopienHartu(poziom);
+}
+// Zaprawa 0–1: zahartowany wróg krócej stoi ogłuszony, szybciej ponawia ciosy i częściej omija szkielet. Bossów nie dotyczy.
+const zaprawaWroga = (w, poziom) => (w.hart && w.rodzaj !== "boss" ? stopienHartu(poziom) : 0);
+const naSluge = (w) => Math.random() < (ZASADY.slugaOslona + premia("slugaOslona")) * (1 - 0.45 * (w.zaprawa || 0));
+// W dodatku od 30. poziomu wrogowie też mocniej biją, na 80. o połowę.
+const atakDodatku = (poziom) => (wDodatku() ? 1 + 0.5 * stopienHartu(poziom) : 1);
 function zahartowany(w, d) {
+  w.surowe = (w.surowe || 0) + d;
   const najwiecej = w.maks * Math.max(HART.zapas, 1 / w.hart / 2);
   w.zapasHartu = Math.min(najwiecej, (w.zapasHartu ?? najwiecej) + (czasGry - (w.hartOd ?? czasGry)) * w.maks / w.hart); w.hartOd = czasGry;
   const pelne = Math.min(d, w.zapasHartu); w.zapasHartu -= pelne;
+  if (d > pelne * 2 && !odlozonaPostac && !postac.widziane.hart) { postac.widziane.hart = 1; dziennik("🛡️ Ten wróg jest zahartowany: im szybciej bijesz, tym słabiej działa nadwyżka. Silni wrogowie nie padają już od jednego ciosu.", "#ffd8a0"); }
   return pelne + (d - pelne) * HART.nadwyzka;
 }
 

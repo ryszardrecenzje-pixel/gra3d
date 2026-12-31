@@ -219,7 +219,6 @@ function urzadzDodatek() {
     }
   }
   postawCiekawostki(m);
-  if (!odlozonaPostac && !postac.widziane.hart) { postac.widziane.hart = 1; dziennik("🛡️ Tutejsi wrogowie są zahartowani: im szybciej bijesz, tym słabiej działa nadwyżka. Tu nikt nie pada od jednego ciosu.", "#ffd8a0"); }
 }
 
 // ---------- Zagrożenia ----------

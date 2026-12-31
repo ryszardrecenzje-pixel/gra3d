@@ -85,7 +85,7 @@ function przywolajSluge() {
   sluga.model.grupa.rotation.y = bohater.kat;
   scena.add(sluga.model.grupa);
   unoszace(x, sluga.y, z, "dusze", 30 + stopien * 6); slup(x, z, "dusze", 0.7 + stopien * 0.15); if (stopien > 2) { rozprysnij(x, sluga.y + 0.2, z, "ziemia", 14); wstrzasnij(0.08 * stopien); }
-  for (const w of wrogowie) if (w.stan === "goni" && Math.random() < ZASADY.slugaOslona + premia("slugaOslona")) w.cel = sluga;
+  for (const w of wrogowie) if (w.stan === "goni" && naSluge(w)) w.cel = sluga;
 }
 function usunSluge() { if (sluga) scena.remove(sluga.model.grupa); sluga = null; }
 function zranSluge(ile) {

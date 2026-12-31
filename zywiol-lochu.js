@@ -45,7 +45,7 @@ function postawGrzyby(u, los) {
 }
 // Wrogowie w zasięgu zagrożenia tracą część życia, a bossowie dużo mniej.
 function ranaZywiolu(x, z, r, ile, styl) {
-  for (const w of wrogowWokol(x, z, r)) if (!w.martwy && widac(w, { x, z })) { rozzlosc(w, bohater); zran(w, Math.max(1, w.maks * ile * ({ boss: 0.1, elita: 0.4 }[w.rodzaj] || 1)), KOLORY_EFEKTOW[styl][0]); }
+  for (const w of wrogowWokol(x, z, r)) if (!w.martwy && widac(w, { x, z })) { rozzlosc(w, bohater); zran(w, Math.max(1, w.maks * ile * ({ boss: 0.1, elita: 0.4 }[w.rodzaj] || 1)), KOLORY_EFEKTOW[styl][0], false, true); }
 }
 function zagrozenieZywiolu(x, z, r, czas, sila, styl, ile, potem) {
   const { rana } = miejsce.zywiol, tu = miejsce;

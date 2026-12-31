@@ -114,7 +114,7 @@ const UMIEJETNOSCI = {
       { id: "kosci", ikona: "🦴", nazwa: "Twarde kości", opis: "Szkielet zadaje o 10% twojego ataku więcej", maks: 3, premie: { slugaAtak: 0.1 } },
       { id: "sluzba", ikona: "⏳", nazwa: "Wieczna służba", opis: "Szkielet ma więcej życia: +15% twojego", maks: 2, wymaga: 1, premie: { slugaZycie: 0.15 } },
       { id: "eksplozja", ikona: "💥", nazwa: "Wybuch kości", opis: "Odłamki ranią wszystkich wrogów", maks: 1, wymaga: 1, cios: { efekt: "gwiazdy", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odnowienie: 5, energia: 24 } },
-      { id: "straz", ikona: "🛡️", nazwa: "Kościana straż", opis: "Dopóki szkielet stoi, wrogowie atakują tylko jego", maks: 1, wymaga: 1, premie: { slugaOslona: 0.35 } },
+      { id: "straz", ikona: "🛡️", nazwa: "Kościana straż", opis: "Dopóki szkielet stoi, wrogowie atakują tylko jego. Zahartowani częściej wybierają ciebie", maks: 1, wymaga: 1, premie: { slugaOslona: 0.35 } },
     ] },
     { galaz: "Dusze", opis: "Leczenie i strach", lista: [
       { id: "zniwo", ikona: "👻", nazwa: "Żniwo dusz", opis: "+5% życia po zabójstwie", maks: 3, premie: { leczenieProc: 0.05 } },

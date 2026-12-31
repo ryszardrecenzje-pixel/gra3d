@@ -111,7 +111,7 @@ function ruszStraz(dt) {
     s.przerwa -= dt;
     if (w) {
       if (odleglosc(s, w) > w.r + 1.5) { idzie = 1; idzDo(s, w, 5 * dt); }
-      else if (s.przerwa <= 0) { s.kat = katDo(s, w); s.atak = 0; s.ktory++; s.przerwa = 1.3; zran(w, w.maks * (w.rodzaj === "elita" ? 0.02 : 0.08), "#c8d8ff"); }
+      else if (s.przerwa <= 0) { s.kat = katDo(s, w); s.atak = 0; s.ktory++; s.przerwa = 1.3; zran(w, w.maks * (w.rodzaj === "elita" ? 0.02 : 0.08), "#c8d8ff", false, true); }
     } else if (odleglosc(s, dom) > 0.8) { idzie = 0.7; idzDo(s, dom, 3.5 * dt); } else s.kat = podopieczny.zewnatrz;
     wypchnij(s, s.r); s.y = miejsce.wysokosc(s.x, s.z);
     if (s.atak >= 0 && (s.atak += dt / 0.45) >= 1) s.atak = -1;

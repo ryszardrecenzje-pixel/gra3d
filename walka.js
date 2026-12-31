@@ -272,8 +272,9 @@ function zadaj(w, ile, cios) {
   const bylo = w.zycie;
   zran(w, d, krytyk ? "#ffd24a" : sk > 1 ? "#ff9a5a" : sk < 1 ? "#a8a4b8" : "#ffffff", krytyk);
   const wampiryzm = premia("wampiryzm") * leczenieDarow();
-  if (wampir()) wyssij(w, Math.min(d, bylo), cios);
-  else if (wampiryzm > 0) bohater.zycie = Math.min(maksZycie(), bohater.zycie + Math.min(maksZycie() * 0.06, d * wampiryzm * 0.35));
+  const ubylo = ogranicz(bylo - w.zycie, 0, bylo); // bez tego, co zatrzymał hart albo osłona
+  if (wampir()) wyssij(w, ubylo, cios);
+  else if (wampiryzm > 0) bohater.zycie = Math.min(maksZycie(), bohater.zycie + Math.min(maksZycie() * 0.06, ubylo * wampiryzm * 0.35));
   const jad = (cios?.trucizna || 0) + premia("zatrucie") * (odmieniec() ? Math.min(1, ile / silaAtaku()) : 1);
   // U odmieńca każde zadrapanie dokłada truciznę do tej, która już działa.
   if (jad > 0 && odmieniec()) { w.truciznaIle = Math.max(0, w.trucizna) / 4.5 * (w.truciznaIle || 0) + silaAtaku() * jad * (1 + premia("mocTrucizny")) / 4.5; w.trucizna = 4.5; }
@@ -285,10 +286,11 @@ function zadaj(w, ile, cios) {
   if (cios.kruchosc) { w.kruchosc = cios.kruchosc.tury * TURA; w.kruchoscIle = cios.kruchosc.ile; }
   if (cios.odepchniecie && !PRZECIWNICY[w.id].ciezki && w.rodzaj !== "boss") { const k = katDo(bohater, w); w.pchX = Math.sin(k) * 9; w.pchZ = Math.cos(k) * 9; }
 }
-function zran(w, d, kolor = "#ffffff", duze = false) {
+// zOtoczenia: rana od beczki, pułapki albo żywiołu lochu, liczona z życia wroga, więc hart jej nie zmniejsza.
+function zran(w, d, kolor = "#ffffff", duze = false, zOtoczenia = false) {
   if (w.martwy) return;
   if (oslonietyRajdem(w) || oslonietyWieza(w)) return void (czasGry - (w.odbil ?? -9) > 0.5 && (w.odbil = czasGry, napisNad(w, "osłona", "#ffe08a", 16)));
-  if (w.hart) d = zahartowany(w, d);
+  if (w.hart && !zOtoczenia) d = zahartowany(w, d);
   w.blysk = 0.09; w.odKiedy ??= czasGry;
   napisRany(w, liczba(d) + (duze ? "!" : ""), kolor, duze ? 25 : 17, d);
   rozprysnij(w.x, w.y + 0.9 * w.skala, w.z, "uderzenie", duze ? 12 : 5, 4);
@@ -320,7 +322,7 @@ function zranBohatera(ile, w, opis = "") {
     napisNad(b2, "unik!", "#a8e4ff", 17);
     return;
   }
-  if (Math.random() < szansaUniku()) {
+  if (Math.random() < szansaUniku() * (1 - 0.45 * (w?.zaprawa || 0))) { // zahartowani celniej trafiają
     napisNad(b2, "unik", "#a8e4ff", 15);
     cwicz("zwinnosc");
     if (w && !w.martwy && Math.random() < premia("kontra") && odleglosc(b2, w) < klasa().zasieg + 3) { napisNad(b2, "riposta!", "#ffe08a", 15); zran(w, silaAtaku() * 0.9, "#ffe08a"); }
@@ -365,7 +367,7 @@ function dodajWroga(id, x, z, poziom, { rodzaj, sila = 1, strefa = null, gniazdo
   scena.add(model.grupa); if (odciazenie) cienWroga(w);
   if (r0 === "boss") w.sztuczki = ["kolo", "krag", "szarza", "deszcz", "fala", "skok", "zamach"].filter((_, i) => (id.length * 7 + id.charCodeAt(1) + i * 3) % 7 < 3);
   w.rola = r0 === "boss" || r0 === "odlamek" || poziom < 5 ? null : ROLA_WROGA[id];
-  if (wDodatku()) w.hart = HART[r0] || 0;
+  w.hart = hartWroga(r0, poziom); w.sila *= atakDodatku(poziom); w.zaprawa = zaprawaWroga(w, poziom);
   wrogowie.push(w);
   return w;
 }
@@ -375,7 +377,7 @@ function rozzlosc(w, na) {
   if (w.rodzaj === "odlamek" || w.stan === "goni" || w.obcy || w.atrapa) return;
   if (w.spi) obudzPietro();
   w.stan = "goni";
-  w.cel = sluga && Math.random() < ZASADY.slugaOslona + premia("slugaOslona") ? sluga : na;
+  w.cel = sluga && naSluge(w) ? sluga : na;
   // Pomaga reszta grupy.
   if (w.gromada) for (const x of wrogowie) if (x.gromada === w.gromada && x.stan === "stoi") rozzlosc(x, na);
   if (w.gniazdo) for (const x of wrogowie) if (x.gniazdo === w.gniazdo && x.stan === "stoi" && odleglosc(x, w) < 9) rozzlosc(x, na);
@@ -480,7 +482,7 @@ function ruszWroga(w, dt) {
   w.x += w.pchX * dt; w.z += w.pchZ * dt; w.pchX *= 0.86; w.pchZ *= 0.86;
   let idzie = 0;
   if (w.rodzaj === "odlamek" || w.czescKolosa) { /* stoi w miejscu */ }
-  else if (w.ogluszony > 0) { w.ogluszony -= dt; if (Math.random() < dt * 8) czastka(w.x, w.y + 2 * w.skala, w.z, Math.random() - 0.5, 0.6, Math.random() - 0.5, "#ffe08a", 0.5, 0); }
+  else if (w.ogluszony > 0) { w.ogluszony -= dt * (1 + 1.5 * (w.zaprawa || 0)); if (Math.random() < dt * 8) czastka(w.x, w.y + 2 * w.skala, w.z, Math.random() - 0.5, 0.6, Math.random() - 0.5, "#ffe08a", 0.5, 0); }
   else if (w.szarza) {
     const v = (w.szarza.v || 24) * dt; w.x += Math.sin(w.szarza.kat) * v; w.z += Math.cos(w.szarza.kat) * v; w.szarza.zostalo -= v; idzie = 1;
     if (w.szarza.zostalo <= 0) w.szarza = null;
@@ -534,7 +536,7 @@ function polujWrog(w, dt) {
     if (w.zamachCzas <= 0) { w.atak = 0.25; w.ktory++; w.zamach = 0; if (w.zwykly) uderzenieWroga(w); }
     return 0;
   }
-  w.przerwa -= dt; w.nastepnaSztuczka -= dt;
+  w.przerwa -= dt * (1 + 0.5 * (w.zaprawa || 0)); w.nastepnaSztuczka -= dt;
   const zasieg = w.zDystansu ? 9 : w.r + c1.r + 0.75;
   if ((boss || w.rodzaj === "elita" || w.rola) && w.nastepnaSztuczka <= 0 && d < 16 && widac(w, c1)) {
     w.zwykly = false; w.kat = katDo(w, c1); w.zamach = 0; w.kolejny = (w.kolejny || 0) + 1;
@@ -592,7 +594,7 @@ function zabij(w) {
   if (w.okaz) { odnotuj("elita", w.okaz, w.okaz); polozLup(w, { sprzet: losowyLup(w.poziom, w.strefa, "rzadki") }); }
   if (w.rodzaj === "boss" && iskra) iskraMowi(losowy(GADANIE_ISKRY.zwyciestwo));
   if (!w.bezLupow) { wyrzucLupy(w); if (zasadaTygodnia("susza")) wyrzucLupy(w); }
-  if (w.rodzaj === "boss" && wyprawa) wyprawa.czasBossa = czasGry - (w.odKiedy ?? czasGry);
+  if (w.rodzaj === "boss" && wyprawa) wyprawa.czasBossa = (czasGry - (w.odKiedy ?? czasGry)) * Math.min(1, w.maks / (w.surowe || w.maks));
   w.poSmierci?.();
   if (wyprawa) { wstajaKosci(w); lupyZMroku(w); }
   if (w.gniazdo) { w.gniazdo.zywi--; if (w.gniazdo.zywi <= 0) w.gniazdo.czas = w.gniazdo.odnowienie; }

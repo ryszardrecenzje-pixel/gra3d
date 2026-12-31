@@ -232,7 +232,7 @@ function ruszPily(dt) {
     if (odleglosc(p, bohater) > 30) continue;
     // Rani mocno, ale nigdy nie dobija.
     if (p.od <= 0 && !bohater.martwy && dotyka(bohater, bohater.r * 0.7)) { p.od = 0.9; zranBohatera(Math.min(maksZycie() * ZAGADKI.rana, bohater.zycie * 0.5) / Math.max(0.1, 1 - pancerz()), null, "piła"); }
-    if (!goscLochu()) for (const w of [...wrogowie]) if (!w.martwy && !(w.pilaOd > czasGry) && dotyka(w, w.r * 0.7)) { w.pilaOd = czasGry + 1.2; zran(w, Math.max(1, w.maks * ZAGADKI.ranaWroga), "#d4d8e0"); }
+    if (!goscLochu()) for (const w of [...wrogowie]) if (!w.martwy && !(w.pilaOd > czasGry) && dotyka(w, w.r * 0.7)) { w.pilaOd = czasGry + 1.2; zran(w, Math.max(1, w.maks * ZAGADKI.ranaWroga), "#d4d8e0", false, true); }
   }
 }
 // Automat czeka przed piłą, aż będzie daleko od miejsca, w które idzie.

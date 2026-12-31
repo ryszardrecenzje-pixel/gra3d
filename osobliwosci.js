@@ -169,7 +169,7 @@ function trafieniToczacym(o, x, z, r, kat, sila, opis) {
     o.trafil = czasGry; zranBohatera(o.rana.sila * sila, null, opis);
     if (bohater.nietykalny <= 0) { bohater.x += Math.sin(kat) * 1.6; bohater.z += Math.cos(kat) * 1.6; wypchnij(bohater, bohater.r); }
   }
-  for (const w of wrogowWokol(x, z, r)) if (czasGry - (w.toczony ?? -9) > 1) { w.toczony = czasGry; zran(w, Math.max(1, w.maks * (w.rodzaj === "elita" ? 0.12 : 0.3)), "#ffe0a0"); w.pchX = Math.sin(kat) * 8; w.pchZ = Math.cos(kat) * 8; }
+  for (const w of wrogowWokol(x, z, r)) if (czasGry - (w.toczony ?? -9) > 1) { w.toczony = czasGry; zran(w, Math.max(1, w.maks * (w.rodzaj === "elita" ? 0.12 : 0.3)), "#ffe0a0", false, true); w.pchX = Math.sin(kat) * 8; w.pchZ = Math.cos(kat) * 8; }
 }
 const RUCH_OSOBLIWOSCI = {
   most: (o, dt) => {
@@ -213,7 +213,7 @@ const RUCH_OSOBLIWOSCI = {
       const z = losowy([-2.6, 0, 2.6]), b2 = new Bryla(), czas = 1.7, tu = miejsce; b2.dodaj(kostka(0.8, 0.8, 3), "#7a5230", [0, 1.4, 0]).dodaj(kostka(0.5, 7, 0.5), "#5a3e28", [0, 4.4, 0]);
       const g = dodajTlo(b2); g.position.set(34, 0, z); (o.belki ||= []).push({ g, t: 0, czas });
       ostrzez(o.rana, { ksztalt: "linia", x: -14, z, kat: Math.PI / 2, dl: 28, szer: 3, czas, sila: 1.3, styl: "uderzenie" });
-      poCzasie(czas, () => { if (tu === miejsce) for (const w of [...wrogowie]) if (!w.martwy && Math.abs(w.z - z) < 1.5) zran(w, w.maks * 0.25, "#ffe0a0"); });
+      poCzasie(czas, () => { if (tu === miejsce) for (const w of [...wrogowie]) if (!w.martwy && Math.abs(w.z - z) < 1.5) zran(w, w.maks * 0.25, "#ffe0a0", false, true); });
     }
     const ilu = wrogowie.filter((w) => !w.martwy).length;
     if (o.fala >= OSOBLIWOSCI.wagonik.fale) { if (!ilu) skonczOsobliwosc(o, "Koniec torów", "Wagonik hamuje z piskiem. Dojechaliśmy!"); return; }
